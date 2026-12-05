@@ -1,0 +1,2553 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>IHOP Weekly Operations Evaluation</title>
+
+  <!-- Fonts: Inter + Dancing Script for typed signature preview -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            sig: ['"Dancing Script"', 'cursive']
+          },
+          colors: {
+            navy: {
+              950: '#070D1F',
+              900: '#0B132B',
+              800: '#111C3A',
+              700: '#1B2A52',
+              600: '#273B6E'
+            },
+            ihop: {
+              blue: '#0072CE',
+              dark: '#00559E',
+              red: '#E31837',
+              gold: '#F59E0B'
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <!-- jsPDF & Chart.js -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+  <style>
+    body {
+      background-color: #0B132B;
+      color: #F1F5F9;
+      font-family: 'Inter', system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* Custom range slider for touch */
+    input[type="range"].score-slider {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 10px;
+      border-radius: 9999px;
+      background: #1B2A52;
+      outline: none;
+    }
+    input[type="range"].score-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #0072CE;
+      border: 3px solid #E2E8F0;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0, 114, 206, 0.55);
+    }
+    input[type="range"].score-slider::-moz-range-thumb {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #0072CE;
+      border: 3px solid #E2E8F0;
+      cursor: pointer;
+    }
+
+    /* Signature canvas touch handling */
+    canvas.sig-canvas {
+      touch-action: none;
+      background: #0F172A;
+      border-radius: 0.75rem;
+      border: 1px dashed #334155;
+      cursor: crosshair;
+      width: 100%;
+      height: 130px;
+      display: block;
+    }
+
+    /* Hide scrollbars on horizontal tab strips */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* Minimum 44px touch targets */
+    .touch-btn { min-height: 44px; }
+  </style>
+</head>
+<body class="min-h-screen pb-28 selection:bg-ihop-blue selection:text-white">
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="sticky top-0 z-40 bg-navy-900/95 backdrop-blur border-b border-navy-700/80 shadow-lg">
+    <div class="max-w-5xl mx-auto px-3 sm:px-5 pt-3 pb-2">
+      <!-- Top Brand Row -->
+      <div class="flex items-center justify-between gap-2 flex-wrap">
+        <div class="flex items-center gap-3">
+          <!-- Custom Inline SVG IHOP Badge -->
+          <div class="shrink-0" aria-label="IHOP Logo">
+            <svg width="54" height="40" viewBox="0 0 110 80" fill="none" xmlns="http://www.w3.org/2000/svg" class="drop-shadow">
+              <rect x="2" y="2" width="106" height="76" rx="18" fill="#0072CE" stroke="#38BDF8" stroke-opacity="0.45" stroke-width="3"/>
+              <text x="55" y="45" text-anchor="middle" fill="#FFFFFF" font-family="Inter, Arial, sans-serif" font-weight="800" font-size="30" letter-spacing="1.5">IHOP</text>
+              <path d="M26 55 C42 70, 68 70, 84 55" stroke="#E31837" stroke-width="6" stroke-linecap="round" fill="none"/>
+            </svg>
+          </div>
+          <div>
+            <h1 class="text-base sm:text-xl font-extrabold tracking-tight text-white leading-tight">
+              Weekly Operations Evaluation
+            </h1>
+            <p class="text-[11px] sm:text-xs text-sky-300/90 italic">
+              "You get what you inspect, not what you expect."
+            </p>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 ml-auto">
+          <span class="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-ihop-blue/20 text-sky-300 border border-ihop-blue/40 tracking-wide">
+            AREA SUPERVISOR – JOSE MONTERROSA
+          </span>
+          <span id="syncStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-semibold bg-navy-800 text-slate-300 border border-navy-600">
+            <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span id="syncLabel">IndexedDB</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Mobile Supervisor Badge -->
+      <div class="sm:hidden mt-1.5">
+        <span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-ihop-blue/20 text-sky-300 border border-ihop-blue/40 tracking-wide">
+          AREA SUPERVISOR – JOSE MONTERROSA
+        </span>
+      </div>
+
+      <!-- Navigation Tabs + Refresh -->
+      <nav class="mt-2.5 flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-1">
+        <button data-tab="eval" class="nav-tab touch-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-ihop-blue text-white shadow">
+          Eval
+        </button>
+        <button data-tab="saved" class="nav-tab touch-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-navy-800 text-slate-300 hover:bg-navy-700">
+          Saved <span id="savedCountBadge" class="ml-1 px-1.5 py-0.5 text-[10px] rounded-full bg-navy-900 text-sky-300">0</span>
+        </button>
+        <button data-tab="compare" class="nav-tab touch-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-navy-800 text-slate-300 hover:bg-navy-700">
+          Compare
+        </button>
+        <button data-tab="trends" class="nav-tab touch-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-navy-800 text-slate-300 hover:bg-navy-700">
+          Trends
+        </button>
+        <button data-tab="stores" class="nav-tab touch-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-navy-800 text-slate-300 hover:bg-navy-700">
+          Stores
+        </button>
+        <button id="refreshBtn" class="touch-btn ml-auto px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white shadow transition flex items-center gap-1">
+          <span>⟳</span> Refresh
+        </button>
+      </nav>
+    </div>
+
+    <!-- Remote Sync Update Banner -->
+    <div id="remoteUpdateBanner" class="hidden bg-amber-500/20 border-t border-amber-400/40 px-4 py-2 text-center text-xs sm:text-sm font-semibold text-amber-200 flex items-center justify-center gap-3">
+      <span>Saved on other device – tap ⟳ Refresh</span>
+      <button id="bannerRefreshBtn" class="px-3 py-1 rounded-lg bg-amber-500 text-navy-950 font-bold text-xs">Refresh Now</button>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN CONTENT ==================== -->
+  <main class="max-w-5xl mx-auto px-3 sm:px-5 pt-4 space-y-5">
+
+    <!-- ==================== TAB 1: EVALUATION FORM ==================== -->
+    <section id="tab-eval" class="tab-panel space-y-5">
+
+      <!-- Visit Details Card -->
+      <div class="bg-navy-800 border border-navy-700 rounded-2xl p-4 sm:p-5 shadow-lg space-y-4">
+        <div class="flex items-center justify-between flex-wrap gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-white">Visit Details</h2>
+            <p id="editingIndicator" class="text-xs text-slate-400">New Evaluation Draft</p>
+          </div>
+          <div class="flex items-center gap-2">
+            <button id="copyLastWeekBtn" type="button" class="touch-btn px-3 py-2 rounded-xl text-xs font-bold bg-navy-700 hover:bg-navy-600 text-sky-300 border border-sky-500/30 transition">
+              📋 Copy Last Week
+            </button>
+            <button id="newEvalBtn" type="button" class="touch-btn px-3 py-2 rounded-xl text-xs font-bold bg-navy-900 hover:bg-navy-700 text-slate-200 border border-navy-600 transition">
+              + New Blank
+            </button>
+          </div>
+        </div>
+
+        <!-- Store Picker -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Select Saved Store (Auto-fills details)</label>
+          <select id="evalStoreSelect" class="w-full touch-btn rounded-xl bg-navy-900 border border-navy-600 px-3 py-2.5 text-sm text-white focus:border-ihop-blue focus:outline-none">
+            <option value="">-- Choose a Store or enter manually below --</option>
+          </select>
+        </div>
+
+        <!-- Grid Fields -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Store #</label>
+            <input id="fStoreNumber" type="text" placeholder="e.g. 3929" class="w-full touch-btn rounded-xl bg-navy-900 border border-navy-600 px-3 py-2 text-sm text-white focus:border-ihop-blue focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Location</label>
+            <input id="fLocation" type="text" placeholder="e.g. Mt Jackson" class="w-full touch-btn rounded-xl bg-navy-900 border border-navy-600 px-3 py-2 text-sm text-white focus:border-ihop-blue focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Visit Date</label>
+            <input id="fDate" type="date" class="w-full touch-btn rounded-xl bg-navy-900 border border-navy-600 px-3 py-2 text-sm text-white focus:border-ihop-blue focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Week Ending</label>
+            <input id="fWeekEnding" type="date" class="w-full touch-btn rounded-xl bg-navy-900 border border-navy-600 px-3 py-2 text-sm text-white focus:border-ihop-blue focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">General Manager (GM)</label>
+            <input id="fGm" type="text" placeholder="GM Name" class="w-full touch-btn rounded-xl bg-navy-900 border border-navy-600 px-3 py-2 text-sm text-white focus:border-ihop-blue focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">GM Email</label>
+            <input id="fGmEmail" type="email" placeholder="ihopXXXX@kmgihop.com" class="w-full touch-btn rounded-xl bg-navy-900 border border-navy-600 px-3 py-2 text-sm text-white focus:border-ihop-blue focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">MOD on Duty</label>
+            <input id="fMod" type="text" placeholder="Manager on Duty" class="w-full touch-btn rounded-xl bg-navy-900 border border-navy-600 px-3 py-2 text-sm text-white focus:border-ihop-blue focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Reviewed By</label>
+            <input id="fReviewedBy" type="text" value="Jose Monterrosa" class="w-full touch-btn rounded-xl bg-navy-900 border border-navy-600 px-3 py-2 text-sm text-white focus:border-ihop-blue focus:outline-none" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Visit Time</label>
+            <input id="fVisitTime" type="text" placeholder="e.g. 10 am" class="w-full touch-btn rounded-xl bg-navy-900 border border-navy-600 px-3 py-2 text-sm text-white focus:border-ihop-blue focus:outline-none" />
+          </div>
+        </div>
+
+        <!-- Inspection Type Multi-Select Pills -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-2">Inspection Type (Select all that apply)</label>
+          <div id="inspectionTypePills" class="flex flex-wrap gap-2">
+            <button type="button" data-type="AM" class="type-pill touch-btn px-4 py-2 rounded-full text-xs font-bold border transition bg-navy-900 text-slate-300 border-navy-600">AM</button>
+            <button type="button" data-type="Lunch" class="type-pill touch-btn px-4 py-2 rounded-full text-xs font-bold border transition bg-navy-900 text-slate-300 border-navy-600">Lunch</button>
+            <button type="button" data-type="Dinner" class="type-pill touch-btn px-4 py-2 rounded-full text-xs font-bold border transition bg-navy-900 text-slate-300 border-navy-600">Dinner</button>
+            <button type="button" data-type="Weekend" class="type-pill touch-btn px-4 py-2 rounded-full text-xs font-bold border transition bg-navy-900 text-slate-300 border-navy-600">Weekend</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 25 Evaluation Items Container -->
+      <div class="space-y-3">
+        <div class="flex items-center justify-between px-1">
+          <h2 class="text-base sm:text-lg font-bold text-white">25-Point Operations Audit (100 pts)</h2>
+          <button id="setAllMaxBtn" type="button" class="text-xs font-bold text-sky-400 hover:text-sky-300 px-2.5 py-1.5 rounded-lg bg-navy-800 border border-navy-700">
+            Set All Max
+          </button>
+        </div>
+        <div id="evalItemsContainer" class="space-y-3"></div>
+      </div>
+
+      <!-- Food Weight / Portion Check -->
+      <div class="bg-navy-800 border border-navy-700 rounded-2xl p-4 sm:p-5 shadow-lg space-y-4">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-white">Food Weight / Portion Check</h2>
+          <p class="text-xs text-slate-400">Auto-PASS if within ±10% of target weight; otherwise FAIL.</p>
+        </div>
+        <div id="foodWeightsContainer" class="space-y-3"></div>
+      </div>
+
+      <!-- Top 3 Required Actions & Comments -->
+      <div class="bg-navy-800 border border-navy-700 rounded-2xl p-4 sm:p-5 shadow-lg space-y-4">
+        <h2 class="text-base sm:text-lg font-bold text-white">Top 3 Required Actions Before Next Visit</h2>
+        <div class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-sky-300 mb-1">Action #1</label>
+            <textarea id="fAction1" rows="2" placeholder="Priority action item 1..." class="w-full rounded-xl bg-navy-900 border border-navy-600 px-3 py-2 text-sm text-white focus:border-ihop-blue focus:outline-none"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-sky-300 mb-1">Action #2</label>
+            <textarea id="fAction2" rows="2" placeholder="Priority action item 2..." class="w-full rounded-xl bg-navy-900 border border-navy-600 px-3 py-2 text-sm text-white focus:border-ihop-blue focus:outline-none"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-sky-300 mb-1">Action #3</label>
+            <textarea id="fAction3" rows="2" placeholder="Priority action item 3..." class="w-full rounded-xl bg-navy-900 border border-navy-600 px-3 py-2 text-sm text-white focus:border-ihop-blue focus:outline-none"></textarea>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Area Supervisor Comments</label>
+            <textarea id="fComments" rows="3" placeholder="Additional leadership notes, wins, or coaching feedback..." class="w-full rounded-xl bg-navy-900 border border-navy-600 px-3 py-2 text-sm text-white focus:border-ihop-blue focus:outline-none"></textarea>
+          </div>
+        </div>
+      </div>
+
+      <!-- Signatures (Dual Typed + Drawn Canvas) -->
+      <div class="bg-navy-800 border border-navy-700 rounded-2xl p-4 sm:p-5 shadow-lg space-y-4">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-white">Signatures</h2>
+          <p class="text-xs text-slate-400">Type a name or switch to Draw to sign with finger/mouse. Both formats are saved and rendered in PDFs.</p>
+        </div>
+        <div id="signaturesContainer" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: SAVED EVALUATIONS ==================== -->
+    <section id="tab-saved" class="tab-panel hidden space-y-4">
+      <div class="bg-navy-800 border border-navy-700 rounded-2xl p-4 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex items-center gap-2 flex-1">
+          <label class="text-xs font-semibold text-slate-300 whitespace-nowrap">Filter Store:</label>
+          <select id="savedStoreFilter" class="flex-1 sm:max-w-xs touch-btn rounded-xl bg-navy-900 border border-navy-600 px-3 py-2 text-sm text-white">
+            <option value="">All Stores</option>
+          </select>
+        </div>
+        <button id="exportAllPdfBtn" class="touch-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-ihop-blue hover:bg-ihop-dark text-white shadow transition">
+          📄 Export All to PDF
+        </button>
+      </div>
+      <div id="savedListContainer" class="space-y-3"></div>
+    </section>
+
+    <!-- ==================== TAB 3: COMPARE ==================== -->
+    <section id="tab-compare" class="tab-panel hidden space-y-4">
+      <div class="bg-navy-800 border border-navy-700 rounded-2xl p-4 shadow-lg space-y-3">
+        <div>
+          <h2 class="text-base sm:text-lg font-bold text-white">Compare Evaluations (Select 2–4)</h2>
+          <p class="text-xs text-slate-400">Lowest score per category row is highlighted in red.</p>
+        </div>
+        <div id="comparePicker" class="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-60 overflow-y-auto pr-1"></div>
+      </div>
+      <div id="compareTableContainer" class="bg-navy-800 border border-navy-700 rounded-2xl p-3 sm:p-4 shadow-lg overflow-x-auto">
+        <p class="text-sm text-slate-400 text-center py-6">Select 2 to 4 saved evaluations above to compare side by side.</p>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: TRENDS ==================== -->
+    <section id="tab-trends" class="tab-panel hidden space-y-5">
+      <div class="bg-navy-800 border border-navy-700 rounded-2xl p-4 sm:p-5 shadow-lg">
+        <h2 class="text-base sm:text-lg font-bold text-white mb-1">Score Over Time by Store</h2>
+        <p class="text-xs text-slate-400 mb-4">Tracks weekly audit percentage across saved evaluations.</p>
+        <div class="relative h-72 sm:h-80 w-full">
+          <canvas id="trendLineChart"></canvas>
+        </div>
+      </div>
+
+      <div class="bg-navy-800 border border-navy-700 rounded-2xl p-4 sm:p-5 shadow-lg">
+        <h2 class="text-base sm:text-lg font-bold text-white mb-1">6 Weakest Categories (Avg % of Max)</h2>
+        <p class="text-xs text-slate-400 mb-4">Focus areas across all saved store evaluations.</p>
+        <div class="relative h-72 sm:h-80 w-full">
+          <canvas id="weakestBarChart"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: STORES & BACKUP ==================== -->
+    <section id="tab-stores" class="tab-panel hidden space-y-5">
+      <!-- Prominent Backup & Restore Card -->
+      <div class="bg-gradient-to-br from-navy-800 to-navy-900 border border-ihop-blue/50 rounded-2xl p-4 sm:p-5 shadow-xl space-y-4">
+        <div class="flex items-start justify-between flex-wrap gap-2">
+          <div>
+            <h2 class="text-base sm:text-lg font-extrabold text-white">Backup &amp; Restore (IndexedDB)</h2>
+            <p class="text-xs text-slate-300 mt-0.5">
+              Natively imports &amp; exports <code class="text-sky-300">IHOP_Eval_Export_YYYY-MM-DD.json</code> with all embedded photos stored safely in IndexedDB.
+            </p>
+          </div>
+          <div id="idbStatsBadge" class="text-xs font-semibold px-3 py-1.5 rounded-xl bg-navy-950/80 border border-navy-600 text-sky-300">
+            Loading storage stats...
+          </div>
+        </div>
+
+        <!-- Import Progress Bar -->
+        <div id="importProgressWrap" class="hidden space-y-1.5">
+          <div class="flex justify-between text-xs font-semibold text-sky-300">
+            <span id="importProgressText">Importing...</span>
+            <span id="importProgressPct">0%</span>
+          </div>
+          <div class="w-full h-2.5 bg-navy-950 rounded-full overflow-hidden">
+            <div id="importProgressBar" class="h-full bg-ihop-blue transition-all duration-150" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <label class="touch-btn cursor-pointer flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl bg-ihop-blue hover:bg-ihop-dark active:scale-[0.99] text-white font-bold text-sm shadow-lg transition">
+            <span>📥 Import JSON Backup</span>
+            <input id="importJsonInput" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+          <button id="exportJsonBtn" type="button" class="touch-btn flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white font-bold text-sm shadow-lg transition">
+            <span>📤 Export All JSON</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Add / Edit Store Form -->
+      <div class="bg-navy-800 border border-navy-700 rounded-2xl p-4 sm:p-5 shadow-lg space-y-4">
+        <h2 id="storeFormTitle" class="text-base sm:text-lg font-bold text-white">Add / Edit Store</h2>
+        <input id="sId" type="hidden" />
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Store # *</label>
+            <input id="sNumber" type="text" placeholder="e.g. 0580" class="w-full touch-btn rounded-xl bg-navy-900 border border-navy-600 px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">Location *</label>
+            <input id="sLocation" type="text" placeholder="e.g. Sterling" class="w-full touch-btn rounded-xl bg-navy-900 border border-navy-600 px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">GM Name</label>
+            <input id="sGm" type="text" placeholder="e.g. Katie Koerner" class="w-full touch-btn rounded-xl bg-navy-900 border border-navy-600 px-3 py-2 text-sm text-white" />
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-300 mb-1">GM Email</label>
+            <input id="sGmEmail" type="email" placeholder="ihop0580@kmgihop.com" class="w-full touch-btn rounded-xl bg-navy-900 border border-navy-600 px-3 py-2 text-sm text-white" />
+          </div>
+        </div>
+        <div class="flex items-center gap-2">
+          <button id="saveStoreBtn" type="button" class="touch-btn px-5 py-2.5 rounded-xl bg-ihop-blue hover:bg-ihop-dark text-white font-bold text-sm shadow transition">
+            Save Store
+          </button>
+          <button id="cancelStoreEditBtn" type="button" class="hidden touch-btn px-4 py-2.5 rounded-xl bg-navy-700 hover:bg-navy-600 text-slate-200 font-bold text-sm transition">
+            Cancel
+          </button>
+        </div>
+      </div>
+
+      <!-- Saved Stores List -->
+      <div class="space-y-2.5">
+        <h3 class="text-sm font-bold text-slate-300 px-1">Saved Stores</h3>
+        <div id="storesListContainer" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== STICKY BOTTOM SCORE BAR (EVAL TAB) ==================== -->
+  <div id="stickyBottomBar" class="fixed bottom-0 inset-x-0 z-40 bg-navy-950/95 backdrop-blur border-t border-navy-700 shadow-2xl">
+    <div class="max-w-5xl mx-auto px-3 sm:px-5 py-2.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="text-lg sm:text-2xl font-extrabold text-white leading-none">
+          <span id="liveScoreNum">100</span><span class="text-xs sm:text-sm text-slate-400 font-semibold">/100</span>
+        </div>
+        <span id="liveBandPill" class="px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40">
+          Excellent
+        </span>
+      </div>
+      <div class="flex items-center gap-1.5 sm:gap-2">
+        <button id="btnPdf" type="button" class="touch-btn px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-navy-800 hover:bg-navy-700 text-sky-300 border border-navy-600 transition">
+          PDF
+        </button>
+        <button id="btnEmail" type="button" class="touch-btn px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-navy-800 hover:bg-navy-700 text-amber-300 border border-navy-600 transition">
+          Email
+        </button>
+        <button id="btnSaveEval" type="button" class="touch-btn px-4 sm:px-5 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-ihop-blue hover:bg-ihop-dark text-white shadow-lg transition">
+          Save
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODALS & LIGHTBOX ==================== -->
+  <!-- Lightbox Modal -->
+  <div id="lightboxModal" class="hidden fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4">
+    <button id="lightboxClose" class="absolute top-4 right-4 w-11 h-11 rounded-full bg-navy-800 text-white text-xl font-bold flex items-center justify-center border border-navy-600">×</button>
+    <img id="lightboxImg" src="" alt="Inspection Photo" class="max-w-full max-h-[85vh] rounded-xl shadow-2xl object-contain" />
+  </div>
+
+  <!-- Email Summary Modal -->
+  <div id="emailModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-3 sm:p-5">
+    <div class="bg-navy-800 border border-navy-600 rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-4 py-3 border-b border-navy-700 flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">Send Evaluation Summary</h3>
+        <button id="emailModalClose" class="w-9 h-9 rounded-lg bg-navy-900 text-slate-300 hover:text-white font-bold">×</button>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-3 flex-1">
+        <div class="text-xs text-slate-300">
+          <span class="font-semibold">To:</span> <span id="emailToDisplay" class="text-sky-300"></span>
+        </div>
+        <textarea id="emailBodyText" rows="14" class="w-full rounded-xl bg-navy-950 border border-navy-700 p-3 text-xs sm:text-sm text-slate-200 font-mono focus:outline-none"></textarea>
+      </div>
+      <div class="px-4 py-3 border-t border-navy-700 flex flex-wrap items-center gap-2 justify-end">
+        <button id="emailSharePdfBtn" type="button" class="touch-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white">
+          📤 Share PDF
+        </button>
+        <button id="emailCopyBtn" type="button" class="touch-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-navy-700 hover:bg-navy-600 text-white">
+          📋 Copy Email Text
+        </button>
+        <a id="emailMailtoLink" href="#" class="touch-btn inline-flex items-center px-3.5 py-2 rounded-xl text-xs font-bold bg-ihop-blue hover:bg-ihop-dark text-white">
+          ✉️ Open Mail App
+        </a>
+        <button id="emailDownloadPdfBtn" type="button" class="touch-btn px-3.5 py-2 rounded-xl text-xs font-bold bg-navy-900 hover:bg-navy-700 text-sky-300 border border-navy-600">
+          📄 Download PDF
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Confirm Modal (Never use window.confirm/alert) -->
+  <div id="confirmModal" class="hidden fixed inset-0 z-50 bg-black/80 flex items-center justify-center p-4">
+    <div class="bg-navy-800 border border-navy-600 rounded-2xl max-w-md w-full p-5 shadow-2xl space-y-4">
+      <h3 id="confirmTitle" class="text-base font-bold text-white">Confirm Action</h3>
+      <p id="confirmMessage" class="text-sm text-slate-300"></p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="confirmCancelBtn" type="button" class="touch-btn px-4 py-2 rounded-xl text-sm font-bold bg-navy-900 text-slate-300 hover:bg-navy-700">Cancel</button>
+        <button id="confirmOkBtn" type="button" class="touch-btn px-4 py-2 rounded-xl text-sm font-bold bg-ihop-blue text-white hover:bg-ihop-dark">Confirm</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toastContainer" class="fixed top-20 right-4 z-50 space-y-2 max-w-sm w-[calc(100%-2rem)] pointer-events-none"></div>
+
+  <!-- ==================== APPLICATION SCRIPT ==================== -->
+  <script type="module">
+    /* =========================================================================
+       1. CONSTANTS & 25 EXACT AUDIT ITEMS (100 POINTS TOTAL)
+    ========================================================================= */
+    const AUDIT_ITEMS = [
+      { id: 1,  cat: "Exterior",          desc: "Parking lot, windows, landscaping, and trash area clean and guest-ready", max: 3 },
+      { id: 2,  cat: "Entrance",          desc: "Front door, lobby, and host area clean, organized, and welcoming", max: 3 },
+      { id: 3,  cat: "Restrooms",         desc: "Clean, stocked, odor-free, and checklist posted", max: 4 },
+      { id: 4,  cat: "Dining Room",       desc: "Tables, floors, walls, menus, and syrup caddies clean", max: 4 },
+      { id: 5,  cat: "BOH Cleanliness",   desc: "Cook line, prep area, dish area, shelves, floors, and walls clean", max: 6 },
+      { id: 6,  cat: "Food Safety",       desc: "Labels accurate in cook line, walk-in, freezer, and server line", max: 6 },
+      { id: 7,  cat: "Food Safety",       desc: "Temp logs updated daily and reviewed by management", max: 4 },
+      { id: 8,  cat: "FSE Readiness",     desc: "FSE checklist completed, uploaded, and reviewed in R365", max: 4 },
+      { id: 9,  cat: "Equipment",         desc: "Major equipment working: grill, cooler, freezer, dish machine", max: 4 },
+      { id: 10, cat: "Product Quality",   desc: "Pancakes, eggs, bacon, hash browns, coffee, and beverages meet standards", max: 6 },
+      { id: 11, cat: "Beverage Area",     desc: "Soda and tea nozzles deep cleaned; no mold buildup", max: 3 },
+      { id: 12, cat: "Prep Execution",    desc: "Prep list completed; core menu and recipes followed", max: 3 },
+      { id: 13, cat: "Employee Standards",desc: "Full uniform: shoes, pants, shirt, name tag, hat", max: 4 },
+      { id: 14, cat: "Compliance",        desc: "Harassment policy and labor board poster visible and current", max: 4 },
+      { id: 15, cat: "Training",          desc: "Employees trained in IHOP Academy and updated in TalentReef", max: 4 },
+      { id: 16, cat: "Manager Execution", desc: "MOD actively leading from the floor during peak time", max: 6 },
+      { id: 17, cat: "Guest Experience",  desc: "Greeting, acknowledgment, table visits, and survey ask observed", max: 6 },
+      { id: 18, cat: "Rewards Program",   desc: "IHOP Rewards Program actively offered to guests", max: 2 },
+      { id: 19, cat: "Sales Management",  desc: "GM/MOD can explain sales, labor, and food projection", max: 4 },
+      { id: 20, cat: "R365 Discipline",   desc: "Managers understand R365, schedules, labor, and action plans", max: 4 },
+      { id: 21, cat: "Action Plan",       desc: "Follow-up discount, mystery shop follow-up and action plan, FSE, Google reviews, and sales", max: 4 },
+      { id: 22, cat: "Deep Cleaning",     desc: "BOH and FOH weekly deep-cleaning checklist active", max: 3 },
+      { id: 23, cat: "Out-of-Stock",      desc: "86'd items last week reviewed, cause confirmed, communicated to the team, and uploaded", max: 2 },
+      { id: 24, cat: "Staffing",          desc: "Schedule matches forecast, peak hours, and weekend needs", max: 3 },
+      { id: 25, cat: "Leadership Review", desc: "GM/MOD understands top 3 priorities for next week", max: 4 }
+    ];
+
+    const SIG_ROLES = [
+      { key: 'gm',  label: 'General Manager (GM)', sigField: 'gmSig',  dateField: 'gmDate' },
+      { key: 'mod', label: 'Manager on Duty (MOD)', sigField: 'modSig', dateField: 'modDate' },
+      { key: 'dm',  label: 'Area Supervisor (DM)',  sigField: 'dmSig',  dateField: 'dmDate' }
+    ];
+
+    /* =========================================================================
+       2. INDEXEDDB STORAGE LAYER ("ihop_weekly_eval_idb", v1)
+    ========================================================================= */
+    const IDB_NAME = 'ihop_weekly_eval_idb';
+    const IDB_VERSION = 1;
+    let idbInstance = null;
+
+    function openIDB() {
+      if (idbInstance) return Promise.resolve(idbInstance);
+      return new Promise((resolve, reject) => {
+        const req = indexedDB.open(IDB_NAME, IDB_VERSION);
+        req.onupgradeneeded = (e) => {
+          const db = e.target.result;
+          if (!db.objectStoreNames.contains('stores')) db.createObjectStore('stores', { keyPath: 'id' });
+          if (!db.objectStoreNames.contains('evals'))  db.createObjectStore('evals',  { keyPath: 'id' });
+          if (!db.objectStoreNames.contains('photos')) db.createObjectStore('photos', { keyPath: 'id' });
+        };
+        req.onsuccess = (e) => { idbInstance = e.target.result; resolve(idbInstance); };
+        req.onerror = (e) => reject(e.target.error);
+      });
+    }
+
+    async function idbGetAll(storeName) {
+      const db = await openIDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, 'readonly');
+        const req = tx.objectStore(storeName).getAll();
+        req.onsuccess = () => resolve(req.result || []);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function idbGet(storeName, key) {
+      if (!key) return null;
+      const db = await openIDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, 'readonly');
+        const req = tx.objectStore(storeName).get(key);
+        req.onsuccess = () => resolve(req.result || null);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function idbPut(storeName, value) {
+      const db = await openIDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, 'readwrite');
+        const req = tx.objectStore(storeName).put(value);
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function idbDelete(storeName, key) {
+      const db = await openIDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, 'readwrite');
+        const req = tx.objectStore(storeName).delete(key);
+        req.onsuccess = () => resolve();
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    async function idbCount(storeName) {
+      const db = await openIDB();
+      return new Promise((resolve, reject) => {
+        const tx = db.transaction(storeName, 'readonly');
+        const req = tx.objectStore(storeName).count();
+        req.onsuccess = () => resolve(req.result || 0);
+        req.onerror = () => reject(req.error);
+      });
+    }
+
+    /* =========================================================================
+       3. APPLICATION STATE
+    ========================================================================= */
+    const state = {
+      activeTab: 'eval',
+      stores: [],
+      evals: [],
+      photoCache: new Map(), // in-memory cache of loaded photoId -> dataUrl
+      currentEval: null,
+      isDirty: false,
+      compareSelectedIds: [],
+      charts: { line: null, bar: null },
+      fb: { enabled: false, db: null, auth: null, user: null, appId: 'default-app-id' }
+    };
+
+    /* =========================================================================
+       4. UTILITIES (DATES, SCORING, UUID, TOAST, CONFIRM, IMAGE RESIZE)
+    ========================================================================= */
+    function uid(prefix = 'id') {
+      const rand = (typeof crypto !== 'undefined' && crypto.randomUUID)
+        ? crypto.randomUUID().replace(/-/g, '').slice(0, 12)
+        : Math.random().toString(36).slice(2, 14);
+      return prefix ? `${prefix}_${rand}` : rand;
+    }
+
+    function todayISO() {
+      const d = new Date();
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function nextSundayISO(fromISO) {
+      const d = fromISO ? new Date(fromISO + 'T12:00:00') : new Date();
+      const diff = (7 - d.getDay()) % 7;
+      d.setDate(d.getDate() + diff);
+      return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function getScoreBand(pct) {
+      if (pct >= 95) return { label: 'Excellent',         cls: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40', hex: [16, 185, 129] };
+      if (pct >= 85) return { label: 'Good',              cls: 'bg-sky-500/20 text-sky-300 border-sky-500/40',             hex: [0, 114, 206] };
+      if (pct >= 75) return { label: 'Needs Improvement', cls: 'bg-amber-500/20 text-amber-300 border-amber-500/40',       hex: [245, 158, 11] };
+      return               { label: 'Unacceptable',      cls: 'bg-rose-500/20 text-rose-300 border-rose-500/40',           hex: [227, 24, 55] };
+    }
+
+    function computeEvalScore(scoresObj) {
+      let earned = 0;
+      for (const item of AUDIT_ITEMS) {
+        const val = Number(scoresObj?.[String(item.id)] ?? 0);
+        earned += isNaN(val) ? 0 : Math.max(0, Math.min(item.max, val));
+      }
+      const pct = Math.round(earned);
+      const band = getScoreBand(pct);
+      return { earned, pct, bandLabel: band.label, band };
+    }
+
+    function evalFoodWeight(fw) {
+      const t = parseFloat(fw.target);
+      const a = parseFloat(fw.actual);
+      if (isNaN(t) || isNaN(a) || t <= 0) return { status: 'N/A', pctOff: null };
+      const diffPct = ((a - t) / t) * 100;
+      const pass = Math.abs(diffPct) <= 10.0001;
+      return { status: pass ? 'PASS' : 'FAIL', pctOff: diffPct };
+    }
+
+    function showToast(message, type = 'info') {
+      const colors = {
+        info: 'bg-navy-800 border-sky-500/60 text-sky-100',
+        success: 'bg-emerald-950/95 border-emerald-500/60 text-emerald-100',
+        warn: 'bg-amber-950/95 border-amber-500/60 text-amber-100',
+        error: 'bg-rose-950/95 border-rose-500/60 text-rose-100'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl border shadow-xl text-xs sm:text-sm font-semibold transition-all duration-300 ${colors[type] || colors.info}`;
+      el.textContent = message;
+      document.getElementById('toastContainer').appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 300);
+      }, 3800);
+    }
+
+    function showConfirm(title, message) {
+      return new Promise((resolve) => {
+        const modal = document.getElementById('confirmModal');
+        document.getElementById('confirmTitle').textContent = title;
+        document.getElementById('confirmMessage').textContent = message;
+        modal.classList.remove('hidden');
+
+        const cleanup = (result) => {
+          modal.classList.add('hidden');
+          document.getElementById('confirmOkBtn').onclick = null;
+          document.getElementById('confirmCancelBtn').onclick = null;
+          resolve(result);
+        };
+        document.getElementById('confirmOkBtn').onclick = () => cleanup(true);
+        document.getElementById('confirmCancelBtn').onclick = () => cleanup(false);
+      });
+    }
+
+    function resizeImageToJpeg(fileOrDataUrl, maxDim = 1280, quality = 0.78) {
+      return new Promise((resolve, reject) => {
+        const img = new Image();
+        img.onload = () => {
+          let { width, height } = img;
+          if (width > maxDim || height > maxDim) {
+            if (width >= height) {
+              height = Math.round((height * maxDim) / width);
+              width = maxDim;
+            } else {
+              width = Math.round((width * maxDim) / height);
+              height = maxDim;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          resolve(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.onerror = () => reject(new Error('Failed to load image'));
+        if (typeof fileOrDataUrl === 'string') {
+          img.src = fileOrDataUrl;
+        } else {
+          const reader = new FileReader();
+          reader.onload = (e) => { img.src = e.target.result; };
+          reader.onerror = () => reject(new Error('Failed to read file'));
+          reader.readAsDataURL(fileOrDataUrl);
+        }
+      });
+    }
+
+    async function getPhotoData(photoId) {
+      if (!photoId) return null;
+      if (state.photoCache.has(photoId)) return state.photoCache.get(photoId);
+      const rec = await idbGet('photos', photoId);
+      if (rec && rec.data) {
+        state.photoCache.set(photoId, rec.data);
+        return rec.data;
+      }
+      return null;
+    }
+
+    async function savePhotoData(dataUrl, existingId = null) {
+      const id = existingId || uid('');
+      await idbPut('photos', { id, data: dataUrl });
+      state.photoCache.set(id, dataUrl);
+      return id;
+    }
+
+    /* =========================================================================
+       5. BLANK EVALUATION FACTORY
+    ========================================================================= */
+    function createBlankEval() {
+      const today = todayISO();
+      const scores = {};
+      for (const item of AUDIT_ITEMS) scores[String(item.id)] = item.max;
+      return {
+        id: uid('eval'),
+        storeId: '',
+        storeNumber: '',
+        location: '',
+        date: today,
+        weekEnding: nextSundayISO(today),
+        gm: '',
+        gmEmail: '',
+        mod: '',
+        reviewedBy: 'Jose Monterrosa',
+        visitTime: '',
+        types: ['AM'],
+        scores,
+        notes: {},
+        photoIds: {},
+        foodWeights: [
+          { item: '', target: '', actual: '', unit: 'oz', photoId: '' },
+          { item: '', target: '', actual: '', unit: 'oz', photoId: '' },
+          { item: '', target: '', actual: '', unit: 'oz', photoId: '' }
+        ],
+        action1: '',
+        action2: '',
+        action3: '',
+        comments: '',
+        gmSig: '',
+        gmDate: today,
+        modSig: '',
+        modDate: '',
+        dmSig: 'Jose Monterrosa',
+        dmDate: today,
+        earned: 100,
+        pct: 100,
+        bandLabel: 'Excellent',
+        savedAt: 0
+      };
+    }
+
+    /* =========================================================================
+       6. OPTIONAL LIVE FIREBASE SYNC (FALLS BACK TO 100% OFFLINE INDEXEDDB)
+    ========================================================================= */
+    async function initFirebaseSync() {
+      if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+        updateSyncBadge('IndexedDB (Offline)', 'bg-emerald-400');
+        return;
+      }
+      try {
+        const [{ initializeApp }, { getAuth, signInWithCustomToken, signInAnonymously }, { getFirestore, collection, onSnapshot }] = await Promise.all([
+          import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
+          import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js'),
+          import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js')
+        ]);
+
+        const firebaseConfig = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'ihop-weekly-eval';
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        state.fb = { enabled: true, db, auth, user: auth.currentUser, appId };
+        updateSyncBadge('Live Sync + IDB', 'bg-sky-400');
+
+        // Listen to public stores
+        const storesCol = collection(db, 'artifacts', appId, 'public', 'data', 'stores');
+        onSnapshot(storesCol, async (snap) => {
+          if (!state.fb.user) return;
+          for (const d of snap.docs) {
+            await idbPut('stores', d.data());
+          }
+          await reloadFromIDB(false);
+        }, (err) => console.warn('Stores sync error:', err));
+
+        // Listen to public evals
+        const evalsCol = collection(db, 'artifacts', appId, 'public', 'data', 'evals');
+        onSnapshot(evalsCol, async (snap) => {
+          if (!state.fb.user) return;
+          let currentUpdatedRemotely = false;
+          for (const d of snap.docs) {
+            const remoteEval = d.data();
+            const localEval = state.evals.find(e => e.id === remoteEval.id);
+            if (!localEval || (remoteEval.savedAt || 0) > (localEval.savedAt || 0)) {
+              await idbPut('evals', remoteEval);
+              if (state.currentEval && state.currentEval.id === remoteEval.id && (remoteEval.savedAt || 0) > (state.currentEval.savedAt || 0)) {
+                currentUpdatedRemotely = true;
+              }
+            }
+          }
+          await reloadFromIDB(false);
+          if (currentUpdatedRemotely) {
+            if (!state.isDirty) {
+              const latest = state.evals.find(e => e.id === state.currentEval.id);
+              if (latest) loadEvalIntoForm(latest);
+            } else {
+              document.getElementById('remoteUpdateBanner').classList.remove('hidden');
+            }
+          }
+        }, (err) => console.warn('Evals sync error:', err));
+      } catch (err) {
+        console.warn('Firebase unavailable, using IndexedDB only:', err);
+        updateSyncBadge('IndexedDB (Offline)', 'bg-emerald-400');
+      }
+    }
+
+    async function syncDocToFirebase(colName, docObj) {
+      if (!state.fb.enabled || !state.fb.user) return;
+      try {
+        const { doc, setDoc } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js');
+        const ref = doc(state.fb.db, 'artifacts', state.fb.appId, 'public', 'data', colName, docObj.id);
+        await setDoc(ref, docObj);
+      } catch (err) {
+        console.warn(`Sync write failed (${colName}):`, err);
+      }
+    }
+
+    async function deleteDocFromFirebase(colName, id) {
+      if (!state.fb.enabled || !state.fb.user) return;
+      try {
+        const { doc, deleteDoc } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js');
+        const ref = doc(state.fb.db, 'artifacts', state.fb.appId, 'public', 'data', colName, id);
+        await deleteDoc(ref);
+      } catch (err) {
+        console.warn(`Sync delete failed (${colName}):`, err);
+      }
+    }
+
+    function updateSyncBadge(text, dotCls) {
+      document.getElementById('syncLabel').textContent = text;
+      document.getElementById('syncDot').className = `w-2 h-2 rounded-full ${dotCls}`;
+    }
+
+    /* =========================================================================
+       7. DATA LOADING & RENDERING PIPELINE
+    ========================================================================= */
+    async function reloadFromIDB(updateFormIfClean = false) {
+      state.stores = (await idbGetAll('stores')).sort((a, b) => String(a.number || '').localeCompare(String(b.number || '')));
+      state.evals = (await idbGetAll('evals')).sort((a, b) => {
+        const dA = a.date || '';
+        const dB = b.date || '';
+        if (dB !== dA) return dB.localeCompare(dA);
+        return (b.savedAt || 0) - (a.savedAt || 0);
+      });
+
+      document.getElementById('savedCountBadge').textContent = state.evals.length;
+      renderStoreSelects();
+      renderStoresList();
+      renderSavedList();
+      renderComparePicker();
+      updateIdbStats();
+      if (state.activeTab === 'trends') renderTrendsCharts();
+
+      if (updateFormIfClean && state.currentEval && !state.isDirty) {
+        const latest = state.evals.find(e => e.id === state.currentEval.id);
+        if (latest) loadEvalIntoForm(latest);
+      }
+    }
+
+    async function updateIdbStats() {
+      const photoCount = await idbCount('photos');
+      const el = document.getElementById('idbStatsBadge');
+      if (el) {
+        el.textContent = `${state.stores.length} stores • ${state.evals.length} evals • ${photoCount} photos`;
+      }
+    }
+
+    /* =========================================================================
+       8. EVALUATION FORM RENDERING & INTERACTIONS
+    ========================================================================= */
+    function buildAuditItemsDOM() {
+      const container = document.getElementById('evalItemsContainer');
+      container.innerHTML = '';
+
+      for (const item of AUDIT_ITEMS) {
+        const card = document.createElement('div');
+        card.className = 'bg-navy-800 border border-navy-700 rounded-2xl p-3.5 sm:p-4 shadow space-y-3';
+        card.innerHTML = `
+          <div class="flex items-start justify-between gap-2">
+            <div class="flex-1">
+              <div class="flex items-center gap-2">
+                <span class="inline-flex items-center justify-center w-6 h-6 rounded-lg bg-ihop-blue/25 text-sky-300 text-xs font-extrabold">${item.id}</span>
+                <h3 class="text-sm sm:text-base font-bold text-white">${item.cat}</h3>
+              </div>
+              <p class="text-xs text-slate-300 mt-1 leading-relaxed">${item.desc}</p>
+            </div>
+            <div class="shrink-0 text-right">
+              <span id="scoreVal_${item.id}" class="text-lg font-extrabold text-sky-300">${item.max}</span>
+              <span class="text-xs text-slate-400 font-semibold">/${item.max}</span>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button type="button" data-item="${item.id}" data-val="0" class="quick-score-btn touch-btn px-3 rounded-xl text-xs font-bold bg-navy-900 hover:bg-rose-900/50 text-rose-300 border border-navy-600">0</button>
+            <input id="slider_${item.id}" type="range" min="0" max="${item.max}" step="1" value="${item.max}" class="score-slider flex-1" />
+            <button type="button" data-item="${item.id}" data-val="${item.max}" class="quick-score-btn touch-btn px-3 rounded-xl text-xs font-bold bg-navy-900 hover:bg-emerald-900/50 text-emerald-300 border border-navy-600">Max</button>
+          </div>
+
+          <textarea id="note_${item.id}" rows="2" placeholder="Notes / observations for #${item.id}..." class="w-full rounded-xl bg-navy-900 border border-navy-600 px-3 py-2 text-xs sm:text-sm text-white focus:border-ihop-blue focus:outline-none"></textarea>
+
+          <div class="flex items-center gap-2 flex-wrap">
+            <label class="touch-btn cursor-pointer inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-navy-900 hover:bg-navy-700 text-sky-300 border border-navy-600">
+              <span>📷 Camera</span>
+              <input type="file" accept="image/*" capture="environment" data-photo-item="${item.id}" class="item-photo-input hidden" />
+            </label>
+            <label class="touch-btn cursor-pointer inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-navy-900 hover:bg-navy-700 text-slate-200 border border-navy-600">
+              <span>🖼 Upload</span>
+              <input type="file" accept="image/*" multiple data-photo-item="${item.id}" class="item-photo-input hidden" />
+            </label>
+            <span id="photoCount_${item.id}" class="text-[11px] text-slate-400 ml-auto">0/6 photos</span>
+          </div>
+
+          <div id="thumbs_${item.id}" class="flex flex-wrap gap-2"></div>
+        `;
+        container.appendChild(card);
+
+        // Slider & Quick buttons
+        const slider = card.querySelector(`#slider_${item.id}`);
+        slider.addEventListener('input', () => {
+          setItemScore(item.id, Number(slider.value));
+        });
+        card.querySelectorAll('.quick-score-btn').forEach(btn => {
+          btn.addEventListener('click', () => setItemScore(item.id, Number(btn.dataset.val)));
+        });
+
+        // Notes
+        const noteEl = card.querySelector(`#note_${item.id}`);
+        noteEl.addEventListener('input', () => {
+          state.currentEval.notes[String(item.id)] = noteEl.value;
+          markDirty();
+        });
+
+        // Photos
+        card.querySelectorAll('.item-photo-input').forEach(input => {
+          input.addEventListener('change', async (e) => {
+            await handleItemPhotoUpload(item.id, e.target.files);
+            e.target.value = '';
+          });
+        });
+      }
+    }
+
+    function setItemScore(itemId, val) {
+      state.currentEval.scores[String(itemId)] = val;
+      document.getElementById(`slider_${itemId}`).value = val;
+      document.getElementById(`scoreVal_${itemId}`).textContent = val;
+      updateLiveScoreBar();
+      markDirty();
+    }
+
+    async function handleItemPhotoUpload(itemId, files) {
+      if (!files || !files.length) return;
+      const key = String(itemId);
+      const existing = state.currentEval.photoIds[key] || [];
+      const remaining = 6 - existing.length;
+      if (remaining <= 0) {
+        showToast('Maximum 6 photos per item reached.', 'warn');
+        return;
+      }
+      const toProcess = Array.from(files).slice(0, remaining);
+      for (const file of toProcess) {
+        try {
+          const resized = await resizeImageToJpeg(file, 1280, 0.78);
+          const pid = await savePhotoData(resized);
+          existing.push(pid);
+        } catch (err) {
+          showToast('Could not process photo.', 'error');
+        }
+      }
+      state.currentEval.photoIds[key] = existing;
+      await renderItemThumbs(itemId);
+      updateIdbStats();
+      markDirty();
+    }
+
+    async function renderItemThumbs(itemId) {
+      const key = String(itemId);
+      const ids = state.currentEval.photoIds[key] || [];
+      const wrap = document.getElementById(`thumbs_${itemId}`);
+      const countEl = document.getElementById(`photoCount_${itemId}`);
+      if (!wrap) return;
+      countEl.textContent = `${ids.length}/6 photos`;
+      wrap.innerHTML = '';
+
+      for (const pid of ids) {
+        const data = await getPhotoData(pid);
+        const box = document.createElement('div');
+        box.className = 'relative w-16 h-16 rounded-xl overflow-hidden border border-navy-600 bg-navy-950 shrink-0';
+        if (data) {
+          box.innerHTML = `<img src="${data}" class="w-full h-full object-cover cursor-pointer" alt="Photo" />`;
+          box.querySelector('img').onclick = () => openLightbox(data);
+        } else {
+          box.innerHTML = `<div class="w-full h-full flex items-center justify-center text-[10px] text-slate-500">Missing</div>`;
+        }
+        const rmBtn = document.createElement('button');
+        rmBtn.type = 'button';
+        rmBtn.className = 'absolute top-0.5 right-0.5 w-5 h-5 rounded-full bg-rose-600 text-white text-xs font-bold flex items-center justify-center shadow';
+        rmBtn.textContent = '×';
+        rmBtn.onclick = () => {
+          state.currentEval.photoIds[key] = (state.currentEval.photoIds[key] || []).filter(x => x !== pid);
+          renderItemThumbs(itemId);
+          markDirty();
+        };
+        box.appendChild(rmBtn);
+        wrap.appendChild(box);
+      }
+    }
+
+    /* =========================================================================
+       9. FOOD WEIGHTS RENDERING
+    ========================================================================= */
+    function buildFoodWeightsDOM() {
+      const container = document.getElementById('foodWeightsContainer');
+      container.innerHTML = '';
+      for (let i = 0; i < 3; i++) {
+        const row = document.createElement('div');
+        row.className = 'bg-navy-900/80 border border-navy-700 rounded-xl p-3 space-y-2.5';
+        row.innerHTML = `
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-sky-300">Portion Check #${i + 1}</span>
+            <span id="fwStatus_${i}" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-navy-800 text-slate-400">N/A</span>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+            <input id="fwItem_${i}" type="text" placeholder="Item (e.g. Broccoli)" class="col-span-2 sm:col-span-1 touch-btn rounded-xl bg-navy-950 border border-navy-600 px-3 py-2 text-xs sm:text-sm text-white" />
+            <input id="fwTarget_${i}" type="number" step="0.1" placeholder="Target" class="touch-btn rounded-xl bg-navy-950 border border-navy-600 px-3 py-2 text-xs sm:text-sm text-white" />
+            <input id="fwActual_${i}" type="number" step="0.1" placeholder="Actual" class="touch-btn rounded-xl bg-navy-950 border border-navy-600 px-3 py-2 text-xs sm:text-sm text-white" />
+            <select id="fwUnit_${i}" class="touch-btn rounded-xl bg-navy-950 border border-navy-600 px-3 py-2 text-xs sm:text-sm text-white">
+              <option value="oz">oz</option>
+              <option value="g">g</option>
+              <option value="lb">lb</option>
+            </select>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <label class="touch-btn cursor-pointer inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-navy-800 hover:bg-navy-700 text-sky-300 border border-navy-600">
+              <span>📷 Camera</span>
+              <input type="file" accept="image/*" capture="environment" data-fw-idx="${i}" class="fw-photo-input hidden" />
+            </label>
+            <label class="touch-btn cursor-pointer inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-navy-800 hover:bg-navy-700 text-slate-200 border border-navy-600">
+              <span>🖼 Upload</span>
+              <input type="file" accept="image/*" data-fw-idx="${i}" class="fw-photo-input hidden" />
+            </label>
+            <div id="fwThumb_${i}" class="ml-auto"></div>
+          </div>
+        `;
+        container.appendChild(row);
+
+        ['Item', 'Target', 'Actual', 'Unit'].forEach(field => {
+          const el = row.querySelector(`#fw${field}_${i}`);
+          el.addEventListener('input', () => {
+            const fw = state.currentEval.foodWeights[i];
+            fw[field.toLowerCase()] = el.value;
+            updateFoodWeightBadge(i);
+            markDirty();
+          });
+        });
+
+        row.querySelectorAll('.fw-photo-input').forEach(inp => {
+          inp.addEventListener('change', async (e) => {
+            const file = e.target.files?.[0];
+            if (!file) return;
+            try {
+              const resized = await resizeImageToJpeg(file, 1280, 0.78);
+              const pid = await savePhotoData(resized);
+              state.currentEval.foodWeights[i].photoId = pid;
+              await renderFoodWeightThumb(i);
+              updateIdbStats();
+              markDirty();
+            } catch {
+              showToast('Could not save portion photo.', 'error');
+            }
+            e.target.value = '';
+          });
+        });
+      }
+    }
+
+    function updateFoodWeightBadge(i) {
+      const fw = state.currentEval.foodWeights[i];
+      const res = evalFoodWeight(fw);
+      const badge = document.getElementById(`fwStatus_${i}`);
+      if (res.status === 'PASS') {
+        badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        badge.textContent = `PASS (${res.pctOff >= 0 ? '+' : ''}${res.pctOff.toFixed(1)}%)`;
+      } else if (res.status === 'FAIL') {
+        badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-500/20 text-rose-300 border border-rose-500/40';
+        badge.textContent = `FAIL (${res.pctOff >= 0 ? '+' : ''}${res.pctOff.toFixed(1)}%)`;
+      } else {
+        badge.className = 'px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-navy-800 text-slate-400';
+        badge.textContent = 'N/A';
+      }
+    }
+
+    async function renderFoodWeightThumb(i) {
+      const wrap = document.getElementById(`fwThumb_${i}`);
+      const pid = state.currentEval.foodWeights[i]?.photoId;
+      wrap.innerHTML = '';
+      if (!pid) return;
+      const data = await getPhotoData(pid);
+      if (!data) return;
+      const box = document.createElement('div');
+      box.className = 'relative w-12 h-12 rounded-lg overflow-hidden border border-navy-600';
+      box.innerHTML = `<img src="${data}" class="w-full h-full object-cover cursor-pointer" alt="Portion" />`;
+      box.querySelector('img').onclick = () => openLightbox(data);
+      const rm = document.createElement('button');
+      rm.type = 'button';
+      rm.className = 'absolute top-0 right-0 w-4 h-4 bg-rose-600 text-white text-[10px] font-bold flex items-center justify-center rounded-bl';
+      rm.textContent = '×';
+      rm.onclick = () => {
+        state.currentEval.foodWeights[i].photoId = '';
+        renderFoodWeightThumb(i);
+        markDirty();
+      };
+      box.appendChild(rm);
+      wrap.appendChild(box);
+    }
+
+    /* =========================================================================
+       10. DUAL SIGNATURES (TYPED TEXT + DRAWN CANVAS)
+    ========================================================================= */
+    const sigPads = {};
+
+    function buildSignaturesDOM() {
+      const container = document.getElementById('signaturesContainer');
+      container.innerHTML = '';
+
+      for (const role of SIG_ROLES) {
+        const card = document.createElement('div');
+        card.className = 'bg-navy-900/80 border border-navy-700 rounded-xl p-3 space-y-2.5';
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold text-white">${role.label}</span>
+            <div class="inline-flex rounded-lg bg-navy-950 p-0.5 border border-navy-700">
+              <button type="button" id="sigModeType_${role.key}" class="px-2.5 py-1 rounded-md text-[11px] font-bold bg-ihop-blue text-white">Type</button>
+              <button type="button" id="sigModeDraw_${role.key}" class="px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-400">Draw</button>
+            </div>
+          </div>
+
+          <div id="sigTypeWrap_${role.key}" class="space-y-1.5">
+            <input id="sigText_${role.key}" type="text" placeholder="Type full name..." class="w-full touch-btn rounded-xl bg-navy-950 border border-navy-600 px-3 py-2 text-sm text-white" />
+            <div id="sigPreview_${role.key}" class="h-10 flex items-center px-3 rounded-xl bg-navy-950/60 border border-navy-800 font-sig text-2xl text-sky-300 truncate"></div>
+          </div>
+
+          <div id="sigDrawWrap_${role.key}" class="hidden space-y-1.5">
+            <canvas id="sigCanvas_${role.key}" class="sig-canvas"></canvas>
+            <div class="flex justify-end">
+              <button type="button" id="sigClear_${role.key}" class="text-[11px] font-bold text-rose-300 hover:text-rose-200 px-2.5 py-1 rounded-lg bg-navy-950 border border-navy-700">Clear Pad</button>
+            </div>
+          </div>
+
+          <div>
+            <label class="block text-[11px] font-semibold text-slate-400 mb-1">Date</label>
+            <input id="sigDate_${role.key}" type="date" class="w-full touch-btn rounded-xl bg-navy-950 border border-navy-600 px-3 py-1.5 text-xs text-white" />
+          </div>
+        `;
+        container.appendChild(card);
+
+        setupSignaturePad(role);
+      }
+    }
+
+    function setupSignaturePad(role) {
+      const canvas = document.getElementById(`sigCanvas_${role.key}`);
+      const ctx = canvas.getContext('2d');
+      const textInp = document.getElementById(`sigText_${role.key}`);
+      const preview = document.getElementById(`sigPreview_${role.key}`);
+      const dateInp = document.getElementById(`sigDate_${role.key}`);
+      const btnType = document.getElementById(`sigModeType_${role.key}`);
+      const btnDraw = document.getElementById(`sigModeDraw_${role.key}`);
+      const wrapType = document.getElementById(`sigTypeWrap_${role.key}`);
+      const wrapDraw = document.getElementById(`sigDrawWrap_${role.key}`);
+
+      let drawing = false;
+
+      function resizeCanvas() {
+        const rect = canvas.getBoundingClientRect();
+        if (rect.width > 0) {
+          const prev = state.currentEval?.[role.sigField];
+          canvas.width = rect.width * 2;
+          canvas.height = 130 * 2;
+          ctx.scale(2, 2);
+          ctx.lineWidth = 2.2;
+          ctx.lineCap = 'round';
+          ctx.strokeStyle = '#38BDF8';
+          if (prev && prev.startsWith('data:image/')) {
+            const img = new Image();
+            img.onload = () => ctx.drawImage(img, 0, 0, rect.width, 130);
+            img.src = prev;
+          }
+        }
+      }
+
+      function setMode(mode) {
+        if (mode === 'draw') {
+          wrapType.classList.add('hidden');
+          wrapDraw.classList.remove('hidden');
+          btnDraw.className = 'px-2.5 py-1 rounded-md text-[11px] font-bold bg-ihop-blue text-white';
+          btnType.className = 'px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-400';
+          setTimeout(resizeCanvas, 20);
+        } else {
+          wrapDraw.classList.add('hidden');
+          wrapType.classList.remove('hidden');
+          btnType.className = 'px-2.5 py-1 rounded-md text-[11px] font-bold bg-ihop-blue text-white';
+          btnDraw.className = 'px-2.5 py-1 rounded-md text-[11px] font-bold text-slate-400';
+        }
+      }
+
+      btnType.onclick = () => setMode('type');
+      btnDraw.onclick = () => setMode('draw');
+
+      const getPos = (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const pt = e.touches ? e.touches[0] : e;
+        return { x: pt.clientX - rect.left, y: pt.clientY - rect.top };
+      };
+
+      const startDraw = (e) => {
+        e.preventDefault();
+        drawing = true;
+        const p = getPos(e);
+        ctx.beginPath();
+        ctx.moveTo(p.x, p.y);
+      };
+      const moveDraw = (e) => {
+        if (!drawing) return;
+        e.preventDefault();
+        const p = getPos(e);
+        ctx.lineTo(p.x, p.y);
+        ctx.stroke();
+      };
+      const endDraw = () => {
+        if (!drawing) return;
+        drawing = false;
+        state.currentEval[role.sigField] = canvas.toDataURL('image/png');
+        markDirty();
+      };
+
+      canvas.addEventListener('mousedown', startDraw);
+      canvas.addEventListener('mousemove', moveDraw);
+      window.addEventListener('mouseup', endDraw);
+      canvas.addEventListener('touchstart', startDraw, { passive: false });
+      canvas.addEventListener('touchmove', moveDraw, { passive: false });
+      canvas.addEventListener('touchend', endDraw);
+
+      document.getElementById(`sigClear_${role.key}`).onclick = () => {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        state.currentEval[role.sigField] = '';
+        markDirty();
+      };
+
+      textInp.addEventListener('input', () => {
+        preview.textContent = textInp.value;
+        state.currentEval[role.sigField] = textInp.value;
+        markDirty();
+      });
+
+      dateInp.addEventListener('input', () => {
+        state.currentEval[role.dateField] = dateInp.value;
+        markDirty();
+      });
+
+      sigPads[role.key] = { setMode, resizeCanvas, ctx, canvas, textInp, preview, dateInp };
+    }
+
+    /* =========================================================================
+       11. LOAD & SYNC FORM <-> CURRENT EVAL OBJECT
+    ========================================================================= */
+    async function loadEvalIntoForm(ev) {
+      // Deep clone to keep draft isolated until Save
+      const copy = JSON.parse(JSON.stringify(ev));
+      // Normalize missing structures
+      copy.scores = copy.scores || {};
+      copy.notes = copy.notes || {};
+      copy.photoIds = copy.photoIds || {};
+      copy.types = Array.isArray(copy.types) ? copy.types : [];
+      copy.foodWeights = Array.isArray(copy.foodWeights) ? copy.foodWeights : [];
+      while (copy.foodWeights.length < 3) {
+        copy.foodWeights.push({ item: '', target: '', actual: '', unit: 'oz', photoId: '' });
+      }
+      state.currentEval = copy;
+      state.isDirty = false;
+      document.getElementById('remoteUpdateBanner').classList.add('hidden');
+
+      document.getElementById('editingIndicator').textContent = copy.savedAt
+        ? `Editing Saved Eval • Store #${copy.storeNumber || '?'} (${copy.date || ''})`
+        : 'New Evaluation Draft';
+
+      document.getElementById('evalStoreSelect').value = copy.storeId || '';
+      document.getElementById('fStoreNumber').value = copy.storeNumber || '';
+      document.getElementById('fLocation').value = copy.location || '';
+      document.getElementById('fDate').value = copy.date || todayISO();
+      document.getElementById('fWeekEnding').value = copy.weekEnding || '';
+      document.getElementById('fGm').value = copy.gm || '';
+      document.getElementById('fGmEmail').value = copy.gmEmail || '';
+      document.getElementById('fMod').value = copy.mod || '';
+      document.getElementById('fReviewedBy').value = copy.reviewedBy || 'Jose Monterrosa';
+      document.getElementById('fVisitTime').value = copy.visitTime || '';
+
+      // Type pills
+      document.querySelectorAll('.type-pill').forEach(btn => {
+        const active = copy.types.includes(btn.dataset.type);
+        btn.className = active
+          ? 'type-pill touch-btn px-4 py-2 rounded-full text-xs font-bold border transition bg-ihop-blue text-white border-sky-400 shadow'
+          : 'type-pill touch-btn px-4 py-2 rounded-full text-xs font-bold border transition bg-navy-900 text-slate-300 border-navy-600';
+      });
+
+      // 25 items
+      for (const item of AUDIT_ITEMS) {
+        const key = String(item.id);
+        const val = copy.scores[key] !== undefined ? Number(copy.scores[key]) : 0;
+        copy.scores[key] = val;
+        document.getElementById(`slider_${item.id}`).value = val;
+        document.getElementById(`scoreVal_${item.id}`).textContent = val;
+        document.getElementById(`note_${item.id}`).value = copy.notes[key] || '';
+        renderItemThumbs(item.id);
+      }
+
+      // Food weights
+      for (let i = 0; i < 3; i++) {
+        const fw = copy.foodWeights[i];
+        document.getElementById(`fwItem_${i}`).value = fw.item || '';
+        document.getElementById(`fwTarget_${i}`).value = fw.target || '';
+        document.getElementById(`fwActual_${i}`).value = fw.actual || '';
+        document.getElementById(`fwUnit_${i}`).value = fw.unit || 'oz';
+        updateFoodWeightBadge(i);
+        renderFoodWeightThumb(i);
+      }
+
+      // Actions & Comments
+      document.getElementById('fAction1').value = copy.action1 || '';
+      document.getElementById('fAction2').value = copy.action2 || '';
+      document.getElementById('fAction3').value = copy.action3 || '';
+      document.getElementById('fComments').value = copy.comments || '';
+
+      // Signatures
+      for (const role of SIG_ROLES) {
+        const pad = sigPads[role.key];
+        const val = copy[role.sigField] || '';
+        pad.dateInp.value = copy[role.dateField] || '';
+        if (val.startsWith('data:image/')) {
+          pad.textInp.value = '';
+          pad.preview.textContent = '';
+          pad.setMode('draw');
+        } else {
+          pad.textInp.value = val;
+          pad.preview.textContent = val;
+          pad.ctx.clearRect(0, 0, pad.canvas.width, pad.canvas.height);
+          pad.setMode('type');
+        }
+      }
+
+      updateLiveScoreBar();
+    }
+
+    function updateLiveScoreBar() {
+      const { earned, pct, band } = computeEvalScore(state.currentEval.scores);
+      state.currentEval.earned = earned;
+      state.currentEval.pct = pct;
+      state.currentEval.bandLabel = band.label;
+
+      document.getElementById('liveScoreNum').textContent = earned;
+      const pill = document.getElementById('liveBandPill');
+      pill.textContent = band.label;
+      pill.className = `px-2.5 py-1 rounded-full text-[11px] sm:text-xs font-extrabold border ${band.cls}`;
+    }
+
+    function markDirty() {
+      state.isDirty = true;
+    }
+
+    async function saveCurrentEvaluation() {
+      const ev = state.currentEval;
+      if (!ev.storeNumber.trim() && !ev.location.trim()) {
+        showToast('Please enter a Store # or Location before saving.', 'warn');
+        return;
+      }
+
+      // Conflict check against newer savedAt
+      const existing = state.evals.find(e => e.id === ev.id);
+      if (existing && (existing.savedAt || 0) > (ev.savedAt || 0)) {
+        const ok = await showConfirm(
+          'Newer Version Exists',
+          'A newer version of this evaluation was saved on another device. Do you want to overwrite it with your current changes?'
+        );
+        if (!ok) return;
+      }
+
+      const { earned, pct, bandLabel } = computeEvalScore(ev.scores);
+      ev.earned = earned;
+      ev.pct = pct;
+      ev.bandLabel = bandLabel;
+      ev.savedAt = Date.now();
+
+      await idbPut('evals', ev);
+      await syncDocToFirebase('evals', ev);
+      state.isDirty = false;
+      document.getElementById('remoteUpdateBanner').classList.add('hidden');
+      document.getElementById('editingIndicator').textContent = `Saved • Store #${ev.storeNumber} (${ev.date})`;
+      await reloadFromIDB(false);
+      showToast(`Saved Store #${ev.storeNumber} (${ev.pct}/100 – ${ev.bandLabel})`, 'success');
+    }
+
+    /* =========================================================================
+       12. STORES CRUD & DROPDOWNS
+    ========================================================================= */
+    function renderStoreSelects() {
+      const evalSel = document.getElementById('evalStoreSelect');
+      const savedSel = document.getElementById('savedStoreFilter');
+      const curEvalVal = evalSel.value;
+      const curSavedVal = savedSel.value;
+
+      evalSel.innerHTML = '<option value="">-- Choose a Store or enter manually below --</option>';
+      savedSel.innerHTML = '<option value="">All Stores</option>';
+
+      for (const s of state.stores) {
+        const label = `#${s.number} – ${s.location}${s.gm ? ` (${s.gm})` : ''}`;
+        const opt1 = new Option(label, s.id);
+        const opt2 = new Option(`#${s.number} – ${s.location}`, s.number);
+        evalSel.add(opt1);
+        savedSel.add(opt2);
+      }
+
+      if (curEvalVal) evalSel.value = curEvalVal;
+      if (curSavedVal) savedSel.value = curSavedVal;
+    }
+
+    function renderStoresList() {
+      const wrap = document.getElementById('storesListContainer');
+      if (!state.stores.length) {
+        wrap.innerHTML = `<div class="col-span-full text-center py-8 text-sm text-slate-400 bg-navy-800/60 rounded-2xl border border-navy-700">No stores saved yet. Add a store above or import a JSON backup.</div>`;
+        return;
+      }
+      wrap.innerHTML = '';
+      for (const s of state.stores) {
+        const card = document.createElement('div');
+        card.className = 'bg-navy-800 border border-navy-700 rounded-2xl p-4 flex items-start justify-between gap-3';
+        card.innerHTML = `
+          <div class="min-w-0">
+            <div class="text-sm font-extrabold text-white">#${s.number} — ${s.location}</div>
+            <div class="text-xs text-slate-300 mt-0.5">GM: ${s.gm || '—'}</div>
+            <div class="text-xs text-sky-300 truncate">${s.gmEmail || '—'}</div>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button data-edit="${s.id}" class="touch-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-navy-900 hover:bg-navy-700 text-sky-300 border border-navy-600">Edit</button>
+            <button data-del="${s.id}" class="touch-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-navy-900 hover:bg-rose-900/50 text-rose-300 border border-navy-600">Del</button>
+          </div>
+        `;
+        card.querySelector('[data-edit]').onclick = () => {
+          document.getElementById('sId').value = s.id;
+          document.getElementById('sNumber').value = s.number || '';
+          document.getElementById('sLocation').value = s.location || '';
+          document.getElementById('sGm').value = s.gm || '';
+          document.getElementById('sGmEmail').value = s.gmEmail || '';
+          document.getElementById('storeFormTitle').textContent = `Edit Store #${s.number}`;
+          document.getElementById('cancelStoreEditBtn').classList.remove('hidden');
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        };
+        card.querySelector('[data-del]').onclick = async () => {
+          const ok = await showConfirm('Delete Store', `Remove Store #${s.number} (${s.location}) from your store list?`);
+          if (!ok) return;
+          await idbDelete('stores', s.id);
+          await deleteDocFromFirebase('stores', s.id);
+          await reloadFromIDB(false);
+          showToast('Store deleted.', 'info');
+        };
+        wrap.appendChild(card);
+      }
+    }
+
+    /* =========================================================================
+       13. SAVED LIST, COMPARE, TRENDS
+    ========================================================================= */
+    function countEvalPhotos(ev) {
+      let c = 0;
+      if (ev.photoIds) {
+        for (const arr of Object.values(ev.photoIds)) {
+          if (Array.isArray(arr)) c += arr.length;
+        }
+      }
+      if (Array.isArray(ev.foodWeights)) {
+        for (const fw of ev.foodWeights) if (fw.photoId) c += 1;
+      }
+      return c;
+    }
+
+    function renderSavedList() {
+      const filterNum = document.getElementById('savedStoreFilter').value;
+      const list = filterNum
+        ? state.evals.filter(e => String(e.storeNumber || '').trim() === filterNum.trim())
+        : state.evals;
+
+      const wrap = document.getElementById('savedListContainer');
+      if (!list.length) {
+        wrap.innerHTML = `<div class="text-center py-10 text-sm text-slate-400 bg-navy-800/60 rounded-2xl border border-navy-700">No saved evaluations found.</div>`;
+        return;
+      }
+
+      wrap.innerHTML = '';
+      for (const ev of list) {
+        const { pct, band } = computeEvalScore(ev.scores);
+        const photosCnt = countEvalPhotos(ev);
+        const card = document.createElement('div');
+        card.className = 'bg-navy-800 border border-navy-700 rounded-2xl p-4 shadow flex flex-col sm:flex-row sm:items-center justify-between gap-3';
+        card.innerHTML = `
+          <div class="space-y-1">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-base font-extrabold text-white">#${ev.storeNumber || '?'} ${ev.location || ''}</span>
+              <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold border ${band.cls}">${pct}/100 • ${band.label}</span>
+            </div>
+            <div class="text-xs text-slate-300">
+              Date: <strong class="text-white">${ev.date || '—'}</strong> • GM: ${ev.gm || '—'} • 📷 ${photosCnt} photos
+            </div>
+          </div>
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button data-act="open" class="touch-btn px-3 py-2 rounded-xl text-xs font-bold bg-ihop-blue hover:bg-ihop-dark text-white">Open</button>
+            <button data-act="copy" class="touch-btn px-3 py-2 rounded-xl text-xs font-bold bg-navy-900 hover:bg-navy-700 text-sky-300 border border-navy-600">Copy</button>
+            <button data-act="pdf"  class="touch-btn px-3 py-2 rounded-xl text-xs font-bold bg-navy-900 hover:bg-navy-700 text-emerald-300 border border-navy-600">PDF</button>
+            <button data-act="del"  class="touch-btn px-3 py-2 rounded-xl text-xs font-bold bg-navy-900 hover:bg-rose-900/50 text-rose-300 border border-navy-600">Delete</button>
+          </div>
+        `;
+        card.querySelector('[data-act="open"]').onclick = async () => {
+          if (state.isDirty) {
+            const ok = await showConfirm('Unsaved Changes', 'Open this evaluation and discard unsaved changes in your current form?');
+            if (!ok) return;
+          }
+          await loadEvalIntoForm(ev);
+          switchTab('eval');
+        };
+        card.querySelector('[data-act="copy"]').onclick = async () => {
+          const cloned = JSON.parse(JSON.stringify(ev));
+          cloned.id = uid('eval');
+          cloned.date = todayISO();
+          cloned.weekEnding = nextSundayISO(cloned.date);
+          cloned.savedAt = 0;
+          cloned.photoIds = {};
+          if (Array.isArray(cloned.foodWeights)) cloned.foodWeights.forEach(fw => fw.photoId = '');
+          await loadEvalIntoForm(cloned);
+          state.isDirty = true;
+          switchTab('eval');
+          showToast('Copied evaluation as a fresh draft for today.', 'info');
+        };
+        card.querySelector('[data-act="pdf"]').onclick = () => generateSinglePdf(ev, true);
+        card.querySelector('[data-act="del"]').onclick = async () => {
+          const ok = await showConfirm('Delete Evaluation', `Delete Store #${ev.storeNumber} (${ev.date})?`);
+          if (!ok) return;
+          await idbDelete('evals', ev.id);
+          await deleteDocFromFirebase('evals', ev.id);
+          await reloadFromIDB(false);
+          showToast('Evaluation deleted.', 'info');
+        };
+        wrap.appendChild(card);
+      }
+    }
+
+    function renderComparePicker() {
+      const wrap = document.getElementById('comparePicker');
+      if (!state.evals.length) {
+        wrap.innerHTML = `<p class="text-xs text-slate-400">Save or import evaluations first to compare them.</p>`;
+        return;
+      }
+      wrap.innerHTML = '';
+      for (const ev of state.evals) {
+        const checked = state.compareSelectedIds.includes(ev.id);
+        const { pct } = computeEvalScore(ev.scores);
+        const label = document.createElement('label');
+        label.className = `flex items-center gap-2.5 p-2.5 rounded-xl border cursor-pointer text-xs transition ${checked ? 'bg-ihop-blue/20 border-ihop-blue text-white' : 'bg-navy-900 border-navy-700 text-slate-300'}`;
+        label.innerHTML = `
+          <input type="checkbox" ${checked ? 'checked' : ''} class="w-4 h-4 accent-ihop-blue" />
+          <span class="font-bold">#${ev.storeNumber} ${ev.location}</span>
+          <span class="text-slate-400 ml-auto">${ev.date} (${pct}%)</span>
+        `;
+        label.querySelector('input').onchange = (e) => {
+          if (e.target.checked) {
+            if (state.compareSelectedIds.length >= 4) {
+              e.target.checked = false;
+              showToast('You can compare up to 4 evaluations at once.', 'warn');
+              return;
+            }
+            state.compareSelectedIds.push(ev.id);
+          } else {
+            state.compareSelectedIds = state.compareSelectedIds.filter(id => id !== ev.id);
+          }
+          renderComparePicker();
+          renderCompareTable();
+        };
+        wrap.appendChild(label);
+      }
+      renderCompareTable();
+    }
+
+    function renderCompareTable() {
+      const wrap = document.getElementById('compareTableContainer');
+      const selected = state.compareSelectedIds.map(id => state.evals.find(e => e.id === id)).filter(Boolean);
+      if (selected.length < 2) {
+        wrap.innerHTML = `<p class="text-sm text-slate-400 text-center py-6">Select 2 to 4 saved evaluations above to compare side by side.</p>`;
+        return;
+      }
+
+      let html = `<table class="w-full text-xs sm:text-sm border-collapse">
+        <thead>
+          <tr class="border-b border-navy-700 text-left">
+            <th class="py-2.5 px-2 text-slate-300">Category (Max)</th>
+            ${selected.map(e => `<th class="py-2.5 px-2 text-center text-sky-300">#${e.storeNumber} ${e.location}<div class="text-[10px] text-slate-400 font-normal">${e.date}</div></th>`).join('')}
+          </tr>
+        </thead>
+        <tbody>`;
+
+      for (const item of AUDIT_ITEMS) {
+        const vals = selected.map(e => Number(e.scores?.[String(item.id)] ?? 0));
+        const minVal = Math.min(...vals);
+        const maxVal = Math.max(...vals);
+        html += `<tr class="border-b border-navy-700/60">
+          <td class="py-2 px-2 text-slate-200 font-medium">${item.id}. ${item.cat} <span class="text-slate-500">(${item.max})</span></td>
+          ${vals.map(v => {
+            const isLowest = (v === minVal && minVal < maxVal) || v < item.max && v === minVal && minVal < item.max;
+            const cls = isLowest ? 'bg-rose-500/25 text-rose-200 font-extrabold' : 'text-slate-200';
+            return `<td class="py-2 px-2 text-center rounded ${cls}">${v}</td>`;
+          }).join('')}
+        </tr>`;
+      }
+
+      html += `<tr class="bg-navy-900/90 font-extrabold">
+        <td class="py-3 px-2 text-white">TOTAL SCORE</td>
+        ${selected.map(e => {
+          const { pct } = computeEvalScore(e.scores);
+          return `<td class="py-3 px-2 text-center text-sky-300">${pct}/100</td>`;
+        }).join('')}
+      </tr></tbody></table>`;
+
+      wrap.innerHTML = html;
+    }
+
+    function renderTrendsCharts() {
+      // 1. Score over time per store
+      const byStore = {};
+      const sorted = [...state.evals].sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+      const allDates = [...new Set(sorted.map(e => e.date || 'Unknown'))];
+
+      for (const ev of sorted) {
+        const label = `#${ev.storeNumber || '?'} ${ev.location || ''}`.trim();
+        if (!byStore[label]) byStore[label] = {};
+        byStore[label][ev.date || 'Unknown'] = computeEvalScore(ev.scores).pct;
+      }
+
+      const palette = ['#0072CE', '#10B981', '#F59E0B', '#E31837', '#A855F7', '#06B6D4', '#EC4899'];
+      const datasets = Object.entries(byStore).map(([label, map], idx) => ({
+        label,
+        data: allDates.map(d => map[d] ?? null),
+        borderColor: palette[idx % palette.length],
+        backgroundColor: palette[idx % palette.length],
+        tension: 0.25,
+        spanGaps: true,
+        pointRadius: 5
+      }));
+
+      if (state.charts.line) state.charts.line.destroy();
+      state.charts.line = new Chart(document.getElementById('trendLineChart'), {
+        type: 'line',
+        data: { labels: allDates, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            y: { min: 50, max: 100, ticks: { color: '#94A3B8' }, grid: { color: '#1B2A52' } },
+            x: { ticks: { color: '#94A3B8' }, grid: { color: '#1B2A52' } }
+          },
+          plugins: { legend: { labels: { color: '#E2E8F0' } } }
+        }
+      });
+
+      // 2. 6 Weakest Categories
+      const catStats = AUDIT_ITEMS.map(item => {
+        if (!state.evals.length) return { label: `${item.id}. ${item.cat}`, avgPct: 100 };
+        let sum = 0;
+        for (const ev of state.evals) {
+          sum += Number(ev.scores?.[String(item.id)] ?? 0) / item.max;
+        }
+        return { label: `${item.id}. ${item.cat}`, avgPct: Math.round((sum / state.evals.length) * 100) };
+      }).sort((a, b) => a.avgPct - b.avgPct).slice(0, 6);
+
+      if (state.charts.bar) state.charts.bar.destroy();
+      state.charts.bar = new Chart(document.getElementById('weakestBarChart'), {
+        type: 'bar',
+        data: {
+          labels: catStats.map(c => c.label),
+          datasets: [{
+            label: 'Avg % of Max',
+            data: catStats.map(c => c.avgPct),
+            backgroundColor: catStats.map(c => c.avgPct < 75 ? '#E31837' : c.avgPct < 90 ? '#F59E0B' : '#0072CE'),
+            borderRadius: 6
+          }]
+        },
+        options: {
+          indexAxis: 'y',
+          responsive: true,
+          maintainAspectRatio: false,
+          scales: {
+            x: { min: 0, max: 100, ticks: { color: '#94A3B8' }, grid: { color: '#1B2A52' } },
+            y: { ticks: { color: '#E2E8F0' }, grid: { display: false } }
+          },
+          plugins: { legend: { display: false } }
+        }
+      });
+    }
+
+    /* =========================================================================
+       14. NATIVE JSON IMPORT & EXPORT (EXACT IHOP_Eval_Export SCHEMA)
+    ========================================================================= */
+    async function handleJsonImport(file) {
+      if (!file) return;
+      const progWrap = document.getElementById('importProgressWrap');
+      const progText = document.getElementById('importProgressText');
+      const progPct  = document.getElementById('importProgressPct');
+      const progBar  = document.getElementById('importProgressBar');
+
+      const setProgress = (text, pct) => {
+        progWrap.classList.remove('hidden');
+        progText.textContent = text;
+        progPct.textContent = `${pct}%`;
+        progBar.style.width = `${pct}%`;
+      };
+
+      try {
+        setProgress('Reading JSON file...', 5);
+        const rawText = await file.text();
+        const data = JSON.parse(rawText);
+
+        const storesIn = Array.isArray(data.stores) ? data.stores : [];
+        const evalsIn  = Array.isArray(data.evals) ? data.evals : (Array.isArray(data.evaluations) ? data.evaluations : []);
+        const photosIn = Array.isArray(data.photos) ? data.photos : [];
+
+        const totalWork = Math.max(1, storesIn.length + evalsIn.length + photosIn.length);
+        let done = 0;
+
+        // 1. Import photos into IndexedDB
+        let photoCount = 0;
+        for (const p of photosIn) {
+          if (p && p.id && p.data) {
+            await idbPut('photos', { id: String(p.id), data: p.data });
+            state.photoCache.set(String(p.id), p.data);
+            photoCount++;
+          }
+          done++;
+          if (done % 10 === 0) setProgress(`Saving photos (${photoCount}/${photosIn.length})...`, Math.round((done / totalWork) * 100));
+        }
+
+        // 2. Import stores (smart upsert by id)
+        let storeCount = 0;
+        for (const s of storesIn) {
+          if (!s) continue;
+          const storeObj = {
+            id: s.id || uid('store'),
+            number: String(s.number || '').trim(),
+            location: String(s.location || '').trim(),
+            gm: String(s.gm || '').trim(),
+            gmEmail: String(s.gmEmail || '').trim()
+          };
+          await idbPut('stores', storeObj);
+          await syncDocToFirebase('stores', storeObj);
+          storeCount++;
+          done++;
+        }
+        setProgress(`Saved ${storeCount} stores...`, Math.round((done / totalWork) * 100));
+
+        // 3. Import evaluations (normalize omitted scores to 0, extract any legacy inline photos)
+        let evalCount = 0;
+        for (const rawEv of evalsIn) {
+          if (!rawEv) continue;
+          const ev = JSON.parse(JSON.stringify(rawEv));
+          ev.id = ev.id || uid('eval');
+          ev.scores = ev.scores || {};
+          ev.notes = ev.notes || {};
+          ev.photoIds = ev.photoIds || {};
+          ev.types = Array.isArray(ev.types) ? ev.types : [];
+
+          // Ensure all 25 items exist (omitted = 0)
+          for (const item of AUDIT_ITEMS) {
+            const k = String(item.id);
+            if (ev.scores[k] === undefined || ev.scores[k] === null) ev.scores[k] = 0;
+          }
+
+          // Legacy inline photos support
+          if (ev.photos && typeof ev.photos === 'object' && !Array.isArray(ev.photos)) {
+            for (const [k, arr] of Object.entries(ev.photos)) {
+              if (Array.isArray(arr)) {
+                ev.photoIds[k] = ev.photoIds[k] || [];
+                for (const dataUrl of arr) {
+                  if (typeof dataUrl === 'string' && dataUrl.startsWith('data:image/')) {
+                    const pid = await savePhotoData(dataUrl);
+                    ev.photoIds[k].push(pid);
+                    photoCount++;
+                  }
+                }
+              }
+            }
+            delete ev.photos;
+          }
+
+          // Normalize foodWeights
+          ev.foodWeights = Array.isArray(ev.foodWeights) ? ev.foodWeights : [];
+          for (const fw of ev.foodWeights) {
+            if (fw.photo && typeof fw.photo === 'string' && fw.photo.startsWith('data:image/') && !fw.photoId) {
+              fw.photoId = await savePhotoData(fw.photo);
+              delete fw.photo;
+              photoCount++;
+            }
+          }
+
+          const { earned, pct, bandLabel } = computeEvalScore(ev.scores);
+          ev.earned = earned;
+          ev.pct = pct;
+          ev.bandLabel = bandLabel;
+          ev.savedAt = ev.savedAt || Date.now();
+
+          await idbPut('evals', ev);
+          await syncDocToFirebase('evals', ev);
+          evalCount++;
+          done++;
+          setProgress(`Saving evaluations (${evalCount}/${evalsIn.length})...`, Math.round((done / totalWork) * 100));
+        }
+
+        setProgress('Import complete!', 100);
+        await reloadFromIDB(false);
+        showToast(`Imported ${storeCount} stores, ${evalCount} evaluations, and ${photoCount} photos into IndexedDB.`, 'success');
+        setTimeout(() => progWrap.classList.add('hidden'), 2200);
+      } catch (err) {
+        console.error('Import error:', err);
+        progWrap.classList.add('hidden');
+        showToast(`Import failed: ${err.message}`, 'error');
+      }
+    }
+
+    async function handleJsonExport() {
+      try {
+        showToast('Building JSON backup from IndexedDB...', 'info');
+        const stores = await idbGetAll('stores');
+        const evals  = await idbGetAll('evals');
+
+        // Collect all referenced photoIds
+        const referencedIds = new Set();
+        for (const ev of evals) {
+          if (ev.photoIds) {
+            for (const arr of Object.values(ev.photoIds)) {
+              if (Array.isArray(arr)) arr.forEach(id => id && referencedIds.add(id));
+            }
+          }
+          if (Array.isArray(ev.foodWeights)) {
+            ev.foodWeights.forEach(fw => fw.photoId && referencedIds.add(fw.photoId));
+          }
+        }
+
+        const photos = [];
+        for (const pid of referencedIds) {
+          const data = await getPhotoData(pid);
+          if (data) photos.push({ id: pid, data });
+        }
+
+        const payload = {
+          app: 'IHOP Weekly Evaluation',
+          exportedAt: new Date().toISOString(),
+          stores,
+          evals,
+          photos
+        };
+
+        const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = `IHOP_Eval_Export_${todayISO()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+        showToast(`Exported ${stores.length} stores, ${evals.length} evals, ${photos.length} photos.`, 'success');
+      } catch (err) {
+        console.error(err);
+        showToast('Export failed.', 'error');
+      }
+    }
+
+    /* =========================================================================
+       15. PDF GENERATION (jsPDF) — SMART PAGE BREAKS & IHOP BRANDING
+    ========================================================================= */
+    async function appendEvalToPdf(doc, ev, isFirstPage) {
+      if (!isFirstPage) doc.addPage();
+      const pageW = doc.internal.pageSize.getWidth();
+      const pageH = doc.internal.pageSize.getHeight();
+      const margin = 12;
+      const contentW = pageW - margin * 2;
+      let y = 0;
+
+      const addFooter = () => {
+        doc.setFontSize(8);
+        doc.setTextColor(120, 130, 145);
+        doc.text('Leading with excellence — delivering an exceptional guest experience.', pageW / 2, pageH - 7, { align: 'center' });
+      };
+
+      const ensureSpace = (needed) => {
+        if (y + needed > pageH - 14) {
+          addFooter();
+          doc.addPage();
+          y = 14;
+        }
+      };
+
+      // Blue IHOP Header Banner
+      doc.setFillColor(0, 114, 206);
+      doc.rect(0, 0, pageW, 28, 'F');
+      // Red smile accent
+      doc.setDrawColor(227, 24, 55);
+      doc.setLineWidth(1.6);
+      doc.line(margin, 25, margin + 22, 25);
+
+      doc.setTextColor(255, 255, 255);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(17);
+      doc.text('IHOP', margin, 13);
+      doc.setFontSize(12);
+      doc.text('Weekly Operations Evaluation', margin + 20, 13);
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8.5);
+      doc.text('AREA SUPERVISOR – Jose Monterrosa', margin + 20, 19);
+
+      // Score Box on Right of Header
+      const { earned, pct, band } = computeEvalScore(ev.scores);
+      doc.setFillColor(...band.hex);
+      doc.roundedRect(pageW - margin - 42, 5, 42, 18, 3, 3, 'F');
+      doc.setTextColor(255, 255, 255);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(14);
+      doc.text(`${pct}/100`, pageW - margin - 21, 13.5, { align: 'center' });
+      doc.setFontSize(7.5);
+      doc.text(band.label.toUpperCase(), pageW - margin - 21, 19.5, { align: 'center' });
+
+      y = 34;
+
+      // Visit Details Grid
+      doc.setFillColor(241, 245, 249);
+      doc.roundedRect(margin, y, contentW, 24, 2, 2, 'F');
+      doc.setTextColor(15, 23, 42);
+      doc.setFontSize(8.5);
+      const col2 = margin + contentW / 3;
+      const col3 = margin + (contentW * 2) / 3;
+
+      doc.setFont('helvetica', 'bold'); doc.text(`Store: #${ev.storeNumber || ''} ${ev.location || ''}`, margin + 3, y + 6);
+      doc.setFont('helvetica', 'normal');
+      doc.text(`Date: ${ev.date || '—'}`, col2, y + 6);
+      doc.text(`Week Ending: ${ev.weekEnding || '—'}`, col3, y + 6);
+
+      doc.text(`GM: ${ev.gm || '—'}`, margin + 3, y + 13);
+      doc.text(`MOD: ${ev.mod || '—'}`, col2, y + 13);
+      doc.text(`Visit Time: ${ev.visitTime || '—'}`, col3, y + 13);
+
+      doc.text(`Reviewed By: ${ev.reviewedBy || 'Jose Monterrosa'}`, margin + 3, y + 20);
+      doc.text(`Type: ${(ev.types || []).join(', ') || '—'}`, col2, y + 20);
+      doc.text(`GM Email: ${ev.gmEmail || '—'}`, col3, y + 20);
+
+      y += 29;
+
+      // 25 Audit Items
+      for (const item of AUDIT_ITEMS) {
+        const key = String(item.id);
+        const val = Number(ev.scores?.[key] ?? 0);
+        const note = (ev.notes?.[key] || '').trim();
+        const pids = Array.isArray(ev.photoIds?.[key]) ? ev.photoIds[key] : [];
+
+        const noteLines = note ? doc.splitTextToSize(`Note: ${note}`, contentW - 6) : [];
+        const hasPhotos = pids.length > 0;
+        const neededH = 11 + noteLines.length * 4 + (hasPhotos ? 30 : 0);
+        ensureSpace(neededH);
+
+        // Item Title + Score
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(9);
+        doc.setTextColor(15, 23, 42);
+        doc.text(`${item.id}. ${item.cat}`, margin, y + 4);
+        doc.setTextColor(val < item.max ? 220 : 16, val < item.max ? 38 : 135, val < item.max ? 38 : 84);
+        doc.text(`${val}/${item.max}`, pageW - margin, y + 4, { align: 'right' });
+
+        // Visual Score Bar
+        const barW = 32;
+        const barX = pageW - margin - 46;
+        doc.setFillColor(226, 232, 240);
+        doc.rect(barX, y + 1, barW, 3, 'F');
+        doc.setFillColor(val < item.max ? 245 : 0, val < item.max ? 158 : 114, val < item.max ? 11 : 206);
+        doc.rect(barX, y + 1, barW * (val / item.max), 3, 'F');
+
+        y += 6;
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(7.5);
+        doc.setTextColor(100, 116, 139);
+        doc.text(item.desc, margin + 3, y + 2);
+        y += 4.5;
+
+        if (noteLines.length) {
+          doc.setFontSize(8);
+          doc.setTextColor(30, 41, 59);
+          doc.text(noteLines, margin + 3, y + 1.5);
+          y += noteLines.length * 4 + 1;
+        }
+
+        if (hasPhotos) {
+          let px = margin + 3;
+          for (const pid of pids.slice(0, 6)) {
+            const pData = await getPhotoData(pid);
+            if (pData) {
+              if (px + 26 > pageW - margin) {
+                px = margin + 3;
+                y += 26;
+                ensureSpace(28);
+              }
+              try { doc.addImage(pData, 'JPEG', px, y, 25, 24); } catch {}
+              px += 27;
+            }
+          }
+          y += 27;
+        }
+
+        doc.setDrawColor(226, 232, 240);
+        doc.setLineWidth(0.2);
+        doc.line(margin, y, pageW - margin, y);
+        y += 3;
+      }
+
+      // Food Weights Table
+      const fws = (ev.foodWeights || []).filter(f => f.item || f.target || f.actual);
+      if (fws.length) {
+        ensureSpace(22 + fws.length * 16);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(10);
+        doc.setTextColor(0, 114, 206);
+        doc.text('Food Weight / Portion Check', margin, y + 4);
+        y += 8;
+
+        for (const fw of fws) {
+          ensureSpace(22);
+          const res = evalFoodWeight(fw);
+          doc.setFont('helvetica', 'bold');
+          doc.setFontSize(8.5);
+          doc.setTextColor(15, 23, 42);
+          doc.text(`${fw.item || 'Item'} — Target: ${fw.target || '—'} ${fw.unit || 'oz'} | Actual: ${fw.actual || '—'} ${fw.unit || 'oz'}`, margin + 2, y + 4);
+
+          if (res.status === 'PASS') doc.setTextColor(16, 150, 90);
+          else if (res.status === 'FAIL') doc.setTextColor(220, 38, 38);
+          else doc.setTextColor(100, 116, 139);
+          doc.text(res.status === 'N/A' ? 'N/A' : `${res.status} (${res.pctOff.toFixed(1)}%)`, pageW - margin, y + 4, { align: 'right' });
+
+          if (fw.photoId) {
+            const pData = await getPhotoData(fw.photoId);
+            if (pData) {
+              try { doc.addImage(pData, 'JPEG', margin + 2, y + 6, 22, 18); } catch {}
+              y += 26;
+            } else { y += 8; }
+          } else { y += 8; }
+        }
+        y += 3;
+      }
+
+      // Top 3 Actions & Comments
+      ensureSpace(38);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(10);
+      doc.setTextColor(0, 114, 206);
+      doc.text('Top 3 Required Actions Before Next Visit', margin, y + 4);
+      y += 8;
+
+      doc.setFont('helvetica', 'normal');
+      doc.setFontSize(8.5);
+      doc.setTextColor(15, 23, 42);
+      [ev.action1, ev.action2, ev.action3].forEach((act, idx) => {
+        const lines = doc.splitTextToSize(`${idx + 1}. ${act || '—'}`, contentW - 4);
+        ensureSpace(lines.length * 4 + 3);
+        doc.text(lines, margin + 2, y);
+        y += lines.length * 4 + 2;
+      });
+
+      if (ev.comments) {
+        const cLines = doc.splitTextToSize(`Comments: ${ev.comments}`, contentW - 4);
+        ensureSpace(cLines.length * 4 + 6);
+        doc.setFont('helvetica', 'bold');
+        doc.text('Area Supervisor Comments:', margin, y + 2);
+        y += 6;
+        doc.setFont('helvetica', 'normal');
+        doc.text(cLines, margin + 2, y);
+        y += cLines.length * 4 + 4;
+      }
+
+      // Signatures
+      ensureSpace(34);
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(10);
+      doc.setTextColor(0, 114, 206);
+      doc.text('Signatures', margin, y + 4);
+      y += 9;
+
+      const sigW = contentW / 3 - 3;
+      SIG_ROLES.forEach((role, idx) => {
+        const sx = margin + idx * (sigW + 4.5);
+        const val = ev[role.sigField] || '';
+        const dt  = ev[role.dateField] || '';
+        doc.setDrawColor(203, 213, 225);
+        doc.roundedRect(sx, y, sigW, 20, 2, 2);
+        doc.setFont('helvetica', 'bold');
+        doc.setFontSize(7.5);
+        doc.setTextColor(71, 85, 105);
+        doc.text(role.label, sx + 2, y + 4.5);
+
+        if (val.startsWith('data:image/')) {
+          try { doc.addImage(val, 'PNG', sx + 2, y + 5.5, sigW - 4, 10); } catch {}
+        } else if (val) {
+          doc.setFont('times', 'italic');
+          doc.setFontSize(11);
+          doc.setTextColor(15, 23, 42);
+          doc.text(val, sx + 3, y + 12.5);
+        }
+        doc.setFont('helvetica', 'normal');
+        doc.setFontSize(7);
+        doc.setTextColor(100, 116, 139);
+        doc.text(`Date: ${dt || '—'}`, sx + 2, y + 18.5);
+      });
+
+      addFooter();
+    }
+
+    async function generateSinglePdf(ev, download = true) {
+      showToast('Generating PDF...', 'info');
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+      await appendEvalToPdf(doc, ev, true);
+      const filename = `IHOP_Eval_${ev.storeNumber || 'Store'}_${ev.date || todayISO()}.pdf`;
+      if (download) {
+        doc.save(filename);
+        showToast(`Downloaded ${filename}`, 'success');
+      }
+      return { doc, filename };
+    }
+
+    async function generateCombinedPdf() {
+      if (!state.evals.length) {
+        showToast('No saved evaluations to export.', 'warn');
+        return;
+      }
+      showToast(`Building combined PDF for ${state.evals.length} evaluations...`, 'info');
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF({ unit: 'mm', format: 'a4' });
+      for (let i = 0; i < state.evals.length; i++) {
+        await appendEvalToPdf(doc, state.evals[i], i === 0);
+      }
+      const filename = `IHOP_All_Evaluations_${todayISO()}.pdf`;
+      doc.save(filename);
+      showToast(`Downloaded ${filename}`, 'success');
+    }
+
+    /* =========================================================================
+       16. EMAIL SUMMARY MODAL & WEB SHARE API
+    ========================================================================= */
+    function buildEmailSummaryText(ev) {
+      const { pct, bandLabel } = computeEvalScore(ev.scores);
+      const lines = [
+        `IHOP Weekly Operations Evaluation — Store #${ev.storeNumber || ''} ${ev.location || ''}`,
+        `Date: ${ev.date || ''} | Week Ending: ${ev.weekEnding || ''}`,
+        `GM: ${ev.gm || '—'} | MOD: ${ev.mod || '—'} | Type: ${(ev.types || []).join(', ') || '—'}`,
+        `Overall Score: ${pct}/100 (${bandLabel})`,
+        ``,
+        `--- ITEMS BELOW MAX SCORE ---`
+      ];
+
+      let anyBelow = false;
+      for (const item of AUDIT_ITEMS) {
+        const val = Number(ev.scores?.[String(item.id)] ?? 0);
+        const note = (ev.notes?.[String(item.id)] || '').trim();
+        if (val < item.max) {
+          anyBelow = true;
+          lines.push(`• #${item.id} ${item.cat}: ${val}/${item.max}${note ? ` — ${note}` : ''}`);
+        }
+      }
+      if (!anyBelow) lines.push('All 25 items scored at maximum!');
+
+      const fws = (ev.foodWeights || []).filter(f => f.item || f.target || f.actual);
+      if (fws.length) {
+        lines.push('', '--- FOOD WEIGHT / PORTION CHECK ---');
+        for (const fw of fws) {
+          const res = evalFoodWeight(fw);
+          lines.push(`• ${fw.item || 'Item'}: Target ${fw.target}${fw.unit} | Actual ${fw.actual}${fw.unit} -> ${res.status}`);
+        }
+      }
+
+      lines.push(
+        '',
+        '--- TOP 3 REQUIRED ACTIONS BEFORE NEXT VISIT ---',
+        `1. ${ev.action1 || '—'}`,
+        `2. ${ev.action2 || '—'}`,
+        `3. ${ev.action3 || '—'}`
+      );
+
+      if (ev.comments) {
+        lines.push('', '--- AREA SUPERVISOR COMMENTS ---', ev.comments);
+      }
+
+      lines.push('', 'Atentamente y respetuosamente,', 'Jose Monterrosa | Area Supervisor');
+      return lines.join('\n');
+    }
+
+    function openEmailModal() {
+      const ev = state.currentEval;
+      const body = buildEmailSummaryText(ev);
+      const subject = `IHOP Weekly Operations Evaluation - Store #${ev.storeNumber || ''} ${ev.location || ''} (${ev.date || ''})`;
+      document.getElementById('emailToDisplay').textContent = ev.gmEmail || '(No GM Email set)';
+      document.getElementById('emailBodyText').value = body;
+      document.getElementById('emailMailtoLink').href = `mailto:${encodeURIComponent(ev.gmEmail || '')}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+      document.getElementById('emailModal').classList.remove('hidden');
+    }
+
+    function copyTextFallback(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        showToast('Email text copied to clipboard!', 'success');
+      } catch {
+        showToast('Unable to copy automatically. Please copy from the box.', 'warn');
+      }
+      ta.remove();
+    }
+
+    /* =========================================================================
+       17. TABS, LIGHTBOX & EVENT WIRING
+    ========================================================================= */
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${tabName}`).classList.remove('hidden');
+
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        const active = btn.dataset.tab === tabName;
+        btn.className = active
+          ? 'nav-tab touch-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-ihop-blue text-white shadow'
+          : 'nav-tab touch-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold whitespace-nowrap transition bg-navy-800 text-slate-300 hover:bg-navy-700';
+      });
+
+      document.getElementById('stickyBottomBar').classList.toggle('hidden', tabName !== 'eval');
+      if (tabName === 'trends') renderTrendsCharts();
+      if (tabName === 'saved') renderSavedList();
+      if (tabName === 'stores') updateIdbStats();
+    }
+
+    function openLightbox(src) {
+      document.getElementById('lightboxImg').src = src;
+      document.getElementById('lightboxModal').classList.remove('hidden');
+    }
+
+    function bindEvents() {
+      // Tabs
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.dataset.tab));
+      });
+
+      // Refresh button
+      const doRefresh = async () => {
+        if (state.isDirty) {
+          const ok = await showConfirm('Refresh Data', 'You have unsaved changes in the form. Reload the latest saved data anyway?');
+          if (!ok) return;
+          state.isDirty = false;
+        }
+        await reloadFromIDB(true);
+        document.getElementById('remoteUpdateBanner').classList.add('hidden');
+        showToast('Refreshed latest data.', 'success');
+      };
+      document.getElementById('refreshBtn').onclick = doRefresh;
+      document.getElementById('bannerRefreshBtn').onclick = doRefresh;
+
+      // Auto-refresh on visibilitychange
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') reloadFromIDB(false);
+      });
+
+      // Store dropdown auto-fill
+      document.getElementById('evalStoreSelect').addEventListener('change', (e) => {
+        const s = state.stores.find(x => x.id === e.target.value);
+        if (!s) return;
+        state.currentEval.storeId = s.id;
+        state.currentEval.storeNumber = s.number || '';
+        state.currentEval.location = s.location || '';
+        state.currentEval.gm = s.gm || '';
+        state.currentEval.gmEmail = s.gmEmail || '';
+        document.getElementById('fStoreNumber').value = s.number || '';
+        document.getElementById('fLocation').value = s.location || '';
+        document.getElementById('fGm').value = s.gm || '';
+        document.getElementById('fGmEmail').value = s.gmEmail || '';
+        markDirty();
+      });
+
+      // Visit detail inputs
+      const fieldMap = {
+        fStoreNumber: 'storeNumber', fLocation: 'location', fDate: 'date',
+        fWeekEnding: 'weekEnding', fGm: 'gm', fGmEmail: 'gmEmail',
+        fMod: 'mod', fReviewedBy: 'reviewedBy', fVisitTime: 'visitTime',
+        fAction1: 'action1', fAction2: 'action2', fAction3: 'action3', fComments: 'comments'
+      };
+      Object.entries(fieldMap).forEach(([elId, key]) => {
+        document.getElementById(elId).addEventListener('input', (e) => {
+          state.currentEval[key] = e.target.value;
+          markDirty();
+        });
+      });
+
+      // Inspection type pills
+      document.querySelectorAll('.type-pill').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const t = btn.dataset.type;
+          const idx = state.currentEval.types.indexOf(t);
+          if (idx >= 0) state.currentEval.types.splice(idx, 1);
+          else state.currentEval.types.push(t);
+          const active = state.currentEval.types.includes(t);
+          btn.className = active
+            ? 'type-pill touch-btn px-4 py-2 rounded-full text-xs font-bold border transition bg-ihop-blue text-white border-sky-400 shadow'
+            : 'type-pill touch-btn px-4 py-2 rounded-full text-xs font-bold border transition bg-navy-900 text-slate-300 border-navy-600';
+          markDirty();
+        });
+      });
+
+      // Copy Last Week
+      document.getElementById('copyLastWeekBtn').onclick = async () => {
+        const num = (state.currentEval.storeNumber || '').trim();
+        if (!num) {
+          showToast('Select a store first to copy its last evaluation.', 'warn');
+          return;
+        }
+        const prev = state.evals.find(e => String(e.storeNumber || '').trim() === num);
+        if (!prev) {
+          showToast(`No previous saved evaluation found for Store #${num}.`, 'warn');
+          return;
+        }
+        const cloned = JSON.parse(JSON.stringify(prev));
+        cloned.id = uid('eval');
+        cloned.date = todayISO();
+        cloned.weekEnding = nextSundayISO(cloned.date);
+        cloned.savedAt = 0;
+        cloned.photoIds = {};
+        if (Array.isArray(cloned.foodWeights)) cloned.foodWeights.forEach(fw => fw.photoId = '');
+        await loadEvalIntoForm(cloned);
+        state.isDirty = true;
+        showToast(`Loaded last week's eval for #${num} as a new draft.`, 'success');
+      };
+
+      // New Blank Eval
+      document.getElementById('newEvalBtn').onclick = async () => {
+        if (state.isDirty) {
+          const ok = await showConfirm('Start Blank Evaluation', 'Discard unsaved changes and start a fresh blank evaluation?');
+          if (!ok) return;
+        }
+        await loadEvalIntoForm(createBlankEval());
+        showToast('Started new blank evaluation.', 'info');
+      };
+
+      // Set All Max
+      document.getElementById('setAllMaxBtn').onclick = () => {
+        for (const item of AUDIT_ITEMS) setItemScore(item.id, item.max);
+        showToast('All 25 items set to max score.', 'info');
+      };
+
+      // Bottom Bar Buttons
+      document.getElementById('btnSaveEval').onclick = saveCurrentEvaluation;
+      document.getElementById('btnPdf').onclick = () => generateSinglePdf(state.currentEval, true);
+      document.getElementById('btnEmail').onclick = openEmailModal;
+
+      // Saved tab filter & Export All PDF
+      document.getElementById('savedStoreFilter').addEventListener('change', renderSavedList);
+      document.getElementById('exportAllPdfBtn').onclick = generateCombinedPdf;
+
+      // Stores CRUD
+      document.getElementById('saveStoreBtn').onclick = async () => {
+        const num = document.getElementById('sNumber').value.trim();
+        const loc = document.getElementById('sLocation').value.trim();
+        if (!num || !loc) {
+          showToast('Store # and Location are required.', 'warn');
+          return;
+        }
+        const storeObj = {
+          id: document.getElementById('sId').value || uid('store'),
+          number: num,
+          location: loc,
+          gm: document.getElementById('sGm').value.trim(),
+          gmEmail: document.getElementById('sGmEmail').value.trim()
+        };
+        await idbPut('stores', storeObj);
+        await syncDocToFirebase('stores', storeObj);
+        resetStoreForm();
+        await reloadFromIDB(false);
+        showToast(`Saved Store #${num} (${loc}).`, 'success');
+      };
+
+      document.getElementById('cancelStoreEditBtn').onclick = resetStoreForm;
+
+      // JSON Import & Export
+      document.getElementById('importJsonInput').addEventListener('change', async (e) => {
+        const file = e.target.files?.[0];
+        if (file) await handleJsonImport(file);
+        e.target.value = '';
+      });
+      document.getElementById('exportJsonBtn').onclick = handleJsonExport;
+
+      // Lightbox & Email Modal
+      document.getElementById('lightboxClose').onclick = () => document.getElementById('lightboxModal').classList.add('hidden');
+      document.getElementById('lightboxModal').onclick = (e) => {
+        if (e.target.id === 'lightboxModal') document.getElementById('lightboxModal').classList.add('hidden');
+      };
+      document.getElementById('emailModalClose').onclick = () => document.getElementById('emailModal').classList.add('hidden');
+      document.getElementById('emailCopyBtn').onclick = () => copyTextFallback(document.getElementById('emailBodyText').value);
+      document.getElementById('emailDownloadPdfBtn').onclick = () => generateSinglePdf(state.currentEval, true);
+      document.getElementById('emailSharePdfBtn').onclick = async () => {
+        try {
+          const { doc, filename } = await generateSinglePdf(state.currentEval, false);
+          const blob = doc.output('blob');
+          const file = new File([blob], filename, { type: 'application/pdf' });
+          if (navigator.canShare && navigator.canShare({ files: [file] })) {
+            await navigator.share({
+              title: filename,
+              text: document.getElementById('emailBodyText').value,
+              files: [file]
+            });
+          } else {
+            doc.save(filename);
+            showToast('Web Share not supported on this browser — PDF downloaded instead.', 'info');
+          }
+        } catch (err) {
+          if (err.name !== 'AbortError') showToast('Could not share PDF.', 'error');
+        }
+      };
+    }
+
+    function resetStoreForm() {
+      document.getElementById('sId').value = '';
+      document.getElementById('sNumber').value = '';
+      document.getElementById('sLocation').value = '';
+      document.getElementById('sGm').value = '';
+      document.getElementById('sGmEmail').value = '';
+      document.getElementById('storeFormTitle').textContent = 'Add / Edit Store';
+      document.getElementById('cancelStoreEditBtn').classList.add('hidden');
+    }
+
+    /* =========================================================================
+       18. BOOTSTRAP
+    ========================================================================= */
+    async function init() {
+      await openIDB();
+      buildAuditItemsDOM();
+      buildFoodWeightsDOM();
+      buildSignaturesDOM();
+      bindEvents();
+      await loadEvalIntoForm(createBlankEval());
+      await reloadFromIDB(false);
+      initFirebaseSync();
+    }
+
+    init();
+  </script>
+</body>
+</html>
