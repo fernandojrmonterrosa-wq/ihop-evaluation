@@ -559,7 +559,7 @@
        2. INDEXEDDB STORAGE LAYER ("ihop_weekly_eval_idb", v1)
     ========================================================================= */
     const IDB_NAME = 'ihop_weekly_eval_idb';
-    const IDB_VERSION = 1;
+    const IDB_VERSION = 2;
     let idbInstance = null;
 
     function openIDB() {
@@ -571,6 +571,7 @@
           if (!db.objectStoreNames.contains('stores')) db.createObjectStore('stores', { keyPath: 'id' });
           if (!db.objectStoreNames.contains('evals'))  db.createObjectStore('evals',  { keyPath: 'id' });
           if (!db.objectStoreNames.contains('photos')) db.createObjectStore('photos', { keyPath: 'id' });
+          if (!db.objectStoreNames.contains('pending')) db.createObjectStore('pending', { keyPath: 'id' });
         };
         req.onsuccess = (e) => { idbInstance = e.target.result; resolve(idbInstance); };
         req.onerror = (e) => reject(e.target.error);
@@ -824,97 +825,114 @@
     }
 
     /* =========================================================================
-       6. OPTIONAL LIVE FIREBASE SYNC (FALLS BACK TO 100% OFFLINE INDEXEDDB)
+       6. LIVE FIREBASE SYNC — REALTIME DATABASE (PUBLIC SUBMIT, PRIVATE READ)
+       Submissions POST to /evaluations/{storeNumber}; the store list is read
+       from /stores. Cloud submissions are append-only: edits re-submit as a
+       new record, deletes stay local. Falls back to IndexedDB offline with
+       an automatic retry queue.
     ========================================================================= */
+    const RTDB_URL = 'https://ihop-stores-evalautions-default-rtdb.firebaseio.com';
+
+    function rtdbStoreKey(ev) {
+      const raw = String(ev.storeNumber || ev.storeId || 'unknown').trim();
+      return raw.replace(/[.$#[\]/]/g, '-') || 'unknown';
+    }
+
+    async function rtdbFetch(path, options = {}) {
+      const res = await fetch(`${RTDB_URL}${path}`, options);
+      if (!res.ok) throw new Error(`RTDB ${res.status}`);
+      return res;
+    }
+
     async function initFirebaseSync() {
-      if (typeof __firebase_config === 'undefined' || !__firebase_config) {
-        updateSyncBadge('IndexedDB (Offline)', 'bg-emerald-400');
-        return;
-      }
       try {
-        const [{ initializeApp }, { getAuth, signInWithCustomToken, signInAnonymously }, { getFirestore, collection, onSnapshot }] = await Promise.all([
-          import('https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js'),
-          import('https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js'),
-          import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js')
-        ]);
-
-        const firebaseConfig = typeof __firebase_config === 'string' ? JSON.parse(__firebase_config) : __firebase_config;
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'ihop-weekly-eval';
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        const db = getFirestore(app);
-
-        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          await signInWithCustomToken(auth, __initial_auth_token);
-        } else {
-          await signInAnonymously(auth);
+        const res = await rtdbFetch('/stores.json');
+        const stores = await res.json();
+        if (stores && typeof stores === 'object') {
+          for (const s of Object.values(stores)) {
+            if (s && s.id) await idbPut('stores', s);
+          }
         }
-
-        state.fb = { enabled: true, db, auth, user: auth.currentUser, appId };
+        state.fb = { enabled: true, mode: 'rtdb' };
         updateSyncBadge('Live Sync + IDB', 'bg-sky-400');
-
-        // Listen to public stores
-        const storesCol = collection(db, 'artifacts', appId, 'public', 'data', 'stores');
-        onSnapshot(storesCol, async (snap) => {
-          if (!state.fb.user) return;
-          for (const d of snap.docs) {
-            await idbPut('stores', d.data());
-          }
-          await reloadFromIDB(false);
-        }, (err) => console.warn('Stores sync error:', err));
-
-        // Listen to public evals
-        const evalsCol = collection(db, 'artifacts', appId, 'public', 'data', 'evals');
-        onSnapshot(evalsCol, async (snap) => {
-          if (!state.fb.user) return;
-          let currentUpdatedRemotely = false;
-          for (const d of snap.docs) {
-            const remoteEval = d.data();
-            const localEval = state.evals.find(e => e.id === remoteEval.id);
-            if (!localEval || (remoteEval.savedAt || 0) > (localEval.savedAt || 0)) {
-              await idbPut('evals', remoteEval);
-              if (state.currentEval && state.currentEval.id === remoteEval.id && (remoteEval.savedAt || 0) > (state.currentEval.savedAt || 0)) {
-                currentUpdatedRemotely = true;
-              }
-            }
-          }
-          await reloadFromIDB(false);
-          if (currentUpdatedRemotely) {
-            if (!state.isDirty) {
-              const latest = state.evals.find(e => e.id === state.currentEval.id);
-              if (latest) loadEvalIntoForm(latest);
-            } else {
-              document.getElementById('remoteUpdateBanner').classList.remove('hidden');
-            }
-          }
-        }, (err) => console.warn('Evals sync error:', err));
+        await reloadFromIDB(false);
+        await flushPendingSubmissions();
       } catch (err) {
         console.warn('Firebase unavailable, using IndexedDB only:', err);
         updateSyncBadge('IndexedDB (Offline)', 'bg-emerald-400');
       }
     }
 
+    async function buildSubmissionPayload(ev) {
+      const payload = JSON.parse(JSON.stringify(ev));
+      const pids = new Set();
+      if (ev.photoIds) for (const arr of Object.values(ev.photoIds)) (arr || []).forEach(pid => { if (pid) pids.add(pid); });
+      (ev.foodWeights || []).forEach(fw => { if (fw.photoId) pids.add(fw.photoId); });
+      const photos = {};
+      for (const pid of pids) {
+        const data = await getPhotoData(pid);
+        if (data) photos[pid] = data;
+      }
+      payload.photos = photos;
+      payload.submittedAt = { '.sv': 'timestamp' };
+      payload.clientSavedAt = ev.savedAt || Date.now();
+      if (JSON.stringify(payload).length > 9000000) {
+        payload.photos = {};
+        payload.photosOmitted = true;
+      }
+      return payload;
+    }
+
+    async function postSubmission(item) {
+      await rtdbFetch(`/evaluations/${item.storeKey}.json`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(item.payload)
+      });
+    }
+
+    async function flushPendingSubmissions() {
+      let pending = [];
+      try { pending = await idbGetAll('pending'); } catch (e) { return; }
+      for (const item of pending) {
+        try {
+          await postSubmission(item);
+          await idbDelete('pending', item.id);
+        } catch (err) {
+          console.warn('Pending submission retry failed:', err);
+          break;
+        }
+      }
+      const remaining = await idbCount('pending').catch(() => 0);
+      if (remaining > 0) updateSyncBadge(`Sync pending (${remaining})`, 'bg-amber-400');
+      else if (state.fb && state.fb.enabled) updateSyncBadge('Live Sync + IDB', 'bg-sky-400');
+    }
+
     async function syncDocToFirebase(colName, docObj) {
-      if (!state.fb.enabled || !state.fb.user) return;
+      if (colName === 'stores') {
+        // The store list is managed centrally in Firebase; edits here stay on this device.
+        console.warn('Store changes are local-only; update the store list in Firebase.');
+        return;
+      }
+      if (colName !== 'evals') return;
+      const item = { id: uid('sub'), storeKey: rtdbStoreKey(docObj), payload: await buildSubmissionPayload(docObj), queuedAt: Date.now() };
       try {
-        const { doc, setDoc } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js');
-        const ref = doc(state.fb.db, 'artifacts', state.fb.appId, 'public', 'data', colName, docObj.id);
-        await setDoc(ref, docObj);
+        await postSubmission(item);
+        state.fb = { enabled: true, mode: 'rtdb' };
+        updateSyncBadge('Live Sync + IDB', 'bg-sky-400');
       } catch (err) {
-        console.warn(`Sync write failed (${colName}):`, err);
+        console.warn('Submission queued for retry:', err);
+        try { await idbPut('pending', item); } catch (e) { console.warn('Queue failed:', e); }
+        updateSyncBadge('Saved locally — will sync', 'bg-amber-400');
       }
     }
 
     async function deleteDocFromFirebase(colName, id) {
-      if (!state.fb.enabled || !state.fb.user) return;
-      try {
-        const { doc, deleteDoc } = await import('https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js');
-        const ref = doc(state.fb.db, 'artifacts', state.fb.appId, 'public', 'data', colName, id);
-        await deleteDoc(ref);
-      } catch (err) {
-        console.warn(`Sync delete failed (${colName}):`, err);
-      }
+      // Cloud submissions are append-only; deletes apply to this device only.
+      console.warn(`Cloud copy kept (append-only): ${colName}/${id}`);
     }
+
+    window.addEventListener('online', () => { flushPendingSubmissions(); });
 
     function updateSyncBadge(text, dotCls) {
       document.getElementById('syncLabel').textContent = text;
