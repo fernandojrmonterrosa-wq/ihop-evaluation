@@ -1832,9 +1832,10 @@
         const rawText = await file.text();
         const data = JSON.parse(rawText);
 
-        const storesIn = Array.isArray(data.stores) ? data.stores : [];
-        const evalsIn  = Array.isArray(data.evals) ? data.evals : (Array.isArray(data.evaluations) ? data.evaluations : []);
-        const photosIn = Array.isArray(data.photos) ? data.photos : [];
+        const toArr = v => Array.isArray(v) ? v : (v && typeof v === 'object' ? Object.values(v) : []);
+        const storesIn = toArr(data.stores);
+        const evalsIn  = toArr(data.evals).length ? toArr(data.evals) : toArr(data.evaluations);
+        const photosIn = toArr(data.photos);
 
         const totalWork = Math.max(1, storesIn.length + evalsIn.length + photosIn.length);
         let done = 0;
