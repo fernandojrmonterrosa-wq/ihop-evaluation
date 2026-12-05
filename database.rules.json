@@ -1,0 +1,20 @@
+{
+  "rules": {
+    ".read": "auth != null",
+    ".write": "auth != null",
+    "stores": {
+      ".read": "auth != null",
+      ".write": "auth != null"
+    },
+    "evaluations": {
+      ".read": "auth != null",
+      "$storeId": {
+        ".indexOn": ["submittedAt"],
+        "$evalId": {
+          ".write": "!data.exists() && newData.exists()",
+          ".validate": "newData.hasChildren(['submittedAt']) && newData.child('submittedAt').isNumber()"
+        }
+      }
+    }
+  }
+}
