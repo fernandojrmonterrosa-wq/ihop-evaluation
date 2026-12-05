@@ -101,6 +101,8 @@
     /* Minimum 44px touch targets */
     .touch-btn { min-height: 44px; }
   </style>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 </head>
 <body class="min-h-screen pb-28 selection:bg-ihop-blue selection:text-white">
 
@@ -396,6 +398,27 @@
           <button id="exportJsonBtn" type="button" class="touch-btn flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:scale-[0.99] text-white font-bold text-sm shadow-lg transition">
             <span>📤 Export All JSON</span>
           </button>
+        </div>
+
+        <!-- Cloud Sync (Google sign-in) -->
+        <div class="border-t border-navy-700 pt-4 space-y-3">
+          <div class="flex items-start justify-between flex-wrap gap-2">
+            <div>
+              <h3 class="text-sm font-extrabold text-white">☁️ Cloud Sync</h3>
+              <p id="authStatusText" class="text-xs text-slate-300 mt-0.5">Sign in to load your evaluations from Firebase on this device.</p>
+            </div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <button id="googleSignInBtn" type="button" class="touch-btn flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl bg-white hover:bg-slate-100 active:scale-[0.99] text-slate-800 font-bold text-sm shadow-lg transition">
+              <span>🔐 Sign in with Google</span>
+            </button>
+            <button id="cloudSyncBtn" type="button" class="touch-btn hidden items-center justify-center gap-2 px-4 py-3.5 rounded-xl bg-ihop-blue hover:bg-ihop-dark active:scale-[0.99] text-white font-bold text-sm shadow-lg transition">
+              <span>🔄 Sync from Firebase</span>
+            </button>
+            <button id="googleSignOutBtn" type="button" class="touch-btn hidden items-center justify-center gap-2 px-4 py-3.5 rounded-xl bg-navy-700 hover:bg-navy-600 active:scale-[0.99] text-white font-bold text-sm shadow-lg transition">
+              <span>Sign out</span>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -931,6 +954,114 @@
       // Cloud submissions are append-only; deletes apply to this device only.
       console.warn(`Cloud copy kept (append-only): ${colName}/${id}`);
     }
+
+    /* =========================================================================
+       6B. GOOGLE SIGN-IN + CLOUD PULL (private reads)
+       Signed-in owner can pull evaluations/photos from Firebase into this
+       device's IndexedDB. Database rules restrict reads to the owner email.
+    ========================================================================= */
+    const FIREBASE_CONFIG = {"apiKey": "AIzaSyDCkl_exvV_-rtb2P75AVjPxVG4Kwx1lNI", "authDomain": "ihop-stores-evalautions.firebaseapp.com", "databaseURL": "https://ihop-stores-evalautions-default-rtdb.firebaseio.com", "projectId": "ihop-stores-evalautions", "storageBucket": "ihop-stores-evalautions.firebasestorage.app", "messagingSenderId": "621651767387", "appId": "1:621651767387:web:1597e798deec18b8decf7e"};
+    let fbAuth = null;
+    let fbUser = null;
+
+    function updateAuthUI() {
+      const st = document.getElementById('authStatusText');
+      const inB = document.getElementById('googleSignInBtn');
+      const outB = document.getElementById('googleSignOutBtn');
+      const syB = document.getElementById('cloudSyncBtn');
+      if (!st || !inB) return;
+      if (fbUser) {
+        st.textContent = `Signed in as ${fbUser.email} — your cloud evaluations load automatically.`;
+        inB.classList.add('hidden');
+        outB.classList.remove('hidden'); outB.classList.add('flex');
+        syB.classList.remove('hidden'); syB.classList.add('flex');
+      } else {
+        st.textContent = 'Sign in to load your evaluations from Firebase on this device.';
+        inB.classList.remove('hidden');
+        outB.classList.add('hidden'); outB.classList.remove('flex');
+        syB.classList.add('hidden'); syB.classList.remove('flex');
+      }
+    }
+
+    async function rtdbAuthFetch(path) {
+      const token = await fbUser.getIdToken();
+      const res = await fetch(`${RTDB_URL}${path}?auth=${encodeURIComponent(token)}`);
+      if (!res.ok) throw new Error(`RTDB ${res.status}`);
+      return res.json();
+    }
+
+    async function pullCloudData() {
+      if (!fbUser) return;
+      try {
+        showToast('Syncing from Firebase...', 'info');
+        const [evalsNode, photosNode, subsNode] = await Promise.all([
+          rtdbAuthFetch('/evals.json'),
+          rtdbAuthFetch('/photos.json'),
+          rtdbAuthFetch('/evaluations.json')
+        ]);
+        let photoCount = 0, evalCount = 0;
+        if (photosNode) for (const p of Object.values(photosNode)) {
+          if (p && p.id && p.data) { await idbPut('photos', { id: String(p.id), data: p.data }); state.photoCache.set(String(p.id), p.data); photoCount++; }
+        }
+        const ingest = async (raw, fallbackId) => {
+          if (!raw || typeof raw !== 'object') return;
+          const ev = JSON.parse(JSON.stringify(raw));
+          ev.id = ev.id || fallbackId || uid('eval');
+          ev.scores = ev.scores || {}; ev.notes = ev.notes || {}; ev.photoIds = ev.photoIds || {};
+          ev.types = Array.isArray(ev.types) ? ev.types : [];
+          for (const item of AUDIT_ITEMS) { const k = String(item.id); if (ev.scores[k] === undefined || ev.scores[k] === null) ev.scores[k] = 0; }
+          if (ev.photos && typeof ev.photos === 'object') {
+            for (const [pid, data] of Object.entries(ev.photos)) {
+              if (typeof data === 'string' && data.startsWith('data:image/')) { await idbPut('photos', { id: String(pid), data }); state.photoCache.set(String(pid), data); photoCount++; }
+            }
+            delete ev.photos;
+          }
+          ev.foodWeights = Array.isArray(ev.foodWeights) ? ev.foodWeights : [];
+          const { earned, pct, bandLabel } = computeEvalScore(ev.scores);
+          ev.earned = earned; ev.pct = pct; ev.bandLabel = bandLabel;
+          ev.savedAt = ev.savedAt || ev.clientSavedAt || ev.submittedAt || Date.now();
+          await idbPut('evals', ev);
+          evalCount++;
+        };
+        if (evalsNode) for (const ev of Object.values(evalsNode)) await ingest(ev);
+        if (subsNode) for (const recs of Object.values(subsNode)) {
+          if (recs && typeof recs === 'object') for (const [rk, rec] of Object.entries(recs)) await ingest(rec, rk);
+        }
+        await reloadFromIDB(false);
+        showToast(`Cloud sync complete: ${evalCount} evaluations, ${photoCount} photos loaded.`, 'success');
+      } catch (err) {
+        console.warn('Cloud sync failed:', err);
+        showToast(`Cloud sync failed: ${err.message}`, 'error');
+      }
+    }
+
+    function initFirebaseAuth() {
+      try {
+        if (typeof firebase === 'undefined') { console.warn('Firebase SDK not loaded'); return; }
+        firebase.initializeApp(FIREBASE_CONFIG);
+        fbAuth = firebase.auth();
+        fbAuth.onAuthStateChanged(async (u) => {
+          fbUser = u;
+          updateAuthUI();
+          if (u) await pullCloudData();
+        });
+        const inB = document.getElementById('googleSignInBtn');
+        const outB = document.getElementById('googleSignOutBtn');
+        const syB = document.getElementById('cloudSyncBtn');
+        if (inB) inB.addEventListener('click', async () => {
+          const provider = new firebase.auth.GoogleAuthProvider();
+          try { await fbAuth.signInWithPopup(provider); }
+          catch (err) {
+            console.warn('Popup sign-in failed, trying redirect:', err);
+            try { await fbAuth.signInWithRedirect(provider); }
+            catch (e2) { showToast(`Sign-in failed: ${e2.message}`, 'error'); }
+          }
+        });
+        if (outB) outB.addEventListener('click', async () => { await fbAuth.signOut(); showToast('Signed out. Local data stays on this device.', 'info'); });
+        if (syB) syB.addEventListener('click', () => pullCloudData());
+      } catch (err) { console.warn('Auth init failed:', err); }
+    }
+    initFirebaseAuth();
 
     window.addEventListener('online', () => { flushPendingSubmissions(); });
 
