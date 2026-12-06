@@ -1,0 +1,1357 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>KMG Bonus Tracker</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Source+Sans+3:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600;700&display=swap">
+<style>
+/* Layout: operator's console — upload strip on top, district totals, then store ledger, scorecard, week trend, managers. */
+:root {
+  --bg: #f3f4f6; --panel: #ffffff; --ink: #18202b; --muted: #5d6675; --line: #dde1e7;
+  --accent: #b5730a; --accent-soft: #fbeed6; --navy: #1d3557;
+  --ok: #1f7a46; --ok-soft: #e3f3e9; --bad: #b3261e; --bad-soft: #fbe6e4; --pend: #8a919c; --bar: #e6e9ee;
+  --f-display: "Barlow Condensed", "Arial Narrow", system-ui, sans-serif;
+  --f-body: "Source Sans 3", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-data: "IBM Plex Mono", ui-monospace, Menlo, Consolas, monospace;
+  --r: 8px;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #11151b; --panel: #1a2029; --ink: #e8ebf0; --muted: #9aa3b1; --line: #2c3440;
+  --accent: #e3a33a; --accent-soft: #3a2c14; --navy: #9fb8dc;
+  --ok: #5cc48a; --ok-soft: #173325; --bad: #f07a72; --bad-soft: #3a1d1b; --pend: #7c8492; --bar: #2a313c; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #11151b; --panel: #1a2029; --ink: #e8ebf0; --muted: #9aa3b1; --line: #2c3440;
+  --accent: #e3a33a; --accent-soft: #3a2c14; --navy: #9fb8dc;
+  --ok: #5cc48a; --ok-soft: #173325; --bad: #f07a72; --bad-soft: #3a1d1b; --pend: #7c8492; --bar: #2a313c; color-scheme: dark; }
+body { background: var(--bg); color: var(--ink); font-family: var(--f-body); font-size: 17px; font-weight: 600; line-height: 1.45; }
+.wrap { max-width: 1240px; margin-inline: auto; padding-block: 20px 48px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 20px; }
+h1, h2 { font-family: var(--f-display); letter-spacing: .01em; margin: 0; text-wrap: balance; }
+h1 { font-size: 40px; font-weight: 700; line-height: 1.05; }
+h2 { font-size: 26px; font-weight: 700; }
+.eyebrow { font-size: 14px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--accent); }
+.muted { color: var(--muted); }
+.small { font-size: 15px; }
+.num, .mono { font-family: var(--f-data); font-variant-numeric: tabular-nums; font-weight: 600; }
+.top { display: flex; flex-wrap: wrap; gap: 12px 24px; align-items: flex-end; justify-content: space-between; }
+.top .pick { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+select, input[type=text], input[type=number], textarea { font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; }
+select:focus-visible, input:focus-visible, textarea:focus-visible, button:focus-visible, .drop:focus-within { outline: 2px solid var(--accent); outline-offset: 1px; }
+button { font: inherit; font-weight: 700; border-radius: 6px; padding: 7px 14px; border: 1px solid var(--line); background: var(--panel); color: var(--ink); cursor: pointer; }
+button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+button:disabled { opacity: .5; cursor: not-allowed; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 18px; min-width: 0; }
+.card > header { display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: baseline; justify-content: space-between; margin-bottom: 12px; }
+.upload { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 14px; }
+.drop { border: 1.5px dashed var(--line); border-radius: var(--r); padding: 14px; display: grid; gap: 8px; align-content: start; background: var(--bg); }
+.drop.over { border-color: var(--accent); background: var(--accent-soft); }
+.drop .step { font-family: var(--f-display); font-size: 21px; font-weight: 700; }
+.drop textarea { width: 100%; box-sizing: border-box; min-height: 74px; font-family: var(--f-data); font-size: 14px; resize: vertical; }
+.status { font-size: 15px; display: flex; gap: 6px; align-items: baseline; }
+.status::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--pend); flex: none; transform: translateY(-1px); }
+.status.ok::before { background: var(--ok); } .status.bad::before { background: var(--bad); }
+.saverow { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-top: 12px; }
+.chip { display: inline-block; font-size: 14px; font-weight: 700; padding: 2px 8px; border-radius: 999px; background: var(--accent-soft); color: var(--accent); }
+.chip.preview { background: var(--bad-soft); color: var(--bad); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 200px), 1fr)); gap: 12px; }
+.tile { background: var(--panel); border: 1px solid var(--line); border-radius: var(--r); padding: 14px 16px; display: grid; gap: 2px; }
+.tile .lbl { font-size: 14px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.tile .val { font-family: var(--f-display); font-size: 42px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; }
+.tile .sub { font-size: 15px; color: var(--muted); font-weight: 600; }
+.tbl { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 16px; font-weight: 600; }
+th { text-align: left; font-size: 14px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--muted); padding: 8px; border-bottom: 1px solid var(--line); white-space: nowrap; background: var(--panel); }
+th.sortable { cursor: pointer; } th[aria-sort=descending]::after { content: " ↓"; } th[aria-sort=ascending]::after { content: " ↑"; }
+td { padding: 8px; border-bottom: 1px solid var(--line); white-space: nowrap; vertical-align: middle; }
+td.r, th.r { text-align: right; }
+tr.store-row { cursor: pointer; } tr.store-row:hover td { background: var(--bg); }
+.store-id { font-family: var(--f-display); font-size: 20px; font-weight: 700; }
+.barcell { display: flex; align-items: center; gap: 8px; min-width: 120px; }
+.bar { flex: 1; height: 10px; border-radius: 5px; background: var(--bar); overflow: hidden; }
+.bar > span { display: block; height: 100%; border-radius: 4px; }
+.miss-list { white-space: normal; color: var(--bad); font-size: 15px; min-width: 160px; }
+.hit { color: var(--ok); } .miss { color: var(--bad); font-weight: 600; } .pend { color: var(--pend); }
+td.cell-hit { background: var(--ok-soft); color: var(--ok); } td.cell-miss { background: var(--bad-soft); color: var(--bad); font-weight: 600; } td.cell-pend { color: var(--pend); } td.cell-partial { background: var(--accent-soft); color: var(--accent); font-weight: 700; } .partial { color: var(--accent); font-weight: 700; }
+.detail td { background: var(--bg); white-space: normal; }
+.detail-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px 14px; padding: 4px 0; }
+.detail-grid div { display: flex; justify-content: space-between; gap: 8px; font-size: 15px; border-bottom: 1px dotted var(--line); padding: 3px 0; }
+.up { color: var(--ok); } .down { color: var(--bad); }
+.rules { display: grid; gap: 6px; font-size: 16px; color: var(--muted); margin: 0; padding-left: 18px; }
+.mgr input[type=text] { width: 100%; min-width: 110px; box-sizing: border-box; }
+.mgr input[type=number] { width: 80px; }
+.empty { padding: 28px 12px; text-align: center; color: var(--muted); }
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 20px; }
+.note { font-size: 15px; color: var(--muted); margin: 0; font-weight: 600; }
+.qchips { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+.qchip { display: grid; gap: 1px; padding: 8px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); min-width: 120px; text-align: left; font-weight: 400; }
+.qchip b { font-family: var(--f-display); font-size: 21px; font-weight: 700; }
+.qchip span { font-size: 14px; color: var(--muted); font-weight: 600; }
+.qchip.missing { border-style: dashed; cursor: default; }
+.qchip.on { border-color: var(--accent); background: var(--accent-soft); }
+tr.total td { font-weight: 600; border-top: 2px solid var(--line); }
+.warn { color: var(--bad); }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; margin-bottom: 12px; }
+.seg button { border: 0; border-radius: 0; background: var(--panel); color: var(--muted); }
+.seg button[aria-pressed=true] { background: var(--accent); color: #fff; }
+td.pct-hi { color: var(--ok); } td.pct-mid { color: var(--accent); } td.pct-lo { color: var(--bad); }
+.subh { font-family: var(--f-display); font-size: 21px; font-weight: 700; margin: 18px 0 8px; }
+
+/* tabs */
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; border-bottom: 2px solid var(--line); }
+.tabs button { border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: transparent; padding: 10px 14px; font-size: 17px; color: var(--muted); margin-bottom: -2px; }
+.tabs button[aria-selected=true] { color: var(--ink); border-bottom-color: var(--accent); }
+.wrap.as-mode > :not(.top):not(.tabs):not(#asView) { display: none; }
+.wrap:not(.as-mode) > #asView { display: none; }
+.as-grid { display: grid; gap: 20px; }
+.as-sum { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 150px), 1fr)); gap: 10px; margin-bottom: 14px; }
+.as-sum .tile .val { font-size: 32px; }
+/* file pickers: big touch targets */
+.pastebox { min-height: 48px; border: 1px dashed var(--line); border-radius: 6px; padding: 10px; background: var(--panel); font-size: 16px; color: var(--muted); overflow: hidden; }
+.pastebox:empty::before { content: attr(data-ph); }
+.pastebox img { max-height: 60px; }
+input[type=file] { font: inherit; font-size: 16px; width: 100%; box-sizing: border-box; padding: 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); color: var(--ink); }
+input[type=file]::file-selector-button { font: inherit; font-weight: 700; padding: 10px 16px; margin-right: 10px; border: 0; border-radius: 6px; background: var(--accent); color: #fff; cursor: pointer; }
+button { min-height: 44px; }
+/* wide tables: store column stays visible while scrolling sideways */
+.tbl { -webkit-overflow-scrolling: touch; }
+.tbl tr:not(.detail) > td:first-child, .tbl th:first-child { position: sticky; left: 0; z-index: 1; background: var(--panel); }
+.tbl tr.total > td:first-child { background: var(--panel); }
+@media (max-width: 640px) {
+  body { font-size: 15px; }
+  h1 { font-size: 30px; } h2 { font-size: 22px; }
+  .wrap { gap: 14px; padding-block: 12px 32px; }
+  .card { padding: 12px; }
+  .top .pick { width: 100%; } .top .pick select { flex: 1 1 100%; min-height: 44px; font-size: 16px; }
+  .tiles { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .tile { padding: 10px 12px; } .tile .val { font-size: 28px; } .tile .lbl { font-size: 12px; } .tile .sub { font-size: 13px; }
+  table { font-size: 14px; } th { font-size: 12px; padding: 6px; } td { padding: 6px; }
+  .store-id { font-size: 17px; }
+  .note, .small, .status { font-size: 14px; }
+  .drop textarea { min-height: 56px; font-size: 16px; }
+  .tabs button { flex: 1; font-size: 16px; padding: 10px 6px; }
+  .mgr input[type=text], .mgr select { font-size: 16px; }
+}
+</style>
+
+<div class="wrap">
+  <div class="top">
+    <div>
+      <div class="eyebrow">Quarterly manager bonus · 14 stores</div>
+      <h1>KMG Bonus Tracker</h1>
+    </div>
+    <div class="pick">
+      <label for="weekSel" class="small muted">Showing</label>
+      <select id="weekSel"></select>
+      <span id="viewChip" class="chip">Saved week</span>
+      <label for="areaSel" class="small muted">Stores</label>
+      <select id="areaSel"></select>
+    </div>
+  </div>
+
+  <nav class="tabs" role="tablist" aria-label="Views">
+    <button type="button" role="tab" id="tabStores" aria-selected="true">Store bonus</button>
+    <button type="button" role="tab" id="tabAs" aria-selected="false">Area Supervisor</button>
+  </nav>
+
+  <section id="asView" class="as-grid" aria-label="Area Supervisor bonus">
+    <section class="card">
+      <header><h2 id="asvH">Area Supervisor bonus</h2><span class="note" id="asvNote">$500 × each store’s % earned. Each quarter uses its latest saved week (Final = week 13).</span></header>
+      <div class="as-sum" id="asvSum"></div>
+    </section>
+    <div id="asvCards" class="as-grid"></div>
+  </section>
+
+  <section class="card" aria-labelledby="upH">
+    <header><h2 id="upH">Upload this week</h2><span class="note">Results update as soon as both files are read. Save to keep the week in history. To add Top Dog to a week already saved, pick that week above, then load only the Top Dog numbers.</span></header>
+    <div class="upload">
+      <label class="drop" id="dropPdf">
+        <span class="step">1 · Budget report (PDF)</span>
+        <span class="note">The weekly “Budget Report – Q# 20##” PDF. Gives QTD Food, Labor, China, Supplies, Linen, Maintenance with each store’s budget, plus QTD Bev % and SOS.</span>
+        <input type="file" id="pdfIn" accept="application/pdf,.pdf">
+        <span class="status" id="pdfStatus">No report loaded</span>
+      </label>
+      <div class="drop" id="dropTd">
+        <span class="step">2 · Top Dog numbers</span>
+        <span class="note">On a phone: use Screenshot / photo → Photo Library. If nothing opens, see the tip below the Save button.</span>
+        <span class="note">Use the <b>Top Dog Number</b> tab (not Top Dog Score). Upload the screenshot (PNG/JPG), Excel or CSV — or paste a screenshot or the copied Excel table below. Gives NGC, SOS, Mystery Shop (OE), FSE and Bev %.</span>
+        <span class="small">Screenshot / photo</span>
+        <input type="file" id="tdImg" accept="image/*" aria-label="Top Dog screenshot or photo">
+        <span class="small">Excel / CSV</span>
+        <input type="file" id="tdIn" accept=".xlsx,.xls,.csv,.tsv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel,text/csv" aria-label="Top Dog Excel or CSV">
+        <div id="tdPasteImg" class="pastebox" contenteditable="true" role="textbox" aria-label="Paste a Top Dog screenshot here" data-ph="Tap here, then Paste a copied screenshot"></div>
+        <textarea id="tdPaste"  placeholder="Paste a Top Dog screenshot or table here (Ctrl+V, or long-press → Paste on a phone)" aria-label="Paste Top Dog table"></textarea>
+        <span class="status" id="tdStatus">No Top Dog numbers loaded</span>
+      </div>
+    </div>
+    <div class="saverow">
+      <button class="primary" id="saveBtn" disabled>Save week</button>
+      <button id="clearBtn" hidden>Discard upload</button>
+      <span class="small muted" id="saveMsg"></span>
+    </div>
+    <p class="note" id="phoneTip">Phone tip: if tapping a file button does nothing, the Claude phone app is blocking file pickers. Open this tracker in Safari or Chrome at claude.ai (Share → Copy link, then paste it in the browser) — uploads work there. You can also send the PDF and screenshot to Claude in chat.</p>
+  </section>
+
+  <section class="tiles" aria-label="District totals">
+    <div class="tile"><span class="lbl">Store bonus pool</span><span class="val" id="tPool">—</span><span class="sub" id="tPoolSub">of $42,000 possible</span></div>
+    <div class="tile"><span class="lbl">GMs · 70%</span><span class="val" id="tGm">—</span><span class="sub">all GMs in view combined</span></div>
+    <div class="tile"><span class="lbl">Asst Managers · 18%</span><span class="val" id="tAm1">—</span><span class="sub">Asst Manager 2 · 12%: <b id="tAm2">—</b></span></div>
+    <div class="tile"><span class="lbl">Points earned</span><span class="val" id="tPct">—</span><span class="sub" id="tPctSub">—</span></div>
+    <div class="tile"><span class="lbl">Area Supervisor recap</span><span class="val" id="tAs">—</span><span class="sub" id="tAsSub">$500 × each store’s % earned</span></div>
+    <div class="tile"><span class="lbl">Biggest leak</span><span class="val" id="tLeak">—</span><span class="sub" id="tLeakSub">—</span></div>
+  </section>
+
+  <section class="card" aria-labelledby="rankH">
+    <header><h2 id="rankH">Store bonus by manager</h2>
+      <span class="note">Pool max $3,000 per store; GM 70% · Asst Mgr 18% · Asst Mgr 2 12%. Click a store for its metric detail.</span></header>
+    <div class="tbl"><table id="rankTbl">
+      <thead><tr>
+        <th class="sortable" data-k="store">Store</th><th>GM</th>
+        <th class="sortable r" data-k="points" aria-sort="descending">Pool</th><th class="sortable" data-k="pct">% earned</th>
+        <th class="sortable r" data-k="gm">GM 70%</th><th class="r">Asst Mgr 18%</th><th class="r">Asst Mgr 2 12%</th><th class="sortable r" data-k="as">Area Sup.</th>
+        <th class="sortable r" data-k="sales">Sales vs LY</th><th>Missed</th>
+      </tr></thead>
+      <tbody></tbody>
+    </table></div>
+    <div class="saverow"><button id="csvBtn">Download payout CSV</button><span class="small muted" id="csvMsg"></span></div>
+  </section>
+
+  <section class="card" aria-labelledby="gridH">
+    <header><h2 id="gridH">Metric scorecard — QTD actuals</h2><span class="note">Green beats target, amber is Food/Labor paid partly (−10% per 0.10 over), red misses, grey not entered. Hover a cell for its target.</span></header>
+    <div class="tbl"><table id="gridTbl"><thead></thead><tbody></tbody></table></div>
+  </section>
+
+  <div class="two">
+    <section class="card" aria-labelledby="leakH" style="grid-column: 1 / -1">
+      <header><h2 id="leakH">Where the bonus is lost</h2><span class="note" id="leakNote">Pool dollars missed, all managers.</span></header>
+      <div class="seg" role="group" aria-label="Period">
+        <button type="button" id="leakWeek" aria-pressed="true">Selected week</button>
+        <button type="button" id="leakYear" aria-pressed="false">Whole year</button>
+      </div>
+      <div class="tbl"><table id="leakTbl"><thead><tr><th>Metric</th><th class="r">Points</th><th class="r">Missed</th><th>$ lost</th></tr></thead><tbody></tbody></table></div>
+    </section>
+    <section class="card" aria-labelledby="trendH" style="grid-column: 1 / -1">
+      <header><h2 id="trendH">Week over week</h2><span class="note">Projected store pool and % earned at each saved week of this quarter, with the change from the week before. Change = first to latest week.</span></header>
+      <div class="tbl"><table id="trendTbl"><thead></thead><tbody></tbody></table></div>
+    </section>
+  </div>
+
+  <section class="card" aria-labelledby="asH">
+    <header><h2 id="asH">Area Supervisor recap — week by week</h2><span class="note">Recap = $500 × each store’s % earned, at each saved week of this quarter. Paid on the final week.</span></header>
+    <div class="tbl"><table id="asTbl"><thead></thead><tbody></tbody></table></div>
+    <h3 class="subh">Closest to 100% this week</h3>
+    <div class="tbl"><table id="nearTbl"><thead><tr><th>Store</th><th>GM</th><th class="r">Pool</th><th>Still missing</th><th class="r">$ to close</th></tr></thead><tbody></tbody></table></div>
+  </section>
+
+  <section class="card" aria-labelledby="pctH">
+    <header><h2 id="pctH">% bonus earned by store</h2><span class="note">For information only. Each quarter uses its latest saved week; Year = points earned ÷ points possible in the quarters loaded.</span></header>
+    <div class="tbl"><table id="pctTbl"><thead></thead><tbody></tbody></table></div>
+  </section>
+
+  <section class="card" aria-labelledby="yearH">
+    <header><h2 id="yearH">Year at a glance</h2><span class="note" id="yearNote">Each quarter uses its latest saved week (Final = week 13).</span></header>
+    <div class="qchips" id="qChips"></div>
+    <div class="tbl"><table id="yearTbl"><thead></thead><tbody></tbody></table></div>
+  </section>
+
+  <section class="card mgr" aria-labelledby="mgrH">
+    <header><h2 id="mgrH">Managers &amp; Area Supervisors</h2><span class="note">Names apply to every week and quarter.</span></header>
+    <div class="saverow" style="margin:0 0 12px">
+      <label class="small" for="areaName1">Area Supervisor #1 name</label><input type="text" id="areaName1" placeholder="Area Supervisor #1">
+      <label class="small" for="areaName2">Area Supervisor #2 name</label><input type="text" id="areaName2" placeholder="Area Supervisor #2">
+    </div>
+    <div class="tbl"><table id="mgrTbl"><thead><tr><th>Store</th><th>GM</th><th>Asst Manager</th><th>Asst Manager 2</th><th>Area Supervisor</th></tr></thead><tbody></tbody></table></div>
+    <div class="saverow"><button class="primary" id="mgrSave">Save managers</button><span class="small muted" id="mgrMsg"></span></div>
+  </section>
+
+  <section class="card" aria-labelledby="ruleH">
+    <header><h2 id="ruleH">How the bonus is scored</h2></header>
+    <ol class="rules">
+      <li>Food and Labor: full points at or under budget; every 0.10 point over budget takes 10% off — e.g. Food 0.10 over = 90% ($675), 0.66 over = 34% ($255), 1.00 or more over = $0.</li>
+      <li>Every other metric is all-or-nothing. Lower is better for Food, Labor, China, Supplies, Linen, Maintenance (vs each store’s QTD budget), NGC (≤ 2.5) and SOS (≤ 45). Higher is better for Bev % (≥ 20), FSE (≥ 85) and Mystery Shop (≥ 90). On the Top Dog sheet 0.95 = 95% and 0.90 = 90%.</li>
+      <li>NGC (complaints): 2.5 or below = $225, above 2.5 = $0. FSE: 85% or above = $225, below = $0. Mystery Shop (replaces OE): 90% or above = $225, below = $0. Taken from the Top Dog sheet each week (an older sheet’s OE column is used the same way).</li>
+      <li>Points = dollars: Food 750, Labor 750, China 100, Supplies / Linen / Maintenance / Bev 125 each, NGC / SOS / FSE / OE 225 each — $3,000 per store.</li>
+      <li>Split: GM 70%, Asst Manager 18%, Asst Manager 2 12%.</li>
+      <li>Area Supervisor recap: $500 × each store’s % earned (100% = $500, 50% = $250, 75.5% = $377.50), added up over the supervisor’s stores. A new store does not count in its opening quarter (#3929, Q3 2026); its managers are still paid.</li>
+      <li>SOS and Bev % come from Top Dog when loaded, otherwise from the budget report’s QTD figures.</li>
+      <li>Results are the projected payout if the quarter ended at that week. For a past quarter, upload its final week (week 13) report and final Top Dog numbers.</li>
+    </ol>
+  </section>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+
+<script>
+/* Standalone adapters for the Claude artifact runtime APIs (db / downloads / sample),
+   backed by localStorage + Tesseract OCR, so this page runs outside Claude. */
+(function () {
+  const LS = {
+    get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+    set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { console.warn('storage full', e); } }
+  };
+  // Seed manager names from Fernando's evaluation app (first run only)
+  if (!localStorage.getItem('kmg_bt_config_managers')) {
+    LS.set('kmg_bt_config_managers', { stores: {
+      '496': { gm: 'Felix Ortiz' }, '580': { gm: 'Katie Koerner' }, '2010': { gm: 'Diego Salazar' },
+      '3129': { gm: 'Jorge Hernandez' }, '3281': { gm: 'Silvia C' }, '3929': { gm: 'Michael Ray' }
+    }, areaNames: {}, savedAt: new Date().toISOString() });
+  }
+  const listeners = { weeks: [], oe: [], managers: [] };
+  function emit(kind) { listeners[kind].forEach((fn) => { try { fn(); } catch {} }); }
+  function collSnap(key) {
+    const map = LS.get(key, {});
+    return { docs: Object.entries(map).map(([id, data]) => ({ id, exists: true, data: () => data })) };
+  }
+  const db = {
+    collection(name) {
+      const key = 'kmg_bt_' + name;
+      return {
+        onSnapshot(cb) { const fire = () => cb(collSnap(key)); listeners[name] && listeners[name].push(fire); fire(); },
+        doc(id) { return { async set(obj) { const map = LS.get(key, {}); map[id] = obj; LS.set(key, map); emit(name); } }; }
+      };
+    },
+    doc(path) {
+      const key = 'kmg_bt_' + path.replace('/', '_');
+      return {
+        onSnapshot(cb) {
+          const fire = () => { const v = LS.get(key, null); cb({ exists: !!v, data: () => v || {} }); };
+          if (path === 'config/managers') listeners.managers.push(fire);
+          fire();
+        },
+        async set(obj) { LS.set(key, obj); if (path === 'config/managers') emit('managers'); }
+      };
+    }
+  };
+  const downloads = {
+    async save({ filename, data }) {
+      const blob = new Blob([data], { type: 'text/csv' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob); a.download = filename || 'download.csv';
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    }
+  };
+  let tessLoading = null;
+  function loadTesseract() {
+    if (window.Tesseract) return Promise.resolve();
+    if (!tessLoading) tessLoading = new Promise((res, rej) => {
+      const sc = document.createElement('script');
+      sc.src = 'https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js';
+      sc.onload = res; sc.onerror = rej; document.head.appendChild(sc);
+    });
+    return tessLoading;
+  }
+  const KNOWN_COLS = ['Store','Sales','NGC','SOS','Mystery Shop','FSE','OSAT','GGL RV','Loyalty','EFFi','Bev %'];
+  const sample = {
+    async limits() { return { images: true }; },
+    async json(prompt, opts) {
+      await loadTesseract();
+      const file = opts && opts.images;
+      const { data } = await window.Tesseract.recognize(file, 'eng');
+      const text = data.text || '';
+      const per = text.match(/Q[1-4]\s*20\d\d/i);
+      const title = /top dog score/i.test(text) ? 'Top Dog Score' : 'Top Dog Number';
+      const lines = text.split(/\n+/).map((l) => l.trim()).filter(Boolean);
+      const header = KNOWN_COLS.filter((c) => new RegExp(c.replace('%', '\\%').replace(' ', '\\s*'), 'i').test(text));
+      const rows = [];
+      for (const line of lines) {
+        const m = line.match(/^(\d{3,4})\b(.*)$/);
+        if (!m) continue;
+        const cells = m[2].trim().split(/\s+/).filter(Boolean);
+        rows.push([m[1], ...cells]);
+      }
+      if (!rows.length) throw { code: 'bad_shape' };
+      return { period: per ? per[0].replace(/\s+/, ' ') : '', title, header: header.length ? header : KNOWN_COLS, rows };
+    }
+  };
+  const adapters = { db, downloads, sample };
+  window.claude = { use: async (name) => adapters[name] || null };
+})();
+</script>
+<script>
+// ---- Bonus tracker core logic (pure functions; also used by the page) ----
+const METRICS = [
+  {key: 'food', label: 'Food %', short: 'Food', pts: 750, dir: 'lower', fmt: 'pct'},
+  {key: 'labor', label: 'Labor %', short: 'Labor', pts: 750, dir: 'lower', fmt: 'pct'},
+  {key: 'china', label: 'China %', short: 'China', pts: 100, dir: 'lower', fmt: 'pct'},
+  {key: 'sup', label: 'Supplies %', short: 'Sup.', pts: 125, dir: 'lower', fmt: 'pct'},
+  {key: 'linen', label: 'Linen %', short: 'Linen', pts: 125, dir: 'lower', fmt: 'pct'},
+  {key: 'maint', label: 'Maintenance %', short: 'Maint.', pts: 125, dir: 'lower', fmt: 'pct'},
+  {key: 'bev', label: 'Beverage %', short: 'Bev %', pts: 125, dir: 'higher', fmt: 'pct', goal: 20},
+  {key: 'ngc', label: 'Complaints (NGC)', short: 'NGC', pts: 225, dir: 'lower', fmt: 'd1', goal: 2.5},
+  {key: 'sos', label: 'Speed of service', short: 'SOS', pts: 225, dir: 'lower', fmt: 'd2', goal: 45},
+  {key: 'fse', label: 'Food safety (FSE)', short: 'FSE', pts: 225, dir: 'higher', fmt: 'd0', goal: 85},
+  {key: 'oe', label: 'Mystery Shop (OE)', short: 'Myst. Shop', pts: 225, dir: 'higher', fmt: 'd0', goal: 90},
+];
+const SPLIT = {gm: 0.70, am1: 0.18, am2: 0.12};
+const MAX_POOL = METRICS.reduce((t, m) => t + m.pts, 0); // 3000
+// Food & Labor: every 0.10 point over budget takes 10% off that metric's money (linear; 1.00 point over = $0)
+const STEP_CUT = {food: 0.10, labor: 0.10};
+const AS_BONUS = 500; // Area Supervisor recap per store = $500 × store % earned
+
+// Group pdf.js text items into visual lines (top to bottom, left to right).
+function linesFromItems(items) {
+  const rows = [];
+  for (const it of items) {
+    const s = (it.str || '').trim();
+    if (!s) continue;
+    const x = it.transform[4], y = it.transform[5];
+    let row = rows.find((r) => Math.abs(r.y - y) <= 3);
+    if (!row) { row = {y, parts: []}; rows.push(row); }
+    row.parts.push({x, s});
+  }
+  rows.sort((a, b) => b.y - a.y);
+  return rows.map((r) => r.parts.sort((a, b) => a.x - b.x).map((p) => p.s).join(' ').replace(/\s+/g, ' ').trim());
+}
+
+const nums = (line) => (line.match(/-?\d+(?:\.\d+)?%?/g) || []).map((t) => parseFloat(t));
+
+// Parse the R365 "Budget Report" lines into {meta, stores:{id:{...}}}.
+function parseBudgetReport(lines) {
+  const meta = {};
+  const joined = lines.join(' ');
+  const m = joined.match(/(20\d\d)\s*WEEK\s*(\d{1,2})\s*WE\s*(\d{1,2}\/\d{1,2}\/\d{2,4})\s*(\d)(?:st|nd|rd|th)\s*QUARTER/i);
+  if (m) Object.assign(meta, {year: +m[1], week: +m[2], we: m[3], quarter: +m[4]});
+  const stores = {};
+  let block = null; // {names:[], orCount:0}
+  const rowKeys = [['QU FOOD', 'food'], ['QU LABOR', 'labor'], ['QU CHINA', 'china'], ['QU SUPPLIES', 'sup'], ['QU LINEN', 'linen'], ['QU MAINT', 'maint']];
+  for (const line of lines) {
+    const toks = line.split(' ');
+    const bi = toks.reduce((a, t, i) => (t === 'BUDGET' ? a.concat(i) : a), []);
+    if (bi.length >= 1 && bi.every((i) => i > 0)) { // a header names each column: '496 BUDGET +/- 580 BUDGET …' (the last block can hold one)
+      block = {names: bi.map((i) => toks[i - 1]), orCount: 0};
+      continue;
+    }
+    if (!block) continue;
+    const up = line.toUpperCase();
+    const rk = rowKeys.find(([p]) => up.startsWith(p));
+    if (rk) {
+      const n = nums(line);
+      block.names.forEach((name, i) => {
+        if (!/^\d{3,5}$/.test(name) || n.length < i * 3 + 2) return;
+        const s = (stores[name] ||= {});
+        s[rk[1] + '_act'] = n[i * 3];
+        s[rk[1] + '_bud'] = n[i * 3 + 1];
+      });
+      continue;
+    }
+    if (/^\+\s*OR\s*-/i.test(up)) {
+      const n = nums(line);
+      const which = block.orCount++; // 0 = week line (Bev QTD), 1 = quarter line (SOS QTD)
+      block.names.forEach((name, i) => {
+        if (!/^\d{3,5}$/.test(name) || n.length < i * 3 + 3) return;
+        const s = (stores[name] ||= {});
+        if (which === 0) s.bev_pdf = n[i * 3 + 2];
+        if (which === 1) { s.sales_qtd_vs_ly = n[i * 3 + 1]; s.sos_pdf = n[i * 3 + 2]; }
+      });
+    }
+  }
+  return {meta, stores};
+}
+
+// Parse a Top Dog table (array of row arrays) into {id:{ngc,sos,fse,bev,...}}.
+function parseTopDog(rows) {
+  const norm = (c) => String(c ?? '').toLowerCase().replace(/[^a-z%]/g, '');
+  const names = {ngc: /^ngc$/, sos: /^sos$/, fse: /^fse$/, bev: /^bev%?$/, oe: /^oe(score)?$/, mystery: /^mysteryshop$/, osat: /^osat$/, ggl: /^gglrv$/, loyalty: /^loyalty$/, effi: /^effi$/};
+  const hi = rows.findIndex((r) => r.some((c) => norm(c) === 'ngc') && r.some((c) => norm(c) === 'fse'));
+  if (hi < 0) return {};
+  const col = {};
+  rows[hi].forEach((c, i) => { for (const [k, re] of Object.entries(names)) if (col[k] == null && re.test(norm(c))) col[k] = i; });
+  const num = (c) => {
+    if (c == null || c === '') return null;
+    if (typeof c === 'number') return c;
+    const v = parseFloat(String(c).replace(/[,%$\s]/g, ''));
+    return Number.isFinite(v) ? v : null;
+  };
+  const out = {};
+  for (const r of rows.slice(hi + 1)) {
+    const id = r.map((c) => String(c ?? '').trim()).find((c) => c !== '');
+    if (!id || !/^\d{3,5}$/.test(id)) continue;
+    const rec = {};
+    for (const [k, i] of Object.entries(col)) rec[k] = num(r[i]);
+    if (rec.bev != null) rec.bev = rec.bev > 100 ? rec.bev / 100 : rec.bev < 1 ? rec.bev * 100 : rec.bev;
+    for (const k of ['fse', 'oe', 'mystery', 'osat']) if (rec[k] != null && rec[k] <= 1.5) rec[k] = rec[k] * 100;
+    if (rec.effi != null && rec.effi > 1000) rec.effi = rec.effi / 100;
+    for (const k of Object.keys(rec)) if (rec[k] != null) rec[k] = Math.round(rec[k] * 100) / 100;
+    out[id] = rec;
+  }
+  return out;
+}
+
+// Merge report + Top Dog into the saved week shape: stores[id] = {food_act, food_bud, ..., bev_act, ngc_act, sos_act, fse_act}
+function mergeWeek(report, topdog) {
+  const stores = {};
+  const ids = new Set([...Object.keys(report.stores), ...Object.keys(topdog)]);
+  for (const id of [...ids].sort((a, b) => a - b)) {
+    const r = report.stores[id] || {}, t = topdog[id] || {};
+    const s = {};
+    for (const k of ['food', 'labor', 'china', 'sup', 'linen', 'maint']) {
+      if (r[k + '_act'] != null) { s[k + '_act'] = r[k + '_act']; s[k + '_bud'] = r[k + '_bud']; }
+    }
+    s.bev_act = t.bev ?? r.bev_pdf ?? null;
+    s.sos_act = t.sos ?? r.sos_pdf ?? null;
+    s.ngc_act = t.ngc ?? null;
+    s.fse_act = t.fse ?? null;
+    s.oe_act = t.oe ?? t.mystery ?? null; // OE column if the sheet has one, else Mystery Shop
+    s.oe_src = t.oe != null ? 'OE' : t.mystery != null ? 'Mystery Shop' : null;
+    s.sales_qtd_vs_ly = r.sales_qtd_vs_ly ?? null;
+    for (const k of ['mystery', 'osat', 'ggl', 'loyalty', 'effi']) if (t[k] != null) s[k] = t[k];
+    stores[id] = s;
+  }
+  return stores;
+}
+
+// Score one store for one week. goals: {bev, ngc, sos, fse, oe}; oe: number|null
+function scoreStore(s, oe, goals) {
+  const res = {metrics: {}, points: 0, pendingPts: 0, misses: []};
+  for (const m of METRICS) {
+    const act = m.key === 'oe' ? (s.oe_act ?? oe ?? null) : s[m.key + '_act'];
+    const goal = m.goal != null ? (goals?.[m.key] ?? m.goal) : s[m.key + '_bud'];
+    let status = 'pending';
+    if (act != null && Number.isFinite(+act) && goal != null) status = (m.dir === 'higher' ? +act >= +goal : +act <= +goal) ? 'hit' : 'miss';
+    let earned = status === 'hit' ? m.pts : 0, cut = 0;
+    if (status === 'miss' && STEP_CUT[m.key]) {
+      const over = Math.round((+act - +goal) * 100) / 100; // points over budget
+      cut = Math.min(1, (over / 0.10) * STEP_CUT[m.key]);
+      earned = Math.round(m.pts * (1 - cut) * 100) / 100;
+      if (earned > 0) status = 'partial';
+    }
+    res.metrics[m.key] = {act, goal, status, earned, cut};
+    res.points += earned;
+    if (status === 'pending') res.pendingPts += m.pts;
+    if (status === 'miss') res.misses.push(m.short);
+    if (status === 'partial') res.misses.push(`${m.short} −${Math.round(cut * 100)}%`);
+  }
+  res.pct = res.points / MAX_POOL;
+  res.full = res.points === MAX_POOL;
+  res.as = Math.round(AS_BONUS * res.pct * 100) / 100;
+  res.gm = res.points * SPLIT.gm; res.am1 = res.points * SPLIT.am1; res.am2 = res.points * SPLIT.am2;
+  return res;
+}
+
+if (typeof module !== 'undefined') module.exports = {METRICS, SPLIT, MAX_POOL, AS_BONUS, STEP_CUT, linesFromItems, parseBudgetReport, parseTopDog, mergeWeek, scoreStore};
+
+
+(() => {
+  const $ = (s) => document.querySelector(s);
+  const money = (v) => '$' + (Math.round(v * 100) / 100).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
+  const money0 = (v) => '$' + Math.round(v).toLocaleString('en-US');
+  const pct1 = (v) => (v * 100).toFixed(1) + '%';
+  const fmtAct = (m, v) => v == null ? '—' : m.fmt === 'pct' ? (+v).toFixed(2) + '%' : m.fmt === 'd1' ? (+v).toFixed(1) : m.fmt === 'd2' ? (+v).toFixed(2) : Math.round(+v).toString();
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+
+  const state = {
+    weeks: {},          // id -> saved week doc
+    upload: {report: null, reportName: '', topdog: null, topdogName: ''},
+    view: null,         // week id or 'upload'
+    managers: {},       // store -> {gm, am1, am2}
+    oe: {},             // quarterKey -> {store: score}
+    sort: {k: 'points', dir: 'desc'},
+    leakMode: 'week',
+    area: 'all', areaNames: {},
+    open: new Set(),
+  };
+  let db = null, downloads = null, sample = null, sampleImages = false;
+
+  const weekId = (y, q, w) => `${y}-Q${q}-W${String(w).padStart(2, '0')}`;
+  const qKey = (wk) => `${wk.year}-Q${wk.quarter}`;
+  const weekLabel = (wk) => `Q${wk.quarter} ${wk.year} · Week ${wk.week} · WE ${wk.we}`;
+
+  // ---------- current view data ----------
+  function uploadWeek() {
+    const u = state.upload;
+    if (!u.report && !u.topdog) return null;
+    const base = !u.report && state.baseWeek ? state.weeks[state.baseWeek] : null;
+    if (base) { // Top Dog added to an already-saved week: keep its P&L, overlay the Top Dog values
+      const td = mergeWeek({stores: {}}, u.topdog);
+      const stores = {};
+      for (const id of new Set([...Object.keys(base.stores), ...Object.keys(td)])) {
+        const t = Object.fromEntries(Object.entries(td[id] || {}).filter(([, v]) => v != null));
+        stores[id] = {...(base.stores[id] || {}), ...t};
+      }
+      return {id: base.id, year: base.year, quarter: base.quarter, week: base.week, we: base.we, stores, preview: true, base: true};
+    }
+    const meta = u.report ? u.report.meta : {};
+    return {id: meta.year ? weekId(meta.year, meta.quarter, meta.week) : 'unsaved', ...meta,
+      stores: mergeWeek(u.report || {stores: {}}, u.topdog || {}), preview: true};
+  }
+  function currentWeek() {
+    if (state.view === 'upload') return uploadWeek();
+    return state.weeks[state.view] || null;
+  }
+  const DEFAULT_AREA1 = ['496', '580', '2010', '3281', '3616', '3129', '3929'];
+  const areaOf = (id) => state.managers[id]?.area || (DEFAULT_AREA1.includes(String(id)) ? '1' : '2');
+  const areaName = (a) => state.areaNames?.[a] || `Area Supervisor #${a}`;
+  const areaLabel = () => state.area === 'all' ? 'District' : areaName(state.area);
+  // Stores left out of the Area Supervisor recap for a quarter (e.g. the quarter a store opened).
+  const AS_EXCLUDE = {'2026-Q3': ['3929']};
+  function scoreWeek(wk, all) {
+    if (!wk) return [];
+    const oe = state.oe[qKey(wk)] || {};
+    return Object.entries(wk.stores || {}).filter(([id]) => all || state.area === 'all' || areaOf(id) === state.area).map(([id, s]) => {
+      const r = scoreStore(s, oe[id] ?? null, {});
+      const asEx = (AS_EXCLUDE[qKey(wk)] || []).includes(String(id));
+      return {store: id, area: areaOf(id), s, ...r, as: asEx ? 0 : r.as, asEx, sales: s.sales_qtd_vs_ly};
+    });
+  }
+
+  // ---------- render ----------
+  function renderAreaSel() {
+    const sel = $('#areaSel');
+    sel.replaceChildren(new Option('All 14 stores', 'all'), new Option(areaName('1'), '1'), new Option(areaName('2'), '2'));
+    sel.value = state.area;
+  }
+  function render() {
+    renderWeekSel();
+    renderAreaSel();
+    const wk = currentWeek();
+    const rows = scoreWeek(wk);
+    $('#viewChip').textContent = !wk ? 'No data yet' : wk.preview ? 'Unsaved upload' : 'Saved week';
+    $('#viewChip').className = 'chip' + (wk && wk.preview ? ' preview' : '');
+    renderTiles(rows);
+    renderRank(rows);
+    renderGrid(rows);
+    renderLeaks(rows, wk);
+    renderTrend(wk);
+    renderYear(wk);
+    renderPctTable(wk);
+    renderAs(wk, rows);
+    renderASView(wk);
+    renderMgr(wk, rows);
+  }
+
+  function renderAs(wk, rows) {
+    const tb = $('#asTbl tbody'), nb = $('#nearTbl tbody');
+    tb.replaceChildren(); nb.replaceChildren();
+    const q = wk ? qKey(wk) : null;
+    const list = Object.values(state.weeks).filter((w) => qKey(w) === q).sort((a, b) => a.week - b.week);
+    if (wk && wk.preview && !list.some((w) => w.id === wk.id)) list.push(wk);
+    const areas = state.area === 'all' ? ['1', '2'] : [state.area];
+    const hr = el('tr'); hr.append(el('th', null, 'Week'));
+    for (const a of areas) hr.append(el('th', 'r', `${areaName(a)} · recap / max`), el('th', 'r', `${areaName(a)} · % earned`));
+    hr.append(el('th', null, 'Stores at 100%'));
+    $('#asTbl thead').replaceChildren(hr);
+    if (!list.length) { const tr = el('tr'); const td = el('td', 'empty', 'Saved weeks of this quarter appear here.'); td.colSpan = 2 + areas.length * 2; tr.append(td); tb.append(tr); }
+    for (const w of list) {
+      const rs = scoreWeek(w);
+      const full = rs.filter((r) => r.full);
+      const tr = el('tr');
+      tr.append(el('td', 'store-id', (w.week >= 13 ? 'Final · wk ' : 'Wk ') + w.week + (w.preview ? '*' : '')));
+      for (const a of areas) {
+        const ra = rs.filter((r) => r.area === a), fa = ra.filter((r) => r.full), na = ra.filter((r) => !r.full && r.misses.length === 1);
+        const asA = ra.reduce((t, r) => t + r.as, 0), maxA = ra.filter((r) => !r.asEx).length * AS_BONUS;
+        tr.append(el('td', 'r num hit', `${money(asA)} / ${money0(maxA)}`));
+        tr.append(el('td', 'r num', maxA ? pct1(asA / maxA) : '—'));
+      }
+      tr.append(el('td', 'miss-list', full.map((r) => '#' + r.store).join(', ') || '—'));
+      if (wk && w.id === wk.id) tr.style.background = 'var(--accent-soft)';
+      tb.append(tr);
+    }
+    const close = rows.filter((r) => !r.full).sort((a, b) => a.misses.length - b.misses.length || b.points - a.points).slice(0, 5);
+    if (!close.length) { const tr = el('tr'); const td = el('td', 'empty', rows.length ? 'Every store is at 100%.' : 'No week loaded.'); td.colSpan = 5; tr.append(td); nb.append(tr); return; }
+    for (const r of close) {
+      const tr = el('tr'); const mg = state.managers[r.store] || {};
+      tr.append(el('td', 'store-id', '#' + r.store), el('td', null, mg.gm || '—'), el('td', 'r num', money0(r.points)));
+      const gaps = METRICS.filter((m) => r.metrics[m.key].status !== 'hit').map((m) => {
+        const x = r.metrics[m.key];
+        return x.status === 'pending' ? `${m.short} (not entered)` : `${m.short} ${fmtAct(m, x.act)} vs ${m.dir === 'lower' ? '≤' : '≥'}${fmtAct(m, x.goal)}`;
+      });
+      tr.append(el('td', 'miss-list', gaps.join(' · ')), el('td', 'r num', money0(MAX_POOL - r.points)));
+      nb.append(tr);
+    }
+  }
+
+  // Latest saved week per quarter of one year.
+  function quarterLatest(year) {
+    const out = {};
+    for (const w of Object.values(state.weeks)) {
+      if (w.year !== year) continue;
+      if (!out[w.quarter] || w.week > out[w.quarter].week) out[w.quarter] = w;
+    }
+    return out;
+  }
+  function renderYear(wk) {
+    const years = [...new Set(Object.values(state.weeks).map((w) => w.year))];
+    const year = wk?.year || years.sort().reverse()[0];
+    const chips = $('#qChips'), th = $('#yearTbl thead'), tb = $('#yearTbl tbody');
+    chips.replaceChildren(); th.replaceChildren(); tb.replaceChildren();
+    if (!year) { const tr = el('tr'); const td = el('td', 'empty', 'Upload each quarter’s final budget report and Top Dog numbers to build the year.'); tr.append(td); tb.append(tr); return; }
+    $('#yearH').textContent = `${year} at a glance`;
+    const latest = quarterLatest(year);
+    const scored = {}, qsum = {};
+    for (const q of [1, 2, 3, 4]) {
+      const w = latest[q];
+      const b = el('button', 'qchip' + (w ? '' : ' missing') + (wk && !wk.preview && wk.quarter === q && wk.year === year ? ' on' : ''));
+      b.type = 'button';
+      if (w) {
+        const rows = scoreWeek(w); scored[q] = Object.fromEntries(rows.map((r) => [r.store, r]));
+        const pool = rows.reduce((t, r) => t + r.points, 0), max = rows.length * MAX_POOL;
+        const full = rows.filter((r) => r.full).length, pend = rows.reduce((t, r) => t + r.pendingPts, 0);
+        const asq = rows.reduce((t, r) => t + r.as, 0);
+        qsum[q] = {pool, max, full, as: asq, pend};
+        b.append(el('b', null, `Q${q} · ${money0(pool)} · ${pct1(pool / max)}`),
+          el('span', null, (w.week >= 13 ? `Final · WE ${w.we}` : `Through week ${w.week} · WE ${w.we}`)),
+          el('span', null, `Area Sup. ${money(asq)} of ${money0(rows.filter((r) => !r.asEx).length * AS_BONUS)} · ${full} stores at 100%` + (rows.some((r) => r.asEx) ? ` · excl. ${rows.filter((r) => r.asEx).map((r) => '#' + r.store).join(', ')} (new)` : '')));
+        if (pend) b.append(el('span', 'warn', `Top Dog missing: ${money0(pend)} pending (NGC/FSE/OE)`));
+        b.addEventListener('click', () => { state.view = w.id; state.open.clear(); render(); });
+      } else {
+        b.disabled = true;
+        b.append(el('b', null, `Q${q}`), el('span', null, 'Not uploaded'));
+      }
+      chips.append(b);
+    }
+    const hr = el('tr'); hr.append(el('th', null, 'Store'));
+    for (const q of [1, 2, 3, 4]) hr.append(el('th', 'r', `Q${q} pool · % earned`));
+    for (const t of ['Year pool', 'Year % earned', 'GM 70%', 'Asst Mgr 18%', 'Asst Mgr 2 12%', 'Area Sup.']) hr.append(el('th', 'r', t));
+    th.append(hr);
+    const ids = [...new Set(Object.values(scored).flatMap((s) => Object.keys(s)))].sort((a, b) => a - b);
+    const qcell = (r) => r == null ? el('td', 'r num muted', '—') : el('td', 'r num', `${money0(r.points)} · ${pct1(r.pct)}`);
+    let ty = 0, tmax = 0, tas = 0;
+    for (const id of ids) {
+      let y = 0, max = 0, as = 0;
+      const mg = state.managers[id] || {};
+      const tr = el('tr'); const td = el('td'); td.append(el('span', 'store-id', '#' + id));
+      if (mg.gm) td.append(el('span', 'small muted', ' ' + mg.gm));
+      tr.append(td);
+      for (const q of [1, 2, 3, 4]) { const r = scored[q]?.[id]; tr.append(qcell(r)); if (r) { y += r.points; max += MAX_POOL; as += r.as; } }
+      ty += y; tmax += max; tas += as;
+      tr.append(el('td', 'r num', money0(y)), el('td', 'r num', max ? pct1(y / max) : '—'),
+        el('td', 'r num', money(y * SPLIT.gm)), el('td', 'r num', money(y * SPLIT.am1)), el('td', 'r num', money(y * SPLIT.am2)),
+        el('td', 'r num ' + (as ? 'hit' : 'muted'), as ? money(as) : '—'));
+      tb.append(tr);
+    }
+    const tr = el('tr', 'total'); tr.append(el('td', null, areaLabel()));
+    for (const q of [1, 2, 3, 4]) tr.append(qsum[q] ? el('td', 'r num', `${money0(qsum[q].pool)} · ${pct1(qsum[q].pool / qsum[q].max)}`) : el('td', 'r num muted', '—'));
+    tr.append(el('td', 'r num', money0(ty)), el('td', 'r num', tmax ? pct1(ty / tmax) : '—'),
+      el('td', 'r num', money(ty * SPLIT.gm)), el('td', 'r num', money(ty * SPLIT.am1)), el('td', 'r num', money(ty * SPLIT.am2)),
+      el('td', 'r num ' + (tas ? 'hit' : 'muted'), money(tas)));
+    tb.append(tr);
+    for (const a of (state.area === 'all' ? ['1', '2'] : [state.area])) {
+      const asr = el('tr', 'total'); asr.append(el('td', null, `${areaName(a)} recap`));
+      let yAs = 0, yFull = 0, yPts = 0, yMax = 0;
+      for (const q of [1, 2, 3, 4]) {
+        const w = latest[q];
+        if (!w) { asr.append(el('td', 'r num muted', '—')); continue; }
+        const ra = scoreWeek(w, true).filter((r) => r.area === a);
+        const fa = ra.filter((r) => r.full).length, pts = ra.reduce((t, r) => t + r.points, 0);
+        const asA = ra.reduce((t, r) => t + r.as, 0);
+        yAs += asA; yFull += fa; yPts += pts; yMax += ra.length * MAX_POOL;
+        asr.append(el('td', 'r num hit', `${money(asA)} · ${ra.length ? pct1(pts / (ra.length * MAX_POOL)) : '—'}`));
+      }
+      asr.append(el('td', 'r num' + (yAs ? ' hit' : ''), money(yAs)), el('td', 'r num', yMax ? pct1(yPts / yMax) : '—'), el('td', 'small muted', `${yFull} store-quarters at 100%`));
+      for (let k = 0; k < 3; k++) asr.append(el('td'));
+      tb.append(asr);
+    }
+    const open = [1, 2, 3, 4].filter((q) => latest[q] && latest[q].week < 13).map((q) => 'Q' + q);
+    const pendQ = [1, 2, 3, 4].filter((q) => qsum[q]?.pend).map((q) => 'Q' + q);
+    $('#yearNote').textContent = 'Each quarter uses its latest saved week (Final = week 13).' + (open.length ? ` ${open.join(', ')} still in progress (projected).` : '')
+      + (pendQ.length ? ` ${pendQ.join(', ')} saved without Top Dog — open the quarter, add its Top Dog numbers and save again.` : '');
+  }
+
+
+  function renderASView(wk) {
+    const years = [...new Set(Object.values(state.weeks).map((w) => w.year))].sort().reverse();
+    const year = wk?.year || years[0];
+    const sum = $('#asvSum'), cards = $('#asvCards');
+    sum.replaceChildren(); cards.replaceChildren();
+    if (!year) { cards.append(el('p', 'empty', 'Save a week to see the Area Supervisor bonus.')); return; }
+    $('#asvH').textContent = `Area Supervisor bonus · ${year}`;
+    const latest = quarterLatest(year);
+    const areas = state.area === 'all' ? ['1', '2'] : [state.area];
+    const qLabel = (q) => latest[q] ? (latest[q].week >= 13 ? `Q${q} final` : `Q${q} wk ${latest[q].week}`) : `Q${q}`;
+    const totals = {};
+    for (const a of areas) {
+      const per = {}; // q -> {id -> row}
+      for (const q of [1, 2, 3, 4]) if (latest[q]) per[q] = Object.fromEntries(scoreWeek(latest[q], true).filter((r) => r.area === a).map((r) => [r.store, r]));
+      const qTot = {}; let yTot = 0;
+      const qMax = {};
+      for (const q of Object.keys(per)) { qTot[q] = Object.values(per[q]).reduce((t, r) => t + r.as, 0); qMax[q] = Object.values(per[q]).filter((r) => !r.asEx).length * AS_BONUS; yTot += qTot[q]; }
+      totals[a] = {qTot, qMax, yTot};
+      // summary tile
+      const t = el('div', 'tile');
+      t.append(el('span', 'lbl', `${areaName(a)} · ${year} total`), el('span', 'val', money(yTot)),
+        el('span', 'sub', [1, 2, 3, 4].map((q) => `${qLabel(q)} ${qTot[q] != null ? money0(qTot[q]) : '—'}`).join(' · ')));
+      sum.append(t);
+      // card with store × quarter table
+      const card = el('section', 'card');
+      const hd = el('header'); hd.append(el('h2', null, areaName(a)), el('span', 'note', 'Bonus $ by store and quarter; % earned under each amount.'));
+      const box = el('div', 'tbl'); const tbl = el('table'); const th = el('thead'); const tb = el('tbody');
+      const hr = el('tr'); hr.append(el('th', null, 'Store'));
+      for (const q of [1, 2, 3, 4]) hr.append(el('th', 'r', qLabel(q)));
+      hr.append(el('th', 'r', 'Year')); th.append(hr);
+      const ids = [...new Set(Object.values(per).flatMap((m) => Object.keys(m)))].sort((x, y) => x - y);
+      if (!ids.length) { const tr = el('tr'); const td = el('td', 'empty', 'No saved results for these stores yet.'); td.colSpan = 6; tr.append(td); tb.append(tr); }
+      const cell = (main, sub, cls) => { const td = el('td', 'r ' + (cls || '')); td.append(el('div', 'num', main)); if (sub) td.append(el('div', 'small muted', sub)); return td; };
+      for (const id of ids) {
+        const mg = state.managers[id] || {};
+        const tr = el('tr'); const td0 = el('td'); td0.append(el('span', 'store-id', '#' + id)); if (mg.gm) td0.append(el('div', 'small muted', mg.gm)); tr.append(td0);
+        let y = 0;
+        for (const q of [1, 2, 3, 4]) {
+          const r = per[q]?.[id];
+          if (!r) { tr.append(cell('—', null, 'muted')); continue; }
+          y += r.as;
+          tr.append(r.asEx ? cell('$0', 'New store', 'muted') : cell(money(r.as), pct1(r.pct), r.full ? 'hit' : ''));
+        }
+        tr.append(cell(money(y), null, 'hit'));
+        tb.append(tr);
+      }
+      if (ids.length) {
+        const tr = el('tr', 'total'); tr.append(el('td', null, 'Total'));
+        for (const q of [1, 2, 3, 4]) {
+          if (!per[q]) { tr.append(cell('—', null, 'muted')); continue; }
+          const rs = Object.values(per[q]); const mx = rs.filter((r) => !r.asEx).length * AS_BONUS;
+          tr.append(cell(money(qTot[q]), `of ${money0(mx)}`));
+        }
+        tr.append(cell(money(yTot), null, 'hit'));
+        tb.append(tr);
+      }
+      tbl.append(th, tb); box.append(tbl); card.append(hd, box); cards.append(card);
+    }
+    if (areas.length > 1) {
+      const all = {q: {}, m: {}, y: 0};
+      for (const q of [1, 2, 3, 4]) for (const a of areas) if (totals[a].qTot[q] != null) { all.q[q] = (all.q[q] || 0) + totals[a].qTot[q]; all.m[q] = (all.m[q] || 0) + totals[a].qMax[q]; }
+      for (const a of areas) all.y += totals[a].yTot;
+      const t = el('div', 'tile');
+      t.append(el('span', 'lbl', `Both supervisors · ${year} total`), el('span', 'val', money(all.y)),
+        el('span', 'sub', [1, 2, 3, 4].map((q) => `${qLabel(q)} ${all.q[q] != null ? money0(all.q[q]) : '—'}`).join(' · ')));
+      sum.prepend(t);
+      const card = el('section', 'card');
+      const hd = el('header'); hd.append(el('h2', null, 'Total by quarter'), el('span', 'note', 'Both Area Supervisors; amount out of the most possible.'));
+      const box = el('div', 'tbl'); const tbl = el('table'); const th = el('thead'); const tb = el('tbody');
+      const hr = el('tr'); hr.append(el('th', null, 'Supervisor'));
+      for (const q of [1, 2, 3, 4]) hr.append(el('th', 'r', qLabel(q)));
+      hr.append(el('th', 'r', 'Year')); th.append(hr);
+      const cell = (main, sub, cls) => { const td = el('td', 'r ' + (cls || '')); td.append(el('div', 'num', main)); if (sub) td.append(el('div', 'small muted', sub)); return td; };
+      const addRow = (label, qT, qM, y, cls) => {
+        const tr = el('tr', cls); tr.append(el('td', 'store-id', label));
+        for (const q of [1, 2, 3, 4]) tr.append(qT[q] != null ? cell(money(qT[q]), `of ${money0(qM[q])} · ${qM[q] ? pct1(qT[q] / qM[q]) : '—'}`) : cell('—', null, 'muted'));
+        tr.append(cell(money(y), null, 'hit')); tb.append(tr);
+      };
+      for (const a of areas) addRow(areaName(a), totals[a].qTot, totals[a].qMax, totals[a].yTot);
+      addRow('Total', all.q, all.m, all.y, 'total');
+      tbl.append(th, tb); box.append(tbl); card.append(hd, box); cards.prepend(card);
+    }
+    const open = [1, 2, 3, 4].filter((q) => latest[q] && latest[q].week < 13).map((q) => 'Q' + q);
+    $('#asvNote').textContent = '$500 × each store’s % earned. Each quarter uses its latest saved week (Final = week 13).' + (open.length ? ` ${open.join(', ')} is still in progress — the amount is the current pace.` : '');
+  }
+
+  function setTab(as) {
+    document.querySelector('.wrap').classList.toggle('as-mode', as);
+    $('#tabStores').setAttribute('aria-selected', String(!as)); $('#tabAs').setAttribute('aria-selected', String(as));
+    try { if (as) history.replaceState(null, '', '#supervisor'); else history.replaceState(null, '', location.pathname + location.search); } catch {}
+  }
+  $('#tabStores').addEventListener('click', () => setTab(false));
+  $('#tabAs').addEventListener('click', () => setTab(true));
+  window.addEventListener('hashchange', () => setTab(location.hash === '#supervisor'));
+  if (location.hash === '#supervisor') setTab(true);
+
+
+  function renderPctTable(wk) {
+    const th = $('#pctTbl thead'), tb = $('#pctTbl tbody');
+    th.replaceChildren(); tb.replaceChildren();
+    const years = [...new Set(Object.values(state.weeks).map((w) => w.year))].sort().reverse();
+    const year = wk?.year || years[0];
+    if (!year) { const tr = el('tr'); tr.append(el('td', 'empty', 'Save a week to see % earned.')); tb.append(tr); return; }
+    $('#pctH').textContent = `% bonus earned by store · ${year}`;
+    const latest = quarterLatest(year);
+    const per = {};
+    for (const q of [1, 2, 3, 4]) if (latest[q]) per[q] = Object.fromEntries(scoreWeek(latest[q]).map((r) => [r.store, r]));
+    const lbl = (q) => latest[q] ? (latest[q].week >= 13 ? `Q${q}` : `Q${q} (wk ${latest[q].week})`) : `Q${q}`;
+    const hr = el('tr'); hr.append(el('th', null, 'Store'));
+    for (const q of [1, 2, 3, 4]) hr.append(el('th', 'r', lbl(q)));
+    hr.append(el('th', 'r', `Year ${year}`)); th.append(hr);
+    const cls = (p) => p == null ? 'muted' : p >= 0.9 ? 'pct-hi' : p >= 0.7 ? 'pct-mid' : 'pct-lo';
+    const ids = [...new Set(Object.values(per).flatMap((m) => Object.keys(m)))].sort((a, b) => a - b);
+    const groups = state.area === 'all' ? ['1', '2'] : [state.area];
+    const tot = {all: {q: {}, y: [0, 0]}};
+    const addRow = (label, qs, y, rowCls, sub) => {
+      const tr = el('tr', rowCls || ''); const td0 = el('td'); td0.append(el('span', 'store-id', label)); if (sub) td0.append(el('div', 'small muted', sub)); tr.append(td0);
+      for (const q of [1, 2, 3, 4]) { const p = qs[q]; tr.append(el('td', 'r num ' + cls(p), p == null ? '—' : pct1(p))); }
+      tr.append(el('td', 'r num ' + cls(y), y == null ? '—' : pct1(y))); tb.append(tr);
+    };
+    for (const a of groups) {
+      const g = {q: {}, y: [0, 0]};
+      for (const id of ids.filter((x) => areaOf(x) === a)) {
+        const qs = {}; let pts = 0, max = 0;
+        for (const q of [1, 2, 3, 4]) {
+          const r = per[q]?.[id]; if (!r) continue;
+          qs[q] = r.pct; pts += r.points; max += MAX_POOL;
+          (g.q[q] ||= [0, 0]); g.q[q][0] += r.points; g.q[q][1] += MAX_POOL;
+          (tot.all.q[q] ||= [0, 0]); tot.all.q[q][0] += r.points; tot.all.q[q][1] += MAX_POOL;
+        }
+        g.y[0] += pts; g.y[1] += max; tot.all.y[0] += pts; tot.all.y[1] += max;
+        addRow('#' + id, qs, max ? pts / max : null, '', state.managers[id]?.gm || '');
+      }
+      const gq = Object.fromEntries(Object.entries(g.q).map(([q, [p, m]]) => [q, p / m]));
+      addRow(areaName(a), gq, g.y[1] ? g.y[0] / g.y[1] : null, 'total');
+    }
+    if (groups.length > 1) {
+      const aq = Object.fromEntries(Object.entries(tot.all.q).map(([q, [p, m]]) => [q, p / m]));
+      addRow('District', aq, tot.all.y[1] ? tot.all.y[0] / tot.all.y[1] : null, 'total');
+    }
+  }
+
+  function renderWeekSel() {
+    const sel = $('#weekSel');
+    const ids = Object.keys(state.weeks).sort().reverse();
+    const opts = [];
+    const kids = [];
+    if (state.upload.report || state.upload.topdog) { opts.push('upload'); kids.push(new Option('Unsaved upload', 'upload')); }
+    const groups = {};
+    for (const id of ids) (groups[qKey(state.weeks[id])] ||= []).push(id);
+    for (const q of Object.keys(groups).sort().reverse()) {
+      const g = document.createElement('optgroup'); g.label = q.replace(/^(\d{4})-(Q\d)$/, '$2 $1');
+      for (const id of groups[q]) { const w = state.weeks[id]; opts.push(id); g.append(new Option(`${g.label} · ${w.week >= 13 ? 'Final (wk ' + w.week + ')' : 'Week ' + w.week} · WE ${w.we}`, id)); }
+      kids.push(g);
+    }
+    if (!opts.length) { opts.push(''); kids.push(new Option('No weeks saved yet', '')); }
+    sel.replaceChildren(...kids);
+    if (!opts.includes(state.view)) state.view = opts[0] || null;
+    sel.value = state.view ?? '';
+  }
+
+  function renderTiles(rows) {
+    const set = (id, t) => { $(id).textContent = t; };
+    if (!rows.length) { ['#tPool', '#tGm', '#tAm1', '#tAm2', '#tPct', '#tLeak', '#tAs'].forEach((i) => set(i, '—')); set('#tPctSub', 'Upload a week to begin'); set('#tLeakSub', '—'); set('#tPoolSub', 'of $42,000 possible'); return; }
+    const sum = (f) => rows.reduce((t, r) => t + r[f], 0);
+    const pts = sum('points'), max = rows.length * MAX_POOL;
+    set('#tPool', money0(pts)); set('#tPoolSub', `of ${money0(max)} possible (${rows.length} stores)`);
+    set('#tGm', money0(sum('gm'))); set('#tAm1', money0(sum('am1'))); set('#tAm2', money0(sum('am2')));
+    set('#tPct', pct1(pts / max));
+    const full = rows.filter((r) => r.points === MAX_POOL).length;
+    set('#tPctSub', `${full} store${full === 1 ? '' : 's'} at 100% · ${money0(sum('pendingPts'))} not entered yet`);
+    const asTot = sum('as');
+    set('#tAs', money(asTot)); const per = ['1', '2'].filter((a) => state.area === 'all' || state.area === a).map((a) => `${areaName(a)} ${money(rows.filter((r) => r.area === a).reduce((t, r) => t + r.as, 0))}`);
+    set('#tAsSub', `$500 × % earned · ` + per.join(' · '));
+    const leaks = leakRows(rows);
+    set('#tLeak', leaks[0] && leaks[0].lost ? leaks[0].m.short : '—');
+    set('#tLeakSub', leaks[0] && leaks[0].lost ? `${money0(leaks[0].lost)} lost · ${leaks[0].missed} stores missed` : 'No misses');
+  }
+
+  function renderRank(rows) {
+    const tb = $('#rankTbl tbody');
+    tb.replaceChildren();
+    if (!rows.length) { const tr = el('tr'); const td = el('td', 'empty', 'Upload this week’s budget report and Top Dog numbers to see each store’s bonus.'); td.colSpan = 10; tr.append(td); tb.append(tr); return; }
+    const {k, dir} = state.sort;
+    const sorted = [...rows].sort((a, b) => {
+      const av = k === 'store' ? +a.store : a[k] ?? -Infinity, bv = k === 'store' ? +b.store : b[k] ?? -Infinity;
+      return dir === 'asc' ? av - bv : bv - av;
+    });
+    document.querySelectorAll('#rankTbl th.sortable').forEach((th) => th.setAttribute('aria-sort', th.dataset.k === k ? (dir === 'asc' ? 'ascending' : 'descending') : 'none'));
+    for (const r of sorted) {
+      const mg = state.managers[r.store] || {};
+      const tr = el('tr', 'store-row'); tr.tabIndex = 0;
+      const sc = el('td'); sc.append(el('span', 'store-id', '#' + r.store), el('div', 'small muted', areaName(r.area))); tr.append(sc);
+      tr.append(el('td', null, mg.gm || '—'));
+      tr.append(el('td', 'r num', money0(r.points)));
+      const td = el('td'); const bc = el('div', 'barcell'); const b = el('div', 'bar'); const f = el('span');
+      f.style.width = (r.pct * 100) + '%'; f.style.background = r.pct >= 0.9 ? 'var(--ok)' : r.pct >= 0.6 ? 'var(--accent)' : 'var(--bad)';
+      b.append(f); bc.append(el('span', 'num', pct1(r.pct)), b); td.append(bc); tr.append(td);
+      tr.append(el('td', 'r num', money(r.gm)));
+      tr.append(el('td', 'r num', money(r.am1)));
+      tr.append(el('td', 'r num', money(r.am2)));
+      tr.append(el('td', 'r num ' + (r.as ? 'hit' : 'muted'), r.asEx ? 'New store · not counted' : r.as ? money(r.as) : '—'));
+      const sv = r.sales;
+      tr.append(el('td', 'r num ' + (sv == null ? '' : sv >= 0 ? 'up' : 'down'), sv == null ? '—' : (sv > 0 ? '+' : '') + sv.toFixed(2) + '%'));
+      tr.append(el('td', 'miss-list', r.misses.join(', ') || 'None'));
+      const toggle = () => { state.open.has(r.store) ? state.open.delete(r.store) : state.open.add(r.store); renderRank(rows); };
+      tr.addEventListener('click', toggle);
+      tr.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); } });
+      tb.append(tr);
+      if (state.open.has(r.store)) {
+        const dr = el('tr', 'detail'); const dtd = el('td'); dtd.colSpan = 10;
+        const g = el('div', 'detail-grid');
+        for (const m of METRICS) {
+          const x = r.metrics[m.key];
+          const d = el('div');
+          d.append(el('span', null, m.label));
+          const v = el('span', 'num ' + (x.status === 'pending' ? 'pend' : x.status),
+            `${fmtAct(m, x.act)} / ${x.goal == null ? '—' : fmtAct(m, x.goal)} · ${x.status === 'pending' ? 'pending' : '$' + x.earned + (x.status === 'partial' ? ` (−${Math.round(x.cut * 100)}%)` : '')}`);
+          d.append(v); g.append(d);
+        }
+        if (r.s.oe_src) { const d = el('div'); d.append(el('span', 'muted', 'OE taken from'), el('span', 'muted', r.s.oe_src)); g.append(d); }
+        if (r.s.mystery != null || r.s.osat != null) {
+          const extra = [['Mystery shop', r.s.mystery], ['OSAT', r.s.osat], ['GGL reviews', r.s.ggl], ['Loyalty', r.s.loyalty]];
+          for (const [n, v] of extra) if (v != null) { const d = el('div'); d.append(el('span', 'muted', n + ' (info)'), el('span', 'num muted', String(v))); g.append(d); }
+        }
+        dtd.append(g); dr.append(dtd); tb.append(dr);
+      }
+    }
+  }
+
+  function renderGrid(rows) {
+    const th = $('#gridTbl thead'), tb = $('#gridTbl tbody');
+    const hr = el('tr'); hr.append(el('th', null, 'Store'));
+    for (const m of METRICS) hr.append(el('th', 'r', m.short));
+    th.replaceChildren(hr); tb.replaceChildren();
+    if (!rows.length) { const tr = el('tr'); const td = el('td', 'empty', 'No week loaded.'); td.colSpan = METRICS.length + 1; tr.append(td); tb.append(tr); return; }
+    for (const r of [...rows].sort((a, b) => +a.store - +b.store)) {
+      const tr = el('tr'); tr.append(el('td', 'store-id', '#' + r.store));
+      for (const m of METRICS) {
+        const x = r.metrics[m.key];
+        const td = el('td', 'r num cell-' + (x.status === 'pending' ? 'pend' : x.status), fmtAct(m, x.act));
+        td.title = `${m.label}: ${fmtAct(m, x.act)} vs ${m.dir === 'lower' ? '≤' : '≥'} ${x.goal == null ? '—' : fmtAct(m, x.goal)}`;
+        tr.append(td);
+      }
+      tb.append(tr);
+    }
+  }
+
+  function leakRows(rows) {
+    return METRICS.map((m) => {
+      const off = rows.filter((r) => ['miss', 'partial'].includes(r.metrics[m.key].status));
+      return {m, missed: off.length, lost: off.reduce((t, r) => t + (m.pts - r.metrics[m.key].earned), 0)};
+    }).sort((a, b) => b.lost - a.lost);
+  }
+  function renderLeaks(rows, wk) {
+    const tbl = $('#leakTbl'); const th = tbl.querySelector('thead'), tb = tbl.querySelector('tbody'); tb.replaceChildren();
+    $('#leakWeek').setAttribute('aria-pressed', String(state.leakMode !== 'year'));
+    $('#leakYear').setAttribute('aria-pressed', String(state.leakMode === 'year'));
+    if (state.leakMode === 'year') return renderLeaksYear(wk, th, tb);
+    const hr = el('tr'); hr.append(el('th', null, 'Metric'), el('th', 'r', 'Points'), el('th', 'r', 'Missed'), el('th', null, '$ lost')); th.replaceChildren(hr);
+    $('#leakNote').textContent = 'Pool dollars missed in the week picked in Showing, all managers.';
+    if (!rows.length) { const tr = el('tr'); const td = el('td', 'empty', 'No week loaded.'); td.colSpan = 4; tr.append(td); tb.append(tr); return; }
+    const L = leakRows(rows); const top = L[0].lost || 1;
+    L.forEach((x, i) => {
+      const tr = el('tr');
+      tr.append(el('td', null, x.m.label), el('td', 'r num', String(x.m.pts)), el('td', 'r num' + (x.missed ? ' miss' : ''), String(x.missed)));
+      const td = el('td'); const bc = el('div', 'barcell'); const b = el('div', 'bar'); const f = el('span');
+      f.style.width = (x.lost / top * 100) + '%'; f.style.background = i === 0 && x.lost ? 'var(--bad)' : 'var(--muted)';
+      b.append(f); bc.append(el('span', 'num', money0(x.lost)), b); td.append(bc); tr.append(td);
+      tb.append(tr);
+    });
+  }
+
+  function renderLeaksYear(wk, th, tb) {
+    const years = [...new Set(Object.values(state.weeks).map((w) => w.year))].sort().reverse();
+    const year = wk?.year || years[0];
+    const latest = year ? quarterLatest(year) : {};
+    const qs = [1, 2, 3, 4].filter((q) => latest[q]);
+    const lbl = (q) => latest[q].week >= 13 ? `Q${q}` : `Q${q} (wk ${latest[q].week})`;
+    const hr = el('tr'); hr.append(el('th', null, 'Metric'));
+    const split = state.area === 'all' ? ['1', '2'] : [];
+    for (const q of qs) hr.append(el('th', 'r', lbl(q)));
+    for (const a of split) hr.append(el('th', 'r', `${areaName(a)} · year`));
+    hr.append(el('th', null, split.length ? `14 stores · year ${year || ''}` : `Year ${year || ''}`)); th.replaceChildren(hr);
+    $('#leakNote').textContent = 'Pool dollars missed per quarter (latest saved week of each), all managers. A quarter still in progress is its pace so far.';
+    if (!qs.length) { const tr = el('tr'); const td = el('td', 'empty', 'No quarters saved yet.'); td.colSpan = 2; tr.append(td); tb.append(tr); return; }
+    const scored = Object.fromEntries(qs.map((q) => [q, scoreWeek(latest[q])]));
+    const lost = METRICS.map((m) => {
+      const byQ = {}, byA = {1: 0, 2: 0}; let y = 0;
+      for (const q of qs) {
+        let v = 0;
+        for (const r of scored[q]) { const x = r.metrics[m.key]; if (x.status === 'pending') continue; const d = m.pts - x.earned; v += d; byA[r.area] += d; }
+        byQ[q] = v; y += v;
+      }
+      return {m, byQ, byA, y};
+    }).sort((a, b) => b.y - a.y);
+    const top = lost[0].y || 1;
+    const colTot = Object.fromEntries(qs.map((q) => [q, 0])); let yTot = 0; const aTot = {1: 0, 2: 0};
+    lost.forEach((x, i) => {
+      const tr = el('tr'); tr.append(el('td', null, x.m.label));
+      for (const q of qs) { colTot[q] += x.byQ[q]; tr.append(el('td', 'r num' + (x.byQ[q] ? '' : ' muted'), money0(x.byQ[q]))); }
+      for (const a of split) { aTot[a] += x.byA[a]; tr.append(el('td', 'r num' + (x.byA[a] ? '' : ' muted'), money0(x.byA[a]))); }
+      yTot += x.y;
+      const td = el('td'); const bc = el('div', 'barcell'); const b = el('div', 'bar'); const f = el('span');
+      f.style.width = (x.y / top * 100) + '%'; f.style.background = i === 0 && x.y ? 'var(--bad)' : 'var(--muted)';
+      b.append(f); bc.append(el('span', 'num', money0(x.y)), b); td.append(bc); tr.append(td);
+      tb.append(tr);
+    });
+    const tr = el('tr', 'total'); tr.append(el('td', null, 'Total lost'));
+    for (const q of qs) tr.append(el('td', 'r num', money0(colTot[q])));
+    for (const a of split) tr.append(el('td', 'r num', money0(aTot[a])));
+    tr.append(el('td', 'num', money0(yTot))); tb.append(tr);
+  }
+
+  function renderTrend(wk) {
+    const th = $('#trendTbl thead'), tb = $('#trendTbl tbody');
+    th.replaceChildren(); tb.replaceChildren();
+    const q = wk ? qKey(wk) : null;
+    const list = Object.values(state.weeks).filter((w) => qKey(w) === q).sort((a, b) => a.week - b.week);
+    if (wk && wk.preview && !list.some((w) => w.id === wk.id)) list.push(wk);
+    if (!list.length) { const tr = el('tr'); const td = el('td', 'empty', 'Saved weeks of this quarter appear here.'); tr.append(td); tb.append(tr); return; }
+    const hr = el('tr'); hr.append(el('th', null, 'Store'));
+    for (const w of list) hr.append(el('th', 'r', 'Wk ' + w.week + (w.preview ? '*' : '')));
+    hr.append(el('th', 'r', 'Change'));
+    th.append(hr);
+    const scored = list.map((w) => Object.fromEntries(scoreWeek(w).map((r) => [r.store, r.points])));
+    const ids = [...new Set(scored.flatMap((s) => Object.keys(s)))].sort((a, b) => a - b);
+    const addRow = (label, vals, cls, maxes) => {
+      const tr = el('tr', cls === 'total' ? 'total' : ''); const t0 = el('td'); t0.append(el('span', 'store-id', label));
+      if (label.startsWith('#') && state.managers[label.slice(1)]?.gm) t0.append(el('div', 'small muted', state.managers[label.slice(1)].gm));
+      tr.append(t0);
+      vals.forEach((v, i) => {
+        const td = el('td', 'r');
+        if (v == null) td.append(el('div', 'num muted', '—'));
+        else {
+          const p = v / maxes[i];
+          td.append(el('div', 'num', money0(v)), el('div', 'small ' + (p >= 0.9 ? 'hit' : p >= 0.7 ? 'partial' : 'miss'), pct1(p)));
+          const prev = vals[i - 1];
+          if (i > 0 && prev != null && v !== prev) td.append(el('div', 'small ' + (v > prev ? 'up' : 'down'), (v > prev ? '▲ ' : '▼ ') + money0(Math.abs(v - prev))));
+        }
+        tr.append(td);
+      });
+      const a = vals.find((v) => v != null), z = [...vals].reverse().find((v) => v != null);
+      const d = vals.length > 1 && a != null ? z - a : null;
+      tr.append(el('td', 'r num ' + (d == null || d === 0 ? 'muted' : d > 0 ? 'up' : 'down'), d == null ? '—' : (d > 0 ? '+' : '') + money0(d).replace('$-', '-$')));
+      tb.append(tr);
+    };
+    for (const id of ids) addRow('#' + id, scored.map((s) => s[id] ?? null), null, scored.map(() => MAX_POOL));
+    addRow(areaLabel(), scored.map((s) => Object.values(s).reduce((t, v) => t + v, 0)), 'total', scored.map((s) => Object.keys(s).length * MAX_POOL));
+  }
+
+  function renderMgr(wk, rows) {
+    const tb = $('#mgrTbl tbody');
+    if (tb.contains(document.activeElement)) return; // don't wipe what is being typed
+    tb.replaceChildren();
+    const ids = rows.length ? rows.map((r) => r.store).sort((a, b) => a - b) : Object.keys(state.managers).sort((a, b) => a - b);
+    if (!ids.length) { const tr = el('tr'); const td = el('td', 'empty', 'Stores appear here after the first upload.'); td.colSpan = 5; tr.append(td); tb.append(tr); $('#mgrSave').disabled = true; return; }
+    $('#mgrSave').disabled = !db;
+    const oe = wk ? state.oe[qKey(wk)] || {} : {};
+    for (const id of ids) {
+      const m = state.managers[id] || {};
+      const tr = el('tr'); tr.dataset.store = id;
+      tr.append(el('td', 'store-id', '#' + id));
+      for (const k of ['gm', 'am1', 'am2']) {
+        const td = el('td'); const inp = el('input'); inp.type = 'text'; inp.id = `mgr-${id}-${k}`; inp.dataset.k = k; inp.value = m[k] || '';
+        inp.setAttribute('aria-label', `#${id} ${k === 'gm' ? 'GM' : k === 'am1' ? 'Asst Manager' : 'Asst Manager 2'}`);
+        td.append(inp); tr.append(td);
+      }
+      const tda = el('td'); const sa = el('select'); sa.id = `area-${id}`; sa.dataset.k = 'area'; sa.setAttribute('aria-label', `#${id} Area Supervisor`);
+      sa.append(new Option(areaName('1'), '1'), new Option(areaName('2'), '2')); sa.value = areaOf(id); tda.append(sa); tr.append(tda);
+      tb.append(tr);
+    }
+    for (const a of ['1', '2']) { const i = $('#areaName' + a); if (i && document.activeElement !== i) i.value = state.areaNames?.[a] || ''; }
+
+  }
+
+  // ---------- inputs ----------
+  async function readPdf(file) {
+    const st = $('#pdfStatus');
+    st.className = 'status'; st.textContent = 'Reading ' + file.name + '…';
+    try {
+      if (!window.pdfjsLib) throw new Error('PDF reader did not load');
+      const doc = await pdfjsLib.getDocument({data: new Uint8Array(await file.arrayBuffer())}).promise;
+      let lines = [];
+      for (let p = 1; p <= doc.numPages; p++) lines = lines.concat(linesFromItems((await (await doc.getPage(p)).getTextContent()).items));
+      const rep = parseBudgetReport(lines);
+      const n = Object.keys(rep.stores).length;
+      if (!n) throw new Error('No store columns found — is this the weekly Budget Report?');
+      state.upload.report = rep; state.upload.reportName = file.name;
+      st.className = 'status ok';
+      st.textContent = rep.meta.week ? `Week ${rep.meta.week} · WE ${rep.meta.we} · Q${rep.meta.quarter} ${rep.meta.year} · ${n} stores read` : `${n} stores read (week not found in the header)`;
+      afterUpload();
+    } catch (e) { st.className = 'status bad'; st.textContent = 'Could not read the report: ' + e.message; }
+  }
+  function readTopDogRows(rows, label) {
+    const st = $('#tdStatus');
+    const td = parseTopDog(rows);
+    const n = Object.keys(td).length;
+    if (!n) { st.className = 'status bad'; st.textContent = 'No Top Dog rows found. Include the header row (Sales, NGC, SOS … Bev %) and the store rows.'; return; }
+    // Sanity check: a misread sheet gives impossible numbers — refuse it
+    const RANGE = {ngc: [0, 15], sos: [20, 200], fse: [40, 100], oe: [20, 100], mystery: [20, 100], bev: [12, 30]};
+    let bad = 0, checked = 0;
+    for (const rec of Object.values(td)) for (const [k, [lo, hi]] of Object.entries(RANGE)) {
+      if (rec[k] == null) continue; checked++; if (rec[k] < lo || rec[k] > hi) bad++;
+    }
+    if (checked && bad / checked > 0.15) {
+      state.upload.topdog = null; st.className = 'status bad';
+      const scoreTab = /score/i.test(rows.flat().map((c) => String(c ?? '')).join(' ')) || Object.values(td).every((r) => r.sos != null && r.sos < 10);
+      st.textContent = scoreTab
+        ? 'This looks like the “Top Dog Score” tab (points out of 100). Upload the “Top Dog Number” tab instead — the one with NGC 2.2, SOS 48.51, FSE 0.95, Bev 1974%.'
+        : `These Top Dog numbers look misread (${bad} of ${checked} values are impossible, e.g. SOS under 20 or Bev under 12%). Not loaded — try a sharper, uncropped screenshot or paste the Excel table.`;
+      afterUpload(); return;
+    }
+    state.upload.topdog = td; state.upload.topdogName = label;
+    const per = rows.flat().map((c) => String(c ?? '')).join(' ').match(/Q([1-4])\s*(20\d\d)/i);
+    state.upload.tdPeriod = per ? {quarter: +per[1], year: +per[2]} : null;
+    st.className = 'status ok'; st.textContent = `${n} stores read from ${label}` + (per ? ` · Q${per[1]} ${per[2]}` : '');
+    afterUpload();
+  }
+  async function readTdImage(file) {
+    const st = $('#tdStatus');
+    if (!sample) { try { sample = await window.claude?.use?.('sample'); } catch { sample = null; } }
+    if (!sample) { st.className = 'status bad'; st.textContent = 'Reading screenshots is not available in this view (open the tracker in Claude on the web or desktop). You can also send the picture to Claude in chat, or paste the copied Excel table.'; return; }
+    st.className = 'status'; st.textContent = 'Reading the screenshot… this takes about 10–60 seconds.';
+    const prompt = 'This image is a "Top Dog" scorecard table for IHOP restaurants (one row per store). Transcribe it exactly.\n' +
+      'Return JSON only, in this shape: {"period": "<quarter and year printed on the sheet, e.g. Q4 2026, or empty>", "title": "<the table title as printed, e.g. Top Dog Number or Top Dog Score>", ' +
+      '"header": ["Store", <every column name left to right after the store number, e.g. "Sales","NGC","SOS","Mystery Shop","FSE","OSAT","GGL RV","Loyalty","EFFi","Bev %">], ' +
+      '"rows": [["496", "0.59%", "0.0", ...], ...]}.\n' +
+      'Rules: one row per store; the first value is the store number (if the store number appears twice, use it once). ' +
+      'Copy every value exactly as printed, keeping % signs and all decimals. Skip title rows and the goal/target row under the headers. ' +
+      'If a value cannot be read, use "" — never guess.';
+    try {
+      const data = await sample.json(prompt, {images: file, modelTier: 'default'});
+      if (!data || !Array.isArray(data.header) || !Array.isArray(data.rows)) throw {code: 'bad_shape'};
+      const rows = [[data.period || '', data.title || ''], data.header, ...data.rows];
+      readTopDogRows(rows, 'screenshot');
+      if (state.upload.topdog) { st.textContent += ' — read by Claude from the image: check the scorecard before saving.'; }
+    } catch (e) {
+      st.className = 'status bad';
+      st.textContent = e && e.code === 'not_granted' ? 'Permission to read the screenshot was declined. Reload the page and allow it, or paste the Excel table.'
+        : e && (e.code === 'images_unavailable' || e.code === 'image_rejected') ? `This view cannot send the picture (${e.code}). Use a PNG or JPG under 5 MB, or send it to Claude in chat.`
+        : e && e.code === 'invalid_json' ? 'The picture was read but the table came back incomplete. Try again with the full, uncropped table.'
+        : e && e.code === 'rate_limited' ? 'Too many requests right now. Wait a minute and try the screenshot again.'
+        : 'Could not read the screenshot' + (e && e.code ? ` (${e.code})` : '') + '. Try a sharper, uncropped image, or paste the Excel table.';
+    }
+  }
+  async function readTdFile(file) {
+    if (/^image\//.test(file.type) || /\.(png|jpe?g)$/i.test(file.name)) return readTdImage(file);
+    try {
+      if (!window.XLSX) throw new Error('spreadsheet reader did not load');
+      const wb = XLSX.read(await file.arrayBuffer(), {type: 'array'});
+      let best = null;
+      for (const name of wb.SheetNames) {
+        const rows = XLSX.utils.sheet_to_json(wb.Sheets[name], {header: 1, raw: true, defval: ''});
+        if (Object.keys(parseTopDog(rows)).length) { best = rows; break; }
+      }
+      readTopDogRows(best || [], file.name);
+    } catch (e) { const st = $('#tdStatus'); st.className = 'status bad'; st.textContent = 'Could not read the file: ' + e.message; }
+  }
+  function afterUpload() {
+    if (state.view && state.view !== 'upload' && state.weeks[state.view]) state.baseWeek = state.view;
+    state.view = 'upload';
+    const u = state.upload;
+    const base = !u.report && state.baseWeek ? state.weeks[state.baseWeek] : null;
+    const meta = u.report?.meta || (base ? {year: base.year, quarter: base.quarter, week: base.week, we: base.we} : null);
+    const id = meta?.year ? weekId(meta.year, meta.quarter, meta.week) : null;
+    const btn = $('#saveBtn');
+    btn.disabled = !db || !(u.report || base);
+    btn.textContent = id && state.weeks[id] ? `Replace saved week ${meta.week}` : meta?.week ? `Save week ${meta.week}` : 'Save week';
+    $('#clearBtn').hidden = false;
+    const tp = u.tdPeriod;
+    const mismatch = meta?.quarter && tp && (tp.quarter !== meta.quarter || tp.year !== meta.year);
+    $('#saveMsg').textContent = !db ? 'Saving is not available in this view; results show here only.' : !u.report && !base ? 'Add the budget report to save.' : base ? `Adds these Top Dog numbers to the saved ${weekLabel(base)} (P&L kept).`
+      : mismatch ? `Check the files: the report is Q${meta.quarter} ${meta.year} but the Top Dog sheet says Q${tp.quarter} ${tp.year}.`
+      : !u.topdog ? 'Top Dog not loaded: NGC and FSE will show as pending.' : '';
+    $('#saveMsg').className = 'small ' + (mismatch ? 'warn' : 'muted');
+    render();
+  }
+
+  $('#pdfIn').addEventListener('change', (e) => { const f = e.target.files[0]; if (f) readPdf(f); });
+  $('#tdIn').addEventListener('change', (e) => { const f = e.target.files[0]; if (f) readTdFile(f); });
+  $('#tdImg').addEventListener('change', (e) => { const f = e.target.files[0]; if (f) readTdImage(f); });
+  const pastedImage = (e) => {
+    const cd = e.clipboardData; if (!cd) return null;
+    const f = [...(cd.files || [])].find((x) => /^image\//.test(x.type));
+    if (f) return f;
+    for (const it of cd.items || []) if (it.kind === 'file' && /^image\//.test(it.type)) return it.getAsFile();
+    return null;
+  };
+  $('#tdPasteImg').addEventListener('paste', (e) => {
+    const img = pastedImage(e); e.preventDefault();
+    if (img) { readTdImage(img); $('#tdPasteImg').textContent = 'Screenshot pasted'; }
+    else {
+      const t = e.clipboardData?.getData('text/plain') || '';
+      if (t.trim()) { $('#tdPaste').value = t; readTopDogRows(t.trim().split(/\r?\n/).map((l) => l.split(l.includes('\t') ? '\t' : ',')), 'pasted table'); }
+      else $('#tdPasteImg').textContent = 'Nothing to paste — copy the screenshot first';
+    }
+  });
+  $('#tdPaste').addEventListener('paste', (e) => {
+    const img = pastedImage(e);
+    if (img) { e.preventDefault(); readTdImage(img); }
+  });
+  $('#tdPaste').addEventListener('input', (e) => {
+    const t = e.target.value.trim(); if (!t) return;
+    readTopDogRows(t.split(/\r?\n/).map((l) => l.split(l.includes('\t') ? '\t' : ',')), 'pasted table');
+  });
+  for (const [zone, handler] of [['#dropPdf', readPdf], ['#dropTd', readTdFile]]) {
+    const z = $(zone);
+    z.addEventListener('dragover', (e) => { e.preventDefault(); z.classList.add('over'); });
+    z.addEventListener('dragleave', () => z.classList.remove('over'));
+    z.addEventListener('drop', (e) => { e.preventDefault(); z.classList.remove('over'); const f = e.dataTransfer.files[0]; if (f) handler(f); });
+  }
+  $('#clearBtn').addEventListener('click', () => {
+    state.upload = {report: null, reportName: '', topdog: null, topdogName: ''}; state.baseWeek = null;
+    $('#pdfIn').value = ''; $('#tdIn').value = ''; $('#tdImg').value = ''; $('#tdPasteImg').textContent = ''; $('#tdPaste').value = '';
+    $('#pdfStatus').className = 'status'; $('#pdfStatus').textContent = 'No report loaded';
+    $('#tdStatus').className = 'status'; $('#tdStatus').textContent = 'No Top Dog numbers loaded';
+    $('#saveBtn').disabled = true; $('#saveBtn').textContent = 'Save week'; $('#clearBtn').hidden = true; $('#saveMsg').textContent = '';
+    state.view = null; render();
+  });
+  $('#leakWeek').addEventListener('click', () => { state.leakMode = 'week'; render(); });
+  $('#leakYear').addEventListener('click', () => { state.leakMode = 'year'; render(); });
+  $('#areaSel').addEventListener('change', (e) => { state.area = e.target.value; state.open.clear(); render(); });
+  $('#weekSel').addEventListener('change', (e) => { state.view = e.target.value || null; state.open.clear(); render(); });
+  document.querySelectorAll('#rankTbl th.sortable').forEach((th) => th.addEventListener('click', () => {
+    const k = th.dataset.k;
+    state.sort = state.sort.k === k ? {k, dir: state.sort.dir === 'asc' ? 'desc' : 'asc'} : {k, dir: k === 'store' ? 'asc' : 'desc'};
+    renderRank(scoreWeek(currentWeek()));
+  }));
+
+  $('#saveBtn').addEventListener('click', async () => {
+    const wk = uploadWeek(); if (!db || !wk || !(state.upload.report || wk.base)) return;
+    const btn = $('#saveBtn'); btn.disabled = true; $('#saveMsg').textContent = 'Saving…';
+    const doc = {id: wk.id, year: wk.year, quarter: wk.quarter, week: wk.week, we: wk.we, stores: wk.stores,
+      savedAt: new Date().toISOString(), sources: {report: wk.base ? (state.weeks[wk.id]?.sources?.report || '') : state.upload.reportName, topdog: state.upload.topdogName || 'not loaded'}};
+    try {
+      await db.collection('weeks').doc(wk.id).set(doc);
+      state.weeks[wk.id] = doc;
+      state.upload = {report: null, reportName: '', topdog: null, topdogName: ''}; state.baseWeek = null;
+      $('#pdfIn').value = ''; $('#tdIn').value = ''; $('#tdImg').value = ''; $('#tdPasteImg').textContent = ''; $('#tdPaste').value = ''; $('#clearBtn').hidden = true;
+      $('#pdfStatus').className = 'status'; $('#pdfStatus').textContent = 'No report loaded';
+      $('#tdStatus').className = 'status'; $('#tdStatus').textContent = 'No Top Dog numbers loaded';
+      state.view = wk.id; btn.textContent = 'Save week';
+      $('#saveMsg').textContent = `Saved ${weekLabel(doc)}.`;
+      render();
+    } catch (e) { btn.disabled = false; $('#saveMsg').textContent = 'Not saved: ' + (e.message || e.code || 'unknown error') + '. Try again.'; }
+  });
+
+  $('#mgrSave').addEventListener('click', async () => {
+    if (!db) return;
+    const wk = currentWeek();
+    const managers = {...state.managers}; const oe = wk ? {...(state.oe[qKey(wk)] || {})} : null;
+    document.querySelectorAll('#mgrTbl tbody tr[data-store]').forEach((tr) => {
+      const id = tr.dataset.store; const m = {};
+      tr.querySelectorAll('input, select').forEach((i) => {
+        m[i.dataset.k] = i.value.trim();
+      });
+      managers[id] = m;
+    });
+    $('#mgrMsg').textContent = 'Saving…';
+    try {
+      const areaNames = {1: $('#areaName1').value.trim(), 2: $('#areaName2').value.trim()};
+      await db.doc('config/managers').set({stores: managers, areaNames, savedAt: new Date().toISOString()});
+      state.managers = managers; state.areaNames = areaNames;
+      document.activeElement?.blur();
+      render(); $('#mgrMsg').textContent = 'Saved.';
+    } catch (e) { $('#mgrMsg').textContent = 'Not saved: ' + (e.message || e.code || 'unknown error'); }
+  });
+
+  $('#csvBtn').addEventListener('click', async () => {
+    const wk = currentWeek(); const rows = scoreWeek(wk);
+    if (!rows.length) { $('#csvMsg').textContent = 'Load a week first.'; return; }
+    const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const head = ['Store', 'Area Supervisor', 'GM', 'GM payout', 'Asst Manager', 'Asst Mgr payout', 'Asst Manager 2', 'Asst Mgr 2 payout', 'Area Sup. recap', 'Store pool', '% earned', ...METRICS.map((m) => m.short), 'Missed'];
+    const lines = [head.map(q).join(',')];
+    for (const r of [...rows].sort((a, b) => a.store - b.store)) {
+      const mg = state.managers[r.store] || {};
+      lines.push([r.store, areaName(r.area), mg.gm, r.gm.toFixed(2), mg.am1, r.am1.toFixed(2), mg.am2, r.am2.toFixed(2), r.as.toFixed(2), r.points, (r.pct * 100).toFixed(1) + '%',
+        ...METRICS.map((m) => r.metrics[m.key].earned), r.misses.join('; ')].map(q).join(','));
+    }
+    const name = `bonus_${wk.id || 'upload'}.csv`;
+    if (!downloads) { $('#csvMsg').textContent = 'Downloads are not available in this view.'; return; }
+    try { await downloads.save({filename: name, data: lines.join('\n')}); $('#csvMsg').textContent = ''; }
+    catch (e) { $('#csvMsg').textContent = e && e.code === 'cancelled' ? '' : 'Download not completed.'; }
+  });
+
+  // ---------- storage ----------
+  render();
+  (async () => {
+    try { downloads = await window.claude?.use?.('downloads'); } catch { downloads = null; }
+    try { db = await window.claude?.use?.('db'); } catch { db = null; }
+    try { sample = await window.claude?.use?.('sample'); const lim = sample ? await sample.limits().catch(() => null) : null; sampleImages = !!lim?.images; } catch { sample = null; }
+    if (!db) { $('#saveMsg').textContent = 'Saving is not available in this view; uploads show results here only.'; render(); return; }
+    db.collection('weeks').onSnapshot((snap) => {
+      const w = {}; snap.docs.forEach((d) => { if (d.exists) w[d.id] = {...d.data(), id: d.id}; });
+      state.weeks = w;
+      if (!state.view || (state.view !== 'upload' && !w[state.view])) state.view = Object.keys(w).sort().reverse()[0] || (state.upload.report ? 'upload' : null);
+      render();
+    }, () => {});
+    db.doc('config/managers').onSnapshot((d) => { state.managers = (d.exists && d.data().stores) || {}; state.areaNames = (d.exists && d.data().areaNames) || {}; render(); }, () => {});
+    db.collection('oe').onSnapshot((snap) => { const o = {}; snap.docs.forEach((d) => { o[d.id] = d.data().scores || {}; }); state.oe = o; render(); }, () => {});
+    if (state.upload.report) afterUpload();
+  })();
+})();
+</script>
+
+</body></html>
