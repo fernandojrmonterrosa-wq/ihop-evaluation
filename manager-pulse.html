@@ -1,0 +1,4850 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Manager Perception Pulse</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Public+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+
+<style>
+:root{
+  --ground:#F1F3F6; --surface:#FFFFFF; --surface-2:#E9EDF3; --line:#D8DFE9;
+  --ink:#131A26; --muted:#5F6E85; --faint:#8794A8;
+  --primary:#1A62B3; --primary-soft:#E2ECF8;
+  --accent:#D98423; --accent-soft:#FBEEDC;
+  --good:#1C7A4D; --good-soft:#DDF0E5;
+  --warn:#9E6810; --warn-soft:#FAEED6;
+  --bad:#B33A2C; --bad-soft:#FADFDB;
+  --shadow:0 1px 2px rgba(19,26,38,.06), 0 6px 18px -10px rgba(19,26,38,.22);
+  --r:10px;
+  --m1c:#9E5216; --m2c:#1A62B3; --m3c:#15653F; --m4c:#6B3FA0;
+  --display:"Bricolage Grotesque","Trebuchet MS",sans-serif;
+  --body:"Public Sans","Helvetica Neue",Arial,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --ground:#0F141D; --surface:#171F2B; --surface-2:#1F2937; --line:#2A3544;
+    --ink:#E7EDF5; --muted:#9AA8BD; --faint:#77869C;
+    --primary:#5E9FE4; --primary-soft:#17293E;
+    --accent:#E7AC5E; --accent-soft:#33260F;
+    --good:#4EB384; --good-soft:#12291F;
+    --warn:#D9A544; --warn-soft:#2D2310;
+    --bad:#E3796A; --bad-soft:#331A17;
+    --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 22px -12px rgba(0,0,0,.7);
+  }
+}
+:root[data-theme="dark"]{
+  --ground:#0F141D; --surface:#171F2B; --surface-2:#1F2937; --line:#2A3544;
+  --ink:#E7EDF5; --muted:#9AA8BD; --faint:#77869C;
+  --primary:#5E9FE4; --primary-soft:#17293E;
+  --accent:#E7AC5E; --accent-soft:#33260F;
+  --good:#4EB384; --good-soft:#12291F;
+  --warn:#D9A544; --warn-soft:#2D2310;
+  --bad:#E3796A; --bad-soft:#331A17;
+  --shadow:0 1px 2px rgba(0,0,0,.4), 0 8px 22px -12px rgba(0,0,0,.7);
+}
+
+*{box-sizing:border-box}
+body{margin:0;background:var(--ground);color:var(--ink);font-family:var(--body);font-size:15px;line-height:1.5;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--display);font-weight:800;margin:0;text-wrap:balance;letter-spacing:-.015em}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--primary);outline-offset:2px;border-radius:4px}
+.num{font-variant-numeric:tabular-nums}
+
+/* ---------- top bar ---------- */
+.topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:40;background:var(--surface);border-bottom:1px solid var(--line)}
+.topbar-in{max-width:1040px;margin:0 auto;padding:10px 16px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:baseline;gap:9px;margin-right:auto;min-width:0}
+.brand h1{font-size:17px}
+.brand .sub{font-family:var(--mono);font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);white-space:nowrap}
+.periodchip{display:inline-flex;align-items:center;gap:7px;background:var(--primary-soft);color:var(--primary);border:1px solid transparent;
+  font-family:var(--mono);font-size:11.5px;font-weight:600;padding:5px 10px;border-radius:999px;white-space:nowrap}
+.periodchip .dot{width:6px;height:6px;border-radius:50%;background:currentColor}
+
+.tabs{display:flex;gap:2px;background:var(--surface-2);padding:3px;border-radius:999px}
+.tabs button{border:0;background:transparent;padding:7px 15px;border-radius:999px;font-size:13.5px;font-weight:600;color:var(--muted);cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+
+.wrap{max-width:1040px;margin:0 auto;padding:20px 16px 72px}
+
+/* ---------- store rail ---------- */
+.rail{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:18px;scrollbar-width:thin}
+.rail button{flex:0 0 auto;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:7px 13px;cursor:pointer;
+  font-family:var(--mono);font-size:12.5px;font-weight:600;color:var(--muted)}
+.rail button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--ground)}
+.rail .sep{flex:0 0 auto;width:1px;background:var(--line);margin:4px 4px}
+
+.notice{border:1px solid var(--line);background:var(--surface);border-radius:var(--r);padding:11px 14px;font-size:13px;color:var(--muted);margin-bottom:16px;display:flex;gap:10px;align-items:flex-start}
+.notice.amber{background:var(--accent-soft);border-color:transparent;color:var(--ink)}
+.notice strong{color:var(--ink)}
+
+/* ---------- survey ---------- */
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);margin-bottom:14px;overflow:hidden}
+.panel-head{display:flex;align-items:center;gap:10px;padding:13px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.panel-head .who{font-family:var(--display);font-weight:700;font-size:16px}
+.rolechip{font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;padding:3px 8px;border-radius:4px;background:var(--surface-2);color:var(--muted)}
+.rolechip.gm{background:var(--accent-soft);color:var(--accent)}
+.skip{margin-left:auto;display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);cursor:pointer;user-select:none}
+
+.qrow{padding:13px 16px;border-top:1px solid var(--line)}
+.qrow:first-child{border-top:0}
+.qrow .qlabel{font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;color:var(--primary);margin-bottom:3px}
+.qrow .qtext{font-size:14px;margin-bottom:10px;max-width:62ch;color:var(--ink)}
+.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;max-width:520px}
+.scale input{position:absolute;opacity:0;width:0;height:0}
+.scale label{display:flex;flex-direction:column;align-items:center;gap:2px;border:1px solid var(--line);background:var(--surface);
+  border-radius:8px;padding:7px 2px 6px;cursor:pointer;text-align:center}
+.scale .n{font-family:var(--display);font-weight:700;font-size:16px;line-height:1}
+.scale .w{font-size:9.5px;color:var(--faint);letter-spacing:.02em}
+.scale input:checked + label{background:var(--primary);border-color:var(--primary);color:#fff}
+.scale input:checked + label .w{color:rgba(255,255,255,.85)}
+.scale input:focus-visible + label{outline:2px solid var(--primary);outline-offset:2px}
+.panel.skipped .qrow{opacity:.35;pointer-events:none}
+
+/* one colour per manager, so the employee always knows who they are rating */
+.panel.mgr{border-left:5px solid var(--mc)}
+.panel.mgr .panel-head{background:var(--mc);border-bottom:0;padding:14px 16px;color:#fff}
+.panel.mgr .panel-head .who{font-size:20px;color:#fff;letter-spacing:-.01em;line-height:1.2}
+.panel.mgr .panel-head .rolechip{background:rgba(255,255,255,.22);color:#fff}
+.panel.mgr .panel-head .skip{color:rgba(255,255,255,.92)}
+.panel.mgr .panel-head .skip input{accent-color:#fff}
+.panel.mgr .qrow:first-of-type{border-top:0}
+.panel.m1{--mc:var(--m1c)} .panel.m2{--mc:var(--m2c)}
+.panel.m3{--mc:var(--m3c)} .panel.m4{--mc:var(--m4c)}
+.panel.mgr.skipped .panel-head{opacity:.5}
+
+textarea{width:100%;border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:10px 12px;font:inherit;font-size:14px;resize:vertical;min-height:74px}
+input[type=text]{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:8px 11px;font:inherit;font-size:14px;width:100%}
+
+.btn{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:9px 16px;font-size:14px;font-weight:600;cursor:pointer}
+.btn:hover{border-color:var(--muted)}
+.btn.primary{background:var(--primary);border-color:var(--primary);color:#fff}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.danger{color:var(--bad);border-color:var(--bad)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.actions{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px}
+.msg{font-size:13px;color:var(--muted)}
+.msg.err{color:var(--bad)}
+.msg.ok{color:var(--good);font-weight:600}
+
+/* ---------- results ---------- */
+.statstrip{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;margin-bottom:18px}
+.stat{background:var(--surface);padding:14px 16px}
+.stat .k{font-family:var(--mono);font-size:10px;letter-spacing:.09em;text-transform:uppercase;color:var(--faint);margin-bottom:5px}
+.stat .v{font-family:var(--display);font-weight:800;font-size:29px;line-height:1;letter-spacing:-.02em}
+.stat .f{font-size:11.5px;color:var(--muted);margin-top:4px}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(265px,1fr));gap:14px}
+.mcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:15px 16px 16px;display:flex;flex-direction:column;gap:12px}
+.mcard.flag{border-left:3px solid var(--bad)}
+.mcard .top{display:flex;align-items:flex-start;gap:8px}
+.mcard .name{font-family:var(--display);font-weight:700;font-size:15.5px;line-height:1.25;flex:1;min-width:0;word-break:break-word}
+.bignum{display:flex;align-items:baseline;gap:9px}
+.bignum .pct{font-family:var(--display);font-weight:800;font-size:38px;line-height:.95;letter-spacing:-.03em}
+.bignum .cap{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);max-width:9ch;line-height:1.25}
+.pill{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;padding:4px 9px;border-radius:999px}
+.p-good{background:var(--good-soft);color:var(--good)}
+.p-ok{background:var(--primary-soft);color:var(--primary)}
+.p-warn{background:var(--warn-soft);color:var(--warn)}
+.p-bad{background:var(--bad-soft);color:var(--bad)}
+.p-none{background:var(--surface-2);color:var(--muted)}
+
+.qbars{display:flex;flex-direction:column;gap:7px}
+.qbar{display:grid;grid-template-columns:78px 1fr 40px;align-items:center;gap:9px}
+.qbar .lab{font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.track{height:7px;background:var(--surface-2);border-radius:999px;overflow:hidden}
+.fill{height:100%;border-radius:999px;background:var(--primary)}
+.fill.good{background:var(--good)} .fill.warn{background:var(--warn)} .fill.bad{background:var(--bad)}
+.qbar .val{font-family:var(--mono);font-size:11.5px;text-align:right;color:var(--ink)}
+
+.trend{border-top:1px solid var(--line);padding-top:10px}
+.trend .th{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-bottom:7px}
+.spark{display:flex;align-items:flex-end;gap:5px;height:34px}
+.spark .b{flex:1;min-width:6px;background:var(--surface-2);border-radius:2px 2px 0 0;position:relative}
+.spark .b i{position:absolute;left:0;right:0;bottom:0;background:var(--primary);border-radius:2px 2px 0 0;display:block}
+.spark .b.cur i{background:var(--accent)}
+.sparklabels{display:flex;gap:5px;margin-top:4px}
+.sparklabels span{flex:1;min-width:6px;font-family:var(--mono);font-size:8.5px;color:var(--faint);text-align:center;overflow:hidden;white-space:nowrap}
+
+.tablewrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);background:var(--surface)}
+table{border-collapse:collapse;width:100%;min-width:720px;font-size:13.5px}
+th,td{padding:11px 13px;text-align:left;border-bottom:1px solid var(--line)}
+th{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);font-weight:600;white-space:nowrap}
+tbody tr:last-child td{border-bottom:0}
+td.n{font-family:var(--mono);text-align:right;font-variant-numeric:tabular-nums}
+th.n{text-align:right}
+td.store{font-family:var(--mono);font-weight:600}
+
+.sectionhead{display:flex;align-items:baseline;gap:10px;margin:26px 0 12px;flex-wrap:wrap}
+.sectionhead h2{font-size:18px}
+.sectionhead .hint{font-size:12.5px;color:var(--muted)}
+
+/* ---------- setup ---------- */
+.setgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px}
+.field{margin-bottom:12px}
+.field label{display:block;font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-bottom:5px}
+.inline{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+select{border:1px solid var(--line);background:var(--surface);color:var(--ink);border-radius:8px;padding:8px 11px;font:inherit;font-size:14px}
+.mgrrow{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.mgrrow .idx{font-family:var(--mono);font-size:10px;color:var(--faint);width:30px;flex:0 0 auto}
+
+.footnote{font-size:12px;color:var(--faint);margin-top:28px;border-top:1px solid var(--line);padding-top:14px;line-height:1.6}
+
+/* ---------- comments ---------- */
+.cmtlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.cmt{background:var(--surface);border:1px solid var(--line);border-left:4px solid var(--accent);
+  border-radius:var(--r);padding:13px 15px 15px;display:flex;flex-direction:column;gap:8px}
+.cmt-meta{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+.cmt-store{font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.06em;padding:3px 8px;
+  border-radius:4px;background:var(--ink);color:var(--ground)}
+.cmt-lang{font-family:var(--mono);font-size:9.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;
+  padding:3px 8px;border-radius:4px;background:var(--primary-soft);color:var(--primary)}
+.cmt-lang.es{background:var(--accent-soft);color:var(--accent)}
+.cmt blockquote{margin:0;font-size:14.5px;line-height:1.5;color:var(--ink);white-space:pre-wrap}
+.cmt blockquote::before{content:"\201C"} .cmt blockquote::after{content:"\201D"}
+
+
+/* ---------- trends ---------- */
+.segbtns{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+.segbtns button{border:1px solid var(--line);background:var(--surface);color:var(--muted);border-radius:999px;
+  padding:7px 13px;font-size:13px;font-weight:600;cursor:pointer}
+.segbtns button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--ground)}
+.segbtns .lbl{font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);margin-right:2px}
+.toggle{display:inline-flex;align-items:center;gap:7px;font-size:12.5px;color:var(--muted);cursor:pointer;user-select:none}
+
+table.matrix{min-width:780px}
+table.matrix td.pc{font-family:var(--mono);text-align:right;font-variant-numeric:tabular-nums;font-weight:600;white-space:nowrap}
+table.matrix td.who{font-weight:600;white-space:nowrap}
+table.matrix td.role{font-family:var(--mono);font-size:10px;color:var(--faint);letter-spacing:.06em}
+table.matrix tr.gmrow td.who{color:var(--m1c)}
+.b-good{background:var(--good-soft);color:var(--good)}
+.b-ok{background:var(--primary-soft);color:var(--primary)}
+.b-warn{background:var(--warn-soft);color:var(--warn)}
+.b-bad{background:var(--bad-soft);color:var(--bad)}
+.b-none{color:var(--faint)}
+.thinmark{font-size:9px;color:var(--faint);vertical-align:super;margin-left:2px}
+td.delta{font-family:var(--mono);text-align:right;font-variant-numeric:tabular-nums;font-weight:700;white-space:nowrap}
+td.delta.up{color:var(--good)} td.delta.down{color:var(--bad)} td.delta.flat{color:var(--muted);font-weight:500}
+
+.movers{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:4px}
+@media (max-width:620px){ .movers{grid-template-columns:1fr} }
+.moverbox{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px 15px}
+.moverbox.up{border-left:4px solid var(--good)} .moverbox.down{border-left:4px solid var(--bad)}
+.moverbox h3{font-size:14px;margin-bottom:10px}
+.moverrow{display:flex;align-items:baseline;gap:8px;padding:6px 0;border-top:1px solid var(--line)}
+.moverrow:first-of-type{border-top:0}
+.moverrow .mn{flex:1;min-width:0;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.moverrow .ms{font-family:var(--mono);font-size:10.5px;color:var(--faint)}
+.moverrow .md{font-family:var(--mono);font-size:13px;font-weight:700;font-variant-numeric:tabular-nums}
+.moverrow .md.up{color:var(--good)} .moverrow .md.down{color:var(--bad)}
+
+/* ---------- language ---------- */
+.langsel{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:420px;margin-bottom:16px}
+.langsel button{border:1px solid var(--line);background:var(--surface);border-radius:9px;padding:10px 12px;cursor:pointer;
+  display:flex;flex-direction:column;gap:2px;align-items:flex-start;font-size:15px;font-weight:600;color:var(--muted)}
+.langsel button small{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint);font-weight:600}
+.langsel button[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:#fff}
+.langsel button[aria-pressed="true"] small{color:rgba(255,255,255,.8)}
+
+.nextrow{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;max-width:440px;margin-top:8px}
+.nextrow .btn{margin-top:0;display:flex;flex-direction:column;gap:3px;align-items:center;padding:16px 12px;font-size:15px}
+.nextrow .btn small{font-family:var(--mono);font-size:9.5px;letter-spacing:.08em;text-transform:uppercase;opacity:.8;font-weight:600}
+@media (max-width:460px){ .nextrow{grid-template-columns:1fr} }
+
+/* ---------- kiosk ---------- */
+.kioskbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:var(--ink);color:var(--ground);
+  border-radius:var(--r);padding:11px 15px;margin-bottom:16px}
+.kioskbar .tag{font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.11em;text-transform:uppercase;
+  background:var(--accent);color:#1b1206;padding:3px 8px;border-radius:4px}
+.kioskbar .where{font-family:var(--mono);font-size:13px;font-weight:600}
+.kioskbar .count{margin-left:auto;font-family:var(--mono);font-size:12px;opacity:.85}
+.kioskbar .kstore{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.3);color:inherit;
+  border-radius:7px;padding:6px 10px;font-family:var(--mono);font-size:13px;font-weight:600;cursor:pointer;max-width:250px}
+.kioskbar .kstore option{color:#131A26;background:#fff}
+.rail button .dot{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--accent);margin-left:6px;vertical-align:middle}
+.kioskbar button{background:transparent;border:1px solid rgba(255,255,255,.35);color:inherit;border-radius:7px;
+  padding:6px 12px;font-size:12.5px;font-weight:600;cursor:pointer}
+.kioskbar button:hover{border-color:currentColor}
+
+.handoff{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:38px 24px 32px;text-align:center;
+  display:flex;flex-direction:column;align-items:center;gap:6px}
+.handoff .tick{width:54px;height:54px;border-radius:50%;background:var(--good-soft);color:var(--good);
+  display:grid;place-items:center;font-size:27px;font-weight:700;margin-bottom:6px}
+.handoff h2{font-size:24px}
+.handoff .sub{font-size:14px;color:var(--muted);max-width:44ch}
+.handoff .bigcount{font-family:var(--display);font-weight:800;font-size:60px;line-height:1;letter-spacing:-.03em;margin-top:18px}
+.handoff .cap{font-family:var(--mono);font-size:10.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--faint)}
+.handoff .prog{width:100%;max-width:340px;margin-top:16px}
+.handoff .prog .track{height:9px}
+.handoff .prog .lbl{display:flex;justify-content:space-between;font-family:var(--mono);font-size:10px;color:var(--faint);margin-top:6px}
+.btn.big{padding:15px 30px;font-size:16px;margin-top:24px}
+
+@media (max-width:560px){
+  .qbar{grid-template-columns:66px 1fr 38px}
+  .scale label{padding:8px 1px}
+  .scale .w{display:none}
+  .bignum .pct{font-size:33px}
+}
+@media print{
+  .topbar,.rail,.tabs,.actions{display:none!important}
+  body{background:#fff}
+  .mcard,.panel,.statstrip{box-shadow:none}
+}
+@media (prefers-reduced-motion: reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="topbar">
+  <div class="topbar-in">
+    <div class="brand">
+      <h1>Manager Perception Pulse</h1>
+      <span class="sub">Employee Voice</span>
+    </div>
+    <span class="periodchip" id="periodChip"><span class="dot"></span><span id="periodChipText">—</span></span>
+    <div class="tabs" role="tablist">
+      <button role="tab" id="tab-survey" aria-selected="true" data-tab="survey">Survey</button>
+      <button role="tab" id="tab-results" aria-selected="false" data-tab="results">Results</button>
+      <button role="tab" id="tab-trends" aria-selected="false" data-tab="trends">Trends</button>
+      <button role="tab" id="tab-setup" aria-selected="false" data-tab="setup">Setup</button>
+    </div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div id="pulseAuthBar" class="notice" style="margin-bottom:12px"></div>
+  <div id="connNotice" class="notice" hidden></div>
+  <section id="view-survey"></section>
+  <section id="view-results" hidden></section>
+  <section id="view-trends" hidden></section>
+  <section id="view-setup" hidden></section>
+  <p class="footnote" id="footnote"></p>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script>
+/* Firebase adapter: replaces Claude artifact storage with Realtime Database.
+   Survey submissions are public create-only; config is public-read;
+   responses/results/setup require the owner's Google sign-in. */
+(function(){
+"use strict";
+var OWNER_EMAIL = "fernandojrmonterrosa@gmail.com";
+var PULSE_SEED = {
+ "config": {
+  "activePeriod": "Q4 2026",
+  "periods": [
+   "Sample · Q2 2026",
+   "Sample · Q3 2026",
+   "Q3 2026",
+   "Q4 2026"
+  ],
+  "stores": {
+   "496": {
+    "managers": [
+     "Felix O",
+     "Jorge V",
+     "Abel J",
+     ""
+    ]
+   },
+   "580": {
+    "managers": [
+     "katie k",
+     "Adriana T",
+     "Wanda A",
+     "Luis P"
+    ]
+   },
+   "2010": {
+    "managers": [
+     "Diego S",
+     "Sindy V",
+     "Oscar",
+     ""
+    ]
+   },
+   "3129": {
+    "managers": [
+     "Jorge H",
+     "Fernando H",
+     "Christopher K"
+    ]
+   },
+   "3616": {
+    "managers": [
+     "Glenda Sosa",
+     "Ingris M",
+     ""
+    ]
+   },
+   "3281": {
+    "managers": [
+     "Silvia C",
+     "Gregg V",
+     "Katie L"
+    ]
+   },
+   "3929": {
+    "managers": [
+     "Michael R",
+     "Richara",
+     ""
+    ]
+   }
+  }
+ },
+ "responses": {
+  "seed_000": {
+   "store": "496",
+   "period": "Sample · Q2 2026",
+   "lang": "EN",
+   "comment": "",
+   "at": "2026-05-04T10:00:00Z",
+   "ratings": {
+    "0": [
+     5,
+     4,
+     4,
+     5
+    ],
+    "1": [
+     4,
+     5,
+     4,
+     3
+    ],
+    "2": [
+     5,
+     2,
+     4,
+     3
+    ],
+    "3": [
+     2,
+     2,
+     3,
+     2
+    ]
+   }
+  },
+  "seed_001": {
+   "store": "496",
+   "period": "Sample · Q2 2026",
+   "lang": "EN",
+   "comment": "",
+   "at": "2026-05-04T15:35:00Z",
+   "ratings": {
+    "0": [
+     5,
+     5,
+     4,
+     4
+    ],
+    "1": [
+     4,
+     5,
+     4,
+     3
+    ],
+    "2": [
+     3,
+     3,
+     5,
+     4
+    ],
+    "3": [
+     2,
+     2,
+     3,
+     2
+    ]
+   }
+  },
+  "seed_002": {
+   "store": "496",
+   "period": "Sample · Q2 2026",
+   "lang": "EN",
+   "comment": "",
+   "at": "2026-05-05T11:07:00Z",
+   "ratings": {
+    "0": [
+     5,
+     5,
+     3,
+     3
+    ],
+    "1": [
+     3,
+     4,
+     4,
+     3
+    ],
+    "3": [
+     2,
+     2,
+     4,
+     1
+    ]
+   }
+  },
+  "seed_003": {
+   "store": "496",
+   "period": "Sample · Q2 2026",
+   "lang": "EN",
+   "comment": "",
+   "at": "2026-05-05T16:42:00Z",
+   "ratings": {
+    "1": [
+     5,
+     5,
+     4,
+     3
+    ],
+    "2": [
+     4,
+     3,
+     3,
+     4
+    ],
+    "3": [
+     2,
+     3,
+     3,
+     2
+    ]
+   }
+  },
+  "seed_004": {
+   "store": "496",
+   "period": "Sample · Q2 2026",
+   "lang": "EN",
+   "comment": "",
+   "at": "2026-05-06T12:14:00Z",
+   "ratings": {
+    "0": [
+     5,
+     4,
+     3,
+     4
+    ],
+    "1": [
+     5,
+     3,
+     5,
+     4
+    ],
+    "2": [
+     3,
+     3,
+     4,
+     4
+    ],
+    "3": [
+     1,
+     2,
+     2,
+     2
+    ]
+   }
+  },
+  "seed_005": {
+   "store": "496",
+   "period": "Sample · Q2 2026",
+   "lang": "EN",
+   "comment": "",
+   "at": "2026-05-06T17:49:00Z",
+   "ratings": {
+    "0": [
+     5,
+     4,
+     3,
+     4
+    ],
+    "1": [
+     4,
+     4,
+     5,
+     4
+    ],
+    "2": [
+     4,
+     3,
+     3,
+     3
+    ],
+    "3": [
+     3,
+     2,
+     3,
+     2
+    ]
+   }
+  },
+  "seed_006": {
+   "store": "496",
+   "period": "Sample · Q2 2026",
+   "lang": "EN",
+   "comment": "",
+   "at": "2026-05-07T13:21:00Z",
+   "ratings": {
+    "0": [
+     5,
+     3,
+     3,
+     4
+    ],
+    "2": [
+     4,
+     3,
+     5,
+     4
+    ],
+    "3": [
+     1,
+     2,
+     3,
+     2
+    ]
+   }
+  },
+  "seed_007": {
+   "store": "496",
+   "period": "Sample · Q2 2026",
+   "lang": "EN",
+   "comment": "",
+   "at": "2026-05-07T18:56:00Z",
+   "ratings": {
+    "0": [
+     5,
+     4,
+     4,
+     4
+    ],
+    "1": [
+     5,
+     4,
+     3,
+     3
+    ],
+    "2": [
+     4,
+     3,
+     4,
+     4
+    ],
+    "3": [
+     2,
+     1,
+     4,
+     2
+    ]
+   }
+  },
+  "seed_008": {
+   "store": "496",
+   "period": "Sample · Q2 2026",
+   "lang": "EN",
+   "comment": "",
+   "at": "2026-05-08T10:03:00Z",
+   "ratings": {
+    "0": [
+     5,
+     4,
+     4,
+     4
+    ],
+    "1": [
+     4,
+     4,
+     4,
+     4
+    ],
+    "2": [
+     3,
+     4,
+     5,
+     3
+    ],
+    "3": [
+     2,
+     2,
+     3,
+     2
+    ]
+   }
+  },
+  "seed_009": {
+   "store": "496",
+   "period": "Sample · Q2 2026",
+   "lang": "EN",
+   "comment": "",
+   "at": "2026-05-08T14:28:00Z",
+   "ratings": {
+    "0": [
+     4,
+     3,
+     3,
+     4
+    ],
+    "1": [
+     4,
+     3,
+     5,
+     4
+    ],
+    "2": [
+     3,
+     3,
+     4,
+     4
+    ],
+    "3": [
+     2,
+     2,
+     3,
+     1
+    ]
+   }
+  },
+  "seed_010": {
+   "store": "496",
+   "period": "Sample · Q3 2026",
+   "lang": "EN",
+   "comment": "More help on the line when the bus rush hits.",
+   "at": "2026-08-03T10:00:00Z",
+   "ratings": {
+    "0": [
+     5,
+     5,
+     4,
+     4
+    ],
+    "1": [
+     5,
+     5,
+     4,
+     3
+    ],
+    "3": [
+     3,
+     2,
+     3,
+     2
+    ]
+   }
+  },
+  "seed_011": {
+   "store": "496",
+   "period": "Sample · Q3 2026",
+   "lang": "EN",
+   "comment": "",
+   "at": "2026-08-03T11:10:00Z",
+   "ratings": {
+    "1": [
+     3,
+     4,
+     4,
+     3
+    ],
+    "2": [
+     4,
+     3,
+     4,
+     4
+    ],
+    "3": [
+     4,
+     2,
+     3,
+     1
+    ]
+   }
+  },
+  "seed_012": {
+   "store": "496",
+   "period": "Sample · Q3 2026",
+   "lang": "EN",
+   "comment": "Train the new servers before you put them on a full section.",
+   "at": "2026-08-03T15:35:00Z",
+   "ratings": {
+    "0": [
+     4,
+     5,
+     5,
+     4
+    ],
+    "1": [
+     4,
+     4,
+     4,
+     3
+    ],
+    "2": [
+     4,
+     3,
+     4,
+     3
+    ]
+   }
+  },
+  "seed_013": {
+   "store": "496",
+   "period": "Sample · Q3 2026",
+   "lang": "EN",
+   "comment": "Schedules posted earlier than Friday night, please.",
+   "at": "2026-08-04T11:07:00Z",
+   "ratings": {
+    "0": [
+     5,
+     5,
+     4,
+     5
+    ],
+    "1": [
+     3,
+     5,
+     4,
+     4
+    ],
+    "2": [
+     4,
+     3,
+     3,
+     5
+    ],
+    "3": [
+     2,
+     3,
+     3,
+     2
+    ]
+   }
+  },
+  "seed_014": {
+   "store": "496",
+   "period": "Sample · Q3 2026",
+   "lang": "EN",
+   "comment": "",
+   "at": "2026-08-04T12:17:00Z",
+   "ratings": {
+    "1": [
+     3,
+     4,
+     4,
+     2
+    ],
+    "2": [
+     4,
+     3,
+     4,
+     3
+    ],
+    "3": [
+     3,
+     2,
+     3,
+     1
+    ]
+   }
+  },
+  "seed_015": {
+   "store": "496",
+   "period": "Sample · Q3 2026",
+   "lang": "EN",
+   "comment": "",
+   "at": "2026-08-04T16:42:00Z",
+   "ratings": {
+    "0": [
+     5,
+     5,
+     4,
+     5
+    ],
+    "1": [
+     5,
+     3,
+     4,
+     3
+    ],
+    "2": [
+     4,
+     4,
+     4,
+     4
+    ],
+    "3": [
+     2,
+     3,
+     2,
+     2
+    ]
+   }
+  },
+  "seed_016": {
+   "store": "3929",
+   "period": "Sample · Q3 2026",
+   "lang": "EN",
+   "comment": "Put someone on expo during the Sunday rush.",
+   "at": "2026-08-05T10:00:00Z",
+   "ratings": {
+    "0": [
+     4,
+     4,
+     5,
+     4
+    ],
+    "1": [
+     3,
+     3,
+     2,
+     3
+    ],
+    "2": [
+     5,
+     5,
+     5,
+     4
+    ]
+   }
+  },
+  "seed_017": {
+   "store": "3929",
+   "period": "Sample · Q3 2026",
+   "lang": "EN",
+   "comment": "",
+   "at": "2026-08-05T11:10:00Z",
+   "ratings": {
+    "0": [
+     5,
+     4,
+     4,
+     4
+    ],
+    "2": [
+     4,
+     5,
+     5,
+     4
+    ]
+   }
+  },
+  "seed_018": {
+   "store": "496",
+   "period": "Sample · Q3 2026",
+   "lang": "EN",
+   "comment": "",
+   "at": "2026-08-05T12:14:00Z",
+   "ratings": {
+    "0": [
+     4,
+     5,
+     3,
+     5
+    ],
+    "1": [
+     4,
+     3,
+     5,
+     3
+    ],
+    "2": [
+     4,
+     4,
+     4,
+     3
+    ]
+   }
+  },
+  "seed_019": {
+   "store": "3929",
+   "period": "Sample · Q3 2026",
+   "lang": "EN",
+   "comment": "We need a real training plan for the new cooks.",
+   "at": "2026-08-05T15:35:00Z",
+   "ratings": {
+    "0": [
+     4,
+     4,
+     4,
+     4
+    ],
+    "1": [
+     3,
+     2,
+     3,
+     3
+    ],
+    "2": [
+     5,
+     5,
+     5,
+     4
+    ]
+   }
+  },
+  "seed_020": {
+   "store": "496",
+   "period": "Sample · Q3 2026",
+   "lang": "EN",
+   "comment": "",
+   "at": "2026-08-05T17:49:00Z",
+   "ratings": {
+    "0": [
+     4,
+     5,
+     4,
+     5
+    ],
+    "1": [
+     5,
+     5,
+     5,
+     3
+    ],
+    "2": [
+     5,
+     2,
+     3,
+     4
+    ],
+    "3": [
+     2,
+     4,
+     2,
+     1
+    ]
+   }
+  },
+  "seed_021": {
+   "store": "3929",
+   "period": "Sample · Q3 2026",
+   "lang": "EN",
+   "comment": "",
+   "at": "2026-08-06T11:07:00Z",
+   "ratings": {
+    "0": [
+     4,
+     4,
+     5,
+     4
+    ],
+    "1": [
+     2,
+     2,
+     3,
+     3
+    ],
+    "2": [
+     5,
+     5,
+     5,
+     4
+    ]
+   }
+  },
+  "seed_022": {
+   "store": "496",
+   "period": "Sample · Q3 2026",
+   "lang": "EN",
+   "comment": "Say thank you once in a while.",
+   "at": "2026-08-06T13:21:00Z",
+   "ratings": {
+    "0": [
+     5,
+     5,
+     4,
+     5
+    ],
+    "1": [
+     3,
+     3,
+     3,
+     3
+    ],
+    "2": [
+     4,
+     3,
+     3,
+     4
+    ]
+   }
+  },
+  "seed_023": {
+   "store": "3929",
+   "period": "Sample · Q3 2026",
+   "lang": "EN",
+   "comment": "",
+   "at": "2026-08-06T16:42:00Z",
+   "ratings": {
+    "1": [
+     3,
+     2,
+     3,
+     2
+    ],
+    "2": [
+     5,
+     5,
+     5,
+     4
+    ]
+   }
+  },
+  "seed_024": {
+   "store": "496",
+   "period": "Sample · Q3 2026",
+   "lang": "EN",
+   "comment": "Be consistent with breaks.",
+   "at": "2026-08-06T18:56:00Z",
+   "ratings": {
+    "1": [
+     4,
+     4,
+     4,
+     3
+    ],
+    "2": [
+     3,
+     3,
+     5,
+     5
+    ],
+    "3": [
+     4,
+     3,
+     3,
+     2
+    ]
+   }
+  },
+  "seed_025": {
+   "store": "496",
+   "period": "Sample · Q3 2026",
+   "lang": "EN",
+   "comment": "",
+   "at": "2026-08-07T10:03:00Z",
+   "ratings": {
+    "0": [
+     5,
+     5,
+     3,
+     5
+    ],
+    "1": [
+     4,
+     4,
+     4,
+     3
+    ],
+    "2": [
+     4,
+     3,
+     4,
+     4
+    ],
+    "3": [
+     3,
+     4,
+     3,
+     2
+    ]
+   }
+  },
+  "seed_026": {
+   "store": "3929",
+   "period": "Sample · Q3 2026",
+   "lang": "EN",
+   "comment": "",
+   "at": "2026-08-07T12:14:00Z",
+   "ratings": {
+    "0": [
+     4,
+     4,
+     3,
+     4
+    ],
+    "2": [
+     5,
+     5,
+     5,
+     4
+    ]
+   }
+  },
+  "seed_027": {
+   "store": "496",
+   "period": "Sample · Q3 2026",
+   "lang": "EN",
+   "comment": "",
+   "at": "2026-08-07T14:28:00Z",
+   "ratings": {
+    "0": [
+     4,
+     4,
+     4,
+     5
+    ],
+    "1": [
+     4,
+     4,
+     4,
+     3
+    ],
+    "2": [
+     4,
+     3,
+     4,
+     5
+    ],
+    "3": [
+     3,
+     4,
+     3,
+     2
+    ]
+   }
+  },
+  "seed_028": {
+   "store": "3929",
+   "period": "Sample · Q3 2026",
+   "lang": "EN",
+   "comment": "",
+   "at": "2026-08-07T17:49:00Z",
+   "ratings": {
+    "0": [
+     4,
+     4,
+     4,
+     4
+    ],
+    "1": [
+     3,
+     3,
+     4,
+     2
+    ]
+   }
+  },
+  "seed_029": {
+   "store": "3929",
+   "period": "Sample · Q3 2026",
+   "lang": "EN",
+   "comment": "Stop changing the schedule after it's posted.",
+   "at": "2026-08-08T13:21:00Z",
+   "ratings": {
+    "0": [
+     3,
+     5,
+     5,
+     5
+    ],
+    "1": [
+     4,
+     3,
+     2,
+     4
+    ],
+    "2": [
+     5,
+     5,
+     4,
+     5
+    ]
+   }
+  },
+  "seed_030": {
+   "store": "3929",
+   "period": "Sample · Q3 2026",
+   "lang": "EN",
+   "comment": "",
+   "at": "2026-08-08T18:56:00Z",
+   "ratings": {
+    "0": [
+     3,
+     3,
+     4,
+     5
+    ],
+    "1": [
+     4,
+     3,
+     3,
+     3
+    ],
+    "2": [
+     5,
+     5,
+     5,
+     3
+    ]
+   }
+  },
+  "seed_031": {
+   "store": "3929",
+   "period": "Sample · Q3 2026",
+   "lang": "EN",
+   "comment": "",
+   "at": "2026-08-09T10:03:00Z",
+   "ratings": {
+    "0": [
+     4,
+     3,
+     3,
+     4
+    ],
+    "1": [
+     2,
+     2,
+     3,
+     3
+    ]
+   }
+  },
+  "seed_032": {
+   "store": "3929",
+   "period": "Sample · Q3 2026",
+   "lang": "EN",
+   "comment": "",
+   "at": "2026-08-09T14:28:00Z",
+   "ratings": {
+    "0": [
+     4,
+     4,
+     5,
+     3
+    ],
+    "2": [
+     5,
+     5,
+     5,
+     4
+    ]
+   }
+  },
+  "seed_033": {
+   "store": "580",
+   "period": "Q3 2026",
+   "lang": "EN",
+   "comment": "",
+   "at": "2026-09-22T14:42:23.400Z",
+   "ratings": {
+    "0": [
+     3,
+     5,
+     5,
+     5
+    ],
+    "1": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "2": [
+     5,
+     5,
+     5,
+     5
+    ]
+   }
+  },
+  "seed_034": {
+   "store": "580",
+   "period": "Q3 2026",
+   "lang": "EN",
+   "comment": "Consider employees wages and not saturated the floor with servers. \n",
+   "at": "2026-09-22T14:45:39.006Z",
+   "ratings": {
+    "0": [
+     3,
+     5,
+     5,
+     3
+    ],
+    "1": [
+     5,
+     5,
+     5,
+     4
+    ],
+    "2": [
+     4,
+     5,
+     5,
+     5
+    ],
+    "3": [
+     5,
+     5,
+     5,
+     5
+    ]
+   }
+  },
+  "seed_035": {
+   "store": "580",
+   "period": "Q3 2026",
+   "lang": "EN",
+   "comment": "Kindness is important",
+   "at": "2026-09-22T14:51:51.107Z",
+   "ratings": {
+    "0": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "1": [
+     5,
+     4,
+     5,
+     5
+    ],
+    "2": [
+     4,
+     5,
+     5,
+     5
+    ],
+    "3": [
+     5,
+     5,
+     5,
+     4
+    ]
+   }
+  },
+  "seed_036": {
+   "store": "580",
+   "period": "Q3 2026",
+   "lang": "ES",
+   "comment": "",
+   "at": "2026-09-22T14:53:51.075Z",
+   "ratings": {
+    "0": [
+     3,
+     5,
+     4,
+     4
+    ],
+    "1": [
+     4,
+     4,
+     3,
+     3
+    ],
+    "2": [
+     4,
+     3,
+     3,
+     3
+    ]
+   }
+  },
+  "seed_037": {
+   "store": "3616",
+   "period": "Q3 2026",
+   "lang": "EN",
+   "comment": "",
+   "at": "2026-09-22T17:47:22.930Z",
+   "ratings": {
+    "0": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "1": [
+     3,
+     3,
+     3,
+     2
+    ]
+   }
+  },
+  "seed_038": {
+   "store": "3616",
+   "period": "Q3 2026",
+   "lang": "EN",
+   "comment": "",
+   "at": "2026-09-22T17:50:49.244Z",
+   "ratings": {
+    "0": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "1": [
+     5,
+     3,
+     5,
+     5
+    ],
+    "2": [
+     5,
+     5,
+     5,
+     5
+    ]
+   }
+  },
+  "seed_039": {
+   "store": "3616",
+   "period": "Q3 2026",
+   "lang": "ES",
+   "comment": "",
+   "at": "2026-09-22T17:52:13.051Z",
+   "ratings": {
+    "0": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "1": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "2": [
+     5,
+     5,
+     5,
+     5
+    ]
+   }
+  },
+  "seed_040": {
+   "store": "3616",
+   "period": "Q3 2026",
+   "lang": "ES",
+   "comment": "",
+   "at": "2026-09-22T17:54:39.229Z",
+   "ratings": {
+    "0": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "1": [
+     5,
+     5,
+     5,
+     5
+    ]
+   }
+  },
+  "seed_041": {
+   "store": "3616",
+   "period": "Q3 2026",
+   "lang": "ES",
+   "comment": "",
+   "at": "2026-09-22T17:55:34.046Z",
+   "ratings": {
+    "0": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "1": [
+     5,
+     5,
+     5,
+     5
+    ]
+   }
+  },
+  "seed_042": {
+   "store": "3616",
+   "period": "Q3 2026",
+   "lang": "ES",
+   "comment": "",
+   "at": "2026-09-22T18:12:43.904Z",
+   "ratings": {
+    "0": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "1": [
+     5,
+     4,
+     5,
+     5
+    ],
+    "2": [
+     5,
+     3,
+     4,
+     5
+    ]
+   }
+  },
+  "seed_043": {
+   "store": "496",
+   "period": "Q3 2026",
+   "lang": "ES",
+   "comment": "",
+   "at": "2026-09-22T18:14:24.650Z",
+   "ratings": {
+    "0": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "1": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "2": [
+     5,
+     5,
+     5,
+     5
+    ]
+   }
+  },
+  "seed_044": {
+   "store": "496",
+   "period": "Q3 2026",
+   "lang": "EN",
+   "comment": "",
+   "at": "2026-09-22T20:41:04.119Z",
+   "ratings": {
+    "0": [
+     5,
+     4,
+     5,
+     4
+    ],
+    "1": [
+     3,
+     4,
+     4,
+     3
+    ],
+    "2": [
+     5,
+     5,
+     4,
+     4
+    ]
+   }
+  },
+  "seed_045": {
+   "store": "496",
+   "period": "Q3 2026",
+   "lang": "ES",
+   "comment": "",
+   "at": "2026-09-22T20:45:38.688Z",
+   "ratings": {
+    "0": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "1": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "2": [
+     5,
+     5,
+     5,
+     5
+    ]
+   }
+  },
+  "seed_046": {
+   "store": "496",
+   "period": "Q3 2026",
+   "lang": "ES",
+   "comment": "",
+   "at": "2026-09-22T20:47:54.065Z",
+   "ratings": {
+    "0": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "1": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "2": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "3": [
+     5,
+     5,
+     5,
+     5
+    ]
+   }
+  },
+  "seed_047": {
+   "store": "496",
+   "period": "Q3 2026",
+   "lang": "EN",
+   "comment": "",
+   "at": "2026-09-22T20:50:08.219Z",
+   "ratings": {
+    "0": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "1": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "2": [
+     5,
+     5,
+     5,
+     5
+    ]
+   }
+  },
+  "seed_048": {
+   "store": "3281",
+   "period": "Q3 2026",
+   "lang": "EN",
+   "comment": "",
+   "at": "2026-09-23T12:56:43.117Z",
+   "ratings": {
+    "0": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "1": [
+     5,
+     3,
+     3,
+     5
+    ]
+   }
+  },
+  "seed_049": {
+   "store": "3281",
+   "period": "Q3 2026",
+   "lang": "EN",
+   "comment": "Make sure everyone is treated the same and hold every team member to the same expectation. \n",
+   "at": "2026-09-23T13:12:16.021Z",
+   "ratings": {
+    "0": [
+     2,
+     4,
+     3,
+     1
+    ],
+    "1": [
+     3,
+     1,
+     2,
+     4
+    ],
+    "2": [
+     2,
+     1,
+     1,
+     2
+    ]
+   }
+  },
+  "seed_050": {
+   "store": "3281",
+   "period": "Q3 2026",
+   "lang": "ES",
+   "comment": "",
+   "at": "2026-09-23T13:14:36.958Z",
+   "ratings": {
+    "0": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "1": [
+     5,
+     5,
+     5,
+     5
+    ]
+   }
+  },
+  "seed_051": {
+   "store": "3281",
+   "period": "Q3 2026",
+   "lang": "ES",
+   "comment": "",
+   "at": "2026-09-23T13:19:03.942Z",
+   "ratings": {
+    "0": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "1": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "2": [
+     2,
+     1,
+     3,
+     3
+    ]
+   }
+  },
+  "seed_052": {
+   "store": "3281",
+   "period": "Q3 2026",
+   "lang": "ES",
+   "comment": "",
+   "at": "2026-09-23T13:22:25.697Z",
+   "ratings": {
+    "0": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "1": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "2": [
+     5,
+     5,
+     5,
+     5
+    ]
+   }
+  },
+  "seed_053": {
+   "store": "3281",
+   "period": "Q3 2026",
+   "lang": "ES",
+   "comment": "",
+   "at": "2026-09-23T13:25:31.463Z",
+   "ratings": {
+    "0": [
+     5,
+     5,
+     4,
+     3
+    ],
+    "1": [
+     4,
+     4,
+     3,
+     4
+    ],
+    "2": [
+     4,
+     4,
+     4,
+     3
+    ]
+   }
+  },
+  "seed_054": {
+   "store": "3281",
+   "period": "Q3 2026",
+   "lang": "ES",
+   "comment": "",
+   "at": "2026-09-23T13:28:16.561Z",
+   "ratings": {
+    "0": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "1": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "2": [
+     5,
+     5,
+     5,
+     5
+    ]
+   }
+  },
+  "seed_055": {
+   "store": "3281",
+   "period": "Q3 2026",
+   "lang": "EN",
+   "comment": "",
+   "at": "2026-09-23T13:33:30.739Z",
+   "ratings": {
+    "0": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "1": [
+     5,
+     3,
+     3,
+     3
+    ],
+    "2": [
+     5,
+     5,
+     4,
+     5
+    ]
+   }
+  },
+  "seed_056": {
+   "store": "3281",
+   "period": "Q3 2026",
+   "lang": "EN",
+   "comment": "",
+   "at": "2026-09-23T13:39:00.542Z",
+   "ratings": {
+    "0": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "1": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "2": [
+     2,
+     4,
+     4,
+     5
+    ]
+   }
+  },
+  "seed_057": {
+   "store": "3929",
+   "period": "Q3 2026",
+   "lang": "EN",
+   "comment": "Be present on the floor during busy times",
+   "at": "2026-09-23T16:03:13.264Z",
+   "ratings": {
+    "0": [
+     5,
+     5,
+     5,
+     4
+    ],
+    "1": [
+     2,
+     1,
+     2,
+     4
+    ],
+    "2": [
+     5,
+     5,
+     4,
+     4
+    ]
+   }
+  },
+  "seed_058": {
+   "store": "3929",
+   "period": "Q3 2026",
+   "lang": "EN",
+   "comment": "N/A",
+   "at": "2026-09-23T16:08:30.275Z",
+   "ratings": {
+    "0": [
+     4,
+     5,
+     4,
+     4
+    ],
+    "1": [
+     3,
+     2,
+     3,
+     3
+    ],
+    "2": [
+     4,
+     4,
+     4,
+     4
+    ]
+   }
+  },
+  "seed_059": {
+   "store": "3929",
+   "period": "Q3 2026",
+   "lang": "EN",
+   "comment": "",
+   "at": "2026-09-23T16:09:50.151Z",
+   "ratings": {
+    "0": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "1": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "2": [
+     5,
+     5,
+     5,
+     5
+    ]
+   }
+  },
+  "seed_060": {
+   "store": "3929",
+   "period": "Q3 2026",
+   "lang": "EN",
+   "comment": "",
+   "at": "2026-09-23T16:13:07.453Z",
+   "ratings": {
+    "0": [
+     5,
+     5,
+     5,
+     4
+    ],
+    "1": [
+     2,
+     2,
+     4,
+     4
+    ],
+    "2": [
+     5,
+     4,
+     4,
+     5
+    ]
+   }
+  },
+  "seed_061": {
+   "store": "3929",
+   "period": "Q3 2026",
+   "lang": "EN",
+   "comment": "",
+   "at": "2026-09-23T16:16:02.670Z",
+   "ratings": {
+    "0": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "1": [
+     2,
+     2,
+     1,
+     1
+    ],
+    "2": [
+     3,
+     3,
+     2,
+     2
+    ]
+   }
+  },
+  "seed_062": {
+   "store": "2010",
+   "period": "Q3 2026",
+   "lang": "ES",
+   "comment": "",
+   "at": "2026-09-25T14:50:30.713Z",
+   "ratings": {
+    "0": [
+     4,
+     4,
+     4,
+     4
+    ],
+    "1": [
+     2,
+     2,
+     3,
+     3
+    ],
+    "2": [
+     3,
+     3,
+     3,
+     3
+    ],
+    "3": [
+     3,
+     3,
+     3,
+     3
+    ]
+   }
+  },
+  "seed_063": {
+   "store": "2010",
+   "period": "Q3 2026",
+   "lang": "ES",
+   "comment": "",
+   "at": "2026-09-25T14:55:09.522Z",
+   "ratings": {
+    "0": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "1": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "3": [
+     5,
+     5,
+     5,
+     5
+    ]
+   }
+  },
+  "seed_064": {
+   "store": "2010",
+   "period": "Q3 2026",
+   "lang": "ES",
+   "comment": "",
+   "at": "2026-09-25T14:57:12.136Z",
+   "ratings": {
+    "0": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "1": [
+     5,
+     5,
+     5,
+     5
+    ]
+   }
+  },
+  "seed_065": {
+   "store": "2010",
+   "period": "Q3 2026",
+   "lang": "EN",
+   "comment": "",
+   "at": "2026-09-25T15:01:11.589Z",
+   "ratings": {
+    "0": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "1": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "3": [
+     5,
+     5,
+     5,
+     5
+    ]
+   }
+  },
+  "seed_066": {
+   "store": "2010",
+   "period": "Q3 2026",
+   "lang": "EN",
+   "comment": "",
+   "at": "2026-09-25T15:26:39.088Z",
+   "ratings": {
+    "0": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "1": [
+     3,
+     4,
+     4,
+     4
+    ]
+   }
+  },
+  "seed_067": {
+   "store": "2010",
+   "period": "Q3 2026",
+   "lang": "EN",
+   "comment": "",
+   "at": "2026-09-25T15:29:59.411Z",
+   "ratings": {
+    "0": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "1": [
+     5,
+     5,
+     5,
+     5
+    ]
+   }
+  },
+  "seed_068": {
+   "store": "2010",
+   "period": "Q3 2026",
+   "lang": "EN",
+   "comment": "",
+   "at": "2026-09-25T15:39:33.357Z",
+   "ratings": {
+    "0": [
+     3,
+     5,
+     5,
+     4
+    ],
+    "1": [
+     4,
+     3,
+     3,
+     3
+    ]
+   }
+  },
+  "seed_069": {
+   "store": "496",
+   "period": "Q3 2026",
+   "lang": "EN",
+   "comment": "Probably help on tables when we are really busy and not just push it to rush , so we can do a better job",
+   "at": "2026-09-25T17:01:33.779Z",
+   "ratings": {
+    "0": [
+     5,
+     4,
+     4,
+     4
+    ],
+    "1": [
+     3,
+     4,
+     4,
+     3
+    ]
+   }
+  },
+  "seed_070": {
+   "store": "496",
+   "period": "Q3 2026",
+   "lang": "EN",
+   "comment": "",
+   "at": "2026-09-25T17:08:16.492Z",
+   "ratings": {
+    "0": [
+     4,
+     4,
+     5,
+     4
+    ],
+    "1": [
+     4,
+     5,
+     5,
+     5
+    ],
+    "2": [
+     5,
+     5,
+     4,
+     4
+    ]
+   }
+  },
+  "seed_071": {
+   "store": "3616",
+   "period": "Q3 2026",
+   "lang": "EN",
+   "comment": "",
+   "at": "2026-09-25T17:14:19.248Z",
+   "ratings": {
+    "0": [
+     5,
+     5,
+     5,
+     5
+    ]
+   }
+  },
+  "seed_072": {
+   "store": "496",
+   "period": "Q3 2026",
+   "lang": "EN",
+   "comment": "",
+   "at": "2026-09-25T17:15:22.767Z",
+   "ratings": {
+    "0": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "1": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "2": [
+     5,
+     5,
+     5,
+     5
+    ]
+   }
+  },
+  "seed_073": {
+   "store": "496",
+   "period": "Q3 2026",
+   "lang": "EN",
+   "comment": "",
+   "at": "2026-09-25T17:28:05.804Z",
+   "ratings": {
+    "0": [
+     5,
+     4,
+     5,
+     4
+    ],
+    "1": [
+     4,
+     5,
+     5,
+     5
+    ]
+   }
+  },
+  "seed_074": {
+   "store": "3129",
+   "period": "Q3 2026",
+   "lang": "EN",
+   "comment": "",
+   "at": "2026-09-26T13:07:40.986Z",
+   "ratings": {
+    "0": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "1": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "2": [
+     3,
+     3,
+     3,
+     5
+    ]
+   }
+  },
+  "seed_075": {
+   "store": "3129",
+   "period": "Q3 2026",
+   "lang": "ES",
+   "comment": "",
+   "at": "2026-09-26T13:18:16.437Z",
+   "ratings": {
+    "0": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "1": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "2": [
+     2,
+     2,
+     2,
+     2
+    ]
+   }
+  },
+  "seed_076": {
+   "store": "3129",
+   "period": "Q3 2026",
+   "lang": "EN",
+   "comment": "Listen to criticism \n",
+   "at": "2026-09-26T13:20:00.288Z",
+   "ratings": {
+    "0": [
+     3,
+     3,
+     4,
+     3
+    ],
+    "1": [
+     3,
+     4,
+     4,
+     4
+    ],
+    "2": [
+     4,
+     4,
+     4,
+     4
+    ]
+   }
+  },
+  "seed_077": {
+   "store": "3129",
+   "period": "Q3 2026",
+   "lang": "ES",
+   "comment": "Está todo muy bien \n",
+   "at": "2026-09-26T13:26:56.534Z",
+   "ratings": {
+    "0": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "1": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "2": [
+     5,
+     5,
+     5,
+     5
+    ]
+   }
+  },
+  "seed_078": {
+   "store": "3129",
+   "period": "Q3 2026",
+   "lang": "EN",
+   "comment": "More fairness \n",
+   "at": "2026-09-26T13:29:03.405Z",
+   "ratings": {
+    "0": [
+     5,
+     5,
+     5,
+     3
+    ],
+    "1": [
+     3,
+     5,
+     2,
+     2
+    ],
+    "2": [
+     5,
+     2,
+     4,
+     5
+    ]
+   }
+  },
+  "seed_079": {
+   "store": "3129",
+   "period": "Q3 2026",
+   "lang": "EN",
+   "comment": "I am ok with my managers ",
+   "at": "2026-09-26T13:30:43.785Z",
+   "ratings": {
+    "0": [
+     5,
+     3,
+     5,
+     5
+    ],
+    "1": [
+     5,
+     5,
+     5,
+     5
+    ]
+   }
+  },
+  "seed_080": {
+   "store": "3129",
+   "period": "Q3 2026",
+   "lang": "ES",
+   "comment": "",
+   "at": "2026-09-26T13:36:43.800Z",
+   "ratings": {
+    "0": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "1": [
+     4,
+     3,
+     3,
+     3
+    ]
+   }
+  },
+  "seed_081": {
+   "store": "3129",
+   "period": "Q3 2026",
+   "lang": "EN",
+   "comment": "",
+   "at": "2026-09-26T13:36:56.085Z",
+   "ratings": {
+    "0": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "1": [
+     4,
+     5,
+     5,
+     5
+    ],
+    "2": [
+     3,
+     2,
+     3,
+     3
+    ]
+   }
+  },
+  "seed_082": {
+   "store": "3129",
+   "period": "Q3 2026",
+   "lang": "ES",
+   "comment": "",
+   "at": "2026-09-26T13:37:34.678Z",
+   "ratings": {
+    "0": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "1": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "2": [
+     5,
+     5,
+     5,
+     5
+    ]
+   }
+  },
+  "seed_083": {
+   "store": "3129",
+   "period": "Q3 2026",
+   "lang": "EN",
+   "comment": "Give positive feedback when we do something well",
+   "at": "2026-09-26T13:38:29.308Z",
+   "ratings": {
+    "0": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "1": [
+     3,
+     4,
+     3,
+     3
+    ]
+   }
+  },
+  "seed_084": {
+   "store": "3129",
+   "period": "Q3 2026",
+   "lang": "ES",
+   "comment": "ayudar un poco mas",
+   "at": "2026-09-26T13:41:22.903Z",
+   "ratings": {
+    "0": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "1": [
+     4,
+     3,
+     3,
+     4
+    ]
+   }
+  },
+  "seed_085": {
+   "store": "3129",
+   "period": "Q3 2026",
+   "lang": "ES",
+   "comment": "Un gran equipo de trabajo mis respetos para todos en todas las áreas ",
+   "at": "2026-09-26T13:47:55.309Z",
+   "ratings": {
+    "0": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "1": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "2": [
+     5,
+     5,
+     5,
+     5
+    ]
+   }
+  },
+  "seed_086": {
+   "store": "3616",
+   "period": "Q3 2026",
+   "lang": "ES",
+   "comment": "",
+   "at": "2026-09-26T16:47:19.397Z",
+   "ratings": {
+    "0": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "1": [
+     4,
+     5,
+     5,
+     4
+    ],
+    "2": [
+     5,
+     4,
+     5,
+     5
+    ]
+   }
+  },
+  "seed_087": {
+   "store": "3616",
+   "period": "Q3 2026",
+   "lang": "EN",
+   "comment": "",
+   "at": "2026-09-26T16:49:00.698Z",
+   "ratings": {
+    "0": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "1": [
+     5,
+     5,
+     5,
+     5
+    ]
+   }
+  },
+  "seed_088": {
+   "store": "496",
+   "period": "Q3 2026",
+   "lang": "EN",
+   "comment": "Listen more",
+   "at": "2026-10-12T21:58:23.018Z",
+   "ratings": {
+    "0": [
+     4,
+     5,
+     4,
+     4
+    ],
+    "1": [
+     4,
+     5,
+     4,
+     4
+    ],
+    "2": [
+     3,
+     3,
+     3,
+     3
+    ]
+   }
+  },
+  "seed_089": {
+   "store": "3281",
+   "period": "Q4 2026",
+   "lang": "EN",
+   "comment": "",
+   "at": "2026-11-17T16:56:35.222Z",
+   "ratings": {
+    "0": [
+     4,
+     4,
+     4,
+     4
+    ],
+    "1": [
+     4,
+     3,
+     3,
+     4
+    ],
+    "2": [
+     3,
+     3,
+     3,
+     3
+    ]
+   }
+  },
+  "seed_090": {
+   "store": "3281",
+   "period": "Q4 2026",
+   "lang": "EN",
+   "comment": "",
+   "at": "2026-11-17T16:57:30.776Z",
+   "ratings": {
+    "0": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "1": [
+     5,
+     4,
+     4,
+     5
+    ],
+    "2": [
+     5,
+     5,
+     5,
+     5
+    ]
+   }
+  },
+  "seed_091": {
+   "store": "3281",
+   "period": "Q4 2026",
+   "lang": "EN",
+   "comment": "",
+   "at": "2026-11-17T17:00:05.039Z",
+   "ratings": {
+    "0": [
+     4,
+     5,
+     4,
+     3
+    ],
+    "1": [
+     5,
+     3,
+     4,
+     5
+    ]
+   }
+  },
+  "seed_092": {
+   "store": "3281",
+   "period": "Q4 2026",
+   "lang": "ES",
+   "comment": "",
+   "at": "2026-11-17T17:07:12.081Z",
+   "ratings": {
+    "0": [
+     5,
+     4,
+     5,
+     5
+    ],
+    "1": [
+     5,
+     4,
+     5,
+     5
+    ],
+    "2": [
+     5,
+     4,
+     5,
+     5
+    ]
+   }
+  },
+  "seed_093": {
+   "store": "3281",
+   "period": "Q4 2026",
+   "lang": "ES",
+   "comment": "",
+   "at": "2026-11-17T17:11:44.908Z",
+   "ratings": {
+    "0": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "1": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "2": [
+     5,
+     5,
+     5,
+     5
+    ]
+   }
+  },
+  "seed_094": {
+   "store": "3281",
+   "period": "Q4 2026",
+   "lang": "ES",
+   "comment": "",
+   "at": "2026-11-17T17:13:41.147Z",
+   "ratings": {
+    "0": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "1": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "2": [
+     5,
+     5,
+     5,
+     5
+    ]
+   }
+  },
+  "seed_095": {
+   "store": "3281",
+   "period": "Q4 2026",
+   "lang": "ES",
+   "comment": "",
+   "at": "2026-11-17T17:16:55.720Z",
+   "ratings": {
+    "0": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "1": [
+     4,
+     3,
+     3,
+     4
+    ],
+    "2": [
+     3,
+     2,
+     3,
+     4
+    ]
+   }
+  },
+  "seed_096": {
+   "store": "2010",
+   "period": "Q4 2026",
+   "lang": "EN",
+   "comment": "",
+   "at": "2026-11-19T16:26:53.626Z",
+   "ratings": {
+    "0": [
+     5,
+     4,
+     5,
+     5
+    ],
+    "1": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "2": [
+     5,
+     5,
+     5,
+     5
+    ]
+   }
+  },
+  "seed_097": {
+   "store": "2010",
+   "period": "Q4 2026",
+   "lang": "EN",
+   "comment": "",
+   "at": "2026-11-19T16:28:05.749Z",
+   "ratings": {
+    "0": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "1": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "2": [
+     5,
+     5,
+     5,
+     5
+    ]
+   }
+  },
+  "seed_098": {
+   "store": "2010",
+   "period": "Q4 2026",
+   "lang": "EN",
+   "comment": "",
+   "at": "2026-11-19T16:30:19.619Z",
+   "ratings": {
+    "0": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "1": [
+     5,
+     5,
+     5,
+     5
+    ]
+   }
+  },
+  "seed_099": {
+   "store": "2010",
+   "period": "Q4 2026",
+   "lang": "EN",
+   "comment": "",
+   "at": "2026-11-19T16:32:19.911Z",
+   "ratings": {
+    "0": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "1": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "2": [
+     5,
+     5,
+     5,
+     5
+    ]
+   }
+  },
+  "seed_100": {
+   "store": "2010",
+   "period": "Q4 2026",
+   "lang": "ES",
+   "comment": "",
+   "at": "2026-11-19T16:37:45.030Z",
+   "ratings": {
+    "0": [
+     3,
+     4,
+     4,
+     3
+    ],
+    "1": [
+     3,
+     3,
+     3,
+     2
+    ]
+   }
+  },
+  "seed_101": {
+   "store": "2010",
+   "period": "Q4 2026",
+   "lang": "ES",
+   "comment": "",
+   "at": "2026-11-19T16:40:18.274Z",
+   "ratings": {
+    "0": [
+     2,
+     2,
+     2,
+     2
+    ],
+    "1": [
+     4,
+     2,
+     2,
+     2
+    ]
+   }
+  },
+  "seed_102": {
+   "store": "2010",
+   "period": "Q4 2026",
+   "lang": "ES",
+   "comment": "",
+   "at": "2026-11-19T16:42:22.831Z",
+   "ratings": {
+    "0": [
+     5,
+     3,
+     4,
+     4
+    ],
+    "1": [
+     4,
+     4,
+     4,
+     4
+    ]
+   }
+  },
+  "seed_103": {
+   "store": "2010",
+   "period": "Q4 2026",
+   "lang": "ES",
+   "comment": "",
+   "at": "2026-11-19T16:45:10.449Z",
+   "ratings": {
+    "0": [
+     4,
+     5,
+     5,
+     5
+    ],
+    "1": [
+     4,
+     5,
+     5,
+     5
+    ]
+   }
+  },
+  "seed_104": {
+   "store": "2010",
+   "period": "Q4 2026",
+   "lang": "ES",
+   "comment": "",
+   "at": "2026-11-19T16:47:08.698Z",
+   "ratings": {
+    "0": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "1": [
+     5,
+     5,
+     5,
+     5
+    ]
+   }
+  },
+  "seed_105": {
+   "store": "496",
+   "period": "Q4 2026",
+   "lang": "EN",
+   "comment": "",
+   "at": "2026-11-23T15:17:55.964Z",
+   "ratings": {
+    "0": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "1": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "2": [
+     5,
+     5,
+     5,
+     5
+    ]
+   }
+  },
+  "seed_106": {
+   "store": "496",
+   "period": "Q4 2026",
+   "lang": "EN",
+   "comment": "",
+   "at": "2026-11-23T15:19:05.182Z",
+   "ratings": {
+    "0": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "1": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "2": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "3": [
+     5,
+     5,
+     5,
+     5
+    ]
+   }
+  },
+  "seed_107": {
+   "store": "496",
+   "period": "Q4 2026",
+   "lang": "EN",
+   "comment": "",
+   "at": "2026-11-23T15:19:45.760Z",
+   "ratings": {
+    "0": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "1": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "2": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "3": [
+     5,
+     5,
+     5,
+     5
+    ]
+   }
+  },
+  "seed_108": {
+   "store": "496",
+   "period": "Q4 2026",
+   "lang": "EN",
+   "comment": "",
+   "at": "2026-11-23T15:20:10.657Z",
+   "ratings": {
+    "0": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "1": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "2": [
+     5,
+     5,
+     5,
+     5
+    ]
+   }
+  },
+  "seed_109": {
+   "store": "496",
+   "period": "Q4 2026",
+   "lang": "ES",
+   "comment": "",
+   "at": "2026-11-23T15:23:04.389Z",
+   "ratings": {
+    "0": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "1": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "2": [
+     5,
+     5,
+     5,
+     5
+    ]
+   }
+  },
+  "seed_110": {
+   "store": "496",
+   "period": "Q4 2026",
+   "lang": "ES",
+   "comment": "",
+   "at": "2026-11-23T15:23:42.035Z",
+   "ratings": {
+    "0": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "1": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "2": [
+     5,
+     5,
+     5,
+     5
+    ]
+   }
+  },
+  "seed_111": {
+   "store": "496",
+   "period": "Q4 2026",
+   "lang": "ES",
+   "comment": "",
+   "at": "2026-11-23T15:24:22.874Z",
+   "ratings": {
+    "0": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "1": [
+     5,
+     5,
+     5,
+     5
+    ]
+   }
+  },
+  "seed_112": {
+   "store": "496",
+   "period": "Q4 2026",
+   "lang": "ES",
+   "comment": "",
+   "at": "2026-11-23T15:25:09.627Z",
+   "ratings": {
+    "0": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "1": [
+     5,
+     5,
+     5,
+     5
+    ]
+   }
+  },
+  "seed_113": {
+   "store": "496",
+   "period": "Q4 2026",
+   "lang": "ES",
+   "comment": "",
+   "at": "2026-11-23T15:26:28.318Z",
+   "ratings": {
+    "0": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "1": [
+     5,
+     5,
+     5,
+     5
+    ],
+    "2": [
+     5,
+     5,
+     5,
+     5
+    ]
+   }
+  }
+ }
+};
+firebase.initializeApp({"apiKey": "AIzaSyDCkl_exvV_-rtb2P75AVjPxVG4Kwx1lNI", "authDomain": "ihop-stores-evalautions.web.app", "databaseURL": "https://ihop-stores-evalautions-default-rtdb.firebaseio.com", "projectId": "ihop-stores-evalautions", "storageBucket": "ihop-stores-evalautions.firebasestorage.app", "messagingSenderId": "621651767387", "appId": "1:621651767387:web:1597e798deec18b8decf7e"});
+var auth = firebase.auth();
+var rtdb = firebase.database();
+var configRef = rtdb.ref("pulse/config");
+var responsesRef = rtdb.ref("pulse/responses");
+window.__pulseOwner = false;
+window.__pulseUser = null;
+var authReady = new Promise(function(res){
+  var done=false;
+  auth.onAuthStateChanged(function(u){
+    window.__pulseUser = u;
+    window.__pulseOwner = !!(u && u.email === OWNER_EMAIL);
+    renderAuthBar();
+    if(!done){ done=true; res(); }
+    else if(window.__pulseRerender){ window.__pulseRerender(); }
+    if(window.__pulseOwner){ maybeSeed(); }
+  });
+});
+auth.getRedirectResult().catch(function(){});
+var seeding=false;
+function maybeSeed(){
+  if(seeding) return; seeding=true;
+  configRef.once("value").then(function(s){
+    if(s.exists()) return null;
+    return configRef.set(PULSE_SEED.config).then(function(){
+      return responsesRef.set(PULSE_SEED.responses);
+    });
+  }).catch(function(){}).then(function(){ seeding=false; });
+}
+function renderAuthBar(){
+  var bar=document.getElementById("pulseAuthBar"); if(!bar) return;
+  var u=window.__pulseUser;
+  if(u && window.__pulseOwner){
+    bar.innerHTML = '<span>Signed in as <strong>'+u.email+'</strong> — results &amp; setup unlocked.</span> <button id="pulseSignOut" type="button">Sign out</button>';
+  } else if(u){
+    bar.innerHTML = '<span>Signed in as '+u.email+' — this account cannot view results. Sign in with the owner account.</span> <button id="pulseSignOut" type="button">Sign out</button>';
+  } else {
+    bar.innerHTML = '<span>Surveys are anonymous. Results, trends and setup are private.</span> <button id="pulseSignIn" type="button">Sign in with Google</button>';
+  }
+  var si=document.getElementById("pulseSignIn"), so=document.getElementById("pulseSignOut");
+  if(si) si.addEventListener("click", function(){
+    var p=new firebase.auth.GoogleAuthProvider();
+    var mobile=/Android|iPhone|iPad/i.test(navigator.userAgent);
+    if(mobile){ auth.signInWithRedirect(p); }
+    else { auth.signInWithPopup(p).catch(function(){ auth.signInWithRedirect(p); }); }
+  });
+  if(so) so.addEventListener("click", function(){ auth.signOut(); });
+}
+document.addEventListener("DOMContentLoaded", renderAuthBar);
+window.__pulseGateHtml = function(){
+  return '<div class="notice amber" style="margin:18px 0"><span><strong>Private.</strong> Sign in with Google (owner account) to view results, trends and setup. The survey itself stays anonymous and open.</span></div>';
+};
+var dbAdapter = {
+  doc: function(path){
+    return {
+      onSnapshot: function(cb, err){
+        var h = configRef.on("value", function(s){
+          cb({exists: s.exists(), data: function(){ return s.val(); }});
+        }, function(e){ if(err) err(e); });
+        return function(){ configRef.off("value", h); };
+      },
+      set: function(c){ return configRef.set(c); }
+    };
+  },
+  collection: function(name){
+    return {
+      add: function(doc){ return responsesRef.push(doc); },
+      doc: function(id){ return { delete: function(){ return responsesRef.child(id).remove(); } }; },
+      limit: function(n){
+        return {
+          onSnapshot: function(cb, err){
+            if(!window.__pulseOwner){
+              cb({docs: []});
+              var iv=setInterval(function(){ if(window.__pulseOwner){ clearInterval(iv); attach(); } }, 1000);
+              return function(){ clearInterval(iv); };
+            }
+            return attach();
+            function attach(){
+              var h = responsesRef.limitToLast(n).on("value", function(s){
+                var docs=[]; s.forEach(function(ch){ docs.push({id: ch.key, data: function(){ return ch.val(); }}); });
+                cb({docs: docs});
+              }, function(e){ if(window.__pulseOwner && err) err(e); else cb({docs: []}); });
+              return function(){ responsesRef.off("value", h); };
+            }
+          }
+        };
+      }
+    };
+  }
+};
+var downloadsAdapter = {
+  save: function(o){
+    return new Promise(function(res, rej){
+      try{
+        var blob = (o.data instanceof Blob) ? o.data : new Blob([String(o.data)], {type: /\.csv$/i.test(o.filename) ? "text/csv" : "application/octet-stream"});
+        var url = URL.createObjectURL(blob);
+        var a = document.createElement("a"); a.href=url; a.download=o.filename;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(function(){ URL.revokeObjectURL(url); }, 4000);
+        res();
+      }catch(e){ rej(e); }
+    });
+  }
+};
+var userAdapter = {
+  canEdit: function(){ return Promise.resolve(window.__pulseOwner); },
+  can: function(){ return Promise.resolve(window.__pulseOwner); }
+};
+window.claude = {
+  use: function(kind){
+    return authReady.then(function(){
+      if(kind==="db") return dbAdapter;
+      if(kind==="downloads") return downloadsAdapter;
+      if(kind==="user") return userAdapter;
+      return null;
+    });
+  }
+};
+})();
+</script>
+
+<script>
+(function(){
+"use strict";
+
+/* ---------------- constants ---------------- */
+var STORES = [
+  {id:"496",  mgrs:4}, {id:"580",  mgrs:4}, {id:"2010", mgrs:4},
+  {id:"3129", mgrs:3}, {id:"3616", mgrs:3}, {id:"3281", mgrs:3}, {id:"3929", mgrs:3}
+];
+var QUESTIONS = [
+  {key:"Respect",   text:"This manager treats me and the team with respect and speaks to us professionally, even during a busy rush."},
+  {key:"On the floor", text:"This manager is out on the floor leading and helping when we get slammed — not hiding in the office."},
+  {key:"Direction", text:"This manager gives me clear direction, the training, and the tools I need to do my job right."},
+  {key:"Fairness",  text:"This manager is fair with schedules, breaks and assignments, and recognizes good work when I do it."}
+];
+var SCALE = ["Never","Rarely","Sometimes","Usually","Always"];
+var MIN_N = 10;
+
+var I18N = {
+  en: {
+    tagline:"Front of house · English",
+    role:function(i){ return i===0 ? "General Manager" : "Manager "+(i+1); },
+    roleShort:function(i){ return i===0 ? "GM" : "M"+(i+1); },
+    Q:QUESTIONS,
+    scale:SCALE,
+    notice:function(s){ return "Rate <strong>every</strong> manager you work with at store "+s+
+      ". Your answers are anonymous — no name, no employee number. If you do not work with someone, tick <em>Skip</em>."; },
+    skip:"Skip — I don’t work with this manager",
+    optional:"Optional",
+    commentQ:"What is one thing your managers should do more of?",
+    commentPh:"Leave blank if you’d rather not say.",
+    submit:"Submit survey",
+    saving:"Saving…",
+    errPartial:"Finish all 4 questions for each manager you rated, or tick Skip.",
+    errNone:"Rate at least one manager before submitting.",
+    errReadonly:"This link is view-only for you, so the answer can’t be saved. Ask your DM for an interact link, or hand in a paper copy.",
+    errSave:"Couldn’t save — try once more.",
+    okSaved:"Submitted. Thank you — your answers are anonymous.",
+    okLocal:"Recorded on this device only — not shared.",
+    hRecorded:"Recorded",
+    hSub:"Your answers are anonymous and are already cleared from this screen. Nobody who picks up this tablet next can see what you chose.",
+    hCollected:"surveys collected",
+    hTogo:function(n){ return n+" more to reach the floor"; },
+    hFloor:"sample floor cleared",
+    hNext:"Next employee — English",
+    endKiosk:"End kiosk",
+    collected:"collected",
+    paper:"Paper form (PDF) — English"
+  },
+  es: {
+    tagline:"Cocina · Español",
+    role:function(i){ return i===0 ? "Gerente General" : "Gerente "+(i+1); },
+    roleShort:function(i){ return i===0 ? "GG" : "G"+(i+1); },
+    Q:[
+      {key:"Respeto", text:"Este gerente nos trata con respeto y nos habla profesionalmente, aun cuando estamos bien ocupados."},
+      {key:"En el piso", text:"Este gerente está en el piso ayudando y dirigiendo cuando nos llenamos, no encerrado en la oficina."},
+      {key:"Dirección", text:"Este gerente me da instrucciones claras, entrenamiento y las herramientas para hacer bien mi trabajo."},
+      {key:"Justicia", text:"Este gerente es justo con horarios, descansos y asignaciones, y reconoce el buen trabajo."}
+    ],
+    scale:["Nunca","Casi nunca","A veces","Casi siempre","Siempre"],
+    notice:function(s){ return "Califica a <strong>todos</strong> los gerentes con los que trabajas en la tienda "+s+
+      ". Tus respuestas son anónimas — sin nombre y sin número de empleado. Si no trabajas con alguien, marca <em>Omitir</em>."; },
+    skip:"Omitir — no trabajo con este gerente",
+    optional:"Opcional",
+    commentQ:"¿Qué es una cosa que tus gerentes deberían hacer más?",
+    commentPh:"Déjalo en blanco si prefieres no decir.",
+    submit:"Enviar encuesta",
+    saving:"Guardando…",
+    errPartial:"Termina las 4 preguntas de cada gerente que calificaste, o marca Omitir.",
+    errNone:"Califica por lo menos a un gerente antes de enviar.",
+    errReadonly:"Este enlace es solo de lectura para ti, así que no se puede guardar la respuesta. Pídele a tu DM un enlace con acceso, o entrega una copia en papel.",
+    errSave:"No se pudo guardar — intenta otra vez.",
+    okSaved:"Enviado. Gracias — tus respuestas son anónimas.",
+    okLocal:"Guardado solo en este aparato — no se comparte.",
+    hRecorded:"Recibido",
+    hSub:"Tus respuestas son anónimas y ya se borraron de esta pantalla. Nadie que agarre esta tablet después puede ver lo que escogiste.",
+    hCollected:"encuestas recibidas",
+    hTogo:function(n){ return "faltan "+n+" para el mínimo"; },
+    hFloor:"mínimo alcanzado",
+    hNext:"Siguiente empleado — Español",
+    endKiosk:"Terminar kiosko",
+    collected:"recibidas",
+    paper:"Formulario (PDF) — Español"
+  }
+};
+var lang="en";
+function L(){ return I18N[lang] || I18N.en; }
+function T(k){ var v=L()[k]; return v==null ? I18N.en[k] : v; }
+function QS(){ return L().Q; }
+
+/* ---------------- state ---------------- */
+var db=null, user=null, downloads=null;
+var canWrite=null, isAdmin=null;
+var config=null, responses=[], loaded=false;
+var tab="survey", surveyStore="496", resultsStore="ALL";
+var drafts={};    // drafts[storeId][mIndex] = [v,v,v,v]
+var skips={};     // skips[storeId][mIndex] = true
+var notes={};     // notes[storeId] = comment text
+var unsub=[];
+var kiosk=false, handoff=false;
+
+function D(){ if(!drafts[surveyStore]) drafts[surveyStore]={}; return drafts[surveyStore]; }
+function SK(){ if(!skips[surveyStore]) skips[surveyStore]={}; return skips[surveyStore]; }
+function clearStoreDraft(id){ delete drafts[id]; delete skips[id]; delete notes[id]; }
+function draftCount(id){
+  var d=drafts[id]||{}, k=skips[id]||{}, n=0;
+  Object.keys(d).forEach(function(m){ if(d[m] && d[m].some(function(v){return v!=null;})) n++; });
+  Object.keys(k).forEach(function(m){ if(k[m]) n++; });
+  return n;
+}
+function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function lsSet(k,v){ try{ if(v==null) localStorage.removeItem(k); else localStorage.setItem(k,v); }catch(e){} }
+function collected(storeId, period){
+  return responses.filter(function(r){ return r.store===storeId && r.period===period; }).length;
+}
+function startKiosk(){
+  kiosk=true; handoff=false; drafts={}; skips={}; notes={};
+  lsSet("mpp_kiosk", surveyStore);
+  setTab("survey");
+}
+function endKiosk(){
+  kiosk=false; handoff=false; drafts={}; skips={}; notes={};
+  lsSet("mpp_kiosk", null);
+  setTab("survey");
+}
+
+function defaultConfig(){
+  var s={};
+  STORES.forEach(function(st){
+    var names=[];
+    for(var i=0;i<st.mgrs;i++) names.push("");
+    s[st.id]={managers:names};
+  });
+  return {activePeriod:"Q3 2026", periods:["Q3 2026","Q4 2026"], stores:s};
+}
+function cfg(){ return config || defaultConfig(); }
+function storeCfg(id){
+  var c=cfg(), st=STORES.find(function(x){return x.id===id;});
+  var e=(c.stores&&c.stores[id])||{};
+  var names=(e.managers||[]).slice(0,st.mgrs);
+  while(names.length<st.mgrs) names.push("");
+  return names;
+}
+function mgrName(id,i){
+  var n=storeCfg(id)[i];
+  if(n && n.trim()) return n.trim();
+  return i===0 ? "General Manager" : "Manager "+(i+1);
+}
+function mgrNameL(id,i){
+  var n=storeCfg(id)[i];
+  return (n && n.trim()) ? n.trim() : L().role(i);
+}
+function setLang(v){ lang = (v==="es") ? "es" : "en"; lsSet("mpp_lang", lang); }
+function periods(){
+  var set={}, out=[];
+  (cfg().periods||[]).forEach(function(p){ if(!set[p]){set[p]=1;out.push(p);} });
+  responses.forEach(function(r){ if(r.period && !set[r.period]){set[r.period]=1;out.push(r.period);} });
+  return out;
+}
+function activePeriod(){
+  var a=cfg().activePeriod;
+  if(a) return a;
+  var p=periods();
+  return p.length? p[p.length-1] : "";
+}
+
+/* ---------------- math ---------------- */
+function aggregate(storeId, period){
+  var st=STORES.find(function(x){return x.id===storeId;});
+  var rs=responses.filter(function(r){ return r.store===storeId && r.period===period; });
+  var mgrs=[];
+  for(var m=0;m<st.mgrs;m++){
+    var rows=[];
+    rs.forEach(function(r){
+      var a=r.ratings && r.ratings[String(m)];
+      if(Array.isArray(a) && a.length===4 && a.every(function(v){return typeof v==="number" && v>=1 && v<=5;})) rows.push(a);
+    });
+    var n=rows.length, q=[null,null,null,null], overall=null, fav=null;
+    if(n){
+      q=[0,1,2,3].map(function(qi){
+        var s=0; rows.forEach(function(a){ s+=a[qi]; });
+        return s/n/5;
+      });
+      var all=[]; rows.forEach(function(a){ all=all.concat(a); });
+      var sum=0; all.forEach(function(v){ sum+=v; });
+      overall=sum/all.length/5;
+      var f=0; all.forEach(function(v){ if(v>=4) f++; });
+      fav=f/all.length;
+    }
+    mgrs.push({i:m, n:n, q:q, overall:overall, fav:fav});
+  }
+  var rated=mgrs.filter(function(m){return m.n>0;});
+  var team=null, teamFav=null, lowest=null;
+  if(rated.length){
+    var so=0, sf=0; rated.forEach(function(m){ so+=m.overall; sf+=m.fav; });
+    team=so/rated.length; teamFav=sf/rated.length;
+    lowest=Math.min.apply(null, rated.map(function(m){return m.overall;}));
+  }
+  return {mgrs:mgrs, team:team, teamFav:teamFav, lowest:lowest, n:rs.length};
+}
+function band(v){
+  if(v==null) return {k:"none", label:"No data", cls:"p-none"};
+  if(v>=0.90) return {k:"strong", label:"Strong", cls:"p-good", fill:"good"};
+  if(v>=0.80) return {k:"ontrack", label:"On track", cls:"p-ok", fill:""};
+  if(v>=0.70) return {k:"watch", label:"Watch", cls:"p-warn", fill:"warn"};
+  return {k:"action", label:"Action plan", cls:"p-bad", fill:"bad"};
+}
+function pct(v){ return v==null ? "—" : Math.round(v*100)+"%"; }
+function pct1(v){ return v==null ? "—" : (v*100).toFixed(1)+"%"; }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+
+/* ---------------- render: survey ---------------- */
+function renderSurvey(){
+  var host=document.getElementById("view-survey");
+  var p=activePeriod();
+  var html="";
+
+  if(kiosk){
+    var c=collected(surveyStore,p);
+    html+='<div class="kioskbar"><span class="tag">Kiosk</span>'+
+          '<select class="kstore" id="kioskStore" aria-label="Switch store">'+
+            STORES.map(function(st){
+              var d=draftCount(st.id);
+              return '<option value="'+st.id+'"'+(st.id===surveyStore?" selected":"")+'>IHOP #'+st.id+(d?"  \u2022 "+d+" open":"")+'</option>';
+            }).join("")+
+          '</select>'+
+          '<span class="where" style="opacity:.6">'+esc(p)+'</span>'+
+          '<span class="count">'+c+' '+esc(T("collected"))+'</span>'+
+          '<button type="button" id="endKiosk">'+esc(T("endKiosk"))+'</button></div>';
+    if(handoff){ host.innerHTML=html+handoffCard(p); wireHandoff(); return; }
+  } else {
+    html+='<div class="rail" role="group" aria-label="Pick your store">'+storeRail(surveyStore,"survey")+'</div>';
+  }
+  if(!p){
+    html+='<div class="notice amber"><span>No survey period is open yet. Open <strong>Setup</strong> and name the period (for example <em>Q4 2026</em>) before collecting.</span></div>';
+    host.innerHTML=html; return;
+  }
+  if(!kiosk){
+    html+='<div class="inline" style="margin-bottom:14px">'+
+          '<button class="btn primary" id="startKiosk">Start kiosk mode — #'+esc(surveyStore)+'</button>'+
+          '<button class="btn" id="printFormEn">Paper form (PDF) — English</button>'+
+          '<button class="btn" id="printFormEs">Formulario (PDF) — Español</button>'+
+          '<span class="msg">'+collected(surveyStore,p)+' collected at #'+esc(surveyStore)+' this cycle.</span></div>';
+  }
+  html+=langSel();
+  html+='<div class="notice"><span>'+T("notice")(esc(surveyStore))+'</span></div>';
+
+  var names=STORES.find(function(x){return x.id===surveyStore;}).mgrs;
+  for(var m=0;m<names;m++){
+    html+='<div class="panel mgr m'+(m+1)+(SK()[m]?" skipped":"")+'" data-m="'+m+'">'+
+      '<div class="panel-head">'+
+        '<span class="who">'+esc(mgrNameL(surveyStore,m))+'</span>'+
+        (storeCfg(surveyStore)[m] ? '<span class="rolechip">'+esc(L().role(m))+'</span>' : '')+
+        '<label class="skip"><input type="checkbox" class="skipbox" data-m="'+m+'"'+(SK()[m]?" checked":"")+'> '+esc(T("skip"))+'</label>'+
+      '</div>';
+    for(var q=0;q<4;q++){
+      html+='<div class="qrow"><div class="qlabel">Q'+(q+1)+' · '+esc(QS()[q].key)+'</div>'+
+            '<div class="qtext">'+esc(QS()[q].text)+'</div><div class="scale">';
+      for(var v=1;v<=5;v++){
+        var id="r_"+m+"_"+q+"_"+v;
+        var on=D()[m] && D()[m][q]===v;
+        html+='<input type="radio" name="q_'+m+"_"+q+'" id="'+id+'" value="'+v+'"'+(on?" checked":"")+'>'+
+              '<label for="'+id+'"><span class="n">'+v+'</span><span class="w">'+esc(L().scale[v-1])+'</span></label>';
+      }
+      html+='</div></div>';
+    }
+    html+='</div>';
+  }
+  html+='<div class="panel"><div class="qrow"><div class="qlabel">'+esc(T("optional"))+'</div>'+
+        '<div class="qtext">'+esc(T("commentQ"))+'</div>'+
+        '<textarea id="comment" placeholder="'+esc(T("commentPh"))+'">'+esc(notes[surveyStore]||"")+'</textarea></div></div>';
+  html+='<div class="actions"><button class="btn primary" id="submitBtn">'+esc(T("submit"))+'</button>'+
+        '<span class="msg" id="surveyMsg"></span></div>';
+  host.innerHTML=html;
+
+  host.querySelectorAll(".skipbox").forEach(function(box){
+    box.addEventListener("change",function(){
+      var m=+this.dataset.m;
+      SK()[m]=this.checked;
+      if(this.checked) delete D()[m];
+      renderSurvey();
+    });
+  });
+  host.querySelectorAll('input[type=radio]').forEach(function(r){
+    r.addEventListener("change",function(){
+      var parts=this.name.split("_"), m=+parts[1], q=+parts[2];
+      if(!D()[m]) D()[m]=[null,null,null,null];
+      D()[m][q]=+this.value;
+    });
+  });
+  var btn=document.getElementById("submitBtn");
+  if(btn) btn.addEventListener("click", submitSurvey);
+  var pfe=document.getElementById("printFormEn");
+  if(pfe) pfe.addEventListener("click", function(){ pdfBlankForm(surveyStore,"en"); });
+  var pfs=document.getElementById("printFormEs");
+  if(pfs) pfs.addEventListener("click", function(){ pdfBlankForm(surveyStore,"es"); });
+  host.querySelectorAll("[data-lang]").forEach(function(b){
+    b.addEventListener("click", function(){ setLang(this.dataset.lang); renderSurvey(); });
+  });
+  var ks=document.getElementById("kioskStore");
+  if(ks) ks.addEventListener("change", function(){
+    surveyStore=this.value; handoff=false;
+    lsSet("mpp_kiosk", surveyStore);
+    renderSurvey();
+    window.scrollTo({top:0,behavior:"auto"});
+  });
+  var cm=document.getElementById("comment");
+  if(cm) cm.addEventListener("input", function(){ notes[surveyStore]=this.value; });
+  var sk=document.getElementById("startKiosk");
+  if(sk) sk.addEventListener("click", startKiosk);
+  var ek=document.getElementById("endKiosk");
+  if(ek) ek.addEventListener("click", endKiosk);
+}
+function langSel(){
+  return '<div class="langsel" role="group" aria-label="Language / Idioma">'+
+    '<button type="button" data-lang="en" aria-pressed="'+(lang==="en")+'">English<small>Front of house</small></button>'+
+    '<button type="button" data-lang="es" aria-pressed="'+(lang==="es")+'">Español<small>Cocina</small></button>'+
+    '</div>';
+}
+function handoffCard(p){
+  var c=collected(surveyStore,p);
+  var togo=Math.max(0, MIN_N-c);
+  var w=Math.min(100, Math.round(c/MIN_N*100));
+  var fill = c>=MIN_N ? "good" : (c>=Math.ceil(MIN_N/2) ? "warn" : "bad");
+  return '<div class="handoff">'+
+    '<div class="tick">✓</div>'+
+    '<h2>'+esc(T("hRecorded"))+'</h2>'+
+    '<p class="sub">'+esc(T("hSub"))+'</p>'+
+    '<div class="bigcount num">'+c+'</div>'+
+    '<div class="cap">'+esc(T("hCollected"))+' · #'+esc(surveyStore)+' · '+esc(p)+'</div>'+
+    '<div class="prog"><span class="track" style="display:block"><span class="fill '+fill+'" style="width:'+w+'%"></span></span>'+
+      '<div class="lbl"><span>'+esc(togo? T("hTogo")(togo) : T("hFloor"))+'</span><span>'+MIN_N+'</span></div></div>'+
+    '<p class="cap" style="margin-top:26px">Pass the tablet · Pasa la tablet</p>'+
+    '<div class="nextrow">'+
+      '<button class="btn primary big" data-next="en">Next employee<small>English</small></button>'+
+      '<button class="btn primary big" data-next="es">Siguiente empleado<small>Español</small></button>'+
+    '</div>'+
+    '<button class="btn" id="endKiosk2" style="margin-top:16px">'+esc(T("endKiosk"))+'</button>'+
+    '</div>';
+}
+function wireHandoff(){
+  document.querySelectorAll("[data-next]").forEach(function(b){
+    b.addEventListener("click", function(){
+      setLang(this.dataset.next);
+      handoff=false;
+      renderSurvey();
+      window.scrollTo({top:0,behavior:"auto"});
+    });
+  });
+  var e1=document.getElementById("endKiosk"), e2=document.getElementById("endKiosk2");
+  if(e1) e1.addEventListener("click", endKiosk);
+  if(e2) e2.addEventListener("click", endKiosk);
+}
+function storeRail(sel, mode){
+  var h="";
+  STORES.forEach(function(st,i){
+    if(i===3) h+='<span class="sep"></span>';
+    var mark = (mode==="survey" && draftCount(st.id)) ? '<i class="dot" title="unfinished survey"></i>' : '';
+    h+='<button type="button" data-store="'+st.id+'" data-mode="'+mode+'" aria-pressed="'+(sel===st.id)+'">#'+st.id+mark+'</button>';
+  });
+  if(mode==="results") h='<button type="button" data-store="ALL" data-mode="results" aria-pressed="'+(sel==="ALL")+'">DISTRICT</button><span class="sep"></span>'+h;
+  return h;
+}
+
+function submitSurvey(){
+  var msg=document.getElementById("surveyMsg");
+  var st=STORES.find(function(x){return x.id===surveyStore;});
+  var ratings={}, complete=0, partial=false;
+  for(var m=0;m<st.mgrs;m++){
+    if(SK()[m]) continue;
+    var a=D()[m];
+    if(!a){ continue; }
+    if(a.some(function(v){return v==null;})){ partial=true; continue; }
+    ratings[String(m)]=a.slice(); complete++;
+  }
+  if(partial){ msg.className="msg err"; msg.textContent=T("errPartial"); return; }
+  if(!complete){ msg.className="msg err"; msg.textContent=T("errNone"); return; }
+
+  var doc={ store:surveyStore, period:activePeriod(), ratings:ratings,
+            comment:((document.getElementById("comment")||{}).value||notes[surveyStore]||"").slice(0,1000),
+            lang:lang, at:new Date().toISOString() };
+  msg.className="msg"; msg.textContent=T("saving");
+  document.getElementById("submitBtn").disabled=true;
+
+  if(!db){
+    responses.push(Object.assign({id:"local_"+Math.random().toString(36).slice(2)},doc));
+    afterSubmit(msg, true); return;
+  }
+  db.collection("responses").add(doc).then(function(){
+    afterSubmit(msg,false);
+  }).catch(function(e){
+    document.getElementById("submitBtn").disabled=false;
+    msg.className="msg err";
+    msg.textContent = (e && e.code==="invalid_argument") ? T("errReadonly") : T("errSave")+" ("+((e&&e.code)||"error")+")";
+  });
+}
+function afterSubmit(msg, localOnly){
+  clearStoreDraft(surveyStore);
+  if(kiosk){
+    handoff=true;
+    renderSurvey();
+    window.scrollTo({top:0,behavior:"auto"});
+    return;
+  }
+  renderSurvey();
+  var m2=document.getElementById("surveyMsg");
+  m2.className="msg ok";
+  m2.textContent = localOnly ? T("okLocal") : T("okSaved");
+  window.scrollTo({top:0,behavior:"smooth"});
+  if(tab==="results") renderResults();
+}
+
+/* ---------------- render: results ---------------- */
+function renderResults(){
+  var host=document.getElementById("view-results");
+  var p=activePeriod();
+  var html='<div class="rail" role="group" aria-label="Pick a store">'+storeRail(resultsStore,"results")+'</div>';
+  html+=periodPicker();
+  if(!p){ host.innerHTML=html+'<div class="notice amber"><span>Nothing collected yet. Open <strong>Setup</strong>, name a period, then run the survey.</span></div>'; return; }
+  if(!hasData(activePeriod())){
+    html+='<div class="notice"><span>Nothing has come in for <strong>'+esc(activePeriod())+'</strong> yet — showing <strong>'+esc(currentPeriod())+'</strong> instead.</span></div>';
+  }
+  html += (resultsStore==="ALL") ? districtView() : storeView(resultsStore);
+  host.innerHTML=html;
+  wirePeriodPicker();
+  var ex=document.getElementById("exportBtn");
+  if(ex) ex.addEventListener("click", exportCsv);
+  var pb=document.getElementById("pdfBtn");
+  if(pb) pb.addEventListener("click", pdfReport);
+}
+function periodPicker(){
+  var ps=periods(), a=currentPeriod();
+  var h='<div class="inline" style="margin-bottom:16px"><label style="font-family:var(--mono);font-size:10px;letter-spacing:.08em;text-transform:uppercase;color:var(--faint)">Period</label>'+
+        '<select id="periodSel">';
+  ps.forEach(function(p){ h+='<option value="'+esc(p)+'"'+(p===a?" selected":"")+'>'+esc(p)+'</option>'; });
+  h+='</select><button class="btn primary" id="pdfBtn">Report (PDF)</button>'+
+     '<button class="btn" id="exportBtn">Export CSV</button></div>';
+  return h;
+}
+function wirePeriodPicker(){
+  var sel=document.getElementById("periodSel");
+  if(sel) sel.addEventListener("change",function(){
+    viewPeriod=this.value; renderResults();
+  });
+}
+var viewPeriod=null;
+function hasData(p){ return responses.some(function(r){ return r.period===p; }); }
+function defaultViewPeriod(){
+  var a=activePeriod();
+  if(hasData(a)) return a;
+  var ps=periods().filter(hasData);
+  return ps.length ? ps[ps.length-1] : a;
+}
+function currentPeriod(){ return viewPeriod || defaultViewPeriod(); }
+
+function storeView(id){
+  var p=currentPeriod();
+  var a=aggregate(id,p);
+  var st=STORES.find(function(x){return x.id===id;});
+  var b=band(a.team);
+  var h="";
+  h+='<div class="statstrip">'+
+     stat("Store","#"+id, st.mgrs+" managers")+
+     stat("Surveys returned", a.n, a.n<MIN_N ? "Below the "+MIN_N+"-survey floor" : "Sample is usable")+
+     stat("Team overall", pct1(a.team), b.label)+
+     stat("Team favorable", pct1(a.teamFav), "share of 4s and 5s")+
+     stat("Lowest manager", pct1(a.lowest), a.lowest!=null && a.lowest<0.70 ? "30-day action plan" : "no manager below 70%")+
+     stat("Language", langSplit(id,p), "English / Spanish \u2014 is BOH answering?")+
+     '</div>';
+  if(a.n>0 && a.n<MIN_N){
+    h+='<div class="notice amber"><span><strong>'+a.n+' surveys is too thin to act on.</strong> Under '+MIN_N+
+       ' the percentage swings on one angry opener. Collect more before you coach off these numbers.</span></div>';
+  }
+  var nc=commentsFor(id,p).length;
+  if(nc) h+='<div class="notice"><span><strong>'+nc+' written comment'+(nc>1?"s":"")+'</strong> from this store this cycle \u2014 below the manager cards.</span></div>';
+  h+='<div class="sectionhead"><h2>Manager by manager</h2><span class="hint">'+esc(p)+'</span></div>';
+  h+='<div class="cards">';
+  a.mgrs.forEach(function(m){ h+=mgrCard(id,m); });
+  h+='</div>';
+  var comments=commentsFor(id,p);
+  h+='<div class="sectionhead"><h2>What the team asked for</h2><span class="hint">'+
+     (comments.length ? comments.length+' written comment'+(comments.length>1?"s":"")+' \u00b7 '+esc(p)
+                      : 'nobody wrote anything in '+esc(p))+'</span></div>';
+  h+= comments.length ? commentBlock(comments,false)
+     : '<div class="notice"><span>The comment box is optional, so a blank here is normal \u2014 but if a store never writes anything while its scores sit in the 70s, the team does not feel safe putting it in writing. That is its own finding.</span></div>';
+  return h;
+}
+function commentsFor(storeId, period){
+  return responses.filter(function(r){
+    return (storeId==null || r.store===storeId) && r.period===period && r.comment && r.comment.trim();
+  });
+}
+function commentBlock(list, showStore){
+  var h='<div class="cmtlist">';
+  list.forEach(function(c){
+    h+='<div class="cmt">'+
+       '<div class="cmt-meta">'+
+         (showStore ? '<span class="cmt-store">#'+esc(c.store)+'</span>' : '')+
+         '<span class="cmt-lang'+(c.lang==="es"?" es":"")+'">'+(c.lang==="es"?"Espa\u00f1ol":"English")+'</span>'+
+       '</div>'+
+       '<blockquote>'+esc(c.comment.trim())+'</blockquote>'+
+       '</div>';
+  });
+  return h+'</div>';
+}
+function langSplit(id,p){
+  var rs=responses.filter(function(r){ return r.store===id && r.period===p; });
+  var es=rs.filter(function(r){ return r.lang==="es"; }).length;
+  return rs.length ? (rs.length-es)+" / "+es : "\u2014";
+}
+function stat(k,v,f){
+  return '<div class="stat"><div class="k">'+esc(k)+'</div><div class="v num">'+esc(v)+'</div><div class="f">'+esc(f)+'</div></div>';
+}
+function mgrCard(storeId,m){
+  var b=band(m.overall);
+  var thin = m.n>0 && m.n<MIN_N;
+  var h='<div class="mcard'+(b.k==="action"?" flag":"")+'">';
+  h+='<div class="top"><div class="name">'+esc(mgrName(storeId,m.i))+'</div>'+
+     '<span class="rolechip'+(m.i===0?" gm":"")+'">'+(m.i===0?"GM":"M"+(m.i+1))+'</span></div>';
+  h+='<div class="bignum"><span class="pct num">'+pct(m.overall)+'</span><span class="cap">overall score</span></div>';
+  h+='<div class="inline"><span class="pill '+b.cls+'">'+esc(b.label)+'</span>'+
+     '<span class="pill p-none">n = '+m.n+(thin?" · thin":"")+'</span>'+
+     (m.fav!=null?'<span class="pill p-none">fav '+pct(m.fav)+'</span>':'')+'</div>';
+  h+='<div class="qbars">';
+  for(var q=0;q<4;q++){
+    var v=m.q[q], fb=band(v);
+    h+='<div class="qbar"><span class="lab">'+esc(QUESTIONS[q].key)+'</span>'+
+       '<span class="track"><span class="fill '+(fb.fill||"")+'" style="width:'+(v==null?0:Math.round(v*100))+'%"></span></span>'+
+       '<span class="val num">'+pct(v)+'</span></div>';
+  }
+  h+='</div>';
+  h+=trendBlock(storeId,m.i);
+  return h+'</div>';
+}
+function trendBlock(storeId,mi){
+  var ps=periods().filter(function(p){
+    return responses.some(function(r){ return r.store===storeId && r.period===p && r.ratings && r.ratings[String(mi)]; });
+  });
+  if(ps.length<2) return "";
+  var cur=currentPeriod();
+  var h='<div class="trend"><div class="th">Trend · overall %</div><div class="spark">';
+  var vals=ps.map(function(p){ return aggregate(storeId,p).mgrs[mi].overall; });
+  ps.forEach(function(p,i){
+    var v=vals[i]||0;
+    h+='<span class="b'+(p===cur?" cur":"")+'" title="'+esc(p)+': '+pct(vals[i])+'" style="height:100%">'+
+       '<i style="height:'+Math.max(3,Math.round(v*100))+'%"></i></span>';
+  });
+  h+='</div><div class="sparklabels">';
+  ps.forEach(function(p){ h+='<span>'+esc(p.replace(/[^A-Za-z0-9]+/g," ").trim().split(" ").slice(0,2).join(" "))+'</span>'; });
+  return h+'</div></div>';
+}
+
+function districtView(){
+  var p=currentPeriod();
+  var rows=STORES.map(function(st){ return {st:st, a:aggregate(st.id,p)}; });
+  var withData=rows.filter(function(r){return r.a.n>0;});
+  var dTeam=null,dFav=null,dLow=null,dN=0;
+  if(withData.length){
+    var so=0,sf=0; withData.forEach(function(r){ so+=r.a.team; sf+=r.a.teamFav; dN+=r.a.n; });
+    dTeam=so/withData.length; dFav=sf/withData.length;
+    dLow=Math.min.apply(null,withData.map(function(r){return r.a.lowest;}));
+  }
+  var h='<div class="statstrip">'+
+    stat("Stores reporting", withData.length+" / "+STORES.length, esc(p))+
+    stat("Surveys returned", dN, "across the district")+
+    stat("District overall", pct1(dTeam), band(dTeam).label)+
+    stat("District favorable", pct1(dFav), "share of 4s and 5s")+
+    stat("Lowest manager", pct1(dLow), dLow!=null && dLow<0.70 ? "somebody is on a plan" : "nobody below 70%")+
+    '</div>';
+  h+='<div class="sectionhead"><h2>Store by store</h2><span class="hint">Sort your week by the last two columns</span></div>';
+  h+='<div class="tablewrap"><table><thead><tr>'+
+     '<th>Store</th><th class="n">Surveys</th><th class="n">GM overall</th><th class="n">Team overall</th>'+
+     '<th class="n">Favorable</th><th class="n">Lowest mgr</th><th class="n">Comments</th><th>Next move</th></tr></thead><tbody>';
+  rows.forEach(function(r){
+    var gm=r.a.mgrs[0];
+    h+='<tr><td class="store">#'+r.st.id+'</td>'+
+       '<td class="n">'+r.a.n+'</td>'+
+       '<td class="n">'+pct1(gm.overall)+'</td>'+
+       '<td class="n">'+pct1(r.a.team)+'</td>'+
+       '<td class="n">'+pct1(r.a.teamFav)+'</td>'+
+       '<td class="n">'+pct1(r.a.lowest)+'</td>'+
+       '<td class="n">'+commentsFor(r.st.id,p).length+'</td>'+
+       '<td>'+esc(nextMove(r.a))+'</td></tr>';
+  });
+  h+='</tbody></table></div>';
+  h+='<div class="sectionhead"><h2>Where the district is weakest</h2><span class="hint">Same question, all 7 stores</span></div>';
+  h+='<div class="panel"><div class="qrow"><div class="qbars">';
+  for(var q=0;q<4;q++){
+    var vals=[];
+    withData.forEach(function(r){ r.a.mgrs.forEach(function(m){ if(m.q[q]!=null) vals.push(m.q[q]); }); });
+    var avg=vals.length? vals.reduce(function(a,b){return a+b;},0)/vals.length : null;
+    var fb=band(avg);
+    h+='<div class="qbar"><span class="lab">'+esc(QUESTIONS[q].key)+'</span>'+
+       '<span class="track"><span class="fill '+(fb.fill||"")+'" style="width:'+(avg==null?0:Math.round(avg*100))+'%"></span></span>'+
+       '<span class="val num">'+pct(avg)+'</span></div>';
+  }
+  h+='</div></div></div>';
+  var dc=commentsFor(null,p);
+  h+='<div class="sectionhead"><h2>Every comment in the district</h2><span class="hint">'+
+     (dc.length ? dc.length+' written comment'+(dc.length>1?"s":"")+' \u00b7 '+esc(p) : 'nothing written in '+esc(p))+'</span></div>';
+  h+= dc.length ? commentBlock(dc,true)
+     : '<div class="notice"><span>No written comments in '+esc(p)+' yet. The box is optional, so this is normal early in a cycle.</span></div>';
+  return h;
+}
+function nextMove(a){
+  if(a.n===0) return "No data — run the survey";
+  if(a.n<MIN_N) return "Collect more — only "+a.n+" returned";
+  if(a.lowest!=null && a.lowest<0.70) return "30-day action plan on the lowest manager";
+  if(a.team<0.80) return "Coach the GM on team culture";
+  if(a.team<0.90) return "Hold — attack the weakest question";
+  return "Recognize and share what they do";
+}
+
+/* ---------------- render: trends ---------------- */
+var trendSort="change", trendSamples=false;
+
+function trendPeriods(){
+  return periods().filter(function(p){
+    if(!trendSamples && /^\s*sample/i.test(p)) return false;
+    return hasData(p);
+  });
+}
+function managerRows(){
+  var ps=trendPeriods(), out=[];
+  STORES.forEach(function(st){
+    for(var m=0;m<st.mgrs;m++){
+      var vals=ps.map(function(p){
+        var a=aggregate(st.id,p).mgrs[m];
+        return {p:p, overall:a.overall, fav:a.fav, n:a.n};
+      });
+      if(!vals.some(function(v){ return v.n>0; })) continue;
+      var wd=vals.filter(function(v){ return v.n>0; });
+      var last=wd[wd.length-1], prev=wd.length>1 ? wd[wd.length-2] : null;
+      out.push({
+        store:st.id, i:m, name:mgrName(st.id,m), vals:vals,
+        last:last, prev:prev,
+        delta: prev ? (last.overall - prev.overall) : null
+      });
+    }
+  });
+  return out;
+}
+function sortRows(rows){
+  var r=rows.slice();
+  if(trendSort==="change"){
+    r.sort(function(a,b){
+      if(a.delta==null && b.delta==null) return 0;
+      if(a.delta==null) return 1;
+      if(b.delta==null) return -1;
+      return a.delta - b.delta;
+    });
+  } else if(trendSort==="latest"){
+    r.sort(function(a,b){ return (b.last.overall||0) - (a.last.overall||0); });
+  } else {
+    r.sort(function(a,b){
+      var ai=STORES.findIndex(function(x){return x.id===a.store;});
+      var bi=STORES.findIndex(function(x){return x.id===b.store;});
+      return ai===bi ? a.i-b.i : ai-bi;
+    });
+  }
+  return r;
+}
+function bandCell(v){
+  if(v==null) return "b-none";
+  if(v>=0.90) return "b-good";
+  if(v>=0.80) return "b-ok";
+  if(v>=0.70) return "b-warn";
+  return "b-bad";
+}
+function deltaPts(d){ return d==null ? null : d*100; }
+function deltaCls(d){
+  if(d==null) return "flat";
+  var x=d*100;
+  return x>=5 ? "up" : (x<=-5 ? "down" : "flat");
+}
+function deltaText(d){
+  if(d==null) return "first cycle";
+  var x=d*100;
+  return (x>0?"+":"")+x.toFixed(1);
+}
+function shortPeriod(p){
+  var m=String(p).match(/Q([1-4])\s*('?\d{2,4})/i);
+  if(m) return "Q"+m[1]+" "+m[2].replace("'","").slice(-2);
+  return String(p).replace(/^\s*sample\s*[^A-Za-z0-9]*/i,"S: ").slice(0,12);
+}
+
+function renderTrends(){
+  var host=document.getElementById("view-trends");
+  var ps=trendPeriods();
+  var h="";
+
+  h+='<div class="segbtns" style="margin-bottom:16px">'+
+     '<span class="lbl">Sort</span>'+
+     '<button type="button" data-tsort="change" aria-pressed="'+(trendSort==="change")+'">Biggest drop first</button>'+
+     '<button type="button" data-tsort="latest" aria-pressed="'+(trendSort==="latest")+'">Highest score</button>'+
+     '<button type="button" data-tsort="store" aria-pressed="'+(trendSort==="store")+'">By store</button>'+
+     '<label class="toggle" style="margin-left:6px"><input type="checkbox" id="tSamples"'+(trendSamples?" checked":"")+'> show sample periods</label>'+
+     '<button class="btn primary" id="trendPdf" style="margin-left:auto">Comparison (PDF)</button>'+
+     '</div>';
+
+  if(ps.length===0){
+    host.innerHTML=h+'<div class="notice amber"><span>No cycles with data yet. Run the survey, then come back.</span></div>';
+    wireTrends(); return;
+  }
+  if(ps.length===1){
+    h+='<div class="notice amber"><span><strong>Only one cycle has data so far ('+esc(ps[0])+').</strong> '+
+       'There is nothing to compare against yet — this page fills in once a second quarter is collected.</span></div>';
+  }
+
+  var rows=managerRows();
+  var moved=rows.filter(function(r){ return r.delta!=null; });
+  var up=moved.filter(function(r){ return r.delta*100>=5; });
+  var down=moved.filter(function(r){ return r.delta*100<=-5; });
+  var flat=moved.length-up.length-down.length;
+  var from=ps.length>1?ps[ps.length-2]:null, to=ps[ps.length-1];
+
+  function districtAvg(per){
+    var v=[]; STORES.forEach(function(st){
+      aggregate(st.id,per).mgrs.forEach(function(m){ if(m.overall!=null) v.push(m.overall); });
+    });
+    return v.length ? v.reduce(function(a,b){return a+b;},0)/v.length : null;
+  }
+  var dFrom=from?districtAvg(from):null, dTo=districtAvg(to);
+  var dDelta=(dFrom!=null&&dTo!=null)?dTo-dFrom:null;
+
+  h+='<div class="statstrip">'+
+     stat("Managers tracked", rows.length, "across "+ps.length+" cycle"+(ps.length>1?"s":""))+
+     stat("Improved", up.length, "up 5 points or more")+
+     stat("Flat", flat, "within 5 points")+
+     stat("Declined", down.length, "down 5 points or more")+
+     stat("District", dTo==null?"—":pct1(dTo), from ? (pct1(dFrom)+" → "+pct1(dTo)+"  ("+(dDelta==null?"—":deltaText(dDelta))+" pts)") : esc(to))+
+     '</div>';
+
+  if(moved.length){
+    var best=moved.filter(function(r){return r.delta>0;}).sort(function(a,b){return b.delta-a.delta;}).slice(0,5);
+    var worst=moved.filter(function(r){return r.delta<0;}).sort(function(a,b){return a.delta-b.delta;}).slice(0,5);
+    h+='<div class="movers">';
+    h+='<div class="moverbox up"><h3>Biggest gains</h3>'+moverRows(best)+'</div>';
+    h+='<div class="moverbox down"><h3>Biggest drops — start here</h3>'+moverRows(worst)+'</div>';
+    h+='</div>';
+  }
+
+  h+='<div class="sectionhead"><h2>Every manager, quarter by quarter</h2>'+
+     '<span class="hint">overall score each cycle · ○ marks a cycle under '+MIN_N+' surveys</span></div>';
+  h+='<div class="tablewrap"><table class="matrix"><thead><tr>'+
+     '<th>Store</th><th>Manager</th><th>Role</th>';
+  ps.forEach(function(pp){ h+='<th class="n">'+esc(shortPeriod(pp))+'</th>'; });
+  h+='<th class="n">Change</th><th class="n">Latest n</th><th>Read</th></tr></thead><tbody>';
+
+  sortRows(rows).forEach(function(r){
+    h+='<tr'+(r.i===0?' class="gmrow"':'')+'>'+
+       '<td class="store">#'+esc(r.store)+'</td>'+
+       '<td class="who">'+esc(r.name)+'</td>'+
+       '<td class="role">'+(r.i===0?"GM":"M"+(r.i+1))+'</td>';
+    r.vals.forEach(function(v){
+      h+='<td class="pc '+bandCell(v.overall)+'">'+pct(v.overall)+
+         (v.n>0 && v.n<MIN_N ? '<span class="thinmark">○</span>' : '')+'</td>';
+    });
+    var dc=deltaCls(r.delta);
+    h+='<td class="delta '+dc+'">'+esc(deltaText(r.delta))+'</td>'+
+       '<td class="n">'+(r.last?r.last.n:0)+'</td>'+
+       '<td>'+esc(readMove(r))+'</td></tr>';
+  });
+  h+='</tbody></table></div>';
+
+  if(ps.length>1){
+    h+='<div class="sectionhead"><h2>Question by question, district-wide</h2><span class="hint">where the whole district moved</span></div>';
+    h+='<div class="tablewrap"><table><thead><tr><th>Question</th>';
+    ps.forEach(function(pp){ h+='<th class="n">'+esc(shortPeriod(pp))+'</th>'; });
+    h+='<th class="n">Change</th></tr></thead><tbody>';
+    for(var q=0;q<4;q++){
+      var series=ps.map(function(pp){
+        var v=[]; STORES.forEach(function(st){
+          aggregate(st.id,pp).mgrs.forEach(function(m){ if(m.q[q]!=null) v.push(m.q[q]); });
+        });
+        return v.length ? v.reduce(function(a,b){return a+b;},0)/v.length : null;
+      });
+      var wd=series.filter(function(v){return v!=null;});
+      var d=wd.length>1 ? wd[wd.length-1]-wd[wd.length-2] : null;
+      h+='<tr><td class="who">Q'+(q+1)+'  '+esc(QUESTIONS[q].key)+'</td>';
+      series.forEach(function(v){ h+='<td class="pc '+bandCell(v)+'">'+pct(v)+'</td>'; });
+      h+='<td class="delta '+deltaCls(d)+'">'+esc(deltaText(d))+'</td></tr>';
+    }
+    h+='</tbody></table></div>';
+  }
+
+  h+='<div class="notice" style="margin-top:18px"><span>A move under 5 points is noise, not improvement — especially on a cycle marked ○. '+
+     'Coach off a direction that holds for two cycles, not one quarter’s swing.</span></div>';
+
+  host.innerHTML=h;
+  wireTrends();
+}
+function moverRows(list){
+  var h="";
+  list.forEach(function(r){
+    var cls=r.delta>=0?"up":"down";
+    h+='<div class="moverrow"><span class="mn">'+esc(r.name)+'</span>'+
+       '<span class="ms">#'+esc(r.store)+'</span>'+
+       '<span class="ms">'+pct(r.prev.overall)+' → '+pct(r.last.overall)+'</span>'+
+       '<span class="md '+cls+'">'+esc(deltaText(r.delta))+'</span></div>';
+  });
+  return h || '<div class="moverrow"><span class="mn" style="color:var(--muted)">None this cycle.</span></div>';
+}
+function readMove(r, short){
+  if(r.delta==null) return short ? "Baseline cycle" : "First cycle — this is the baseline";
+  var x=r.delta*100;
+  var thin=(r.last.n<MIN_N)||(r.prev.n<MIN_N);
+  if(thin) return short ? "Thin - confirm first" : "Thin sample — confirm before acting";
+  if(x<=-10) return short ? "Ask what changed" : "Something changed. Ask the team what.";
+  if(x<=-5) return short ? "Slipping - 1:1" : "Slipping — name it in the next 1:1";
+  if(x<5) return "Holding";
+  if(x<10) return short ? "Improving - say so" : "Improving — say so out loud";
+  return short ? "Big gain - learn why" : "Big gain — find out what they changed";
+}
+function wireTrends(){
+  document.querySelectorAll("[data-tsort]").forEach(function(b){
+    b.addEventListener("click", function(){ trendSort=this.dataset.tsort; renderTrends(); });
+  });
+  var ts=document.getElementById("tSamples");
+  if(ts) ts.addEventListener("change", function(){ trendSamples=this.checked; renderTrends(); });
+  var tp=document.getElementById("trendPdf");
+  if(tp) tp.addEventListener("click", pdfTrends);
+}
+
+function pdfTrends(){
+  var J=jsp(); if(!J) return noPdf();
+  var ps=trendPeriods();
+  if(!ps.length){ alert("No cycles with data yet."); return; }
+  var doc=new J({unit:"pt", format:"letter"});
+  var M=PT.M, USABLE=PT.W-2*M;
+
+  var rows=sortRows(managerRows());
+  var moved=rows.filter(function(r){ return r.delta!=null; });
+  var up=moved.filter(function(r){ return r.delta*100>=5; }).length;
+  var down=moved.filter(function(r){ return r.delta*100<=-5; }).length;
+
+  var y=pdfHead(doc, M+10, "Quarter-over-Quarter Manager Scores", "DISTRICT",
+    ps.join("   >   ")+"      "+rows.length+" managers      "+up+" improved / "+down+" declined");
+  y=pdfStatLine(doc,y,[["Managers tracked",rows.length],["Improved",up],["Declined",down],
+                       ["Cycles",ps.length],["Latest cycle",ps[ps.length-1],140]]);
+  y+=16;
+
+  var showRead = ps.length<=3;
+  var readW = showRead ? 132 : 0;
+  var fixed = 44+30+52+26+readW;                       // store, role, change, n, read
+  var pw = Math.max(34, Math.min(52, Math.floor((USABLE-fixed-96)/ps.length)));
+  var nameW = USABLE - fixed - pw*ps.length;
+
+  var cols=[{t:"Store",w:44},{t:"Manager",w:nameW},{t:"Role",w:30}];
+  ps.forEach(function(pp){ cols.push({t:shortPeriod(pp),w:pw,r:true}); });
+  cols.push({t:"Change",w:52,r:true});
+  cols.push({t:"n",w:26,r:true});
+  if(showRead) cols.push({t:"Read",w:readW});
+
+  y=pdfTable(doc,y,cols, rows.map(function(r){
+    var cells=["#"+r.store, r.name, (r.i===0?"GM":"M"+(r.i+1))];
+    r.vals.forEach(function(v){ cells.push(pct(v.overall)+(v.n>0&&v.n<MIN_N?" o":"")); });
+    cells.push(deltaText(r.delta));
+    cells.push(r.last?r.last.n:0);
+    if(showRead) cells.push(readMove(r,true));
+    return {cells:cells};
+  }));
+
+  if(ps.length>1){
+    y+=16;
+    if(y>640){ doc.addPage(); y=M+10; }
+    doc.setFont("helvetica","bold"); doc.setFontSize(8.5); doc.setTextColor(19,26,38);
+    doc.text("QUESTION BY QUESTION, DISTRICT-WIDE", M, y); y+=15;
+    var qfixed=56, qnameW=USABLE-qfixed-pw*ps.length;
+    var qcols=[{t:"Question",w:qnameW}];
+    ps.forEach(function(pp){ qcols.push({t:shortPeriod(pp),w:pw,r:true}); });
+    qcols.push({t:"Change",w:qfixed,r:true});
+    var qrows=[];
+    for(var q=0;q<4;q++){
+      var series=ps.map(function(pp){
+        var v=[]; STORES.forEach(function(st){
+          aggregate(st.id,pp).mgrs.forEach(function(m){ if(m.q[q]!=null) v.push(m.q[q]); });
+        });
+        return v.length ? v.reduce(function(a,b){return a+b;},0)/v.length : null;
+      });
+      var wd=series.filter(function(v){ return v!=null; });
+      var d=wd.length>1 ? wd[wd.length-1]-wd[wd.length-2] : null;
+      qrows.push({cells:["Q"+(q+1)+"   "+QUESTIONS[q].key].concat(series.map(pct)).concat([deltaText(d)])});
+    }
+    y=pdfTable(doc,y,qcols,qrows);
+  }
+
+  pdfFoot(doc, "Quarter comparison  ·  'o' marks a cycle under "+MIN_N+
+               " surveys  ·  a move under 5 points is noise, not improvement");
+  deliverPdf(doc, "manager-pulse-quarter-comparison-"+slug(ps[ps.length-1])+".pdf");
+}
+
+/* ---------------- render: setup ---------------- */
+function renderSetup(){
+  var host=document.getElementById("view-setup");
+  var ps=periods(), a=activePeriod();
+  var locked = (isAdmin===false);
+  var h="";
+  h+='<div class="notice"><span>Manager names and the open period are shared by everyone who opens this page. '+
+     (locked?'Your access is read-only here — ask the owner to change these.':'Set them once per cycle.')+'</span></div>';
+  h+='<div class="panel"><div class="qrow"><div class="qlabel">Survey period</div>'+
+     '<div class="qtext">Name each cycle so results stack up over time — <em>Q4 2026</em>, <em>Post-plan recheck — #3616</em>.</div>'+
+     '<div class="inline"><select id="activeSel"'+(locked?" disabled":"")+'>'+
+     ps.map(function(p){return '<option value="'+esc(p)+'"'+(p===a?" selected":"")+'>'+esc(p)+'</option>';}).join("")+
+     (ps.length?'':'<option value="">— none yet —</option>')+'</select>'+
+     '<input type="text" id="newPeriod" placeholder="New period name" style="max-width:230px"'+(locked?" disabled":"")+'>'+
+     '<button class="btn" id="addPeriod"'+(locked?" disabled":"")+'>Open period</button></div></div></div>';
+
+  h+='<div class="sectionhead"><h2>Manager names by store</h2><span class="hint">Row 1 is always the GM</span></div>';
+  h+='<div class="setgrid">';
+  STORES.forEach(function(st){
+    var names=storeCfg(st.id);
+    h+='<div class="panel"><div class="panel-head"><span class="who" style="font-family:var(--mono);font-size:14px">#'+st.id+'</span>'+
+       '<span class="rolechip">'+st.mgrs+' managers</span></div><div class="qrow">';
+    names.forEach(function(n,i){
+      h+='<div class="mgrrow"><span class="idx">'+(i===0?"GM":"M"+(i+1))+'</span>'+
+         '<input type="text" class="mname" data-store="'+st.id+'" data-i="'+i+'" value="'+esc(n)+'" placeholder="'+(i===0?"GM name":"Manager name")+'"'+(locked?" disabled":"")+'></div>';
+    });
+    h+='</div></div>';
+  });
+  h+='</div>';
+  h+='<div class="actions"><button class="btn primary" id="saveCfg"'+(locked?" disabled":"")+'>Save setup</button>'+
+     '<span class="msg" id="setupMsg"></span></div>';
+  h+='<div class="sectionhead"><h2>Clear a period</h2><span class="hint">Use this to wipe the sample data before your first real cycle</span></div>';
+  h+='<div class="panel"><div class="qrow"><div class="inline">'+
+     '<select id="wipeSel"'+(locked?" disabled":"")+'>'+
+     ps.map(function(p){ var c=responses.filter(function(r){return r.period===p;}).length;
+       return '<option value="'+esc(p)+'">'+esc(p)+' — '+c+' response'+(c===1?"":"s")+'</option>'; }).join("")+
+     '</select><button class="btn danger" id="wipePeriod"'+(locked?" disabled":"")+'>Delete every response in it</button></div></div></div>';
+  host.innerHTML=h;
+
+  var add=document.getElementById("addPeriod");
+  if(add) add.addEventListener("click",function(){
+    var v=(document.getElementById("newPeriod").value||"").trim();
+    if(!v){ setMsg("Type a name for the new period first.",true); return; }
+    var c=JSON.parse(JSON.stringify(cfg()));
+    if(c.periods.indexOf(v)<0) c.periods.push(v);
+    c.activePeriod=v; viewPeriod=null;
+    saveConfig(c,"Period “"+v+"” is open. Collecting into it now.");
+  });
+  var sel=document.getElementById("activeSel");
+  if(sel) sel.addEventListener("change",function(){
+    var c=JSON.parse(JSON.stringify(cfg())); c.activePeriod=this.value; viewPeriod=null;
+    saveConfig(c,"Now collecting into “"+this.value+"”.");
+  });
+  var save=document.getElementById("saveCfg");
+  if(save) save.addEventListener("click",function(){
+    var c=JSON.parse(JSON.stringify(cfg()));
+    document.querySelectorAll(".mname").forEach(function(inp){
+      var s=inp.dataset.store, i=+inp.dataset.i;
+      if(!c.stores[s]) c.stores[s]={managers:[]};
+      c.stores[s].managers[i]=inp.value.trim();
+    });
+    saveConfig(c,"Names saved.");
+  });
+  var wipe=document.getElementById("wipePeriod");
+  if(wipe) wipe.addEventListener("click",function(){
+    var ws=document.getElementById("wipeSel");
+    var p=ws?ws.value:activePeriod(); if(!p) return;
+    var hits=responses.filter(function(r){return r.period===p;});
+    if(!hits.length){ setMsg("Nothing stored in "+p+" yet.",false); return; }
+    if(!window.confirm("Delete "+hits.length+" response"+(hits.length>1?"s":"")+" in “"+p+"”? This cannot be undone.")) return;
+    if(!db){ responses=responses.filter(function(r){return r.period!==p;}); setMsg("Cleared.",false); renderSetup(); return; }
+    setMsg("Deleting…",false);
+    var chain=Promise.resolve();
+    hits.forEach(function(r){ chain=chain.then(function(){ return db.collection("responses").doc(r.id).delete(); }); });
+    chain.then(function(){ setMsg("Deleted "+hits.length+" response"+(hits.length>1?"s":"")+".",false); })
+         .catch(function(e){ setMsg("Couldn’t delete ("+((e&&e.code)||"error")+").",true); });
+  });
+}
+function setMsg(t,err){
+  var el=document.getElementById("setupMsg");
+  if(el){ el.className="msg"+(err?" err":" ok"); el.textContent=t; }
+}
+function saveConfig(c,okText){
+  config=c; renderAll();
+  if(!db){ setMsg("Saved on this device only — not shared.",false); return; }
+  db.doc("config/app").set(c).then(function(){ setMsg(okText,false); })
+    .catch(function(e){
+      setMsg(e && e.code==="invalid_argument" ? "Read-only access — ask the owner to change setup." : "Couldn’t save ("+((e&&e.code)||"error")+").", true);
+    });
+}
+
+/* ---------------- export ---------------- */
+function exportCsv(){
+  var p=currentPeriod();
+  var lines=[["store","period","submitted","language","manager_slot","manager_name","q1_respect","q2_floor","q3_direction","q4_fairness","overall_pct","comment"].join(",")];
+  responses.filter(function(r){return r.period===p;}).forEach(function(r){
+    Object.keys(r.ratings||{}).forEach(function(k){
+      var a=r.ratings[k], sum=a.reduce(function(x,y){return x+y;},0);
+      lines.push([r.store,q(p),q(r.at||""),(r.lang==="es"?"ES":"EN"),(+k+1),q(mgrName(r.store,+k)),a[0],a[1],a[2],a[3],Math.round(sum/20*100)+"%",q(r.comment||"")].join(","));
+    });
+  });
+  var csv=lines.join("\n");
+  var name="manager-pulse-"+p.replace(/[^A-Za-z0-9]+/g,"-").toLowerCase()+".csv";
+  if(downloads){
+    downloads.save({filename:name,data:csv}).catch(function(e){
+      if(e && e.code==="declined") return;
+      alert("Couldn’t hand over the file ("+((e&&e.code)||"error")+").");
+    });
+  } else {
+    alert("Downloads aren’t available in this view. Open the artifact directly to export.");
+  }
+  function q(s){ s=String(s); return /[",\n]/.test(s) ? '"'+s.replace(/"/g,'""')+'"' : s; }
+}
+
+/* ---------------- PDF ---------------- */
+var PT={W:612,M:46};
+var MCOLORS=[[158,82,22],[26,98,179],[21,101,63],[107,63,160]];
+function jsp(){ return (window.jspdf && window.jspdf.jsPDF) || null; }
+function slug(s){ return String(s).replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"").toLowerCase(); }
+function noPdf(){ alert("The PDF engine hasn’t finished loading. Give it a second and try again."); }
+function deliverPdf(doc, filename){
+  var blob;
+  try{ blob=doc.output("blob"); }catch(e){ alert("Couldn’t build the PDF."); return; }
+  if(!downloads){
+    alert("Saving files isn’t available in this view. Open the page in its own browser tab and use your browser’s Print → Save as PDF instead.");
+    return;
+  }
+  downloads.save({filename:filename, data:blob}).catch(function(e){
+    if(e && e.code==="declined") return;
+    alert("Couldn’t hand over the PDF ("+((e&&e.code)||"error")+").");
+  });
+}
+function pdfHead(doc,y,title,right,sub){
+  doc.setTextColor(19,26,38);
+  doc.setFont("helvetica","bold"); doc.setFontSize(15);
+  doc.text(title, PT.M, y);
+  if(right){ doc.setFontSize(13); doc.text(right, PT.W-PT.M, y, {align:"right"}); }
+  y+=14;
+  doc.setFont("helvetica","normal"); doc.setFontSize(8.5); doc.setTextColor(95,110,133);
+  doc.text(sub, PT.M, y);
+  y+=9;
+  doc.setDrawColor(200,208,220); doc.setLineWidth(.8);
+  doc.line(PT.M,y,PT.W-PT.M,y);
+  doc.setTextColor(19,26,38);
+  return y+18;
+}
+function pdfFoot(doc,text){
+  var n=doc.internal.getNumberOfPages();
+  for(var i=1;i<=n;i++){
+    doc.setPage(i);
+    doc.setFont("helvetica","normal"); doc.setFontSize(7); doc.setTextColor(140,150,166);
+    doc.text(text, PT.M, 762);
+    doc.text(i+" / "+n, PT.W-PT.M, 762, {align:"right"});
+  }
+}
+
+var PDFTXT = {
+  en:{ title:"Manager Perception Survey",
+       sub:function(p){ return "Period: "+p+"     ANONYMOUS \u2014 do not write your name     Rate every manager you work with"; },
+       scale:"SCALE      1 = Never        2 = Rarely        3 = Sometimes        4 = Usually        5 = Always",
+       intro:"THE 4 QUESTIONS \u2014 answer all four for every manager below",
+       mgr:function(i){ return i===0 ? "MANAGER 1  \u2014  GENERAL MANAGER" : "MANAGER "+(i+1); },
+       name:"Name:  ", skip:"[   ]  Skip \u2014 I don\u2019t work with this manager",
+       more:"ONE THING MY MANAGERS SHOULD DO MORE OF   (optional)",
+       foot:"Hand in to the collection envelope or your District Manager \u2014 never to the manager being rated." },
+  es:{ title:"Encuesta de Percepci\u00f3n de Gerentes",
+       sub:function(p){ return "Per\u00edodo: "+p+"     AN\u00d3NIMA \u2014 no escribas tu nombre     Califica a cada gerente con quien trabajas"; },
+       scale:"ESCALA      1 = Nunca        2 = Casi nunca        3 = A veces        4 = Casi siempre        5 = Siempre",
+       intro:"LAS 4 PREGUNTAS \u2014 contesta las cuatro para cada gerente",
+       mgr:function(i){ return i===0 ? "GERENTE 1  \u2014  GERENTE GENERAL" : "GERENTE "+(i+1); },
+       name:"Nombre:  ", skip:"[   ]  Omitir \u2014 no trabajo con este gerente",
+       more:"UNA COSA QUE MIS GERENTES DEBER\u00cdAN HACER M\u00c1S   (opcional)",
+       foot:"Entr\u00e9gala en el sobre de recolecci\u00f3n o a tu District Manager \u2014 nunca al gerente que est\u00e1s calificando." }
+};
+function pdfBlankForm(storeId, formLang){
+  var FL = (formLang==="es") ? "es" : "en";
+  var TX = PDFTXT[FL], QL = I18N[FL].Q;
+  var J=jsp(); if(!J) return noPdf();
+  var doc=new J({unit:"pt",format:"letter"});
+  var st=STORES.find(function(x){return x.id===storeId;});
+  var p=activePeriod();
+  var y=pdfHead(doc, PT.M+10, TX.title, "IHOP #"+storeId, TX.sub(p));
+
+  doc.setFillColor(233,237,243); doc.rect(PT.M,y-12,PT.W-2*PT.M,20,"F");
+  doc.setFont("helvetica","bold"); doc.setFontSize(8.5);
+  doc.text(TX.scale, PT.M+8, y+2);
+  y+=30;
+
+  doc.setFont("helvetica","bold"); doc.setFontSize(9); doc.setTextColor(26,98,179);
+  doc.text(TX.intro, PT.M, y);
+  y+=14; doc.setTextColor(19,26,38);
+  QL.forEach(function(q,i){
+    doc.setFont("helvetica","bold"); doc.setFontSize(8.5);
+    doc.text("Q"+(i+1)+"  "+q.key.toUpperCase(), PT.M, y);
+    doc.setFont("helvetica","normal"); doc.setFontSize(8.5);
+    var lines=doc.splitTextToSize(q.text, PT.W-2*PT.M-104);
+    doc.text(lines, PT.M+104, y);
+    y += Math.max(12, lines.length*10.5) + 5;
+  });
+  y+=10;
+
+  for(var m=0;m<st.mgrs;m++){
+    if(y>660){ doc.addPage(); y=PT.M+10; }
+    var mc=MCOLORS[m % MCOLORS.length];
+    doc.setFillColor(mc[0],mc[1],mc[2]); doc.rect(PT.M,y-12,PT.W-2*PT.M,19,"F");
+    doc.setFont("helvetica","bold"); doc.setFontSize(9); doc.setTextColor(255,255,255);
+    doc.text(TX.mgr(m), PT.M+8, y+1);
+    var nm=storeCfg(storeId)[m];
+    doc.setFont("helvetica","normal");
+    doc.text(TX.name+(nm || "______________________"), PT.M+196, y+1);
+    doc.text(TX.skip, PT.W-PT.M-8, y+1, {align:"right"});
+    y+=28; doc.setTextColor(19,26,38);
+    for(var q=0;q<4;q++){
+      doc.setFont("helvetica","bold"); doc.setFontSize(8.5);
+      doc.text("Q"+(q+1)+"   "+QL[q].key, PT.M+8, y+3);
+      var bx=PT.M+170;
+      for(var v=1;v<=5;v++){
+        doc.setDrawColor(150,162,180); doc.setLineWidth(.7);
+        doc.rect(bx, y-6, 14, 14);
+        doc.setFont("helvetica","normal"); doc.setFontSize(7.5); doc.setTextColor(120,132,150);
+        doc.text(String(v), bx+18, y+3.5);
+        doc.setTextColor(19,26,38);
+        bx+=36;
+      }
+      y+=20;
+    }
+    y+=6;
+  }
+
+  if(y>690){ doc.addPage(); y=PT.M+10; }
+  doc.setFont("helvetica","bold"); doc.setFontSize(8.5);
+  doc.text(TX.more, PT.M, y); y+=16;
+  doc.setDrawColor(200,208,220); doc.setLineWidth(.6);
+  for(var i=0;i<3;i++){ doc.line(PT.M,y,PT.W-PT.M,y); y+=19; }
+  pdfFoot(doc, "IHOP #"+storeId+"  ·  "+p+"  ·  "+TX.foot);
+  deliverPdf(doc, "survey-form-"+FL+"-"+storeId+"-"+slug(p)+".pdf");
+}
+
+function pdfTable(doc,y,cols,rows){
+  var x=PT.M;
+  doc.setFillColor(233,237,243); doc.rect(PT.M,y-12,PT.W-2*PT.M,19,"F");
+  doc.setFont("helvetica","bold"); doc.setFontSize(7); doc.setTextColor(95,110,133);
+  cols.forEach(function(c){
+    doc.text(c.t.toUpperCase(), c.r? x+c.w-5 : x+5, y+1, {align:c.r?"right":"left"});
+    x+=c.w;
+  });
+  y+=20; doc.setTextColor(19,26,38);
+  rows.forEach(function(row){
+    if(y>720){ doc.addPage(); y=PT.M+10; }
+    x=PT.M;
+    cols.forEach(function(c,i){
+      doc.setFont("helvetica", (i===0||row.bold)?"bold":"normal"); doc.setFontSize(8.5);
+      var t=String(row.cells[i]==null?"":row.cells[i]);
+      if(c.w<200) t=doc.splitTextToSize(t, c.w-9)[0];
+      doc.text(t, c.r? x+c.w-5 : x+5, y, {align:c.r?"right":"left"});
+      x+=c.w;
+    });
+    y+=7;
+    doc.setDrawColor(216,223,233); doc.setLineWidth(.5);
+    doc.line(PT.M,y,PT.W-PT.M,y);
+    y+=13;
+  });
+  return y;
+}
+function pdfStatLine(doc,y,pairs){
+  doc.setFontSize(8.5);
+  var x=PT.M;
+  pairs.forEach(function(pr){
+    doc.setFont("helvetica","normal"); doc.setTextColor(95,110,133);
+    doc.text(pr[0], x, y);
+    doc.setFont("helvetica","bold"); doc.setTextColor(19,26,38); doc.setFontSize(13);
+    doc.text(String(pr[1]), x, y+16);
+    doc.setFontSize(8.5);
+    x += pr[2] || 104;
+  });
+  doc.setTextColor(19,26,38);
+  return y+34;
+}
+function pdfReport(){
+  var J=jsp(); if(!J) return noPdf();
+  var doc=new J({unit:"pt",format:"letter"});
+  var p=currentPeriod();
+  if(resultsStore==="ALL"){
+    var rows=STORES.map(function(st){ return {st:st, a:aggregate(st.id,p)}; });
+    var wd=rows.filter(function(r){return r.a.n>0;});
+    var dT=null,dF=null,dL=null,dN=0;
+    if(wd.length){ var so=0,sf=0; wd.forEach(function(r){so+=r.a.team;sf+=r.a.teamFav;dN+=r.a.n;});
+      dT=so/wd.length; dF=sf/wd.length; dL=Math.min.apply(null,wd.map(function(r){return r.a.lowest;})); }
+    var y=pdfHead(doc, PT.M+10, "Manager Perception Pulse", "DISTRICT", "Period: "+p+"     "+wd.length+" of "+STORES.length+" stores reporting");
+    y=pdfStatLine(doc,y,[["Surveys returned",dN],["District overall",pct1(dT)],["Favorable",pct1(dF)],["Lowest manager",pct1(dL)],["Status",band(dT).label,120]]);
+    y+=14;
+    y=pdfTable(doc,y,
+      [{t:"Store",w:50},{t:"Surveys",w:48,r:true},{t:"GM %",w:50,r:true},{t:"Team %",w:54,r:true},
+       {t:"Fav %",w:50,r:true},{t:"Lowest %",w:56,r:true},{t:"Cmts",w:34,r:true},{t:"Next move",w:178}],
+      rows.map(function(r){ return {cells:["#"+r.st.id, r.a.n, pct1(r.a.mgrs[0].overall), pct1(r.a.team), pct1(r.a.teamFav), pct1(r.a.lowest), commentsFor(r.st.id,p).length, nextMove(r.a)]}; }));
+    y+=10;
+    doc.setFont("helvetica","bold"); doc.setFontSize(8.5);
+    doc.text("WEAKEST QUESTION ACROSS ALL SEVEN STORES", PT.M, y); y+=14;
+    for(var q=0;q<4;q++){
+      var vals=[]; wd.forEach(function(r){ r.a.mgrs.forEach(function(m){ if(m.q[q]!=null) vals.push(m.q[q]); }); });
+      var avg=vals.length? vals.reduce(function(a,b){return a+b;},0)/vals.length : null;
+      doc.setFont("helvetica","normal"); doc.setFontSize(8.5);
+      doc.text("Q"+(q+1)+"  "+QUESTIONS[q].key, PT.M, y);
+      doc.setDrawColor(216,223,233); doc.setFillColor(216,223,233);
+      doc.rect(PT.M+130, y-6, 280, 7, "F");
+      doc.setFillColor(26,98,179);
+      if(avg!=null) doc.rect(PT.M+130, y-6, 280*avg, 7, "F");
+      doc.setFont("helvetica","bold");
+      doc.text(pct(avg), PT.M+424, y);
+      y+=17;
+    }
+    var dcs=commentsFor(null,p);
+    if(dcs.length){
+      y+=14;
+      if(y>650){ doc.addPage(); y=PT.M+10; }
+      doc.setFont("helvetica","bold"); doc.setFontSize(8.5);
+      doc.text("EVERY WRITTEN COMMENT IN THE DISTRICT  ("+dcs.length+")", PT.M, y); y+=15;
+      dcs.forEach(function(c){
+        if(y>720){ doc.addPage(); y=PT.M+10; }
+        doc.setFont("helvetica","bold"); doc.setFontSize(8);
+        doc.text("#"+c.store+"  "+(c.lang==="es"?"ES":"EN"), PT.M, y);
+        doc.setFont("helvetica","normal"); doc.setFontSize(8.5);
+        var ls=doc.splitTextToSize("\u201c"+c.comment.trim().replace(/\s+/g," ")+"\u201d", PT.W-2*PT.M-66);
+        doc.text(ls, PT.M+66, y);
+        y += Math.max(12, ls.length*11) + 7;
+      });
+    }
+  } else {
+    var id=resultsStore, a=aggregate(id,p), st=STORES.find(function(x){return x.id===id;});
+    var y2=pdfHead(doc, PT.M+10, "Manager Perception Pulse", "IHOP #"+id, "Period: "+p+"     "+st.mgrs+" managers     "+a.n+" surveys returned");
+    y2=pdfStatLine(doc,y2,[["Surveys returned",a.n],["Team overall",pct1(a.team)],["Favorable",pct1(a.teamFav)],["Lowest manager",pct1(a.lowest)],["Status",band(a.team).label,120]]);
+    if(a.n>0 && a.n<MIN_N){
+      y2+=6; doc.setFont("helvetica","bold"); doc.setFontSize(8); doc.setTextColor(179,58,44);
+      doc.text(a.n+" surveys is below the "+MIN_N+"-survey floor — collect more before coaching off these numbers.", PT.M, y2);
+      doc.setTextColor(19,26,38); y2+=6;
+    }
+    y2+=14;
+    y2=pdfTable(doc,y2,
+      [{t:"Manager",w:126},{t:"Q1",w:40,r:true},{t:"Q2",w:40,r:true},{t:"Q3",w:40,r:true},{t:"Q4",w:40,r:true},
+       {t:"Overall",w:52,r:true},{t:"Favorable",w:52,r:true},{t:"n",w:28,r:true},{t:"Status",w:102}],
+      a.mgrs.map(function(m){
+        return {cells:[ mgrName(id,m.i)+(m.i===0?"  (GM)":""), pct(m.q[0]),pct(m.q[1]),pct(m.q[2]),pct(m.q[3]),
+                        pct1(m.overall), pct1(m.fav), m.n, band(m.overall).label ]};
+      }));
+    y2+=8;
+    doc.setFont("helvetica","normal"); doc.setFontSize(7.5); doc.setTextColor(95,110,133);
+    doc.text("Q1 Respect   Q2 On the floor   Q3 Direction & training   Q4 Fairness & recognition", PT.M, y2);
+    doc.setTextColor(19,26,38); y2+=20;
+    var cs=responses.filter(function(r){return r.store===id && r.period===p && r.comment && r.comment.trim();});
+    if(cs.length){
+      if(y2>640){ doc.addPage(); y2=PT.M+10; }
+      doc.setFont("helvetica","bold"); doc.setFontSize(8.5);
+      doc.text("WHAT THE TEAM ASKED FOR", PT.M, y2); y2+=15;
+      doc.setFont("helvetica","normal"); doc.setFontSize(8.5);
+      cs.forEach(function(c){
+        if(y2>720){ doc.addPage(); y2=PT.M+10; }
+        doc.setFont("helvetica","bold"); doc.setFontSize(8);
+        doc.text(c.lang==="es"?"ES":"EN", PT.M, y2);
+        doc.setFont("helvetica","normal"); doc.setFontSize(8.5);
+        var lines=doc.splitTextToSize("“"+c.comment.trim().replace(/\s+/g," ")+"”", PT.W-2*PT.M-30);
+        doc.text(lines, PT.M+30, y2);
+        y2 += lines.length*11 + 7;
+      });
+    }
+  }
+  pdfFoot(doc, "Manager Perception Pulse  ·  "+p+"  ·  90%+ strong | 80-89% on track | 70-79% watch | under 70% action plan");
+  deliverPdf(doc, "manager-pulse-"+(resultsStore==="ALL"?"district":resultsStore)+"-"+slug(p)+".pdf");
+}
+
+/* ---------------- shell ---------------- */
+function renderAll(){
+  if(!window.__pulseOwner && tab!=="survey"){ document.getElementById("view-"+tab).innerHTML = window.__pulseGateHtml(); return; }
+  var p=activePeriod();
+  document.getElementById("periodChipText").textContent = p || "No period open";
+  if(tab==="survey") renderSurvey();
+  else if(tab==="results") renderResults();
+  else if(tab==="trends") renderTrends();
+  else renderSetup();
+  document.getElementById("footnote").innerHTML =
+    "<strong>Scoring.</strong> Question % = average rating ÷ 5. Overall % = all four questions averaged ÷ 5. "+
+    "Favorable % = the share of answers that were a 4 or a 5 — that is the hard number. "+
+    "90%+ strong · 80–89% on track · 70–79% watch, coach within 7 days · under 70% a 30-day written action plan and a re-survey at day 30. "+
+    "Minimum "+MIN_N+" returned surveys per store or the percentage is noise. The manager being rated never collects their own surveys.";
+}
+function setTab(t){
+  tab = kiosk ? "survey" : t;
+  ["results","trends","setup"].forEach(function(k){
+    document.getElementById("tab-"+k).hidden = kiosk;
+  });
+  ["survey","results","trends","setup"].forEach(function(k){
+    document.getElementById("view-"+k).hidden = (k!==tab);
+    document.getElementById("tab-"+k).setAttribute("aria-selected", String(k===tab));
+  });
+  renderAll();
+}
+document.querySelectorAll(".tabs button").forEach(function(b){
+  b.addEventListener("click",function(){ setTab(this.dataset.tab); });
+});
+document.addEventListener("click",function(e){
+  var b=e.target.closest("[data-store]");
+  if(!b) return;
+  if(b.dataset.mode==="survey"){ surveyStore=b.dataset.store; handoff=false; renderSurvey(); }
+  else { resultsStore=b.dataset.store; renderResults(); }
+});
+
+function notice(text, amber){
+  var el=document.getElementById("connNotice");
+  el.hidden=false; el.className="notice"+(amber?" amber":"");
+  el.innerHTML="<span>"+text+"</span>";
+}
+
+/* first paint, then light up */
+config=defaultConfig();
+var savedLang=lsGet("mpp_lang");
+if(savedLang==="es"||savedLang==="en") lang=savedLang;
+var savedKiosk=lsGet("mpp_kiosk");
+if(savedKiosk && STORES.some(function(s){return s.id===savedKiosk;})){
+  kiosk=true; surveyStore=savedKiosk;
+}
+setTab("survey");
+
+window.__pulseRerender = function(){ setTab(tab); };
+(async function boot(){
+  try{ db = window.claude && claude.use ? await claude.use("db") : null; }catch(e){ db=null; }
+  try{ downloads = window.claude && claude.use ? await claude.use("downloads") : null; }catch(e){ downloads=null; }
+  try{ user = window.claude && claude.use ? await claude.use("user") : null; }catch(e){ user=null; }
+  if(user){
+    try{ isAdmin = await user.canEdit(); }catch(e){ isAdmin=null; }
+    try{ canWrite = await user.can("data.write"); }catch(e){ canWrite=null; }
+  }
+  if(!db){
+    notice("<strong>Not connected to shared storage in this view.</strong> Anything entered here stays on this device and is not shared with your district.", true);
+    renderAll(); return;
+  }
+  unsub.push(db.doc("config/app").onSnapshot(function(snap){
+    if(snap.exists){ config = Object.assign(defaultConfig(), snap.data()); }
+    renderAll();
+  }, function(){ /* terminal */ }));
+  unsub.push(db.collection("responses").limit(1000).onSnapshot(function(snap){
+    responses = snap.docs.map(function(d){ return Object.assign({id:d.id}, d.data()); });
+    loaded=true;
+    renderAll();
+  }, function(e){
+    notice("Live results stopped updating ("+((e&&e.code)||"error")+"). Reload the page to reconnect.", true);
+  }));
+})();
+})();
+</script>
+
+</body></html>
