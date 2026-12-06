@@ -960,7 +960,7 @@
        Signed-in owner can pull evaluations/photos from Firebase into this
        device's IndexedDB. Database rules restrict reads to the owner email.
     ========================================================================= */
-    const FIREBASE_CONFIG = {"apiKey": "AIzaSyDCkl_exvV_-rtb2P75AVjPxVG4Kwx1lNI", "authDomain": "ihop-stores-evalautions.firebaseapp.com", "databaseURL": "https://ihop-stores-evalautions-default-rtdb.firebaseio.com", "projectId": "ihop-stores-evalautions", "storageBucket": "ihop-stores-evalautions.firebasestorage.app", "messagingSenderId": "621651767387", "appId": "1:621651767387:web:1597e798deec18b8decf7e"};
+    const FIREBASE_CONFIG = {"apiKey": "AIzaSyDCkl_exvV_-rtb2P75AVjPxVG4Kwx1lNI", "authDomain": "ihop-stores-evalautions.web.app", "databaseURL": "https://ihop-stores-evalautions-default-rtdb.firebaseio.com", "projectId": "ihop-stores-evalautions", "storageBucket": "ihop-stores-evalautions.firebasestorage.app", "messagingSenderId": "621651767387", "appId": "1:621651767387:web:1597e798deec18b8decf7e"};
     let fbAuth = null;
     let fbUser = null;
 
@@ -1048,8 +1048,15 @@
         const inB = document.getElementById('googleSignInBtn');
         const outB = document.getElementById('googleSignOutBtn');
         const syB = document.getElementById('cloudSyncBtn');
+        fbAuth.getRedirectResult().catch((err) => { console.warn('Redirect sign-in error:', err); showToast(`Sign-in failed: ${err.message}`, 'error'); });
         if (inB) inB.addEventListener('click', async () => {
           const provider = new firebase.auth.GoogleAuthProvider();
+          const isMobile = /Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+          if (isMobile) {
+            try { await fbAuth.signInWithRedirect(provider); }
+            catch (err) { showToast(`Sign-in failed: ${err.message}`, 'error'); }
+            return;
+          }
           try { await fbAuth.signInWithPopup(provider); }
           catch (err) {
             console.warn('Popup sign-in failed, trying redirect:', err);
@@ -2052,7 +2059,9 @@
           ev.savedAt = ev.savedAt || Date.now();
 
           await idbPut('evals', ev);
-          await syncDocToFirebase('evals', ev);
+          // Import is a restore, not a new submission: do NOT re-POST to
+          // /evaluations (append-only), or every import duplicates cloud
+          // records. New saves still submit via syncDocToFirebase.
           evalCount++;
           done++;
           setProgress(`Saving evaluations (${evalCount}/${evalsIn.length})...`, Math.round((done / totalWork) * 100));
