@@ -27,6 +27,7 @@ h1{font-size:1.6rem;font-weight:800}h2{font-size:1.1rem;font-weight:700}h3{font-
 <button id="gateBtn">Sign in with Google</button><div id="gateMsg"></div></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
 (function(){
   var ALLOWED = ["fernandojrmonterrosa@gmail.com","josem@kmgihop.com","clock@kmgihop.app"];
@@ -34,7 +35,7 @@ h1{font-size:1.6rem;font-weight:800}h2{font-size:1.1rem;font-weight:700}h3{font-
   var auth = firebase.auth();
   var btn = document.getElementById('gateBtn');
   var msg = document.getElementById('gateMsg');
-  function unlock(){ var o=document.getElementById('gateOverlay'); if(o) o.remove(); var s=document.getElementById('gateStyle'); if(s) s.remove(); document.documentElement.style.visibility='visible'; }
+  function unlock(){ var o=document.getElementById('gateOverlay'); if(o) o.remove(); var s=document.getElementById('gateStyle'); if(s) s.remove(); document.documentElement.style.visibility='visible'; window.__clockUnlocked=true; if(window.loadClockData) window.loadClockData(); }
   auth.onAuthStateChanged(function(u){
     if(u && ALLOWED.indexOf((u.email||'').toLowerCase())>=0){ unlock(); }
     else if(u){ msg.textContent = u.email + ' is not authorized for this page.'; auth.signOut(); }
@@ -508,12 +509,17 @@ $("#sgWeek").addEventListener("change", renderSched);
 $("#shStore").addEventListener("change", () => { shPick = $("#shStore").value; renderShifts(); });
 try { const sd = localStorage.getItem("clk-dist"); if (sd && $("#dist").querySelector(`option[value="${sd}"]`)) $("#dist").value = sd; } catch (e) {}
 
-fetch("clock-data.json", { cache: "no-store" }).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(j => {
-  D = j;
-  $("#lastUpd").textContent = "🕒 Data last updated: " + fmtUpd() + (D.partial ? " · " + dLbl(D.partial) + " is partial" : "");
-  const tt = document.getElementById("tolTxt"); if (tt) tt.textContent = D.tol || 15;
-  renderDates(); render();
-}).catch(e => { $("#lastUpd").textContent = "Could not load the data (" + e.message + ")."; });
+window.loadClockData = function(){
+  firebase.database().ref("clock/data").once("value").then(snap => {
+    const j = snap.val();
+    if (!j) throw new Error("no data");
+    D = j;
+    $("#lastUpd").textContent = "🕒 Data last updated: " + fmtUpd() + (D.partial ? " · " + dLbl(D.partial) + " is partial" : "");
+    const tt = document.getElementById("tolTxt"); if (tt) tt.textContent = D.tol || 15;
+    renderDates(); render();
+  }).catch(e => { $("#lastUpd").textContent = "Could not load the data (" + e.message + ")."; });
+};
+if (window.__clockUnlocked) window.loadClockData();
 }
 </script>
 </body></html>
