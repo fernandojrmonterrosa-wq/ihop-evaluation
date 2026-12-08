@@ -508,7 +508,7 @@ $("#sgWeek").addEventListener("change", renderSched);
 $("#shStore").addEventListener("change", () => { shPick = $("#shStore").value; renderShifts(); });
 try { const sd = localStorage.getItem("clk-dist"); if (sd && $("#dist").querySelector(`option[value="${sd}"]`)) $("#dist").value = sd; } catch (e) {}
 
-fetch("data.json", { cache: "no-store" }).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(j => {
+fetch("clock-data.json", { cache: "no-store" }).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(j => {
   D = j;
   $("#lastUpd").textContent = "🕒 Data last updated: " + fmtUpd() + (D.partial ? " · " + dLbl(D.partial) + " is partial" : "");
   const tt = document.getElementById("tolTxt"); if (tt) tt.textContent = D.tol || 15;
