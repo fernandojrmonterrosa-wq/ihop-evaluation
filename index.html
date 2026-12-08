@@ -105,6 +105,44 @@
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 </head>
 <body class="min-h-screen pb-28 selection:bg-ihop-blue selection:text-white">
+<style id="gateStyle">html{visibility:hidden}#gateOverlay{visibility:visible;position:fixed;inset:0;background:#1f3f95;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:99999;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;text-align:center;padding:20px}#gateOverlay h1{font-size:1.4rem;margin-bottom:8px}#gateOverlay p{opacity:.85;margin-bottom:20px}#gateBtn,#gatePinBtn{background:#fff;color:#1f3f95;border:none;border-radius:10px;padding:13px 26px;font-size:1rem;font-weight:700;cursor:pointer}#gateMsg{margin-top:14px;font-size:.9rem;min-height:1.2em}</style>
+<div id="gateOverlay"><h1>📋 Store Evaluations</h1><p>Private — enter PIN to continue</p>
+<input id="gatePin" type="password" inputmode="numeric" autocomplete="off" placeholder="PIN" maxlength="12" style="font-size:1.3rem;text-align:center;letter-spacing:.3em;padding:12px 16px;border-radius:10px;border:none;width:200px;margin-bottom:12px">
+<button id="gatePinBtn">Unlock</button>
+<div style="margin:16px 0 10px;opacity:.7;font-size:.85rem">— or —</div>
+<button id="gateBtn">Sign in with Google</button><div id="gateMsg"></div></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script>
+(function(){
+  var ALLOWED = ["fernandojrmonterrosa@gmail.com","eval@kmgihop.app"];
+  if(!firebase.apps.length) firebase.initializeApp({"apiKey": "AIzaSyDCkl_exvV_-rtb2P75AVjPxVG4Kwx1lNI", "authDomain": "ihop-stores-evalautions.web.app", "databaseURL": "https://ihop-stores-evalautions-default-rtdb.firebaseio.com", "projectId": "ihop-stores-evalautions", "storageBucket": "ihop-stores-evalautions.firebasestorage.app", "messagingSenderId": "621651767387", "appId": "1:621651767387:web:1597e798deec18b8decf7e"});
+  var auth = firebase.auth();
+  var btn = document.getElementById('gateBtn');
+  var msg = document.getElementById('gateMsg');
+  function unlock(){ var o=document.getElementById('gateOverlay'); if(o) o.remove(); var s=document.getElementById('gateStyle'); if(s) s.remove(); document.documentElement.style.visibility='visible'; }
+  auth.onAuthStateChanged(function(u){
+    if(u && ALLOWED.indexOf((u.email||'').toLowerCase())>=0){ unlock(); }
+    else if(u){ msg.textContent = u.email + ' is not authorized for this page.'; auth.signOut(); }
+  });
+  btn.addEventListener('click', function(){
+    msg.textContent = 'Opening Google sign-in…';
+    auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(function(e){ msg.textContent = 'Sign-in failed: ' + e.message; });
+  });
+  var pinBtn = document.getElementById('gatePinBtn');
+  var pinIn = document.getElementById('gatePin');
+  function tryPin(){
+    var pin = (pinIn.value||'').trim();
+    if(pin.length < 6){ msg.textContent = 'PIN must be at least 6 digits.'; return; }
+    msg.textContent = 'Checking PIN…';
+    auth.signInWithEmailAndPassword('eval@kmgihop.app', pin).catch(function(){ msg.textContent = 'Wrong PIN. Try again.'; pinIn.value=''; pinIn.focus(); });
+  }
+  pinBtn.addEventListener('click', tryPin);
+  pinIn.addEventListener('keydown', function(e){ if(e.key==='Enter') tryPin(); });
+  pinIn.focus();
+})();
+</script>
+
 
   <!-- ==================== HEADER ==================== -->
   <header class="sticky top-0 z-40 bg-navy-900/95 backdrop-blur border-b border-navy-700/80 shadow-lg">
@@ -409,29 +447,6 @@
               <p id="authStatusText" class="text-xs text-slate-300 mt-0.5">Sign in to load your evaluations from Firebase on this device.</p>
             </div>
           </div>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <select id="storePinStore" class="touch-btn px-4 py-3.5 rounded-xl bg-navy-700 text-white font-bold text-sm border border-navy-600">
-              <option value="496">Store 496 — Leesburg</option>
-              <option value="580">Store 580 — Sterling</option>
-              <option value="2010">Store 2010 — Frederick</option>
-              <option value="3129">Store 3129 — Ashburn</option>
-              <option value="3281">Store 3281 — Winchester</option>
-              <option value="3616">Store 3616 — Sterling</option>
-              <option value="3929">Store 3929 — Mount Jackson</option>
-              <option value="3278">Store 3278 — Westminster</option>
-              <option value="3384">Store 3384 — Frederick</option>
-              <option value="3436">Store 3436 — Mt. Airy</option>
-              <option value="3463">Store 3463 — Bel Air</option>
-              <option value="3535">Store 3535 — Halethorpe</option>
-              <option value="3556">Store 3556 — Owings Mills</option>
-              <option value="3605">Store 3605 — Eldersburg</option>
-            </select>
-            <input id="storePinInput" type="password" inputmode="numeric" maxlength="12" placeholder="Store PIN" class="touch-btn px-4 py-3.5 rounded-xl bg-navy-700 text-white font-bold text-sm border border-navy-600 text-center" />
-            <button id="storePinBtn" type="button" class="touch-btn flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl bg-ihop-blue hover:bg-ihop-dark active:scale-[0.99] text-white font-bold text-sm shadow-lg transition">
-              <span>🔢 Store PIN sign-in</span>
-            </button>
-          </div>
-          <p class="text-xs text-slate-400">Store PIN sign-in loads only your store's evaluations. Owner: use Google sign-in for all stores.</p>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <button id="googleSignInBtn" type="button" class="touch-btn flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl bg-white hover:bg-slate-100 active:scale-[0.99] text-slate-800 font-bold text-sm shadow-lg transition">
               <span>🔐 Sign in with Google</span>
@@ -1018,15 +1033,10 @@
       if (!fbUser) return;
       try {
         showToast('Syncing from Firebase...', 'info');
-        const storeMatch = /^store(\d+)@kmgihop\.app$/.exec((fbUser.email || '').toLowerCase());
+        const isEvalPin = (fbUser.email || '').toLowerCase() === 'eval@kmgihop.app';
         let evalsNode = null, photosNode = null, subsNode = null;
-        if (storeMatch) {
-          const n = storeMatch[1];
-          const keys = [n, '0' + n];
-          subsNode = {};
-          for (const k of keys) {
-            try { const recs = await rtdbAuthFetch(`/evaluations/${k}.json`); if (recs) subsNode[k] = recs; } catch (e) { /* store may have no records under this key form */ }
-          }
+        if (isEvalPin) {
+          subsNode = await rtdbAuthFetch('/evaluations.json');
         } else {
           [evalsNode, photosNode, subsNode] = await Promise.all([
             rtdbAuthFetch('/evals.json'),
@@ -1073,7 +1083,7 @@
     function initFirebaseAuth() {
       try {
         if (typeof firebase === 'undefined') { console.warn('Firebase SDK not loaded'); return; }
-        firebase.initializeApp(FIREBASE_CONFIG);
+        if (!firebase.apps.length) firebase.initializeApp(FIREBASE_CONFIG);
         fbAuth = firebase.auth();
         fbAuth.onAuthStateChanged(async (u) => {
           fbUser = u;
@@ -1101,14 +1111,6 @@
         });
         if (outB) outB.addEventListener('click', async () => { await fbAuth.signOut(); showToast('Signed out. Local data stays on this device.', 'info'); });
         if (syB) syB.addEventListener('click', () => pullCloudData());
-        const spB = document.getElementById('storePinBtn');
-        if (spB) spB.addEventListener('click', async () => {
-          const n = document.getElementById('storePinStore').value;
-          const pin = (document.getElementById('storePinInput').value || '').trim();
-          if (pin.length < 6) { showToast('Enter your 6-digit store PIN.', 'error'); return; }
-          try { await fbAuth.signInWithEmailAndPassword('store' + n + '@kmgihop.app', pin); }
-          catch (err) { showToast('Store PIN sign-in failed: wrong PIN for this store.', 'error'); }
-        });
       } catch (err) { console.warn('Auth init failed:', err); }
     }
     initFirebaseAuth();
