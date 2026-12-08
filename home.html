@@ -44,10 +44,8 @@
     <div class="hero-inner">
       <div class="logo">IHOP</div>
       <svg class="smile" viewBox="0 0 74 20"><path d="M4 4 Q37 26 70 4" stroke="#e4002b" stroke-width="5" fill="none" stroke-linecap="round"/></svg>
-      <div class="kicker">KMG GROUP · WEEKLY EXECUTIVE REVIEW</div>
       <h1>STORE TOOLS</h1>
       <div class="motto">EXECUTION · ACCOUNTABILITY · RESULTS</div>
-      <div class="datepill" id="datePill">Q4 2026</div>
     </div>
   </header>
   <main>
@@ -100,13 +98,5 @@
       <div class="tagline">GREAT PEOPLE. GREAT SERVICE. <b>GREAT IHOP.</b></div>
     </div>
   </footer>
-  <script>
-    (function(){
-      var now = new Date();
-      var q = Math.floor(now.getMonth()/3)+1;
-      var fmt = now.toLocaleDateString('en-US',{month:'numeric',day:'numeric',year:'2-digit'});
-      document.getElementById('datePill').textContent = 'Q'+q+' '+now.getFullYear()+'  |  '+fmt;
-    })();
-  </script>
 </body>
 </html>
