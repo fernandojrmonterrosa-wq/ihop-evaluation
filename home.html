@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KMG IHOP — Apps</title>
+<meta name="theme-color" content="#1f3f95">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; background: #eef2f8; color: #16233f; min-height: 100vh; }
+  header { background: #1f3f95; color: #fff; padding: 28px 20px 22px; text-align: center; }
+  header h1 { font-size: 1.6rem; letter-spacing: .5px; }
+  header p { opacity: .85; margin-top: 6px; font-size: .95rem; }
+  main { max-width: 860px; margin: 0 auto; padding: 24px 16px 40px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
+  a.card { display: block; background: #fff; border-radius: 14px; padding: 22px 20px; text-decoration: none; color: inherit; box-shadow: 0 2px 10px rgba(22,35,63,.08); border: 1px solid #dbe4f2; transition: transform .12s ease, box-shadow .12s ease; }
+  a.card:hover { transform: translateY(-2px); box-shadow: 0 6px 18px rgba(22,35,63,.14); }
+  .icon { font-size: 2rem; margin-bottom: 10px; }
+  .card h2 { font-size: 1.1rem; color: #1f3f95; margin-bottom: 6px; }
+  .card p { font-size: .9rem; color: #4a5a75; line-height: 1.45; }
+  .badge { display: inline-block; margin-top: 10px; font-size: .72rem; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: #e3ebfb; color: #1f3f95; }
+  footer { text-align: center; color: #7a8aa5; font-size: .8rem; padding: 10px 16px 28px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>KMG IHOP</h1>
+  <p>Store tools — pick an app</p>
+</header>
+<main>
+  <div class="grid">
+    <a class="card" href="/">
+      <div class="icon">📋</div>
+      <h2>Store Evaluations</h2>
+      <p>Weekly operations evaluation for all 14 stores, with photos and cloud sync.</p>
+      <span class="badge">Owner sign-in</span>
+    </a>
+    <a class="card" href="/budget-checkbook.html">
+      <div class="icon">💰</div>
+      <h2>Budget Checkbook</h2>
+      <p>Weekly controllable costs vs budget. Each store signs in with its PIN.</p>
+      <span class="badge">Store PIN</span>
+    </a>
+    <a class="card" href="/manager-pulse.html">
+      <div class="icon">💬</div>
+      <h2>Manager Pulse</h2>
+      <p>Anonymous team survey rating managers on respect, direction and fairness.</p>
+      <span class="badge">Anonymous survey</span>
+    </a>
+    <a class="card" href="/bonus-tracker.html">
+      <div class="icon">🏆</div>
+      <h2>Bonus Tracker</h2>
+      <p>Quarterly bonus calculator — GM, AM and supervisor payouts by store.</p>
+      <span class="badge">Owner</span>
+    </a>
+    <a class="card" href="https://fernandojrmonterrosa-wq.github.io/Speed-Of-Service-JOSE-GROUPS-/">
+      <div class="icon">⏱️</div>
+      <h2>SOS by Server</h2>
+      <p>Speed of service by server, table and daypart vs the 45-minute goal.</p>
+      <span class="badge">Daily</span>
+    </a>
+    <a class="card" href="https://fernandojrmonterrosa-wq.github.io/Speed-Of-Service-JOSE-GROUPS-/clock/">
+      <div class="icon">🕐</div>
+      <h2>Clock Tracker</h2>
+      <p>Manager and crew-chief clock in/out vs schedule, with late flags.</p>
+      <span class="badge">Daily</span>
+    </a>
+  </div>
+</main>
+<footer>KMG IHOP · 14 stores · Virginia &amp; Maryland</footer>
+</body>
+</html>
