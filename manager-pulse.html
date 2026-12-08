@@ -3395,7 +3395,7 @@ var authReady = new Promise(function(res){
   var done=false;
   auth.onAuthStateChanged(function(u){
     window.__pulseUser = u;
-    window.__pulseOwner = !!(u && u.email === OWNER_EMAIL);
+    window.__pulseOwner = !!(u && (u.email === OWNER_EMAIL || u.email === "pulse@kmgihop.app"));
     renderAuthBar();
     if(!done){ done=true; res(); }
     else if(window.__pulseRerender){ window.__pulseRerender(); }
@@ -3421,9 +3421,16 @@ function renderAuthBar(){
   } else if(u){
     bar.innerHTML = '<span>Signed in as '+u.email+' — this account cannot view results. Sign in with the owner account.</span> <button id="pulseSignOut" type="button">Sign out</button>';
   } else {
-    bar.innerHTML = '<span>Surveys are anonymous. Results, trends and setup are private.</span> <button id="pulseSignIn" type="button">Sign in with Google</button>';
+    bar.innerHTML = '<span>Surveys are anonymous. Results, trends and setup are private.</span> <input id="pulsePin" type="password" inputmode="numeric" placeholder="PIN" maxlength="12" style="width:90px;padding:6px 8px;border-radius:8px;border:1px solid #cbd5e1"> <button id="pulsePinBtn" type="button">Unlock with PIN</button> <button id="pulseSignIn" type="button">Sign in with Google</button> <span id="pulsePinMsg"></span>';
   }
   var si=document.getElementById("pulseSignIn"), so=document.getElementById("pulseSignOut");
+  var pb=document.getElementById("pulsePinBtn"), pi=document.getElementById("pulsePin");
+  if(pb) pb.addEventListener("click", function(){
+    var pin=(pi.value||"").trim(); var pm=document.getElementById("pulsePinMsg");
+    if(pin.length<6){ if(pm) pm.textContent=" PIN: 6+ digits."; return; }
+    auth.signInWithEmailAndPassword("pulse@kmgihop.app", pin).catch(function(){ if(pm) pm.textContent=" Wrong PIN."; pi.value=""; });
+  });
+  if(pi) pi.addEventListener("keydown", function(e){ if(e.key==="Enter" && pb) pb.click(); });
   if(si) si.addEventListener("click", function(){
     var p=new firebase.auth.GoogleAuthProvider();
     var mobile=/Android|iPhone|iPad/i.test(navigator.userAgent);
@@ -3434,7 +3441,7 @@ function renderAuthBar(){
 }
 document.addEventListener("DOMContentLoaded", renderAuthBar);
 window.__pulseGateHtml = function(){
-  return '<div class="notice amber" style="margin:18px 0"><span><strong>Private.</strong> Sign in with Google (owner account) to view results, trends and setup. The survey itself stays anonymous and open.</span></div>';
+  return '<div class="notice amber" style="margin:18px 0"><span><strong>Private.</strong> Enter the PIN or sign in with Google (owner account) to view results, trends and setup. The survey itself stays anonymous and open.</span></div>';
 };
 var dbAdapter = {
   doc: function(path){

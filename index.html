@@ -138,7 +138,7 @@
             <span id="syncDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
             <span id="syncLabel">IndexedDB</span>
           </span>
-          <span id="appVersionBadge" title="App version (release date)" class="inline-flex items-center px-2 py-1 rounded-full text-[10px] font-semibold bg-navy-800 text-slate-400 border border-navy-600">v2026.12.07</span>
+          <span id="appVersionBadge" title="App version (release date)" class="inline-flex items-center px-2 py-1 rounded-full text-[10px] font-semibold bg-navy-800 text-slate-400 border border-navy-600">v2026.12.08</span>
         </div>
       </div>
 
@@ -409,6 +409,29 @@
               <p id="authStatusText" class="text-xs text-slate-300 mt-0.5">Sign in to load your evaluations from Firebase on this device.</p>
             </div>
           </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <select id="storePinStore" class="touch-btn px-4 py-3.5 rounded-xl bg-navy-700 text-white font-bold text-sm border border-navy-600">
+              <option value="496">Store 496 — Leesburg</option>
+              <option value="580">Store 580 — Sterling</option>
+              <option value="2010">Store 2010 — Frederick</option>
+              <option value="3129">Store 3129 — Ashburn</option>
+              <option value="3281">Store 3281 — Winchester</option>
+              <option value="3616">Store 3616 — Sterling</option>
+              <option value="3929">Store 3929 — Mount Jackson</option>
+              <option value="3278">Store 3278 — Westminster</option>
+              <option value="3384">Store 3384 — Frederick</option>
+              <option value="3436">Store 3436 — Mt. Airy</option>
+              <option value="3463">Store 3463 — Bel Air</option>
+              <option value="3535">Store 3535 — Halethorpe</option>
+              <option value="3556">Store 3556 — Owings Mills</option>
+              <option value="3605">Store 3605 — Eldersburg</option>
+            </select>
+            <input id="storePinInput" type="password" inputmode="numeric" maxlength="12" placeholder="Store PIN" class="touch-btn px-4 py-3.5 rounded-xl bg-navy-700 text-white font-bold text-sm border border-navy-600 text-center" />
+            <button id="storePinBtn" type="button" class="touch-btn flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl bg-ihop-blue hover:bg-ihop-dark active:scale-[0.99] text-white font-bold text-sm shadow-lg transition">
+              <span>🔢 Store PIN sign-in</span>
+            </button>
+          </div>
+          <p class="text-xs text-slate-400">Store PIN sign-in loads only your store's evaluations. Owner: use Google sign-in for all stores.</p>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <button id="googleSignInBtn" type="button" class="touch-btn flex items-center justify-center gap-2 px-4 py-3.5 rounded-xl bg-white hover:bg-slate-100 active:scale-[0.99] text-slate-800 font-bold text-sm shadow-lg transition">
               <span>🔐 Sign in with Google</span>
@@ -995,11 +1018,22 @@
       if (!fbUser) return;
       try {
         showToast('Syncing from Firebase...', 'info');
-        const [evalsNode, photosNode, subsNode] = await Promise.all([
-          rtdbAuthFetch('/evals.json'),
-          rtdbAuthFetch('/photos.json'),
-          rtdbAuthFetch('/evaluations.json')
-        ]);
+        const storeMatch = /^store(\d+)@kmgihop\.app$/.exec((fbUser.email || '').toLowerCase());
+        let evalsNode = null, photosNode = null, subsNode = null;
+        if (storeMatch) {
+          const n = storeMatch[1];
+          const keys = [n, '0' + n];
+          subsNode = {};
+          for (const k of keys) {
+            try { const recs = await rtdbAuthFetch(`/evaluations/${k}.json`); if (recs) subsNode[k] = recs; } catch (e) { /* store may have no records under this key form */ }
+          }
+        } else {
+          [evalsNode, photosNode, subsNode] = await Promise.all([
+            rtdbAuthFetch('/evals.json'),
+            rtdbAuthFetch('/photos.json'),
+            rtdbAuthFetch('/evaluations.json')
+          ]);
+        }
         let photoCount = 0, evalCount = 0;
         if (photosNode) for (const p of Object.values(photosNode)) {
           if (p && p.id && p.data) { await idbPut('photos', { id: String(p.id), data: p.data }); state.photoCache.set(String(p.id), p.data); photoCount++; }
@@ -1067,6 +1101,14 @@
         });
         if (outB) outB.addEventListener('click', async () => { await fbAuth.signOut(); showToast('Signed out. Local data stays on this device.', 'info'); });
         if (syB) syB.addEventListener('click', () => pullCloudData());
+        const spB = document.getElementById('storePinBtn');
+        if (spB) spB.addEventListener('click', async () => {
+          const n = document.getElementById('storePinStore').value;
+          const pin = (document.getElementById('storePinInput').value || '').trim();
+          if (pin.length < 6) { showToast('Enter your 6-digit store PIN.', 'error'); return; }
+          try { await fbAuth.signInWithEmailAndPassword('store' + n + '@kmgihop.app', pin); }
+          catch (err) { showToast('Store PIN sign-in failed: wrong PIN for this store.', 'error'); }
+        });
       } catch (err) { console.warn('Auth init failed:', err); }
     }
     initFirebaseAuth();
