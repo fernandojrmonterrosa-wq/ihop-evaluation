@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>District Clock In/Out Tracker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Same ops-console look as District Dine-In SOS: control bar, KPIs, store ranking, flagged list, store drill-down. */
+:root{--bg:#f5f6f8;--panel:#fff;--ink:#18202e;--muted:#5d6878;--line:#dde2ea;--soft:#eef1f6;--accent:#2649a8;--accent-soft:#e4eafa;
+--good:#1d7a46;--good-bg:#dff3e7;--warn:#9a6200;--warn-bg:#fdf0d5;--bad:#b4282e;--bad-bg:#fbe3e3;
+--f-display:"Archivo",system-ui,sans-serif;--f-body:"Inter",system-ui,sans-serif;--f-mono:"JetBrains Mono",ui-monospace,monospace;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#10141b;--panel:#171d27;--ink:#e7ebf2;--muted:#98a3b3;--line:#2a3240;--soft:#1e2531;--accent:#8aa7ff;--accent-soft:#232f4d;--good:#5fd08e;--good-bg:#16301f;--warn:#f0b64d;--warn-bg:#352a12;--bad:#ff7b7f;--bad-bg:#3a1a1c;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#10141b;--panel:#171d27;--ink:#e7ebf2;--muted:#98a3b3;--line:#2a3240;--soft:#1e2531;--accent:#8aa7ff;--accent-soft:#232f4d;--good:#5fd08e;--good-bg:#16301f;--warn:#f0b64d;--warn-bg:#352a12;--bad:#ff7b7f;--bad-bg:#3a1a1c;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 var(--f-body)}
+.wrap{max-width:1240px;margin:0 auto;padding-block:20px 48px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:18px}
+h1,h2,h3{font-family:var(--f-display);margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1{font-size:1.6rem;font-weight:800}h2{font-size:1.1rem;font-weight:700}h3{font-size:.95rem;font-weight:700}
+.sub{color:var(--muted);margin:2px 0 0}.eyebrow{font-size:.7rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);font-weight:600}
+.mono{font-family:var(--f-mono);font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style id="gateStyle">html{visibility:hidden}#gateOverlay{visibility:visible;position:fixed;inset:0;background:#1f3f95;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:99999;font-family:-apple-system,"Segoe UI",Roboto,Arial,sans-serif;text-align:center;padding:20px}#gateOverlay h1{font-size:1.4rem;margin-bottom:8px}#gateOverlay p{opacity:.85;margin-bottom:20px}#gateBtn{background:#fff;color:#1f3f95;border:none;border-radius:10px;padding:13px 26px;font-size:1rem;font-weight:700;cursor:pointer}#gateMsg{margin-top:14px;font-size:.9rem;min-height:1.2em}</style>
+<div id="gateOverlay"><h1>🕐 Clock Tracker</h1><p>Private — sign in to continue</p><button id="gateBtn">Sign in with Google</button><div id="gateMsg"></div></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script>
+(function(){
+  var ALLOWED = ["fernandojrmonterrosa@gmail.com","josem@kmgihop.com"];
+  firebase.initializeApp({"apiKey": "AIzaSyDCkl_exvV_-rtb2P75AVjPxVG4Kwx1lNI", "authDomain": "ihop-stores-evalautions.web.app", "databaseURL": "https://ihop-stores-evalautions-default-rtdb.firebaseio.com", "projectId": "ihop-stores-evalautions", "storageBucket": "ihop-stores-evalautions.firebasestorage.app", "messagingSenderId": "621651767387", "appId": "1:621651767387:web:1597e798deec18b8decf7e"});
+  var auth = firebase.auth();
+  var btn = document.getElementById('gateBtn');
+  var msg = document.getElementById('gateMsg');
+  function unlock(){ var o=document.getElementById('gateOverlay'); if(o) o.remove(); var s=document.getElementById('gateStyle'); if(s) s.remove(); document.documentElement.style.visibility='visible'; }
+  auth.onAuthStateChanged(function(u){
+    if(u && ALLOWED.indexOf((u.email||'').toLowerCase())>=0){ unlock(); }
+    else if(u){ msg.textContent = u.email + ' is not authorized for this page.'; auth.signOut(); }
+  });
+  btn.addEventListener('click', function(){
+    msg.textContent = 'Opening Google sign-in…';
+    auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(function(e){ msg.textContent = 'Sign-in failed: ' + e.message; });
+  });
+})();
+</script>
+
+<style>
+header.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:flex-end;justify-content:space-between}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px;min-width:0}
+.controls{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:flex-end}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:.72rem;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+select{font:inherit;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:6px 8px;min-width:150px}
+.btn{font:inherit;font-weight:600;border-radius:6px;padding:8px 14px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--panel)}
+.btn:focus-visible,select:focus-visible,tr.click:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#lastUpd{display:inline-block;margin:8px 0 4px;padding:8px 14px;border:2px solid var(--warn);border-radius:8px;background:var(--warn-bg);font-weight:700;font-size:1rem}
+</style>
+<div class="wrap">
+<header class="top">
+  <div>
+    <div class="eyebrow">District · Managers + scheduled crew chiefs · R365 schedule vs Tray punches</div>
+    <h1 id="ttl">District Clock In/Out Tracker</h1>
+    <p id="lastUpd">🕒 Data last updated: loading…</p>
+    <p class="sub">Every manager shift, and every crew chief shift scheduled in R365, compared to the R365 schedule. Any punch edited in Tray HQ is flagged. Tolerance ±<span id="tolTxt">15</span> min. Manager overtime is not counted.</p>
+  </div>
+  <div class="controls">
+    <div class="field"><label for="dist">District</label><select id="dist"><option value="jose" selected>Jose Monterrosa (7 stores)</option><option value="maria">Maria Torres (7 stores)</option><option value="kmg">All KMG (14 stores)</option></select></div>
+    <div class="field"><label for="mode">Track by</label><select id="mode"><option value="week" selected>Week (Mon–Sun)</option><option value="day">Day</option></select></div>
+    <div class="field"><label for="date">Period</label><select id="date"></select></div>
+    <div class="field"><label for="view">Report for</label><select id="view"><option value="all">All stores (district)</option></select></div>
+    <div class="field"><label for="stat">Show</label><select id="stat"><option value="all">All shifts</option><option value="RED">RED only</option><option value="YELLOW">YELLOW only</option><option value="OK">On schedule only</option></select></div>
+  </div>
+</header>
+
+<style>
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.kpi .v{font-family:var(--f-display);font-size:1.7rem;font-weight:800;font-variant-numeric:tabular-nums;margin-top:2px}
+.kpi .d{font-size:.8rem;color:var(--muted)}
+.tbl-wrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{padding:8px 10px;text-align:right;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-size:.7rem;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);font-weight:600;background:var(--soft)}
+th:first-child,td:first-child{text-align:left}td.l,th.l{text-align:left}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--soft)}tr.sel td{background:var(--accent-soft)}
+tr.empty td{color:var(--muted);font-style:italic}
+.pill{display:inline-block;padding:2px 8px;border-radius:999px;font-size:.75rem;font-weight:600}
+.pill.good{background:var(--good-bg);color:var(--good)}.pill.bad{background:var(--bad-bg);color:var(--bad)}.pill.warn{background:var(--warn-bg);color:var(--warn)}
+.t-good{color:var(--good)}.t-bad{color:var(--bad)}.t-warn{color:var(--warn)}
+.bar{position:relative;height:10px;background:var(--soft);border-radius:5px;min-width:110px;overflow:hidden;display:flex}
+.bar i{display:block;height:100%}
+.panel-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-bottom:10px;flex-wrap:wrap}
+.msg{font-size:.85rem;color:var(--muted)}
+.note{color:var(--muted);font-size:.82rem;max-width:80ch}.note li{margin-bottom:4px}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px}
+@media (max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.scroll{max-height:420px;overflow:auto}
+.flagbox{border:2px solid var(--bad)}.flagbox h2{color:var(--bad);font-size:1.3rem}
+.flagbox td,.flagbox th{white-space:normal;font-size:.95rem;padding:10px 12px}.flagbox th{font-size:.75rem}
+.tag{display:inline-block;padding:1px 7px;margin:1px 2px 1px 0;border-radius:999px;font-size:.72rem;font-weight:600;border:1px solid transparent;white-space:nowrap}
+.tag.r{background:var(--bad-bg);color:var(--bad)}.tag.y{background:var(--warn-bg);color:var(--warn)}
+@media (max-width:760px){
+  .flagbox thead{display:none}.flagbox table,.flagbox tbody{display:block;width:100%}
+  .flagbox tr{display:flex;flex-wrap:wrap;gap:2px 10px;align-items:baseline;padding:8px 0;border-bottom:1px solid var(--line)}
+  .flagbox td{display:block;border:0;padding:0!important;text-align:left;font-size:.9rem}
+  .flagbox td:nth-child(4){flex-basis:100%;order:9}
+}
+</style>
+<style>
+#schedpanel{border:2px solid var(--accent)}
+#schedpanel h2{color:var(--accent);font-size:1.3rem}
+.sg th,.sg td{text-align:center;padding:7px 8px}
+.sg th:first-child,.sg td:first-child{text-align:left;position:sticky;left:0;background:var(--panel);z-index:1}
+.sg th:first-child{background:var(--soft)}
+.sg td.past{opacity:.45}
+.sg th.today,.sg td.today{background:var(--accent-soft)}
+.sg .st td{background:var(--soft);font:700 .78rem var(--f-display);text-transform:uppercase;letter-spacing:.05em;color:var(--muted);text-align:left}
+.sg .sh{display:inline-block;padding:2px 7px;border-radius:6px;background:var(--good-bg);color:var(--ink);font-size:.8rem;font-weight:600;white-space:nowrap}
+.sg .sh.cc{background:var(--warn-bg)}
+.sg .off{color:var(--muted);font-size:.8rem}
+.sg small{display:block;color:var(--muted);font-size:.72rem;font-weight:500}
+.sg td:first-child{white-space:normal;min-width:150px;max-width:190px}
+.sg th,.sg td{padding:7px 6px}
+</style>
+<section class="panel" id="schedpanel">
+  <div class="panel-h"><h2>📅 Schedule loaded in advance</h2>
+    <div class="controls" style="gap:10px"><div class="field"><label for="sgWeek">Week</label><select id="sgWeek"></select></div></div></div>
+  <p class="msg" style="margin:0 0 10px">Managers and crew chiefs scheduled in R365, by store and day. Today is highlighted; past days are dimmed. Next week loads every Sunday. <span class="sh" style="padding:1px 6px;border-radius:6px;background:var(--good-bg)">Manager</span> <span class="sh" style="padding:1px 6px;border-radius:6px;background:var(--warn-bg)">Crew chief</span></p>
+  <div class="tbl-wrap" style="max-height:560px;overflow:auto"><table class="sg" id="sg"></table></div>
+</section>
+
+<section class="kpis" id="kpis"></section>
+
+<section class="panel" id="rankpanel">
+  <div class="panel-h"><h2>Store ranking</h2><span class="msg">Most RED shifts first. Select a store to see its shifts and each manager / crew chief.</span></div>
+  <div class="tbl-wrap"><table id="rank"></table></div>
+</section>
+
+<style>
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:.8rem;color:var(--muted);margin:0 0 12px}
+.legend i{display:inline-block;width:22px;height:8px;border-radius:4px;vertical-align:middle;margin-right:5px}
+details.day{border:1px solid var(--line);border-radius:10px;margin-bottom:12px;background:var(--panel)}
+details.day>summary{cursor:pointer;list-style:none;padding:12px 14px;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;font-family:var(--f-display);font-weight:700;font-size:1.02rem}
+details.day>summary::-webkit-details-marker{display:none}
+details.day>summary::before{content:"▸";color:var(--muted);transition:transform .15s}
+details.day[open]>summary::before{transform:rotate(90deg)}
+details.day>summary .msg{font-family:var(--f-body);font-weight:500}
+.stgrp{padding:0 14px 6px}
+.stgrp h4{margin:10px 0 4px;font:700 .8rem var(--f-display);text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.axis,.shift{display:grid;grid-template-columns:minmax(150px,210px) minmax(0,1fr);gap:4px 14px;align-items:center}
+.axis{position:sticky;top:0;background:var(--panel);z-index:1;padding:4px 0;border-bottom:1px solid var(--line)}
+.ticks{position:relative;height:16px;font-size:.68rem;color:var(--muted)}
+.ticks span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.shift{padding:9px 0;border-bottom:1px solid var(--line)}
+.shift:last-child{border-bottom:0}
+.who b{display:block;font-size:.92rem}.who small{color:var(--muted);font-size:.75rem}
+.track{position:relative;height:30px;background:repeating-linear-gradient(90deg,transparent 0 calc(100%/9.333 - 1px),var(--line) calc(100%/9.333 - 1px) calc(100%/9.333))}
+.track .b{position:absolute;height:11px;border-radius:5px}
+.track .sc{top:2px;background:var(--line);border:1px solid var(--muted)}
+.track .ac{top:16px}
+.ok-b{background:var(--good)}.late-b{background:var(--bad)}.over-b{background:var(--warn)}
+.late-s{background:repeating-linear-gradient(45deg,var(--bad) 0 3px,transparent 3px 6px)!important;border-color:var(--bad)!important}
+.track .open{position:absolute;top:13px;font-size:.8rem;font-weight:700;color:var(--bad)}
+.say{grid-column:2;font-size:.86rem;line-height:1.35;display:flex;flex-wrap:wrap;gap:4px 12px}
+.say .x{white-space:nowrap}
+.say .bad{color:var(--bad);font-weight:600}.say .warn{color:var(--warn);font-weight:600}.say .good{color:var(--good);font-weight:600}
+.times{font-size:.76rem;color:var(--muted);font-family:var(--f-mono)}
+@media (max-width:640px){.axis,.shift{grid-template-columns:minmax(0,1fr)}.axis .who{display:none}.say{grid-column:1}}
+</style>
+<section class="panel" id="shiftpanel">
+  <div class="panel-h"><h2>Every shift · schedule vs punch</h2>
+    <div class="controls" style="gap:10px"><div class="field"><label for="shStore">Store</label><select id="shStore"></select></div></div></div>
+  <div class="legend"><span><i style="background:var(--line);border:1px solid var(--muted)"></i>Scheduled (R365)</span><span><i class="ok-b"></i>Worked inside schedule</span><span><i style="background:repeating-linear-gradient(45deg,var(--bad) 0 3px,transparent 3px 6px);border:1px solid var(--bad)"></i>Scheduled but not worked (late in / left early)</span><span><i class="over-b"></i>Worked outside schedule (early in / stayed late)</span><span><i class="late-b"></i>Unscheduled or never clocked out</span></div>
+  <p class="msg" style="margin:0 0 10px">Top bar = scheduled, bottom bar = actual punch. Each line says in plain words what happened. Newest day open first; RED shifts listed first in each store.</p>
+  <div id="shifts"></div>
+</section>
+
+<section class="panel flagbox">
+  <div class="panel-h"><h2 id="redTitle">⚠️ RED shifts to explain</h2><button class="btn primary" type="button" id="pdfBtn">🖨️ Print / PDF</button><span class="msg" id="redNote"></span></div>
+  <div class="tbl-wrap"><table id="red"></table></div>
+</section>
+
+<section class="panel flagbox" id="hqpanel">
+  <div class="panel-h"><h2 id="hqTitle">✏️ Punches adjusted in Tray HQ</h2><span class="msg">Manager and scheduled crew chief punches created or edited in the back office. Every edit needs a reason on file.</span></div>
+  <div class="grid2" style="margin-bottom:14px"><div class="tbl-wrap"><table id="hqWhy"></table></div><div class="tbl-wrap"><table id="hqStore"></table></div></div>
+  <div class="tbl-wrap scroll"><table id="hq"></table></div>
+</section>
+
+<section class="panel" id="dowpanel">
+  <div class="panel-h"><h2 id="dowTitle">% on schedule by day</h2><span class="msg" id="dowNote">Shifts with no flag ÷ shifts reviewed. Weekday = Mon–Fri, Weekend = Sat–Sun.</span></div>
+  <div class="tbl-wrap"><table id="dow"></table></div>
+</section>
+
+<section class="panel">
+  <div class="panel-h"><h2 id="trendTitle">RED shifts by day</h2><span class="msg">RED / shifts reviewed each day</span></div>
+  <div class="tbl-wrap"><table id="trend"></table></div>
+</section>
+
+<section id="detail" style="display:flex;flex-direction:column;gap:18px"></section>
+
+<section class="panel">
+  <h3>How this is calculated</h3>
+  <ul class="note">
+    <li>Schedule = R365 Scheduler, week view by employee, roles Hourly Manager and General Manager (incl. 24hr), plus crew chiefs only when they are scheduled on a Crew Chief shift. Crew chief punches with no Crew Chief shift scheduled, and crew, are not included. The full week is loaded in advance and shown first on this page; next week is loaded every Sunday.</li>
+    <li>Punches = Tray HQ Time Entries, one site at a time. A punch whose terminal is "HQ (…)" was created or edited in the back office: it is flagged with the reason that was entered.</li>
+    <li>Each shift is matched to the same person's punch at the same store that starts up to 4 hours before the scheduled start. Tray splits shifts at the 3:59 AM day rollover; those pieces are joined back.</li>
+    <li>On schedule rule (Jose, 12/6): clocking in early is OK, and staying after the scheduled end (even over 1 hour) is OK. RED: punch fixed or added in HQ (system clock-in), no-show / no punch, forgot to clock out (auto clock-out at 3:59 AM, open punch over 24h, no clock-out), unscheduled shift. YELLOW: clocked in more than 15 min late, left more than 15 min early, duplicate punch under 2 min, several punches for one shift.</li>
+    <li>Name matches: R365 "STACIE VIA" = Tray "Stacie Morris" (#3535); R365 "Chris Koerner" = Tray "Christopher koerner" (#3129). Split shifts in R365 show no times, so only hours are compared.</li>
+    <li>Updated automatically every morning for the day before. The same rows are in the KMG Daily Clock In-Out Tracker Sheet, where GMs write their follow-up.</li>
+  </ul>
+</section>
+</div>
+
+<script>
+{
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const DIST = { jose: { name: "Jose Monterrosa district", stores: ["0496","0580","2010","3129","3281","3616","3929"] }, maria: { name: "Maria Torres district", stores: ["3278","3384","3436","3463","3535","3556","3605"] } };
+const CITY = { "0496":"Leesburg","0580":"Sterling","2010":"Frederick","3129":"Ashburn","3278":"Westminster","3281":"Winchester","3384":"Frederick","3436":"Mt. Airy","3463":"Bel Air","3535":"Halethorpe","3556":"Owings Mills","3605":"Eldersburg","3616":"Sterling","3929":"Mount Jackson" };
+let D = { rows: [], hq: [], sched: [] }, selStore = null, shPick = null;
+
+const distStores = () => $("#dist").value === "kmg" ? [...DIST.jose.stores, ...DIST.maria.stores] : DIST[$("#dist").value].stores;
+const distName = () => $("#dist").value === "kmg" ? "KMG (all 14 stores)" : DIST[$("#dist").value].name;
+const pd = k => { const [y,m,d] = k.split("-"); return new Date(+y, m-1, +d); };
+const key = dt => dt.getFullYear() + "-" + String(dt.getMonth()+1).padStart(2,"0") + "-" + String(dt.getDate()).padStart(2,"0");
+const wk = k => { const x = pd(k); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return key(x); };
+const DOW = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+const dLbl = k => { const x = pd(k); return DOW[x.getDay()] + " " + (x.getMonth()+1) + "/" + x.getDate(); };
+const mdy = k => { const x = pd(k); return (x.getMonth()+1) + "/" + x.getDate() + "/" + x.getFullYear(); };
+const per = r => $("#mode").value === "week" ? wk(r.d) : r.d;
+const pct = v => v === null ? "–" : Math.round(v * 100) + "%";
+const sNo = s => "#" + s;
+const tags = f => !f ? '<span class="pill good">On schedule</span>' : f.split(" | ").map(x => `<span class="tag ${/^(LATE|EARLY|DUPLICATE|\d+ SEPARATE)/.test(x) ? "y" : "r"}">${esc(x)}</span>`).join("");
+const spill = s => `<span class="pill ${s === "RED" ? "bad" : s === "YELLOW" ? "warn" : "good"}">${s === "OK" ? "OK" : s}</span>`;
+const has = (r, t) => (r.f || "").includes(t);
+
+function scoped(allPeriods){
+  const p = $("#date").value, v = $("#view").value, st = distStores();
+  return D.rows.filter(r => st.includes(r.st) && (allPeriods || p === "all" || per(r) === p) && (v === "all" || r.st === v));
+}
+function hqScoped(){
+  const p = $("#date").value, v = $("#view").value, st = distStores();
+  return D.hq.filter(h => st.includes(h.st) && (p === "all" || ($("#mode").value === "week" ? wk(h.d) : h.d) === p) && (v === "all" || h.st === v));
+}
+function agg(L){
+  const n = L.length, red = L.filter(r => r.s === "RED").length, yel = L.filter(r => r.s === "YELLOW").length, ok = n - red - yel;
+  const c = t => L.filter(r => has(r, t)).length;
+  return { n, red, yel, ok, clean: n ? ok / n : null, late: c("LATE IN"), ns: c("NO-SHOW"), auto: c("AUTO CLOCK-OUT"), open: c("OPEN PUNCH"), uns: c("UNSCHEDULED"), adj: c("ADJUSTED IN HQ"), long: c("LONG SHIFT"), gen: c("GENERIC") };
+}
+const groupBy = (a, f) => a.reduce((m, x) => { const k = f(x); (m[k] = m[k] || []).push(x); return m; }, {});
+
+function renderDates(){
+  const sel = $("#date"), cur = sel.value, ks = [...new Set(D.rows.map(per))].sort().reverse();
+  const wkMode = $("#mode").value === "week";
+  sel.innerHTML = ks.map(k => `<option value="${k}">${wkMode ? "Week of " + mdy(k) : dLbl(k) + (k === D.partial ? " (partial)" : "")}</option>`).join("") + `<option value="all">All loaded</option>`;
+  sel.value = [...sel.options].some(o => o.value === cur) ? cur : (ks[0] || "all");
+}
+
+function render(){
+  $("#ttl").textContent = distName() + " · Clock In/Out";
+  const vs = $("#view"), vc = vs.value;
+  vs.innerHTML = `<option value="all">All stores (district)</option>` + distStores().map(s => `<option value="${s}">IHOP #${s} ${esc(CITY[s])} only</option>`).join("");
+  vs.value = [...vs.options].some(o => o.value === vc) ? vc : "all";
+  const one = vs.value !== "all";
+  const L = scoped(), a = agg(L), H = hqScoped();
+  const by = groupBy(L, r => r.st);
+  const stores = distStores().filter(s => !one || s === vs.value).map(s => ({ s, a: agg(by[s] || []), L: by[s] || [], hq: H.filter(h => h.st === s) }));
+  stores.sort((x, y) => y.a.red - x.a.red || (x.a.clean ?? 2) - (y.a.clean ?? 2));
+  if (one) selStore = vs.value; else if (!selStore || !distStores().includes(selStore)) selStore = stores[0]?.s;
+  const worst = stores.filter(x => x.a.n)[0];
+
+  $("#kpis").innerHTML = `
+   <div class="kpi"><div class="eyebrow">Shifts reviewed</div><div class="v">${a.n}</div><div class="d">${stores.filter(x => x.a.n).length} / ${stores.length} stores with data</div></div>
+   <div class="kpi"><div class="eyebrow">RED shifts</div><div class="v ${a.red ? "t-bad" : "t-good"}">${a.red}</div><div class="d">${a.n ? pct(a.red / a.n) : "–"} of shifts${worst && worst.a.red ? " · most at #" + worst.s : ""}</div></div>
+   <div class="kpi"><div class="eyebrow">On schedule</div><div class="v ${a.clean !== null && a.clean >= .5 ? "t-good" : "t-bad"}">${pct(a.clean)}</div><div class="d">${a.ok} clean · ${a.yel} yellow</div></div>
+   <div class="kpi"><div class="eyebrow">Punches adjusted in HQ</div><div class="v ${H.length ? "t-bad" : "t-good"}">${H.length}</div><div class="d">manager / crew chief punches created or edited in HQ</div></div>
+   <div class="kpi"><div class="eyebrow">Never clocked out</div><div class="v ${a.auto + a.open ? "t-bad" : "t-good"}">${a.auto + a.open}</div><div class="d">${a.auto} auto-closed 3:59 AM · ${a.open} open 24h+</div></div>
+   <div class="kpi"><div class="eyebrow">No-shows · unscheduled</div><div class="v ${a.ns + a.uns ? "t-bad" : "t-good"}">${a.ns} · ${a.uns}</div><div class="d">${a.late} late clock-ins over ${D.tol || 15} min</div></div>`;
+
+  const rows = stores.map((x, i) => {
+    const b = x.a, w = v => b.n ? (v / b.n * 100).toFixed(1) : 0;
+    if (!b.n) return `<tr class="empty"><td>IHOP #${x.s} ${esc(CITY[x.s])}</td><td colspan="12" class="l">No shifts for this period</td></tr>`;
+    return `<tr class="click ${x.s === selStore ? "sel" : ""}" tabindex="0" data-s="${x.s}"><td>${i + 1}. <strong>IHOP #${x.s}</strong> <span class="msg">${esc(CITY[x.s])}</span></td><td>${b.n}</td>
+      <td class="${b.red ? "t-bad" : ""}"><strong>${b.red}</strong></td><td class="${b.yel ? "t-warn" : ""}">${b.yel}</td><td class="t-good">${b.ok}</td>
+      <td class="l"><div class="bar" title="RED / YELLOW / OK"><i style="width:${w(b.red)}%;background:var(--bad)"></i><i style="width:${w(b.yel)}%;background:var(--warn)"></i><i style="width:${w(b.ok)}%;background:var(--good)"></i></div></td>
+      <td>${pct(b.clean)}</td><td class="${b.adj ? "t-bad" : ""}">${b.adj}</td><td class="${x.hq.length ? "t-bad" : ""}">${x.hq.length}</td><td class="${b.auto + b.open ? "t-bad" : ""}">${b.auto + b.open}</td><td class="${b.ns ? "t-bad" : ""}">${b.ns}</td><td class="${b.uns ? "t-bad" : ""}">${b.uns}</td><td class="${b.late ? "t-warn" : ""}">${b.late}</td></tr>`;
+  }).join("");
+  $("#rank").innerHTML = `<thead><tr><th>Store</th><th>Shifts</th><th>RED</th><th>Yellow</th><th>OK</th><th class="l">Mix</th><th>% on schedule</th><th>Shifts adj. in HQ</th><th>HQ-edited punches</th><th>Never clocked out</th><th>No-show</th><th>Unscheduled</th><th>Late in</th></tr></thead><tbody>${rows}</tbody>`;
+  document.querySelectorAll("#rank tr.click").forEach(tr => {
+    const go = () => { selStore = tr.dataset.s; shPick = tr.dataset.s; render(); $("#detail").scrollIntoView({ behavior: "smooth", block: "start" }); };
+    tr.addEventListener("click", go); tr.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+  });
+
+  const R = L.filter(r => r.s === "RED").sort((x, y) => x.st.localeCompare(y.st) || x.d.localeCompare(y.d));
+  window.__red = R;
+  $("#redTitle").textContent = `⚠️ RED shifts to explain (${R.length})`;
+  $("#redNote").textContent = "The GM must explain every shift on this list and correct the punch in Tray.";
+  $("#red").innerHTML = `<thead><tr><th>Store</th><th>Day</th><th class="l">Manager / crew chief</th><th class="l">What happened</th><th>Scheduled</th><th>Actual</th><th>Hours</th></tr></thead><tbody>${R.length ? R.map(r => `<tr><td><strong>#${r.st}</strong></td><td>${dLbl(r.d)}</td><td class="l"><strong>${esc(r.n)}</strong><div class="msg">${esc(r.role)}</div></td><td class="l">${tags(r.f)}</td><td>${esc(r.si)}${r.so ? " – " + esc(r.so) : ""}</td><td>${esc(r.ai) || "–"}${r.ao ? " – " + esc(r.ao) : ""}</td><td>${r.ah ?? "–"} / ${r.sh || "–"}</td></tr>`).join("") : `<tr><td colspan="7" class="l msg">No RED shifts for this selection.</td></tr>`}</tbody>`;
+
+  $("#hqTitle").textContent = `✏️ Punches adjusted in Tray HQ (${H.length})`;
+  const why = Object.entries(groupBy(H, h => h.why)).sort((x, y) => y[1].length - x[1].length);
+  $("#hqWhy").innerHTML = `<thead><tr><th>Reason entered</th><th>Edits</th></tr></thead><tbody>${why.map(([k, v]) => `<tr><td>${esc(k)}</td><td><strong>${v.length}</strong></td></tr>`).join("") || `<tr><td colspan="2" class="msg">None</td></tr>`}</tbody>`;
+  const hs = Object.entries(groupBy(H, h => h.st)).sort((x, y) => y[1].length - x[1].length);
+  $("#hqStore").innerHTML = `<thead><tr><th>Store</th><th>Edits</th><th class="l">Most common reason</th></tr></thead><tbody>${hs.map(([k, v]) => { const t = Object.entries(groupBy(v, h => h.why)).sort((x, y) => y[1].length - x[1].length)[0]; return `<tr><td><strong>#${k}</strong> <span class="msg">${esc(CITY[k])}</span></td><td class="${v.length >= 5 ? "t-bad" : ""}"><strong>${v.length}</strong></td><td class="l">${esc(t[0])} (${t[1].length})</td></tr>`; }).join("") || `<tr><td colspan="2" class="msg">None</td></tr>`}</tbody>`;
+  $("#hq").innerHTML = `<thead><tr><th>Store</th><th>Day</th><th class="l">Name</th><th class="l">Role</th><th>Clock in</th><th>Clock out</th><th class="l">Reason entered in HQ</th></tr></thead><tbody>${H.sort((x, y) => x.st.localeCompare(y.st) || x.d.localeCompare(y.d)).map(h => `<tr><td>#${h.st}</td><td>${dLbl(h.d)}</td><td class="l"><strong>${esc(h.n)}</strong></td><td class="l">${esc(h.role)}</td><td>${esc(h.ci)}</td><td>${esc(h.co)}</td><td class="l"><span class="tag r">${esc(h.why)}</span></td></tr>`).join("") || `<tr><td colspan="7" class="l msg">No punches were edited in HQ for this selection.</td></tr>`}</tbody>`;
+
+  renderDow(one ? vs.value : null);
+  renderTrend(one ? vs.value : null);
+  renderShifts();
+  renderSched();
+  renderDetail(selStore, by[selStore] || []);
+}
+
+
+const ptm = (txt, yr) => { const m = String(txt || "").match(/(\d{1,2})\/(\d{1,2}) (\d{1,2}):(\d{2}) (AM|PM)/); if (!m) return null; let h = +m[3] % 12; if (m[5] === "PM") h += 12; return new Date(+yr, +m[1] - 1, +m[2], h, +m[4]); };
+const hm = d => d ? d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) : "–";
+const dur = m => { m = Math.abs(Math.round(m)); return m >= 60 ? Math.floor(m / 60) + " h " + (m % 60 ? m % 60 + " min" : "") : m + " min"; };
+function explain(r, ss, se, as, ae){
+  const out = [], tol = D.tol || 15, f = r.f || "";
+  if (f.includes("NO-SHOW")) return [`<span class="x bad">Scheduled ${hm(ss)} – ${hm(se)} but never clocked in</span>`];
+  if (f.includes("UNSCHEDULED")) out.push(`<span class="x bad">Worked with no shift on the schedule</span>`);
+  if (r.iv !== null && r.iv !== undefined) out.push(r.iv > tol ? `<span class="x bad">Clocked in ${dur(r.iv)} late</span>` : r.iv < -tol ? `<span class="x good">Clocked in ${dur(r.iv)} early (OK)</span>` : `<span class="x good">On time in</span>`);
+  if (f.includes("AUTO CLOCK-OUT")) out.push(`<span class="x bad">Never clocked out · Tray closed it at 3:59 AM</span>`);
+  else if (f.includes("OPEN PUNCH")) out.push(`<span class="x bad">Never clocked out · punch stayed open ${f.match(/OPEN PUNCH ([\d.]+)h/)?.[1] || ""} h</span>`);
+  else if (r.ao === "Still clocked in") out.push(`<span class="x">Still on the clock at the last update (${hm(asOf())})</span>`);
+  else if (r.ov !== null && r.ov !== undefined) out.push(r.ov > tol ? `<span class="x good">Stayed ${dur(r.ov)} after shift end (OK)</span>` : r.ov < -tol ? `<span class="x bad">Left ${dur(r.ov)} early</span>` : `<span class="x good">On time out</span>`);
+  if (r.ao === "Still clocked in") { /* shift not finished: no hours verdict */ }
+  else if (r.ah !== null && r.ah !== undefined && r.sh) { const d = r.ah - r.sh; out.push(`<span class="x ${Math.abs(d) > 1 ? (d > 0 ? "" : "bad") : ""}">Worked ${r.ah.toFixed(1)} h vs ${r.sh} h scheduled${Math.abs(d) >= 0.1 ? " (" + (d > 0 ? "+" : "−") + Math.abs(d).toFixed(1) + " h)" : ""}</span>`); }
+  else if (r.ah !== null && r.ah !== undefined) out.push(`<span class="x">Worked ${r.ah.toFixed(1)} h</span>`);
+  if (r.hq) out.push(`<span class="x bad">Punch edited in HQ: ${esc(r.hq)}</span>`);
+  if (f.includes("DUPLICATE")) out.push(`<span class="x warn">Double punch under 2 min</span>`);
+  if (/\d+ SEPARATE/.test(f)) out.push(`<span class="x warn">${f.match(/(\d+) SEPARATE/)[1]} separate punches</span>`);
+  if (!f) out.push(`<span class="x good">✓ On schedule</span>`);
+  return out;
+}
+const asOf = () => { const m = String(D.updated || "").match(/(\d{4})-(\d\d)-(\d\d)T(\d\d):(\d\d)/); return m ? new Date(+m[1], m[2] - 1, +m[3], +m[4], +m[5]) : new Date(); };
+function renderShifts(){
+  const st = distStores(), sel = $("#shStore"), cur = shPick || ($("#view").value !== "all" ? $("#view").value : "all");
+  sel.innerHTML = `<option value="all">All stores in view</option>` + st.map(s => `<option value="${s}">IHOP #${s} ${esc(CITY[s])}</option>`).join("");
+  sel.value = [...sel.options].some(o => o.value === cur) ? cur : "all";
+  const f = $("#stat").value;
+  let L = scoped().filter(r => sel.value === "all" || r.st === sel.value).filter(r => f === "all" || r.s === f);
+  const el = $("#shifts");
+  if (!L.length) { el.innerHTML = `<p class="msg">No shifts for this selection.</p>`; return; }
+  const days = Object.entries(groupBy(L, r => r.d)).sort((a, b) => b[0].localeCompare(a[0]));
+  const ord = { RED: 0, YELLOW: 1, OK: 2 };
+  el.innerHTML = days.map(([d, rows], di) => {
+    const yr = d.slice(0, 4), base = pd(d); base.setHours(3, 0, 0, 0);
+    const span = 28 * 3600000, X = t => Math.max(0, Math.min(100, (t - base) / span * 100));
+    const ticks = [3, 6, 9, 12, 15, 18, 21, 24, 27, 30].map(h => `<span style="left:${(h - 3) / 28 * 100}%">${(h % 12 || 12) + (h % 24 < 12 ? "a" : "p")}</span>`).join("");
+    const a = agg(rows);
+    const stores = Object.entries(groupBy(rows, r => r.st)).sort((x, y) => agg(y[1]).red - agg(x[1]).red || x[0].localeCompare(y[0]));
+    const body = stores.map(([s, sr]) => `<div class="stgrp"><h4>IHOP #${s} ${esc(CITY[s])} · ${agg(sr).red} red · ${sr.length} shift${sr.length === 1 ? "" : "s"}</h4>${sr.sort((x, y) => ord[x.s] - ord[y.s] || x.n.localeCompare(y.n)).map(r => {
+      const ss = ptm(r.si, yr), se = ptm(r.so, yr), as = ptm(r.ai, yr), ae0 = ptm(r.ao, yr), open = r.ao === "Still clocked in" || (!ae0 && as);
+      const tolMs = (D.tol || 15) * 60000, ae = ae0 || (as ? (open ? new Date(Math.min(+asOf(), base.getTime() + span)) : as) : null);
+      let bars = "";
+      if (ss && se) bars += `<div class="b sc" style="left:${X(ss)}%;width:${Math.max(.6, X(se) - X(ss))}%"></div>`;
+      if (ss && se && as && as - ss > tolMs) bars += `<div class="b sc late-s" style="left:${X(ss)}%;width:${Math.max(.6, X(Math.min(as, se)) - X(ss))}%"></div>`;
+      if (ss && se && ae && !open && se - ae > tolMs && ae > ss) bars += `<div class="b sc late-s" style="left:${X(ae)}%;width:${Math.max(.6, X(se) - X(ae))}%"></div>`;
+      if (ss && se && !as) bars += `<div class="b sc late-s" style="left:${X(ss)}%;width:${Math.max(.6, X(se) - X(ss))}%"></div>`;
+      if (as && ae) {
+        const bad = /AUTO CLOCK|OPEN PUNCH|UNSCHEDULED/.test(r.f || "") || !(ss && se);
+        if (bad) bars += `<div class="b ac late-b" style="left:${X(as)}%;width:${Math.max(.6, X(ae) - X(as))}%"></div>`;
+        else {
+          const i0 = ss - as > tolMs ? +ss : +as, i1 = ae - se > tolMs ? +se : +ae;
+          if (ss - as > tolMs) bars += `<div class="b ac over-b" style="left:${X(as)}%;width:${Math.max(.6, X(Math.min(ss, ae)) - X(as))}%"></div>`;
+          if (i1 > i0) bars += `<div class="b ac ok-b" style="left:${X(i0)}%;width:${Math.max(.6, X(i1) - X(i0))}%"></div>`;
+          if (ae - se > tolMs) bars += `<div class="b ac over-b" style="left:${X(Math.max(se, as))}%;width:${Math.max(.6, X(ae) - X(Math.max(se, as)))}%"></div>`;
+        }
+        if ((ae - base) > span) bars += `<span class="open" style="right:0">→</span>`;
+      }
+      const tt = `${ss ? "Sched " + hm(ss) + "–" + hm(se) : r.si === "Split shift" ? "Sched split shift " + r.sh + " h" : "Not scheduled"} · ${as ? "Punch " + hm(as) + "–" + (ae0 ? hm(ae0) : open ? "now" : "?") : "No punch"}`;
+      return `<div class="shift"><div class="who"><b>${spill(r.s)} ${esc(r.n)}</b><small>${esc(r.role)}</small><div class="times">${esc(tt)}</div></div><div class="track" title="${esc(tt)}">${bars}</div><div class="say">${explain(r, ss, se, as, ae0).join("")}</div></div>`;
+    }).join("")}</div>`).join("");
+    return `<details class="day" ${di === 0 ? "open" : ""}><summary>${dLbl(d)}${d === D.partial ? " (partial)" : ""}<span class="msg">${rows.length} shifts · <span class="t-bad">${a.red} red</span> · <span class="t-warn">${a.yel} yellow</span> · <span class="t-good">${a.ok} on schedule</span></span></summary>
+      <div class="stgrp"><div class="axis"><div class="who"></div><div class="ticks">${ticks}</div></div></div>${body}</details>`;
+  }).join("");
+}
+
+
+function renderSched(){
+  const st = distStores().filter(x => $("#view").value === "all" || x === $("#view").value);
+  const weeks = [...new Set(D.sched.map(x => wk(x.d)))].sort();
+  const sel = $("#sgWeek"), cur = sel.value, thisWk = wk(D.thru || key(new Date()));
+  sel.innerHTML = weeks.map(w => `<option value="${w}">${w === thisWk ? "This week" : w > thisWk ? "Next week" : "Week"} · ${mdy(w)}</option>`).join("");
+  sel.value = [...sel.options].some(o => o.value === cur) ? cur : (weeks.includes(thisWk) ? thisWk : weeks[weeks.length - 1] || "");
+  const w0 = pd(sel.value || thisWk), days = [...Array(7)].map((_, i) => { const x = new Date(w0); x.setDate(x.getDate() + i); return key(x); });
+  const today = D.thru;
+  const cls = d => d < today ? "past" : d === today ? "today" : "";
+  const S = D.sched.filter(x => st.includes(x.st) && days.includes(x.d));
+  const short = t => String(t).replace(/:00/g, "").replace(/ AM/g, "a").replace(/ PM/g, "p").replace(" - ", "–");
+  let body = "";
+  for (const s of st) {
+    const L = S.filter(x => x.st === s);
+    if (!L.length) { body += `<tr class="st"><td colspan="9">IHOP #${s} ${esc(CITY[s])} · no schedule loaded</td></tr>`; continue; }
+    const ppl = Object.entries(groupBy(L, x => x.n)).sort((a, b) => (/Crew/.test(a[1][0].role) - /Crew/.test(b[1][0].role)) || a[0].localeCompare(b[0]));
+    body += `<tr class="st"><td colspan="9">IHOP #${s} ${esc(CITY[s])} · ${L.reduce((t, x) => t + x.h, 0).toFixed(1)} h scheduled</td></tr>`;
+    body += ppl.map(([n, v]) => `<tr><td><strong>${esc(n)}</strong><small>${esc([...new Set(v.map(x => x.role.replace(/ \(2 shifts\)/, "")))].join(", "))}</small></td>${days.map(d => { const x = v.filter(y => y.d === d); return `<td class="${cls(d)}">${x.length ? x.map(y => `<span class="sh ${/Crew/.test(y.role) ? "cc" : ""}">${esc(short(y.t))}</span>`).join("<br>") : `<span class="off">off</span>`}</td>`; }).join("")}<td><strong>${v.reduce((t, x) => t + x.h, 0).toFixed(1)}</strong></td></tr>`).join("");
+  }
+  $("#sg").innerHTML = `<thead><tr><th>Store / name</th>${days.map(d => `<th class="${d === today ? "today" : ""}">${dLbl(d)}${d === today ? "<br><small>today</small>" : ""}</th>`).join("")}<th>Hours</th></tr></thead><tbody>${body}</tbody>`;
+}
+
+function renderDow(store){
+  const all = scoped(true).filter(r => !store || r.st === store);
+  const p = $("#date").value, latest = [...new Set(all.map(r => wk(r.d)))].sort().pop();
+  const w = p && p !== "all" ? wk(p) : latest;
+  const days = []; if (w) for (let i = 0; i < 7; i++) { const x = pd(w); x.setDate(x.getDate() + i); days.push(key(x)); }
+  $("#dowTitle").textContent = (store ? `#${store} · ` : "") + "% on schedule by day" + (w ? " · week of " + mdy(w) : "");
+  const L = all.filter(r => days.includes(r.d));
+  if (!L.length) { $("#dow").innerHTML = `<tbody><tr><td class="msg">No data yet.</td></tr></tbody>`; return; }
+  const isWe = d => { const g = pd(d).getDay(); return g === 0 || g === 6; };
+  const cell = (X, bold) => { if (!X.length) return `<td class="msg">–</td>`; const b = agg(X); const c = b.clean >= .5 ? "good" : b.clean >= .3 ? "warn" : "bad"; return `<td><span class="pill ${c}">${bold ? "<strong>" + pct(b.clean) + "</strong>" : pct(b.clean)}</span> <span class="msg" style="font-size:.72rem">${b.ok}/${b.n}</span></td>`; };
+  const line = (nm, X, bold) => `<tr><td>${bold ? "<strong>" + esc(nm) + "</strong>" : esc(nm)}</td>${days.map(d => cell(X.filter(r => r.d === d))).join("")}${cell(X.filter(r => !isWe(r.d)), true)}${cell(X.filter(r => isWe(r.d)), true)}${cell(X, true)}</tr>`;
+  const by = groupBy(L, r => store ? r.n : r.st);
+  const keys = store ? Object.keys(by).sort() : distStores().filter(s => by[s]);
+  let tot = "";
+  if (!store && $("#view").value === "all") {
+    if ($("#dist").value === "kmg") tot = line("Jose Monterrosa district", L.filter(r => DIST.jose.stores.includes(r.st)), true) + line("Maria Torres district", L.filter(r => DIST.maria.stores.includes(r.st)), true) + line("KMG (all 14)", L, true);
+    else tot = line(distName(), L, true);
+  } else tot = line(store ? "Whole store" : "Total", L, true);
+  $("#dow").innerHTML = `<thead><tr><th>${store ? "Name" : "Store"}</th>${days.map(d => `<th>${dLbl(d)}${d === D.partial ? "*" : ""}</th>`).join("")}<th>Weekday<br><small>Mon–Fri</small></th><th>Weekend<br><small>Sat–Sun</small></th><th>Week</th></tr></thead><tbody>${keys.map(k => line(store ? k : "#" + k + " " + CITY[k], by[k], false)).join("")}${tot}</tbody>`;
+  $("#dowNote").textContent = "Shifts with no flag ÷ shifts reviewed (on schedule / shifts under each %). Weekday = Mon–Fri, Weekend = Sat–Sun." + (days.includes(D.partial) ? " * = partial day." : "");
+}
+
+function renderTrend(store){
+  const all = scoped(true).filter(r => !store || r.st === store);
+  const days = [...new Set(all.map(r => r.d))].sort().slice(-14);
+  $("#trendTitle").textContent = store ? `#${store} · RED shifts by day and person` : "RED shifts by day and store";
+  if (!days.length) { $("#trend").innerHTML = `<tbody><tr><td class="msg">No data yet.</td></tr></tbody>`; return; }
+  const rowsBy = groupBy(all.filter(r => days.includes(r.d)), r => store ? r.n : r.st);
+  const cell = L => { if (!L.length) return `<td class="msg">–</td>`; const b = agg(L); return `<td><span class="pill ${b.red ? "bad" : b.yel ? "warn" : "good"}">${b.red}</span> <span class="msg" style="font-size:.72rem">/ ${b.n}</span></td>`; };
+  const line = (nm, L, bold) => `<tr><td>${bold ? "<strong>" + esc(nm) + "</strong>" : esc(nm)}</td>${days.map(d => cell(L.filter(r => r.d === d))).join("")}<td><strong class="${agg(L).red ? "t-bad" : "t-good"}">${agg(L).red}</strong></td><td>${pct(agg(L).clean)}</td></tr>`;
+  const names = Object.keys(rowsBy).sort((x, y) => agg(rowsBy[y]).red - agg(rowsBy[x]).red);
+  $("#trend").innerHTML = `<thead><tr><th>${store ? "Name" : "Store"}</th>${days.map(d => `<th>${dLbl(d)}${d === D.partial ? "*" : ""}</th>`).join("")}<th>RED total</th><th>% on schedule</th></tr></thead><tbody>${names.map(n => line(store ? n : "#" + n + " " + CITY[n], rowsBy[n], false)).join("")}${line(store ? "Whole store" : "District", Object.values(rowsBy).flat(), true)}</tbody>`;
+}
+
+function renderDetail(st, L){
+  const el = $("#detail");
+  if (!st) { el.innerHTML = ""; return; }
+  const f = $("#stat").value, show = f === "all" ? L : L.filter(r => r.s === f);
+  const ppl = Object.entries(groupBy(L, r => r.n)).map(([n, v]) => { const b = agg(v), iv = v.map(r => r.iv).filter(x => x !== null); return { n, role: v[0].role, b, avgIn: iv.length ? iv.reduce((s, x) => s + x, 0) / iv.length : null, hrs: v.reduce((s, r) => s + (r.ah || 0), 0), sh: v.reduce((s, r) => s + (r.sh || 0), 0) }; }).sort((x, y) => y.b.red - x.b.red || y.b.yel - x.b.yel);
+  const today = D.thru, up = D.sched.filter(s => s.st === st && s.d > today).sort((x, y) => x.d.localeCompare(y.d) || x.n.localeCompare(y.n));
+  const sv = m => m === null ? "–" : (m > 0 ? "+" : "") + Math.round(m) + " min";
+  el.innerHTML = `
+  <div class="panel-h" style="margin:0"><h2>IHOP #${st} ${esc(CITY[st])} · store report</h2><span class="msg">${L.length} shifts · ${agg(L).red} RED · ${agg(L).yel} yellow · ${pct(agg(L).clean)} on schedule</span></div>
+  <section class="panel"><div class="panel-h"><h3>By manager / crew chief</h3><span class="msg">Most RED first · avg clock-in vs schedule (+ = late)</span></div>
+   <div class="tbl-wrap"><table><thead><tr><th>Name</th><th class="l">Role</th><th>Shifts</th><th>RED</th><th>Yellow</th><th>OK</th><th>Avg clock-in</th><th>Late in</th><th>HQ edits</th><th>Never clocked out</th><th>Actual hrs</th><th>Sched hrs</th></tr></thead><tbody>${ppl.map(p => `<tr><td><strong>${esc(p.n)}</strong></td><td class="l">${esc(p.role)}</td><td>${p.b.n}</td><td class="${p.b.red ? "t-bad" : ""}"><strong>${p.b.red}</strong></td><td class="${p.b.yel ? "t-warn" : ""}">${p.b.yel}</td><td>${p.b.ok}</td><td class="${p.avgIn > (D.tol || 15) ? "t-bad" : p.avgIn < -(D.tol || 15) ? "t-warn" : ""}">${sv(p.avgIn)}</td><td>${p.b.late}</td><td class="${p.b.adj ? "t-bad" : ""}">${p.b.adj}</td><td class="${p.b.auto + p.b.open ? "t-bad" : ""}">${p.b.auto + p.b.open}</td><td>${p.hrs.toFixed(1)}</td><td>${p.sh.toFixed(1)}</td></tr>`).join("")}</tbody></table></div></section>
+`;
+}
+
+function loadJs(u){ return new Promise((ok, no) => { const s = document.createElement("script"); s.src = u; s.onload = ok; s.onerror = no; document.head.appendChild(s); }); }
+async function savePdf(){
+  const R = window.__red || [];
+  const btn = $("#pdfBtn"); btn.disabled = true; btn.textContent = "Preparing…";
+  try {
+    if (!window.jspdf) await loadJs("https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js");
+    if (!(window.jspdf && window.jspdf.jsPDF.API.autoTable)) await loadJs("https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js");
+    const doc = new window.jspdf.jsPDF({ orientation: "landscape", unit: "pt", format: "letter" }), red = [180, 40, 46];
+    const perTxt = $("#date").selectedOptions[0]?.textContent || "";
+    const by = groupBy(R, r => r.st), list = Object.keys(by).sort();
+    if (!list.length) list.push(null);
+    list.forEach((st, i) => {
+      if (i) doc.addPage();
+      const rows = st ? by[st] : [];
+      doc.setFont("helvetica", "bold"); doc.setFontSize(16); doc.setTextColor(...red);
+      doc.text("RED clock in/out shifts to explain - " + (st ? "IHOP #" + st + " " + CITY[st] : distName()) + " (" + rows.length + ")", 36, 40);
+      doc.setFont("helvetica", "normal"); doc.setFontSize(10); doc.setTextColor(60);
+      doc.text(perTxt + "   |   " + distName() + "   |   Data last updated: " + fmtUpd(), 36, 58);
+      doc.text("GM: explain every shift, correct the punch in Tray, and write the action taken.", 36, 72);
+      doc.autoTable({ startY: 84, margin: { left: 36, right: 36 },
+        head: [["Day", "Name", "Role", "What happened", "Scheduled", "Actual", "Hrs act/sched", "GM explanation / action"]],
+        body: rows.map(r => [dLbl(r.d), r.n, r.role, r.f.split(" | ").join("\n"), r.si + (r.so ? " - " + r.so : ""), (r.ai || "-") + (r.ao ? " - " + r.ao : ""), (r.ah ?? "-") + " / " + (r.sh || "-"), ""]),
+        styles: { fontSize: 8, cellPadding: 3, valign: "middle", minCellHeight: 24 }, headStyles: { fillColor: red, textColor: 255 },
+        columnStyles: { 1: { fontStyle: "bold" }, 3: { cellWidth: 170, textColor: red }, 7: { cellWidth: 150 } } });
+      let y = doc.lastAutoTable.finalY + 36; if (y > 560) { doc.addPage(); y = 60; }
+      doc.setFontSize(10); doc.setTextColor(30);
+      doc.text("GM signature / date ______________________________        DM signature / date ______________________________", 36, y);
+    });
+    const n = doc.internal.getNumberOfPages(); for (let i = 1; i <= n; i++) { doc.setPage(i); doc.setFontSize(8); doc.setTextColor(120); doc.text("Page " + i + " of " + n, 720, 590); }
+    const blob = doc.output("blob"), name = "Clock_RED_shifts_" + ($("#view").value === "all" ? $("#dist").value : $("#view").value) + "_" + $("#date").value + ".pdf";
+    try { const dl = window.claude && await claude.use("downloads"); if (dl) { await dl.save({ filename: name, data: blob }); return; } } catch (e) { if (e && e.code === "declined") return; }
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name; document.body.appendChild(a); a.click(); a.remove();
+  } catch (e) { $("#redNote").textContent = "Could not build the PDF here (" + (e.message || e) + ")."; }
+  finally { btn.disabled = false; btn.textContent = "🖨️ Print / PDF"; }
+}
+const fmtUpd = () => D.updated ? new Date(D.updated).toLocaleString("en-US", { timeZone: "America/New_York", weekday: "short", month: "numeric", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" }) + " ET" : "–";
+
+$("#pdfBtn").addEventListener("click", savePdf);
+$("#dist").addEventListener("change", () => { selStore = null; shPick = null; $("#view").value = "all"; try { localStorage.setItem("clk-dist", $("#dist").value); } catch (e) {} render(); });
+$("#mode").addEventListener("change", () => { renderDates(); render(); });
+["date", "stat"].forEach(id => $("#" + id).addEventListener("change", render));
+$("#view").addEventListener("change", () => { shPick = $("#view").value; render(); });
+$("#sgWeek").addEventListener("change", renderSched);
+$("#shStore").addEventListener("change", () => { shPick = $("#shStore").value; renderShifts(); });
+try { const sd = localStorage.getItem("clk-dist"); if (sd && $("#dist").querySelector(`option[value="${sd}"]`)) $("#dist").value = sd; } catch (e) {}
+
+fetch("data.json", { cache: "no-store" }).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); }).then(j => {
+  D = j;
+  $("#lastUpd").textContent = "🕒 Data last updated: " + fmtUpd() + (D.partial ? " · " + dLbl(D.partial) + " is partial" : "");
+  const tt = document.getElementById("tolTxt"); if (tt) tt.textContent = D.tol || 15;
+  renderDates(); render();
+}).catch(e => { $("#lastUpd").textContent = "Could not load the data (" + e.message + ")."; });
+}
+</script>
+</body></html>
