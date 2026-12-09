@@ -4,7 +4,7 @@ window.REPORTS = [
   "label": "Q4 Week 11 · Dec 7–13, 2026",
   "fiscal": "Q4 Week 11",
   "due": "End of the day after each check's date",
-  "sources": "Mon Dec 7 and Tue Dec 8 (through ~2:20 PM) pulled 12/8 from Tray HQ (custom range 12/6–12/8, lines before 5 AM to the day before). Discounts Mon $2,096.97, Tue so far $1,093.26; Voids Mon $62.87, Tue so far $43.97 (report $219.30 for 12/6–12/8 = line sum). Tuesday is partial. Maria Torres district (#3278, #3384, #3436, #3463, #3535, #3556, #3605) added 12/8 for Mon Dec 7 and Tue Dec 8 (to ~2:40 PM): Discounts $2,575.12 = line sum (Mon $1,676.15, Tue $898.97); Voids $212.57 = line sum; Reopens report totals match.",
+  "sources": "Mon Dec 7 and Tue Dec 8 (through ~2:20 PM) pulled 12/8 from Tray HQ (custom range 12/6–12/8, lines before 5 AM to the day before). Discounts Mon $2,096.97, Tue so far $1,093.26; Voids Mon $62.87, Tue so far $43.97 (report $219.30 for 12/6–12/8 = line sum). Tuesday is partial. Maria Torres district (#3278, #3384, #3436, #3463, #3535, #3556, #3605) added 12/8 for Mon Dec 7 and Tue Dec 8 (to ~2:40 PM): Discounts $2,575.12 = line sum (Mon $1,676.15, Tue $898.97); Voids $212.57 = line sum; Reopens report totals match. Rest of Tue Dec 8 pulled 12/9 (custom range 12/8–12/9, by district): Tue discounts Jose Monterrosa $2,063.95, Maria Torres $1,745.62 (report totals $2,655.48 and $2,153.27 incl. Wed morning = line sums); Tue voids JM $57.94, MT $89.62 (reports $68.42 / $118.36 incl. Wed morning = line sums). Tuesday complete.",
   "stores": [
    "0496",
    "0580",
@@ -24,7 +24,8 @@ window.REPORTS = [
   "notes": [
    "Mon Dec 7: #2010 two Mgr Meals ($20.65 Diego, $25.97 keyed by server Yesenia Cruz: apps and wings). #3929 1st Resp 50% $55.85 on a whole table. #3281 BOGO Senior $31.97 and scrapple comp explained by Katey. #0580 free meal card $21.57 explained by Adriana.",
    "Tue Dec 8 (to 2:20 PM): #3129 check 343457793 reopened 3 times with no change (Estefani, then Fernando twice). #3281 cash check re-closed as AMEX + cash (Silvia). #3281 Open Disc $20.07. #3129 BOGO $21.14. #0580 Sirloin Steak Tips $17.59 voided Changed Mind.",
-   "Maria Torres district (from Dec 7): #3605 paid AMEX check fully voided after payment by Kari Reynolds (self), $5 tip left. #3436 $50.03 no-show void under generic 'Crew Chief' login. #3535 Stacie Morris self-voided $40.16 'Wrong Entry/no pay' and $15.99. #3278 Coupon Open $34.36 on four burgers. #3556 cash check lowered after payment (coupon late, self)."
+   "Maria Torres district (from Dec 7): #3605 paid AMEX check fully voided after payment by Kari Reynolds (self), $5 tip left. #3436 $50.03 no-show void under generic 'Crew Chief' login. #3535 Stacie Morris self-voided $40.16 'Wrong Entry/no pay' and $15.99. #3278 Coupon Open $34.36 on four burgers. #3556 cash check lowered after payment (coupon late, self).",
+   "Tue Dec 8 (rest of day): #3436 Senior 30% $28.77 on a whole table under generic 'Dez DezClockin' login (same login self-voided onion rings). #3129 '$5 Bonus Card Promotion' $20.25 keyed and approved by Christopher Koerner. #3278 cash check re-closed as Mastercard + cash. #3281 Coupon 20% $21.58."
   ],
   "callouts": [],
   "followups": [
@@ -35,6 +36,10 @@ window.REPORTS = [
    {
     "date": "2026-12-08",
     "text": "Maria Torres district added to the review (7 stores). Mon Dec 7 + Tue Dec 8 (partial) loaded."
+   },
+   {
+    "date": "2026-12-09",
+    "text": "Rest of Tue Dec 8 loaded (both districts). New follow-ups: #3436, #3129, #3278, #3281."
    }
   ],
   "reopens": [
@@ -261,6 +266,46 @@ window.REPORTS = [
      "Was the $3.30 difference given back to the guest in cash? Which coupon? Send it with the receipt."
     ],
     "added": "2026-12-08"
+   },
+   {
+    "date": "2026-12-08",
+    "store": "2010",
+    "time": "18:28",
+    "check": "343595887",
+    "reason": "Adjust Tip",
+    "staff": "Erick Garcia",
+    "approved_by": "Erick Garcia",
+    "self_approved": "Yes",
+    "discount": 0,
+    "tip_added": 0,
+    "total_change": 0,
+    "paid_with": "SVS gift card $25.00",
+    "changed_to": "SVS gift card $25.00",
+    "risk": "Low",
+    "finding": "Gift card check reopened \"Adjust Tip\" and re-closed 7 minutes later with no change.",
+    "questions": [],
+    "added": "2026-12-09"
+   },
+   {
+    "date": "2026-12-08",
+    "store": "3278",
+    "time": "19:44",
+    "check": "343604768",
+    "reason": "Closed Out Wrong Table",
+    "staff": "Emma Waters",
+    "approved_by": "Kevin Josue Velencia Batres",
+    "self_approved": "No",
+    "discount": 0,
+    "tip_added": 0,
+    "total_change": 0,
+    "paid_with": "Cash $31.25",
+    "changed_to": "MASTERCARD + Cash $31.25",
+    "risk": "Medium",
+    "finding": "Cash check ($31.25) reopened \"Closed Out Wrong Table\" 14 minutes and re-closed as Mastercard + cash.",
+    "questions": [
+     "Which table was the cash for? Was cash taken out of the drawer when part went to the card? Did the drawer match?"
+    ],
+    "added": "2026-12-09"
    }
   ],
   "discounts": [
@@ -456,6 +501,62 @@ window.REPORTS = [
      "What BOGO coupon was used? BOGO is not for kids meals."
     ],
     "added": "2026-12-08"
+   },
+   {
+    "date": "2026-12-08",
+    "store": "3129",
+    "time": "17:52",
+    "check": "343593930",
+    "amount": 20.25,
+    "discount": "$5 Bonus Card Promotion (BOGO Senior tried and removed)",
+    "used_by": "Christopher Koerner",
+    "approved_by": "Christopher Koerner",
+    "self_approved": "Yes",
+    "items": "2 Crispy Shrimp Platters, Salmon Dinner, drinks",
+    "risk": "Medium",
+    "finding": "\"$5 Bonus Card Promotion\" key took $20.25 off food; BOGO Senior was applied on a $15.29 shrimp platter and removed first. Keyed and approved by Christopher Koerner himself.",
+    "questions": [
+     "How many $5 bonus cards did the guest redeem? $20.25 is not a multiple of $5: send the cards or receipt.",
+     "Why was BOGO Senior applied and then removed?"
+    ],
+    "added": "2026-12-09"
+   },
+   {
+    "date": "2026-12-08",
+    "store": "3281",
+    "time": "20:24",
+    "check": "343611703",
+    "amount": 21.58,
+    "discount": "Coupon 20%",
+    "used_by": "Ricardo Ponce",
+    "approved_by": "Katey Lheureux",
+    "self_approved": "No",
+    "items": "Large party: omelettes, quesadilla, burrito, Stuffed FT combo (20% each)",
+    "risk": "Medium",
+    "finding": "Coupon 20% on a large party.",
+    "questions": [
+     "What coupon was used? Keep it with the receipt."
+    ],
+    "added": "2026-12-09"
+   },
+   {
+    "date": "2026-12-08",
+    "store": "3436",
+    "time": "18:42",
+    "check": "343596482",
+    "amount": 28.77,
+    "discount": "Senior 30%",
+    "used_by": "Logan Grable",
+    "approved_by": "\"Dez DezClockin\" login",
+    "self_approved": "No",
+    "items": "Whole table 30%: crepes, Pancake Flight, Benedict, Philly Stacker and more",
+    "risk": "High",
+    "finding": "Senior 30% on a whole table ($28.77), approved under the generic \"Dez DezClockin\" login.",
+    "questions": [
+     "Who is \"Dez DezClockin\"? Every manager must approve with their own login.",
+     "Is Senior 30% a valid discount at #3436, and was every guest a senior? Was age verified?"
+    ],
+    "added": "2026-12-09"
    }
   ],
   "voids": [
@@ -967,11 +1068,275 @@ window.REPORTS = [
      "What was found in the food? Was a guest incident report filled out? Is it on the waste log?"
     ],
     "added": "2026-12-08"
+   },
+   {
+    "date": "2026-12-08",
+    "store": "2010",
+    "time": "18:26",
+    "check": "343591769",
+    "amount": 13.97,
+    "items": "Pepsi Zero, Vanilla Iced Coffee, Oreo Cheesecake Pancakes Side",
+    "reason": "Wrong Entry",
+    "voided_by": "Erick Garcia",
+    "approved_by": "Erick Garcia",
+    "self_approved": "Yes",
+    "drawer": "Handheld 07",
+    "risk": "Low",
+    "finding": "Pepsi Zero, Vanilla Iced Coffee, Oreo Cheesecake Pancakes Side voided \"Wrong Entry\".",
+    "questions": [],
+    "added": "2026-12-09"
+   },
+   {
+    "date": "2026-12-08",
+    "store": "3556",
+    "time": "18:03",
+    "check": "343589587",
+    "amount": 3.99,
+    "items": "Side French Fries",
+    "reason": "Customer Dislike",
+    "voided_by": "Robert Williams",
+    "approved_by": "Aury Sandoval",
+    "self_approved": "No",
+    "drawer": "POS 01",
+    "risk": "Low",
+    "finding": "Side French Fries voided \"Customer Dislike\".",
+    "questions": [],
+    "added": "2026-12-09"
+   },
+   {
+    "date": "2026-12-08",
+    "store": "3463",
+    "time": "15:03",
+    "check": "343566988",
+    "amount": 3.79,
+    "items": "Coffee",
+    "reason": "Customer Dislike",
+    "voided_by": "Tyler Smith",
+    "approved_by": "Roselyn Ramirez",
+    "self_approved": "No",
+    "drawer": "Handheld 03",
+    "risk": "Low",
+    "finding": "Coffee voided \"Customer Dislike\".",
+    "questions": [],
+    "added": "2026-12-09"
+   },
+   {
+    "date": "2026-12-08",
+    "store": "3436",
+    "time": "21:13",
+    "check": "343615761",
+    "amount": 7.98,
+    "items": "2 Side Onion Rings",
+    "reason": "86'd item",
+    "voided_by": "Dez DezClockin",
+    "approved_by": "Dez DezClockin",
+    "self_approved": "Yes",
+    "drawer": "Handheld 11",
+    "risk": "Low",
+    "finding": "2 Side Onion Rings voided 86'd under the generic \"Dez DezClockin\" login (same login approved the Senior 30% table).",
+    "questions": [],
+    "added": "2026-12-09"
    }
   ],
   "programs": [],
   "answers": {},
-  "forms": [],
+  "forms": [
+   {
+    "id": "2026-12-06_08__2010",
+    "store": "2010",
+    "label": "Mon Dec 7",
+    "checks": 1,
+    "high": 1,
+    "due": "Thu Dec 10",
+    "file": "forms/IHOP_2010_Sun-Tue_Dec6-8_Follow-up.pdf",
+    "to": "ihop2010@kmgihop.com",
+    "cc": "mikek@kmgihop.com",
+    "subject": "Follow up – Mon Dec 7 – Voids, reopens and discounts over $20",
+    "body": "Hi team,\n\nThe PDF form is attached. Fill it in and send it back, or reply to this email with an answer for each check below, by end of day Thursday, December 10. For each one tell me: what happened, who did it, who approved it (manager's own name, not a shared login), the proof (receipt, coupon or signed slip photo) and what changes.\n\n1. Discount over $20 · Check 343376734 · $25.97 off (Risk: High)\nMon Dec 7 14:23 · Discount: Mgr Meal\nUsed by: Yesenia Cruz · Approved by: Diego Salazar\nWhat we see: \"Mgr Meal\" key used by server Yesenia Cruz for appetizers and wings ($25.97), approved by Diego Salazar. Second Mgr Meal on Monday.\n- Who ate this meal? Mgr Meal is for managers on shift, not servers.\n- Why two Mgr Meals on Monday ($20.65 + $25.97)?\nYour answer:\n\nReminders: every manager uses their own login; write the reason on every discount, void and reopen; keep coupons stapled to the receipt; do not use \"Testing\" on live checks; put no-show, changed-mind and object-in-food plates on the waste log.\n\nThank you.\n\nAtentamente y respetuosamente,\nJose Monterrosa | Area Supervisor"
+   },
+   {
+    "id": "2026-12-06_08__3129",
+    "store": "3129",
+    "label": "Sun Dec 6 & Tue Dec 8",
+    "checks": 3,
+    "high": 0,
+    "due": "Thu Dec 10",
+    "file": "forms/IHOP_3129_Sun-Tue_Dec6-8_Follow-up.pdf",
+    "to": "ihop3129@kmgihop.com",
+    "cc": "mikek@kmgihop.com",
+    "subject": "Follow up – Sun Dec 6 & Tue Dec 8 – Voids, reopens and discounts over $20",
+    "body": "Hi team,\n\nThe PDF form is attached. Fill it in and send it back, or reply to this email with an answer for each check below, by end of day Thursday, December 10. For each one tell me: what happened, who did it, who approved it (manager's own name, not a shared login), the proof (receipt, coupon or signed slip photo) and what changes.\n\n1. Discount over $20 · Check 343209212 · $34.96 off (Risk: Medium)\nSun Dec 6 18:35 · Discount: KidsEatFree x3 + BOGO\nUsed by: Jaliyah Mann · Approved by: Savion Belton\nWhat we see: Three Kids Eat Free plus a BOGO omelette on one check (Sunday dinner).\n- How many paid adult entrées were on the check? Three KEF need three paid adults, plus the BOGO needs its own paid entrée.\nYour answer:\n\n2. Discount over $20 · Check 343480488 · $21.14 off (Risk: Medium)\nTue Dec 8 10:39 · Discount: BOGO\nUsed by: Estefani Aguillon · Approved by: Fernando Haro\nWhat we see: BOGO took a Smokehouse Combo and its sides ($21.14).\n- What BOGO coupon was used, and what was the paid entrée?\nYour answer:\n\n3. Reopened check · Check 343457793 · Adjust Tip x3 (Risk: Medium)\nTue Dec 8 08:30 · Reason: Adjust Tip x3\nStaff: Estefani Aguillon / Fernando Haro · Approved by: Fernando Haro\nWhat we see: Reopened 3 times between 8:30 and 10:15 AM (once by Estefani, twice by Fernando Haro himself, \"Adjust Tip\") and nothing changed: no tip added, same $33.77 DISCOVER. Same pattern as 342348189 (host practicing on Fernando's code).\n- Why was this check reopened three times with no change? Who was actually on the POS each time?\n- Is anyone still training or cashing out on Fernando's login?\nYour answer:\n\nReminders: every manager uses their own login; write the reason on every discount, void and reopen; keep coupons stapled to the receipt; do not use \"Testing\" on live checks; put no-show, changed-mind and object-in-food plates on the waste log.\n\nThank you.\n\nAtentamente y respetuosamente,\nJose Monterrosa | Area Supervisor"
+   },
+   {
+    "id": "2026-12-06_08__3278",
+    "store": "3278",
+    "label": "Mon Dec 7",
+    "checks": 1,
+    "high": 1,
+    "due": "Thu Dec 10",
+    "file": "forms/IHOP_3278_Sun-Tue_Dec6-8_Follow-up.pdf",
+    "to": "ihop3278@kmgihop.com",
+    "cc": "mikek@kmgihop.com",
+    "subject": "Follow up – Mon Dec 7 – Voids, reopens and discounts over $20",
+    "body": "Hi team,\n\nThe PDF form is attached. Fill it in and send it back, or reply to this email with an answer for each check below, by end of day Thursday, December 10. For each one tell me: what happened, who did it, who approved it (manager's own name, not a shared login), the proof (receipt, coupon or signed slip photo) and what changes.\n\n1. Discount over $20 · Check 343400774 · $34.36 off (Risk: High)\nMon Dec 7 17:37 · Discount: Coupon Open\nUsed by: Alison Stone · Approved by: Francisco Gamez\nWhat we see: Hand-keyed Coupon Open took $34.36 off four burgers, approved by Francisco Gamez.\n- What coupon was it? Why an open amount instead of the coupon key? Send the coupon.\nYour answer:\n\nReminders: every manager uses their own login; write the reason on every discount, void and reopen; keep coupons stapled to the receipt; do not use \"Testing\" on live checks; put no-show, changed-mind and object-in-food plates on the waste log.\n\nThank you.\n\nAtentamente y respetuosamente,\nJose Monterrosa | Area Supervisor"
+   },
+   {
+    "id": "2026-12-06_08__3281",
+    "store": "3281",
+    "label": "Tue Dec 8",
+    "checks": 2,
+    "high": 0,
+    "due": "Thu Dec 10",
+    "file": "forms/IHOP_3281_Sun-Tue_Dec6-8_Follow-up.pdf",
+    "to": "ihop3281@kmgihop.com",
+    "cc": "mikek@kmgihop.com",
+    "subject": "Follow up – Tue Dec 8 – Voids, reopens and discounts over $20",
+    "body": "Hi team,\n\nThe PDF form is attached. Fill it in and send it back, or reply to this email with an answer for each check below, by end of day Thursday, December 10. For each one tell me: what happened, who did it, who approved it (manager's own name, not a shared login), the proof (receipt, coupon or signed slip photo) and what changes.\n\n1. Discount over $20 · Check 343534162 · $20.07 off (Risk: Medium)\nTue Dec 8 13:04 · Discount: Open Disc\nUsed by: Ruth Echegoyen · Approved by: Silvia Campos\nWhat we see: Hand-keyed Open Disc $20.07 across three items.\n- What was the Open Disc for? Coupon, complaint or employee? Use the correct key.\nYour answer:\n\n2. Reopened check · Check 343499695 · Closed Out Wrong Table (Risk: Medium)\nTue Dec 8 11:25 · Reason: Closed Out Wrong Table\nStaff: Ruth Echegoyen · Approved by: Silvia Campos\nWhat we see: Cash check ($43.22) reopened \"Closed Out Wrong Table\" and re-closed as AMEX + cash with a $7.77 tip.\n- Which table was the cash for? Did the drawer match at checkout?\n- Was cash taken out of the drawer when the payment changed to AMEX?\nYour answer:\n\nReminders: every manager uses their own login; write the reason on every discount, void and reopen; keep coupons stapled to the receipt; do not use \"Testing\" on live checks; put no-show, changed-mind and object-in-food plates on the waste log.\n\nThank you.\n\nAtentamente y respetuosamente,\nJose Monterrosa | Area Supervisor"
+   },
+   {
+    "id": "2026-12-06_08__3436",
+    "store": "3436",
+    "label": "Mon Dec 7",
+    "checks": 1,
+    "high": 1,
+    "due": "Thu Dec 10",
+    "file": "forms/IHOP_3436_Sun-Tue_Dec6-8_Follow-up.pdf",
+    "to": "ihop3436@kmgihop.com",
+    "cc": "mikek@kmgihop.com",
+    "subject": "Follow up – Mon Dec 7 – Voids, reopens and discounts over $20",
+    "body": "Hi team,\n\nThe PDF form is attached. Fill it in and send it back, or reply to this email with an answer for each check below, by end of day Thursday, December 10. For each one tell me: what happened, who did it, who approved it (manager's own name, not a shared login), the proof (receipt, coupon or signed slip photo) and what changes.\n\n1. Void · Check 343260336 · $50.03 voided (Risk: High)\nMon Dec 7 09:20 · Reason: No Show To-Go\nVoided by: Crew Chief · Approved by: Crew Chief · POS 02\nWhat we see: To-go order ($50.03) voided \"No Show\" under the generic \"Crew Chief\" login: no name on the void or the approval.\n- Who was logged in as \"Crew Chief\"? Every manager must use their own login.\n- Was it a phone or online order? Was the food made? Is it on the waste log?\nYour answer:\n\nReminders: every manager uses their own login; write the reason on every discount, void and reopen; keep coupons stapled to the receipt; do not use \"Testing\" on live checks; put no-show, changed-mind and object-in-food plates on the waste log.\n\nThank you.\n\nAtentamente y respetuosamente,\nJose Monterrosa | Area Supervisor"
+   },
+   {
+    "id": "2026-12-06_08__3463",
+    "store": "3463",
+    "label": "Mon Dec 7 & Tue Dec 8",
+    "checks": 3,
+    "high": 0,
+    "due": "Thu Dec 10",
+    "file": "forms/IHOP_3463_Sun-Tue_Dec6-8_Follow-up.pdf",
+    "to": "ihop3463@kmgihop.com",
+    "cc": "mikek@kmgihop.com",
+    "subject": "Follow up – Mon Dec 7 & Tue Dec 8 – Voids, reopens and discounts over $20",
+    "body": "Hi team,\n\nThe PDF form is attached. Fill it in and send it back, or reply to this email with an answer for each check below, by end of day Thursday, December 10. For each one tell me: what happened, who did it, who approved it (manager's own name, not a shared login), the proof (receipt, coupon or signed slip photo) and what changes.\n\n1. Discount over $20 · Check 343325997 · $20.88 off (Risk: Medium)\nMon Dec 7 12:35 · Discount: PanRev Bday + Coupon 20%\nUsed by: Veronica Guevara · Approved by: Sulma Sanchez de Perez\nWhat we see: Birthday plus Coupon 20% on one check (Senior 10% tried, then removed).\n- Was the birthday verified? What 20% coupon was used? Keep both with the receipt.\nYour answer:\n\n2. Void · Check 343263863 · $3.79 voided (Risk: Medium)\nMon Dec 7 08:26 · Reason: Testing\nVoided by: Ingrid Menjivar Coreas · Approved by: Sulma Sanchez de Perez · Handheld 07\nWhat we see: Coffee voided \"Testing\" on a live check.\n- What was being tested on a guest check? Do not use \"Testing\" on live checks.\nYour answer:\n\n3. Reopened check · Check 343473872 · Closed Out Wrong Table (Risk: Medium)\nTue Dec 8 09:47 · Reason: Closed Out Wrong Table\nStaff: Ingrid Menjivar Coreas · Approved by: Roselyn Ramirez\nWhat we see: Reopened \"Closed Out Wrong Table\" and left open 17 minutes; re-closed with no change on the same VISA $53.08.\n- If it was closed to the wrong table, which table should it have been? Nothing changed on this check.\nYour answer:\n\nReminders: every manager uses their own login; write the reason on every discount, void and reopen; keep coupons stapled to the receipt; do not use \"Testing\" on live checks; put no-show, changed-mind and object-in-food plates on the waste log.\n\nThank you.\n\nAtentamente y respetuosamente,\nJose Monterrosa | Area Supervisor"
+   },
+   {
+    "id": "2026-12-06_08__3535",
+    "store": "3535",
+    "label": "Mon Dec 7 & Tue Dec 8",
+    "checks": 5,
+    "high": 1,
+    "due": "Thu Dec 10",
+    "file": "forms/IHOP_3535_Sun-Tue_Dec6-8_Follow-up.pdf",
+    "to": "ihop3535@kmgihop.com",
+    "cc": "mikek@kmgihop.com",
+    "subject": "Follow up – Mon Dec 7 & Tue Dec 8 – Voids, reopens and discounts over $20",
+    "body": "Hi team,\n\nThe PDF form is attached. Fill it in and send it back, or reply to this email with an answer for each check below, by end of day Thursday, December 10. For each one tell me: what happened, who did it, who approved it (manager's own name, not a shared login), the proof (receipt, coupon or signed slip photo) and what changes.\n\n1. Void · Check 343315879 · $40.16 voided (Risk: High)\nMon Dec 7 11:18 · Reason: Wrong Entry/no pay\nVoided by: Stacie Morris · Approved by: Stacie Morris · POS 04\nWhat we see: Four items ($40.16) voided \"Wrong Entry / no pay\", voided and approved by Stacie Morris herself.\n- What does \"no pay\" mean here: did the guest leave without paying (walkout)? Was the food served?\n- Who was the second manager?\nYour answer:\n\n2. Reopened check · Check 343332655 · Change Payment (Risk: Medium)\nMon Dec 7 12:52 · Reason: Change Payment\nStaff: Stacie Morris · Approved by: Stacie Morris\nWhat we see: Cash check ($37.12) reopened \"Change Payment\" and re-closed as VISA + cash with a $7.27 tip, self-approved by Stacie Morris.\n- Was cash taken out of the drawer when the payment changed to a card? Did the drawer match?\nYour answer:\n\n3. Void · Check 343392780 · $15.99 voided (Risk: Medium)\nMon Dec 7 16:37 · Reason: Wrong Entry\nVoided by: Stacie Morris · Approved by: Stacie Morris · POS 04\nWhat we see: Crispy Chicken Dinner voided \"Wrong Entry\", self-approved by Stacie Morris (her second self-approved void Monday).\n- What was the wrong entry? Was the dinner made?\nYour answer:\n\n4. Discount over $20 · Check 343541001 · $21.78 off (Risk: Medium)\nTue Dec 8 13:48 · Discount: PanRev Bday\nUsed by: Taylor Smith · Approved by: Stacie Morris\nWhat we see: Birthday discount on a T-Bone Steak & Eggs plus sub upcharge.\n- Was the birthday verified in the app/ID?\nYour answer:\n\n5. Void · Check 343519871 · $22.17 voided (Risk: Medium)\nTue Dec 8 12:30 · Reason: Object in Food\nVoided by: Taylor Smith · Approved by: Stacie Morris · Handheld 11\nWhat we see: Sirloin Tips & Eggs plate ($22.17) voided \"Object in Food\".\n- What was found in the food? Was a guest incident report filled out? Is it on the waste log?\nYour answer:\n\nReminders: every manager uses their own login; write the reason on every discount, void and reopen; keep coupons stapled to the receipt; do not use \"Testing\" on live checks; put no-show, changed-mind and object-in-food plates on the waste log.\n\nThank you.\n\nAtentamente y respetuosamente,\nJose Monterrosa | Area Supervisor"
+   },
+   {
+    "id": "2026-12-06_08__3556",
+    "store": "3556",
+    "label": "Tue Dec 8",
+    "checks": 1,
+    "high": 1,
+    "due": "Thu Dec 10",
+    "file": "forms/IHOP_3556_Sun-Tue_Dec6-8_Follow-up.pdf",
+    "to": "ihop3556@kmgihop.com",
+    "cc": "mikek@kmgihop.com",
+    "subject": "Follow up – Tue Dec 8 – Voids, reopens and discounts over $20",
+    "body": "Hi team,\n\nThe PDF form is attached. Fill it in and send it back, or reply to this email with an answer for each check below, by end of day Thursday, December 10. For each one tell me: what happened, who did it, who approved it (manager's own name, not a shared login), the proof (receipt, coupon or signed slip photo) and what changes.\n\n1. Reopened check · Check 343522028 · Coupon Offered Late (Risk: High)\nTue Dec 8 13:04 · Reason: Coupon Offered Late\nStaff: Briahna Scott · Approved by: Briahna Scott\nWhat we see: Cash check lowered after payment ($40.98 to $37.68, coupon added late), self-approved by Briahna Scott.\n- Was the $3.30 difference given back to the guest in cash? Which coupon? Send it with the receipt.\nYour answer:\n\nReminders: every manager uses their own login; write the reason on every discount, void and reopen; keep coupons stapled to the receipt; do not use \"Testing\" on live checks; put no-show, changed-mind and object-in-food plates on the waste log.\n\nThank you.\n\nAtentamente y respetuosamente,\nJose Monterrosa | Area Supervisor"
+   },
+   {
+    "id": "2026-12-06_08__3605",
+    "store": "3605",
+    "label": "Tue Dec 8",
+    "checks": 2,
+    "high": 1,
+    "due": "Thu Dec 10",
+    "file": "forms/IHOP_3605_Sun-Tue_Dec6-8_Follow-up.pdf",
+    "to": "ihop3605@kmgihop.com",
+    "cc": "mikek@kmgihop.com",
+    "subject": "Follow up – Tue Dec 8 – Voids, reopens and discounts over $20",
+    "body": "Hi team,\n\nThe PDF form is attached. Fill it in and send it back, or reply to this email with an answer for each check below, by end of day Thursday, December 10. For each one tell me: what happened, who did it, who approved it (manager's own name, not a shared login), the proof (receipt, coupon or signed slip photo) and what changes.\n\n1. Reopened check · Check 343465810 · Change Payment (Risk: High)\nTue Dec 8 09:44 · Reason: Change Payment\nStaff: Kari Reynolds · Approved by: Kari Reynolds\nWhat we see: Paid AMEX check ($27.20 food + $5 tip) reopened \"Change Payment\" and every item voided \"Customer Dislike\" after payment ($32.65), leaving only the $5 tip. Done and approved by Kari Reynolds herself.\n- Why were all items voided after the guest paid? Was the AMEX refunded, and to whom?\n- Was the food made and is it on the waste log? Who was the second manager?\nYour answer:\n\n2. Discount over $20 · Check 343541338 · $20.67 off (Risk: Medium)\nTue Dec 8 13:40 · Discount: BOGO\nUsed by: Kellie Reed · Approved by: Kari Reynolds\nWhat we see: BOGO on a Quick 2 Egg Breakfast and kids meals.\n- What BOGO coupon was used? BOGO is not for kids meals.\nYour answer:\n\nReminders: every manager uses their own login; write the reason on every discount, void and reopen; keep coupons stapled to the receipt; do not use \"Testing\" on live checks; put no-show, changed-mind and object-in-food plates on the waste log.\n\nThank you.\n\nAtentamente y respetuosamente,\nJose Monterrosa | Area Supervisor"
+   },
+   {
+    "id": "2026-12-06_08__3929",
+    "store": "3929",
+    "label": "Mon Dec 7",
+    "checks": 1,
+    "high": 0,
+    "due": "Thu Dec 10",
+    "file": "forms/IHOP_3929_Sun-Tue_Dec6-8_Follow-up.pdf",
+    "to": "ihop3929@kmgihop.com",
+    "cc": "mikek@kmgihop.com",
+    "subject": "Follow up – Mon Dec 7 – Voids, reopens and discounts over $20",
+    "body": "Hi team,\n\nThe PDF form is attached. Fill it in and send it back, or reply to this email with an answer for each check below, by end of day Thursday, December 10. For each one tell me: what happened, who did it, who approved it (manager's own name, not a shared login), the proof (receipt, coupon or signed slip photo) and what changes.\n\n1. Discount over $20 · Check 343263706 · $55.85 off (Risk: Medium)\nMon Dec 7 08:19 · Discount: 1st Resp 50%\nUsed by: Michelle Crider · Approved by: Cristian Garcia\nWhat we see: First Responder 50% on a whole large table ($55.85) Monday morning.\n- Was a first-responder ID shown? Does 1st Resp 50% cover the whole table or only the responder's meal?\nYour answer:\n\nReminders: every manager uses their own login; write the reason on every discount, void and reopen; keep coupons stapled to the receipt; do not use \"Testing\" on live checks; put no-show, changed-mind and object-in-food plates on the waste log.\n\nThank you.\n\nAtentamente y respetuosamente,\nJose Monterrosa | Area Supervisor"
+   },
+   {
+    "id": "2026-12-06_08__0580",
+    "store": "0580",
+    "label": "Tue Dec 8",
+    "checks": 1,
+    "high": 0,
+    "due": "Thu Dec 10",
+    "file": "forms/IHOP_0580_Sun-Tue_Dec6-8_Follow-up.pdf",
+    "to": "ihop0580@kmgihop.com",
+    "cc": "mikek@kmgihop.com",
+    "subject": "Follow up – Tue Dec 8 – Voids, reopens and discounts over $20",
+    "body": "Hi team,\n\nThe PDF form is attached. Fill it in and send it back, or reply to this email with an answer for each check below, by end of day Thursday, December 10. For each one tell me: what happened, who did it, who approved it (manager's own name, not a shared login), the proof (receipt, coupon or signed slip photo) and what changes.\n\n1. Void · Check 343552008 · $17.59 voided (Risk: Medium)\nTue Dec 8 13:18 · Reason: Changed Mind\nVoided by: Jonathan Aleman · Approved by: Kathryn Koerner · POS 04\nWhat we see: Sirloin Steak Tips (with broccoli, water) voided \"Changed Mind\" – should be on the waste log.\n- Was the food made? Is it on the waste log?\nYour answer:\n\nReminders: every manager uses their own login; write the reason on every discount, void and reopen; keep coupons stapled to the receipt; do not use \"Testing\" on live checks; put no-show, changed-mind and object-in-food plates on the waste log.\n\nThank you.\n\nAtentamente y respetuosamente,\nJose Monterrosa | Area Supervisor"
+   },
+   {
+    "id": "2026-12-08b__3129",
+    "store": "3129",
+    "label": "Tue Dec 8 (afternoon/evening)",
+    "checks": 1,
+    "high": 0,
+    "due": "Thu Dec 10",
+    "file": "forms/IHOP_3129_Tuesday_Dec8-evening_Follow-up.pdf",
+    "to": "ihop3129@kmgihop.com",
+    "cc": "mikek@kmgihop.com",
+    "subject": "Follow up – Tue Dec 8 (evening) – Reopens and discounts over $20",
+    "body": "Hi team,\n\nThe PDF form is attached. Fill it in and send it back, or reply to this email with an answer for each check below, by end of day Thursday, December 10. For each one tell me: what happened, who did it, who approved it (manager's own name, not a shared login), the proof (receipt, coupon or card photo) and what changes.\n\n1. Discount over $20 · Check 343593930 · $20.25 off (Risk: Medium)\nTue Dec 8 17:52 · Discount: $5 Bonus Card Promotion (BOGO Senior tried and removed)\nUsed by: Christopher Koerner · Approved by: Christopher Koerner\nWhat we see: \"$5 Bonus Card Promotion\" key took $20.25 off food; BOGO Senior was applied on a $15.29 shrimp platter and removed first. Keyed and approved by Christopher Koerner himself.\n- How many $5 bonus cards did the guest redeem? $20.25 is not a multiple of $5: send the cards or receipt.\n- Why was BOGO Senior applied and then removed?\nYour answer:\n\nReminders: every manager uses their own login; write the reason on every discount, void and reopen; keep coupons stapled to the receipt.\n\nThank you.\n\nAtentamente y respetuosamente,\nJose Monterrosa | Area Supervisor"
+   },
+   {
+    "id": "2026-12-08b__3278",
+    "store": "3278",
+    "label": "Tue Dec 8 (afternoon/evening)",
+    "checks": 1,
+    "high": 0,
+    "due": "Thu Dec 10",
+    "file": "forms/IHOP_3278_Tuesday_Dec8-evening_Follow-up.pdf",
+    "to": "ihop3278@kmgihop.com",
+    "cc": "mikek@kmgihop.com",
+    "subject": "Follow up – Tue Dec 8 (evening) – Reopens and discounts over $20",
+    "body": "Hi team,\n\nThe PDF form is attached. Fill it in and send it back, or reply to this email with an answer for each check below, by end of day Thursday, December 10. For each one tell me: what happened, who did it, who approved it (manager's own name, not a shared login), the proof (receipt, coupon or card photo) and what changes.\n\n1. Reopened check · Check 343604768 · Closed Out Wrong Table (Risk: Medium)\nTue Dec 8 19:44 · Reason: Closed Out Wrong Table\nStaff: Emma Waters · Approved by: Kevin Josue Velencia Batres\nWhat we see: Cash check ($31.25) reopened \"Closed Out Wrong Table\" 14 minutes and re-closed as Mastercard + cash.\n- Which table was the cash for? Was cash taken out of the drawer when part went to the card? Did the drawer match?\nYour answer:\n\nReminders: every manager uses their own login; write the reason on every discount, void and reopen; keep coupons stapled to the receipt.\n\nThank you.\n\nAtentamente y respetuosamente,\nJose Monterrosa | Area Supervisor"
+   },
+   {
+    "id": "2026-12-08b__3281",
+    "store": "3281",
+    "label": "Tue Dec 8 (afternoon/evening)",
+    "checks": 1,
+    "high": 0,
+    "due": "Thu Dec 10",
+    "file": "forms/IHOP_3281_Tuesday_Dec8-evening_Follow-up.pdf",
+    "to": "ihop3281@kmgihop.com",
+    "cc": "mikek@kmgihop.com",
+    "subject": "Follow up – Tue Dec 8 (evening) – Reopens and discounts over $20",
+    "body": "Hi team,\n\nThe PDF form is attached. Fill it in and send it back, or reply to this email with an answer for each check below, by end of day Thursday, December 10. For each one tell me: what happened, who did it, who approved it (manager's own name, not a shared login), the proof (receipt, coupon or card photo) and what changes.\n\n1. Discount over $20 · Check 343611703 · $21.58 off (Risk: Medium)\nTue Dec 8 20:24 · Discount: Coupon 20%\nUsed by: Ricardo Ponce · Approved by: Katey Lheureux\nWhat we see: Coupon 20% on a large party.\n- What coupon was used? Keep it with the receipt.\nYour answer:\n\nReminders: every manager uses their own login; write the reason on every discount, void and reopen; keep coupons stapled to the receipt.\n\nThank you.\n\nAtentamente y respetuosamente,\nJose Monterrosa | Area Supervisor"
+   },
+   {
+    "id": "2026-12-08b__3436",
+    "store": "3436",
+    "label": "Tue Dec 8 (afternoon/evening)",
+    "checks": 1,
+    "high": 1,
+    "due": "Thu Dec 10",
+    "file": "forms/IHOP_3436_Tuesday_Dec8-evening_Follow-up.pdf",
+    "to": "ihop3436@kmgihop.com",
+    "cc": "mikek@kmgihop.com",
+    "subject": "Follow up – Tue Dec 8 (evening) – Reopens and discounts over $20",
+    "body": "Hi team,\n\nThe PDF form is attached. Fill it in and send it back, or reply to this email with an answer for each check below, by end of day Thursday, December 10. For each one tell me: what happened, who did it, who approved it (manager's own name, not a shared login), the proof (receipt, coupon or card photo) and what changes.\n\n1. Discount over $20 · Check 343596482 · $28.77 off (Risk: High)\nTue Dec 8 18:42 · Discount: Senior 30%\nUsed by: Logan Grable · Approved by: \"Dez DezClockin\" login\nWhat we see: Senior 30% on a whole table ($28.77), approved under the generic \"Dez DezClockin\" login.\n- Who is \"Dez DezClockin\"? Every manager must approve with their own login.\n- Is Senior 30% a valid discount at #3436, and was every guest a senior? Was age verified?\nYour answer:\n\nReminders: every manager uses their own login; write the reason on every discount, void and reopen; keep coupons stapled to the receipt.\n\nThank you.\n\nAtentamente y respetuosamente,\nJose Monterrosa | Area Supervisor"
+   }
+  ],
   "districts": {
    "Jose Monterrosa": [
     "0496",
@@ -4573,6 +4938,19 @@ window.REPORTS = [
     "cc": "mikek@kmgihop.com",
     "subject": "Follow up – Sat–Sun Dec 5–6 – Voids, reopens and discounts over $20",
     "body": "Hi team,\n\nThe PDF form is attached. Fill it in and send it back, or reply to this email with an answer for each check below, by end of day Tuesday, December 8. For each one tell me: what happened, who did it, who approved it, the proof (receipt, coupon or signed slip photo) and what changes.\n\n1. Reopened check · Check 342951545 · Closed Out Wrong Table (Risk: Medium)\nSun Dec 6 10:38 · Reason: Closed Out Wrong Table\nStaff: Felix Ortiz · Approved by: Felix Ortiz\nWhat we see: Cash check ($40.34) reopened \"Closed Out Wrong Table\" and re-closed as DISCOVER + cash, self-approved by Felix Ortiz on a Sunday morning.\n- Which table was the cash for? Did the drawer match? Who was the second manager on Sunday morning?\nYour answer:\n\nReminders: write the reason on every discount, void and reopen; keep coupons stapled to the receipt; do not use \"Testing\" on live checks; put no-show and changed-mind food on the waste log.\n\nThank you.\n\nAtentamente y respetuosamente,\nJose Monterrosa | Area Supervisor"
+   },
+   {
+    "id": "2026-12-06_08__3129",
+    "store": "3129",
+    "label": "Sun Dec 6 & Tue Dec 8",
+    "checks": 3,
+    "high": 0,
+    "due": "Thu Dec 10",
+    "file": "forms/IHOP_3129_Sun-Tue_Dec6-8_Follow-up.pdf",
+    "to": "ihop3129@kmgihop.com",
+    "cc": "mikek@kmgihop.com",
+    "subject": "Follow up – Sun Dec 6 & Tue Dec 8 – Voids, reopens and discounts over $20",
+    "body": "Hi team,\n\nThe PDF form is attached. Fill it in and send it back, or reply to this email with an answer for each check below, by end of day Thursday, December 10. For each one tell me: what happened, who did it, who approved it (manager's own name, not a shared login), the proof (receipt, coupon or signed slip photo) and what changes.\n\n1. Discount over $20 · Check 343209212 · $34.96 off (Risk: Medium)\nSun Dec 6 18:35 · Discount: KidsEatFree x3 + BOGO\nUsed by: Jaliyah Mann · Approved by: Savion Belton\nWhat we see: Three Kids Eat Free plus a BOGO omelette on one check (Sunday dinner).\n- How many paid adult entrées were on the check? Three KEF need three paid adults, plus the BOGO needs its own paid entrée.\nYour answer:\n\n2. Discount over $20 · Check 343480488 · $21.14 off (Risk: Medium)\nTue Dec 8 10:39 · Discount: BOGO\nUsed by: Estefani Aguillon · Approved by: Fernando Haro\nWhat we see: BOGO took a Smokehouse Combo and its sides ($21.14).\n- What BOGO coupon was used, and what was the paid entrée?\nYour answer:\n\n3. Reopened check · Check 343457793 · Adjust Tip x3 (Risk: Medium)\nTue Dec 8 08:30 · Reason: Adjust Tip x3\nStaff: Estefani Aguillon / Fernando Haro · Approved by: Fernando Haro\nWhat we see: Reopened 3 times between 8:30 and 10:15 AM (once by Estefani, twice by Fernando Haro himself, \"Adjust Tip\") and nothing changed: no tip added, same $33.77 DISCOVER. Same pattern as 342348189 (host practicing on Fernando's code).\n- Why was this check reopened three times with no change? Who was actually on the POS each time?\n- Is anyone still training or cashing out on Fernando's login?\nYour answer:\n\nReminders: every manager uses their own login; write the reason on every discount, void and reopen; keep coupons stapled to the receipt; do not use \"Testing\" on live checks; put no-show, changed-mind and object-in-food plates on the waste log.\n\nThank you.\n\nAtentamente y respetuosamente,\nJose Monterrosa | Area Supervisor"
    }
   ]
  },
