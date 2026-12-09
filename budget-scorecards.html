@@ -1,0 +1,782 @@
+<!DOCTYPE html><html data-theme="dark" lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>KMG budget scorecards</title>
+<meta name="claude:search" content="Weekly budget scorecards for the KMG IHOP group with tabs for the group, its two districts and each store: sales vs last year, food, labor and controllables vs budget, speed of service, beverage %, and an action plan in problem, root cause, actions, impact and accountability format. Anyone with edit access uploads the weekly budget report PDF and the page updates for everyone; Claude can rewrite an analysis. Navy and red report-card style.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a district manager's weekly store scorecard, direct and operational.
+   IDEA: the IHOP budget sheet turned into a one-page store P&L card, pinned in the office.
+   PICTURE: dollars over or under budget per controllable line, red right, green left.
+   COLOUR and TYPE: IHOP navy field, IHOP red accent, ivory paper; Archivo headings, Source Sans 3 body.
+   LAYOUT: navy header with the week's finding, KPI strip, variance picture beside the week vs QTD sheet, action plan cards, ranking. */
+:root{color-scheme:light dark;
+--bg:light-dark(#F8F6F1,#0B1330);--paper:light-dark(#FFFFFF,#121D45);--ink:light-dark(#141A2E,#EEF1F8);
+--mute:light-dark(#5A6178,#A9B3D1);--line:light-dark(#E3E0D8,#24306A);--navy:#0A1B4D;--navy2:#142E6E;
+--red:#C41E14;--good:light-dark(#156E45,#4FC48A);--bad:light-dark(#A82318,#FF7A6E);--warn:light-dark(#9A6400,#F2B91D);
+--goodbg:light-dark(#E4F2EA,#123A2A);--badbg:light-dark(#F8E3E0,#4A1A17);--warnbg:light-dark(#FBF0D9,#3D3115)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 'Source Sans 3',system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,'Arial Black',sans-serif;margin:0;text-wrap:balance}
+.band{padding:clamp(20px,3.5vw,44px) max(4vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+header{background:var(--navy);color:#fff;border-bottom:4px solid var(--red)}
+.top{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;color:#C9D4F0;font-size:15px}
+.store{background:var(--red);color:#fff;font:800 15px Archivo,sans-serif;padding:4px 12px;border-radius:999px}
+.hgrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:24px;align-items:end;margin-top:14px}
+h1{font-size:clamp(26px,3.6vw,42px);line-height:1.08;font-weight:800}
+.hero{text-align:right}.hero b{display:block;font:800 clamp(34px,5vw,56px)/1 Archivo,sans-serif}
+.hero span{color:#C9D4F0;font-size:15px}.hero .d{font-weight:700;font-size:17px}
+.d.good{color:#6FE0A5}.d.bad{color:#FF9B90}.d.warn{color:#F2C95C}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:-6px}
+.kpi{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.kpi h3{font:600 14px 'Source Sans 3',sans-serif;color:var(--mute)}
+.kpi .v{font:800 28px/1.15 Archivo,sans-serif;margin:4px 0 2px;white-space:nowrap}
+.kpi .s{font-size:14px;color:var(--mute)}
+.pill{display:inline-block;font-size:13px;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.pill.good{background:var(--goodbg);color:var(--good)}.pill.bad{background:var(--badbg);color:var(--bad)}.pill.warn{background:var(--warnbg);color:var(--warn)}
+.t-good{color:var(--good)}.t-bad{color:var(--bad)}.t-warn{color:var(--warn)}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:18px 20px}
+h2{font-size:clamp(20px,2.2vw,26px);line-height:1.15;margin-bottom:4px}
+.sub{color:var(--mute);font-size:14px;margin:0 0 14px}
+.vrow{display:grid;grid-template-columns:5.5em minmax(0,1fr) 5.5em;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}
+.vrow:last-child{border:0}.vrow .n{font-weight:700}.vrow .amt{text-align:right;font-weight:700;white-space:nowrap}
+.track{position:relative;height:22px}.track:before{content:'';position:absolute;left:50%;top:-4px;bottom:-4px;border-left:2px solid var(--mute);opacity:.5}
+.bar{position:absolute;top:3px;height:16px;border-radius:3px}.bar.over{left:50%;background:var(--bad)}.bar.under{right:50%;background:var(--good)}
+.vtot{display:flex;justify-content:space-between;margin-top:10px;padding-top:10px;border-top:2px solid var(--ink);font-weight:800}
+.axis{display:flex;justify-content:space-between;font-size:13px;color:var(--mute);margin-top:6px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:right;font-weight:600;color:var(--mute);font-size:13px;padding:6px 6px;border-bottom:2px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+td{text-align:right;padding:7px 6px;border-bottom:1px solid var(--line);white-space:nowrap;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+.issues{display:grid;gap:16px}
+.issue{background:var(--paper);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.ih{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:baseline;justify-content:space-between;background:var(--navy2);color:#fff;padding:12px 18px}
+.ih h3{font-size:19px}.ih .k{color:#DCE5F7;font-size:14px}
+.ib{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0}
+.ib section{padding:14px 18px;border-right:1px solid var(--line);border-top:1px solid var(--line)}
+.ib h4{margin:0 0 4px;font:700 13px 'Source Sans 3',sans-serif;color:var(--red)}
+:root[data-theme=dark] .ib h4{color:#FF8A80}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .ib h4{color:#FF8A80}}
+.ib p,.ib ul{margin:0;font-size:15px}.ib ul{padding-left:18px}.ib li{margin:2px 0}
+.acct{background:light-dark(#F2F1EE,#0E1838)}
+.wins{display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0;list-style:none}
+.wins li{background:var(--goodbg);color:var(--good);border-radius:8px;padding:6px 12px;font-weight:600;font-size:15px}
+.rank b{font-family:Archivo,sans-serif}
+footer{background:var(--navy);color:#C9D4F0;font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
+a{color:inherit}.links{display:grid;grid-template-columns:repeat(auto-fill,minmax(110px,1fr));gap:8px}
+.links a{display:block;text-align:center;padding:10px;border-radius:10px;background:var(--paper);border:1px solid var(--line);font-weight:800;font-family:Archivo,sans-serif;text-decoration:none;min-height:44px}
+.links a.bad{border-color:var(--bad)}.links a.good{border-color:var(--good)}
+@media(max-width:760px){.hgrid,.two{grid-template-columns:minmax(0,1fr)}.hero{text-align:left}}
+@media(max-width:600px){table{font-size:13px}.vrow{grid-template-columns:4.6em minmax(0,1fr) 4.8em}}
+
+.tabs{position:sticky;top:0;z-index:5;background:var(--navy2);border-bottom:3px solid var(--red)}
+.tw{max-width:1240px;margin:0 auto;display:flex;gap:6px 10px;overflow-x:auto;scrollbar-width:thin;scrollbar-color:#ffffff55 transparent;padding:8px max(4vw,16px);align-items:center}
+.tabs a{flex:none;color:#DCE5F7;text-decoration:none;font:700 14px 'Source Sans 3',sans-serif;padding:8px 8px;border-radius:8px;min-height:40px;display:inline-flex;align-items:center}
+.tabs a:hover{background:#ffffff1a}.tabs a.on{background:#fff;color:var(--navy)}
+.grp{display:flex;align-items:center;gap:4px;flex:none;padding-left:12px;border-left:1px solid #ffffff33}
+.gl{color:#9FB2E0;font-size:13px;margin-right:4px;white-space:nowrap}
+.bar0{background:var(--navy);color:#fff}
+.bar0 .wrap{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;padding:10px max(4vw,16px)}
+.brand{font:800 18px Archivo,sans-serif;margin-right:auto}
+.bar0 select{font:600 16px 'Source Sans 3',sans-serif;min-height:44px;border-radius:8px;border:1px solid #ffffff55;background:var(--navy2);color:#fff;padding:0 10px}
+.status{color:#C9D4F0;font-size:14px;width:100%}
+.btn{font:700 15px 'Source Sans 3',sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:0;background:var(--red);color:#fff;cursor:pointer;display:inline-flex;align-items:center}
+.btn:focus-visible,.tabs a:focus-visible,select:focus-visible{outline:3px solid #F2B91D;outline-offset:2px}
+.btn:disabled{opacity:.6;cursor:default}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.bar0 .btn.ghost{color:#fff;border-color:#ffffff55}
+.up{max-width:1240px;margin:14px auto 0;padding:14px 18px;border-radius:12px;border:2px solid var(--line);background:var(--paper)}
+.up h3{font-size:19px;margin-bottom:4px}.up p{margin:6px 0}.up .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:10px}
+.okbox{border-color:var(--good)}.warnbox{border-color:var(--warn)}.badbox{border-color:var(--bad)}
+.upwrap{padding:0 max(4vw,16px)}
+.aph{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:10px}
+.aibox{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px}
+.vfoot{background:var(--navy);color:#C9D4F0;font-size:14px}.vfoot .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px}
+.tdbar{width:40%;min-width:60px}.tdbar span{display:block;height:12px;border-radius:3px;background:var(--navy2)}
+:root[data-theme=dark] .tdbar span{background:#6F8BD8}@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .tdbar span{background:#6F8BD8}}
+tr.podium td{background:var(--warnbg)}tr.podium .tdbar span{background:var(--red)}
+.tdb{display:inline-flex;align-items:center;gap:6px;padding:3px 11px 3px 8px;border-radius:999px;font-size:14px;color:#fff;background:#ffffff1f;border:1px solid #ffffff55;text-decoration:none;white-space:nowrap}
+.tdb b{font-family:Archivo,sans-serif}.tdb:hover{background:#ffffff33}
+.tdb.gold{background:#F2B91D;color:#2B1D00;border-color:#F2B91D}.tdb.silver{background:#D9DEE8;color:#1B2238;border-color:#D9DEE8}
+.tdb.bronze{background:#C9834A;color:#2A1404;border-color:#C9834A}.tdb.low{border-color:#FF9B90;color:#FFD3CE}
+.hbs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.hb{font-size:13px;font-weight:700;padding:3px 10px;border-radius:999px;white-space:nowrap}
+.hb.good{background:#1F8A57;color:#fff}.hb.bad{background:#C41E14;color:#fff}
+.hb.good.soft{background:transparent;color:#7FE3AE;border:1px solid #7FE3AE}.hb.bad.soft{background:transparent;color:#FFB1A8;border:1px solid #FFB1A8}
+.hlh{font:700 15px 'Source Sans 3',sans-serif;margin:14px 0 8px}.hlh.good{color:var(--good)}.hlh.bad{color:var(--bad)}
+.hlg{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:10px}
+.hl{background:var(--paper);border:1px solid var(--line);border-left:5px solid;border-radius:10px;padding:10px 12px;display:flex;flex-direction:column;gap:2px}
+.hl.good{border-left-color:var(--good)}.hl.bad{border-left-color:var(--bad)}
+.hk{font-size:13px;color:var(--mute);font-weight:600}.hs{font:800 20px Archivo,sans-serif}.hs a{text-decoration:none}.hs a:hover{text-decoration:underline}
+.hl.good .hv{color:var(--good);font-weight:700;font-size:14px}.hl.bad .hv{color:var(--bad);font-weight:700;font-size:14px}
+
+.tdsec{background:linear-gradient(180deg,#142E6E 0%,#0A1B4D 100%);color:#fff;border-bottom:4px solid #F2B91D}
+.tdsec .sub{color:#C9D4F0}.tdhead{display:flex;gap:14px;align-items:center;margin-bottom:18px}
+.tdpaw{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:#F2B91D;color:#0A1B4D;flex:none;box-shadow:0 0 0 4px #F2B91D33}
+.tdgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:24px;align-items:end}
+.pods{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end}
+.pod{display:flex;flex-direction:column;align-items:center;text-decoration:none;color:#fff;gap:2px}
+.pod .ps{font:800 24px Archivo,sans-serif}.pod .pv{font:800 18px Archivo,sans-serif;color:#F2C95C}.pod .pd{font-size:13px;color:#C9D4F0;margin-bottom:6px}
+.pod .block{width:100%;border-radius:10px 10px 0 0;display:flex;align-items:flex-start;justify-content:center;padding-top:8px;font:800 22px Archivo,sans-serif}
+.pod.p1 .block{background:linear-gradient(180deg,#F2B91D,#B07E00);color:#1B1300}.pod.p2 .block{background:linear-gradient(180deg,#D9DEE8,#7D879C);color:#141A2E}.pod.p3 .block{background:linear-gradient(180deg,#E0A36E,#7E4A1E);color:#1B0C00}
+.pod:hover .ps{text-decoration:underline}.pod.p1 .medal{filter:drop-shadow(0 0 10px #F2B91Daa)}
+.tdlow{margin-top:12px;font-size:14px;color:#FFD3CE;display:flex;flex-wrap:wrap;gap:6px 12px}.tdlow a{color:#fff;text-decoration:none;border:1px solid #FF9B90;border-radius:999px;padding:2px 10px}
+.tdtable{color:var(--ink)}.tdtable td{vertical-align:middle}.tdpos{width:52px}.tdpos .medal{display:block}
+tr.m1 td{background:light-dark(#FFF4D1,#3A2F0C)}tr.m2 td{background:light-dark(#EEF1F6,#232A3D)}tr.m3 td{background:light-dark(#F8E6D6,#3A2614)}tr.tail td{background:var(--badbg)}
+tr.m1 .tdbar span{background:#F2B91D}tr.m2 .tdbar span{background:#9AA3B6}tr.m3 .tdbar span{background:#C9834A}tr.tail .tdbar span{background:var(--bad)}
+.kwrap{display:grid;grid-template-columns:minmax(0,260px) minmax(0,1fr);gap:12px;align-items:start}.kwrap .kpis{margin-top:0}
+.tdtile{display:flex;gap:12px;align-items:center;border-radius:12px;padding:14px 16px;background:linear-gradient(160deg,#142E6E,#0A1B4D);color:#fff;text-decoration:none;border:2px solid #3B5BB5}
+.tdtile.top{border-color:#F2B91D;box-shadow:0 0 0 3px #F2B91D33}.tdtile.low{border-color:#FF9B90}
+.tdtile div{display:flex;flex-direction:column}.tdtile .tl{font-size:14px;color:#C9D4F0;font-weight:600}.tdtile .tv{font:800 32px/1.1 Archivo,sans-serif;color:#F2C95C}.tdtile .ts{font-size:13px;color:#DCE5F7}
+.tdb .medal{margin:-2px 0}
+@media(max-width:760px){.tdgrid,.kwrap{grid-template-columns:minmax(0,1fr)}}
+.drop{position:fixed;inset:0;z-index:20;background:#0A1B4Dcc;display:flex;align-items:center;justify-content:center;padding:24px;pointer-events:none}
+.drop[hidden]{display:none}.drop div{border:3px dashed #fff;border-radius:18px;padding:40px 28px;color:#fff;font:800 clamp(22px,3vw,32px)/1.2 Archivo,sans-serif;text-align:center;max-width:640px}
+.drop span{display:block;font:600 16px 'Source Sans 3',sans-serif;color:#DCE5F7;margin-top:8px}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style></head><body><div class="bar0"><div class="wrap"><span class="brand">KMG budget scorecards</span><label class="vh" for="qSel">Quarter</label><select id="qSel"></select><label class="vh" for="weekSel">Week</label><select id="weekSel"></select><label class="btn" id="upBtn" tabindex="0">Upload or drop budget report PDF<input id="file" type="file" accept="application/pdf,.pdf" class="vh"></label><span class="status" id="status">Loading saved weeks…</span></div></div><div class="drop" id="drop" hidden><div>Drop the Budget Report PDF<span>It will be checked before anything is saved.</span></div></div><div class="upwrap"><div id="upPanel" class="up" hidden></div></div><nav class="tabs" aria-label="Scorecards"><div class="tw"><a href="#kmg" data-tab="kmg">KMG</a><span class="grp"><span class="gl">Jose Felix</span><a href="#jose" data-tab="jose">District</a><a href="#s496" data-tab="s496">#496</a><a href="#s580" data-tab="s580">#580</a><a href="#s2010" data-tab="s2010">#2010</a><a href="#s3129" data-tab="s3129">#3129</a><a href="#s3281" data-tab="s3281">#3281</a><a href="#s3616" data-tab="s3616">#3616</a><a href="#s3929" data-tab="s3929">#3929</a></span><span class="grp"><span class="gl">Maria Jorge</span><a href="#maria" data-tab="maria">District</a><a href="#s3278" data-tab="s3278">#3278</a><a href="#s3384" data-tab="s3384">#3384</a><a href="#s3436" data-tab="s3436">#3436</a><a href="#s3463" data-tab="s3463">#3463</a><a href="#s3535" data-tab="s3535">#3535</a><a href="#s3556" data-tab="s3556">#3556</a><a href="#s3605" data-tab="s3605">#3605</a></span></div></nav><main id="app"><div class="band"><div class="wrap"><p>Loading…</p></div></div></main><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script><script>/* KMG budget scorecards: parser, rule-based analysis, renderer. Shared by the page and node tests. */
+var KMG = (function () {
+  const DISTRICTS = {
+    JOSE: { name: 'Jose Felix', stores: ['496', '580', '2010', '3129', '3281', '3616', '3929'] },
+    Maria: { name: 'Maria Jorge', stores: ['3278', '3384', '3436', '3463', '3535', '3556', '3605'] },
+  };
+  const STORE_DM = {};
+  for (const k in DISTRICTS) for (const s of DISTRICTS[k].stores) STORE_DM[s] = k;
+  const STORES = Object.keys(STORE_DM);
+  const SOS_STD = 45, BEV_STD = 20;
+
+  /* ---------- parsing (lines of text, one per printed row) ---------- */
+  const nums = l => (l.match(/-?\d[\d,]*\.?\d*%?/g) || []).map(t => parseFloat(t.replace(/[%,]/g, '')));
+  const chunk = (a, n) => { const o = []; for (let i = 0; i < a.length; i += n) o.push(a.slice(i, i + n)); return o; };
+  function parse(lines) {
+    const all = lines.join('\n');
+    const h = all.match(/(\d{4})\s+WEEK\s+(\d+)\s+WE\s+(\d\d\/\d\d\/\d\d)\s+(\w+)\s+QUARTER/);
+    if (!h) throw new Error('This does not look like the weekly Budget Report (no WEEK / WE header found).');
+    const meta = { year: +h[1], week: +h[2], we: h[3], quarter: h[4] };
+    const units = {}, order = [];
+    let cur = null, pending = null, plus = 0;
+    for (const raw of lines) {
+      const line = raw.trim();
+      if (!line) continue;
+      const m = line.match(/^(\S+)\s+BUDGET\s+\+\/-\s+(\S+)\s+BUDGET\s+\+\/-(?:\s+(\S+)\s+BUDGET\s+\+\/-)?/);
+      if (m) { cur = m.slice(1).filter(Boolean); cur.forEach(u => { units[u] = { id: u }; order.push(u); }); plus = 0; pending = null; continue; }
+      if (!cur) continue;
+      const n = cur.length, v = nums(line);
+      const put = (key, vals) => cur.forEach((u, i) => { if (vals[i] !== undefined) units[u][key] = vals[i]; });
+      if (pending) { if (v.length >= n) put(pending, v); pending = null; continue; }
+      if (/^FOOD/.test(line)) { put('food_wk', v); continue; }
+      if (/^CRAFT LABOR/.test(line)) { if (v.length >= n) put('labor_wk', v); else pending = 'labor_wk'; continue; }
+      if (/^CHINA/.test(line)) { put('china_wk', v); continue; }
+      if (/^SUPPLIES/.test(line)) { put('supplies_wk', v); continue; }
+      if (/^LINEN/.test(line)) { put('linen_wk', v); continue; }
+      if (/^MAINT\./.test(line)) { put('maint_wk', v); continue; }
+      if (/^Top Dog/.test(line)) { if (v.length >= n) put('topdog', v); continue; }
+      const q = line.match(/^QU\s*(FOOD|LABOR|CHINA|SUPPLIES|LINEN|MAINT)\.?/);
+      if (q) {
+        const k = q[1].toLowerCase();
+        chunk(nums(line.slice(q[0].length)), 3).forEach((t, i) => { if (cur[i] && t.length === 3) { units[cur[i]][k + '_qtd'] = t[0]; units[cur[i]][k + '_bud'] = t[1]; units[cur[i]][k + '_var'] = t[2]; } });
+        continue;
+      }
+      if (/^SALES/.test(line)) { chunk(v, 2).forEach((t, i) => { if (cur[i]) { units[cur[i]].sales_wk = t[0]; units[cur[i]].bev_wk = t[1]; } }); continue; }
+      if (/^[\d.]+%(\s+[\d.]+%)*$/.test(line)) { put('efficiency', v); continue; }
+      if (/^LAST YEAR/.test(line)) { put('ly_wk', v); continue; }
+      if (/^\+ OR -/.test(line)) {
+        const t3 = chunk(nums(line.slice(6)), 3);
+        t3.forEach((t, i) => { if (!cur[i]) return; const u = units[cur[i]];
+          if (plus === 0) { u.sales_var_wk = t[0]; u.sales_var_wk_pct = t[1]; u.bev_qtd = t[2]; }
+          else { u.sales_var_qtd = t[0]; u.sales_var_qtd_pct = t[1]; u.sos_qtd = t[2]; } });
+        plus++; continue;
+      }
+      if (/^QU SALES/.test(line)) { chunk(nums(line.slice(8)), 2).forEach((t, i) => { if (cur[i]) { units[cur[i]].sales_qtd = t[0]; units[cur[i]].sos_wk = t[1]; } }); continue; }
+      if (/^QU LAST YR/.test(line)) { put('ly_qtd', nums(line.slice(10))); continue; }
+    }
+    return { meta, order, units };
+  }
+  const NEED = ['food_wk', 'food_qtd', 'food_bud', 'food_var', 'labor_wk', 'labor_qtd', 'labor_bud', 'labor_var', 'maint_wk', 'maint_qtd', 'maint_bud', 'maint_var',
+    'supplies_wk', 'supplies_qtd', 'supplies_var', 'china_wk', 'china_qtd', 'china_var', 'linen_wk', 'linen_qtd', 'linen_var', 'sales_wk', 'bev_wk', 'efficiency', 'ly_wk', 'sales_var_wk', 'bev_qtd', 'sales_qtd', 'sos_wk', 'ly_qtd', 'sales_var_qtd', 'sos_qtd'];
+  function validate(rep) {
+    const probs = [];
+    for (const u of STORES.concat(['JOSE', 'Maria', 'KMG'])) {
+      const x = rep.units[u];
+      if (!x) { probs.push('Missing ' + (u === 'JOSE' || u === 'Maria' || u === 'KMG' ? u : 'store #' + u)); continue; }
+      const miss = NEED.filter(k => typeof x[k] !== 'number' || isNaN(x[k]));
+      if (miss.length) probs.push((STORE_DM[u] ? '#' : '') + u + ': could not read ' + miss.slice(0, 4).join(', ') + (miss.length > 4 ? '…' : ''));
+    }
+    const extra = rep.order.filter(u => !STORE_DM[u] && !['JOSE', 'Maria', 'KMG'].includes(u));
+    if (extra.length) probs.push('New store(s) not in a district yet: #' + extra.join(', #'));
+    const sum = ids => ids.reduce((a, s) => a + ((rep.units[s] || {}).sales_wk || 0), 0);
+    for (const k in DISTRICTS) {
+      const d = rep.units[k]; if (!d) continue;
+      const s = sum(DISTRICTS[k].stores);
+      if (Math.abs(s - d.sales_wk) > 5) probs.push(DISTRICTS[k].name + ' store sales add to ' + Math.round(s) + ' but the district line says ' + d.sales_wk);
+    }
+    return probs;
+  }
+  function weekIso(we) { const [m, d, y] = we.split('/'); return '20' + y + '-' + m + '-' + d; }
+  function addDays(we, n) { const [m, d, y] = we.split('/').map(Number); const t = new Date(2000 + y, m - 1, d + n); return String(t.getMonth() + 1).padStart(2, '0') + '/' + String(t.getDate()).padStart(2, '0') + '/' + String(t.getFullYear()).slice(2); }
+
+  /* ---------- formatting ---------- */
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const MINUS = '−';
+  const money = (v, sign) => { const s = '$' + Math.round(Math.abs(v)).toLocaleString('en-US'); return sign ? (v >= 0 ? '+' : MINUS) + s : (v < 0 ? MINUS : '') + s; };
+  const pct = (v, d = 2, sign) => { const s = Math.abs(v).toFixed(d) + '%'; return sign ? (v >= 0 ? '+' : MINUS) + s : (v < 0 ? MINUS : '') + s; };
+  const pts = v => (v >= 0 ? '+' : MINUS) + Math.abs(v).toFixed(2) + ' pts';
+  const k$ = v => { const a = Math.abs(v); return a >= 1000 ? '$' + (a / 1000).toFixed(1).replace(/\.0$/, '') + 'K' : '$' + Math.round(a / 10) * 10; };
+  const costSt = v => v > 0.25 ? 'bad' : v > 0.05 ? 'warn' : v >= -0.05 ? 'warn' : 'good';
+  const salesSt = p => p < -2 ? 'bad' : p < 0 ? 'warn' : 'good';
+  const sosSt = v => v <= SOS_STD ? 'good' : v <= 48 ? 'warn' : 'bad';
+  const bevSt = v => v >= BEV_STD ? 'good' : v >= 19.5 ? 'warn' : 'bad';
+  const LABEL = { good: 'On track', warn: 'Watch', bad: 'Act now' };
+  const comp = x => [x.ly_wk ? (x.sales_wk / x.ly_wk - 1) * 100 : 0, x.ly_qtd ? (x.sales_qtd / x.ly_qtd - 1) * 100 : 0];
+  const noLy = x => x.ly_wk === x.sales_wk && x.sales_var_wk === 0;
+  const unitLabel = u => STORE_DM[u] ? 'Store #' + u : DISTRICTS[u] ? DISTRICTS[u].name + ' district' : 'KMG Group';
+
+  /* ---------- rule-based analysis ---------- */
+  function rank(rep, key, sid, rev) {
+    const vals = STORES.filter(s => rep.units[s]).map(s => [s, rep.units[s][key]]).sort((a, b) => rev ? b[1] - a[1] : a[1] - b[1]);
+    return vals.findIndex(v => v[0] === sid) + 1;
+  }
+  function storeAnalysis(rep, sid) {
+    const x = rep.units[sid], m = rep.meta, wk = comp(x), due = 'WE ' + addDays(m.we, 7), soon = addDays(m.we, 4);
+    const n = STORES.filter(s => rep.units[s]).length;
+    const cands = [];
+    const s = x.sales_wk;
+    // sales
+    if (!noLy(x) && (wk[0] < 0 || wk[1] < -2)) cands.push({ score: Math.max(-x.sales_var_wk, -x.sales_var_qtd / Math.max(m.week, 1)) * 1.2, short: 'sales are down ' + pct(wk[0], 1).replace(MINUS, '') + ' vs LY',
+      title: wk[0] < 0 ? 'Sales declining' : 'Quarter sales below LY', kpi: 'Sales ' + pct(wk[0], 2, true) + ' week / ' + pct(wk[1], 2, true) + ' QTD vs LY',
+      problem: money(x.sales_var_wk, true) + ' vs LY on the week, ' + money(x.sales_var_qtd, true) + ' QTD.' + (rank(rep, 'sales_var_wk_pct', sid, false) <= 3 ? ' One of the 3 weakest comps in KMG.' : ''),
+      root: 'Traffic loss. ' + (x.sos_wk > 48 ? 'Slow service (' + x.sos_wk.toFixed(2) + ') is the most likely driver.' : 'Check guest comments for service or quality complaints.'),
+      actions: ['Pull the last 30 days of guest comments and fix the top 2 complaints', 'Manager table touch at every table during peak', 'Holiday gift card and to-go push at every check'],
+      impact: 'Flat vs LY is about ' + k$(Math.max(-x.sales_var_wk, 0) || x.sales_wk * 0.02) + ' per week back.', owner: 'GM', due, check: 'Week sales vs LY at or above 0%' });
+    // food
+    const fGap = (x.food_wk - x.food_bud) / 100 * s, fQ = x.food_var / 100 * x.sales_qtd;
+    if (x.food_var > 0.25 || x.food_wk > x.food_bud + 0.5) cands.push({ score: Math.max(fGap, fQ / Math.max(m.week, 1)) + 200, short: 'food is ' + (x.food_var > 0 ? k$(fQ) + ' over budget for the quarter' : 'over budget this week'),
+      title: x.food_wk > x.food_qtd + 0.3 ? 'Food cost rising' : 'Food over budget', kpi: 'Food ' + pct(x.food_wk) + ' week / ' + pct(x.food_qtd) + ' QTD vs ' + x.food_bud.toFixed(2) + '%',
+      problem: (fQ > 0 ? 'Food is ' + k$(fQ) + ' over budget QTD' : 'Food is under budget QTD but over this week') + (x.food_wk > x.food_qtd + 0.3 ? ', and the week was worse than the quarter.' : x.food_wk < x.food_qtd - 0.3 ? '. The week improved; the controls need to hold.' : '.'),
+      root: 'Likely over-portioning on the line, prep pars set above the sales forecast, and waste not tracked by shift.',
+      actions: ['Portion audit on the top 10 items Tuesday and Friday', 'Prep sheet built from the daily forecast, signed by the opening manager', 'Waste sheet on the line every shift; GM reviews daily', 'Check invoices for price increases and substitutions'],
+      impact: fGap > 0 ? 'Getting the week to ' + x.food_bud.toFixed(1) + '% saves about ' + k$(fGap) + ' per week.' : 'Holding the week under budget pulls QTD back down.', owner: 'GM + Kitchen Manager', due, check: 'Week food at or under ' + x.food_bud.toFixed(1) + '%' });
+    // food too low to trust
+    if (x.food_wk < x.food_qtd - 2.4) cands.push({ score: 450, short: 'food this week looks too low to trust',
+      title: 'Food ' + pct(x.food_wk) + ' this week is too low to trust', kpi: 'Food ' + pct(x.food_wk) + ' week vs ' + pct(x.food_qtd) + ' QTD',
+      problem: 'A ' + (x.food_qtd - x.food_wk).toFixed(1) + '-point drop in one week usually means count or invoice timing, not real savings.',
+      root: 'Likely inventory count error, a late invoice, or a transfer not recorded.',
+      actions: ['Recount high-value items (bacon, sausage, eggs, steak)', 'Confirm every invoice for the week is entered', 'Check transfers in and out'],
+      impact: 'Avoids a surprise jump next week and keeps QTD honest.', owner: 'GM', due: soon, check: 'Next week food between 20% and ' + x.food_bud.toFixed(1) + '%' });
+    // labor
+    const lGap = (x.labor_wk - x.labor_bud) / 100 * s, lQ = x.labor_var / 100 * x.sales_qtd;
+    if (x.labor_var > 0.25 || x.labor_wk > x.labor_bud + 0.75) cands.push({ score: Math.max(lGap, lQ / Math.max(m.week, 1)) + 150, short: 'labor is ' + pts(x.labor_var) + ' vs budget',
+      title: wk[0] < 0 ? 'Labor not flexed to sales' : 'Labor over budget', kpi: 'Labor ' + pct(x.labor_wk) + ' week / ' + pct(x.labor_qtd) + ' QTD vs ' + x.labor_bud.toFixed(2) + '%',
+      problem: (lQ > 0 ? 'About ' + k$(lQ) + ' over budget QTD' : 'Under budget QTD but over this week') + (lGap > 0 ? '; ' + k$(lGap) + ' over this week.' : '.'),
+      root: 'Schedule not written to the forecast; slow shifts not cut early' + (x.efficiency < 95 ? ' and sales are running below plan (' + x.efficiency.toFixed(1) + '% efficiency).' : '.'),
+      actions: ['Rewrite next week\'s schedule to the forecast', 'Cut call every hour after peak, signed off by the MOD', 'No overtime without DM approval'],
+      impact: lGap > 0 ? 'Back to ' + x.labor_bud.toFixed(1) + '% saves about ' + k$(lGap) + ' per week.' : 'Stops the QTD overrun from growing.', owner: 'GM', due, check: 'Week labor at or under ' + x.labor_bud.toFixed(1) + '%' });
+    // maintenance
+    const mGap = (x.maint_wk - x.maint_bud) / 100 * s, mQ = x.maint_var / 100 * x.sales_qtd;
+    if (x.maint_var > 0.5 || x.maint_wk > x.maint_bud * 2) cands.push({ score: Math.max(mGap, mQ / Math.max(m.week, 1)), short: 'maintenance is ' + k$(Math.max(mQ, mGap)) + ' over budget',
+      title: 'Maintenance over budget', kpi: 'Maint ' + pct(x.maint_wk) + ' week / ' + pct(x.maint_qtd) + ' QTD vs ' + x.maint_bud.toFixed(2) + '%',
+      problem: (mQ > 0 ? k$(mQ) + ' over budget QTD' : 'QTD is under budget') + (mGap > 0 ? '; ' + k$(mGap) + ' over this week.' : '; the week was under budget, so the overrun is from earlier repairs.'),
+      root: 'Reactive repairs; work not approved against budget before it is booked.',
+      actions: ['Send every repair this quarter with cost and vendor to the DM', 'DM approval for any repair over $500', 'Preventive checklist on fryers, griddles and HVAC'],
+      impact: mGap > 0 ? 'Holding to ' + x.maint_bud.toFixed(1) + '% saves about ' + k$(mGap) + ' a week versus this week.' : 'Stops the overrun from growing.', owner: 'GM', due: soon, check: 'Repair list sent; week maint at or under ' + x.maint_bud.toFixed(1) + '%' });
+    // SOS
+    if (x.sos_wk > 47 || x.sos_qtd > 48) { const lean = x.labor_var < -0.5;
+      cands.push({ score: (Math.max(x.sos_wk, x.sos_qtd) - SOS_STD) * 110, short: 'service is ' + (x.sos_wk - SOS_STD).toFixed(0) + ' points over the 45 standard',
+        title: 'Speed of service ' + x.sos_wk.toFixed(2), kpi: 'SOS ' + x.sos_wk.toFixed(2) + ' week / ' + x.sos_qtd.toFixed(2) + ' QTD vs 45',
+        problem: (rank(rep, 'sos_wk', sid, true) === 1 ? 'Slowest service in KMG this week. ' : '') + 'Guests are waiting ' + (x.sos_wk - SOS_STD).toFixed(1) + ' points over standard' + (x.sos_wk > x.sos_qtd + 0.5 ? ', and it got worse this week.' : '.'),
+        root: lean ? 'Labor is lean (' + pct(x.labor_qtd) + ' QTD, under budget), so peaks are likely understaffed.' : 'Deployment, not head count: positions not matched to peak and the manager not running the floor.',
+        actions: lean ? ['Use part of the labor savings to add a cook and a server at weekend peak', 'Manager on expo at peak, ticket times checked every 30 minutes', 'Line pre-set with full pars before 8am'] : ['Post a peak deployment chart (Sat and Sun 8am to 1pm)', 'Manager on expo during peak', 'Ticket-time check every 30 minutes on weekends'],
+        impact: 'Faster service protects ' + money(x.sales_wk) + ' a week in sales and repeat traffic.', owner: 'GM + Service Manager', due, check: 'SOS under ' + Math.max(45, Math.floor(x.sos_wk - 4)) + ' next week' }); }
+    // beverage
+    if (x.bev_wk < 19.5 || x.bev_qtd < 19.5) { const g = BEV_STD - Math.min(x.bev_wk, x.bev_qtd);
+      cands.push({ score: g * s * 0.01 * 0.8, short: 'beverage % is under target',
+        title: 'Beverage % under target', kpi: 'Bev ' + pct(x.bev_wk) + ' week / ' + pct(x.bev_qtd) + ' QTD vs 20.0%',
+        problem: g.toFixed(1) + ' points under the 20% target' + (rank(rep, 'bev_qtd', sid, false) === 1 ? ', the lowest in KMG.' : '.'),
+        root: 'Servers are not offering drinks at the greeting; check the beverage station for 86\'d items.',
+        actions: ['Every greeting offers a specialty drink, juice or coffee', 'Daily server beverage % posted by name', 'Beverage goal in every shift huddle'],
+        impact: 'Each +1 pt of beverage is about ' + k$(s * 0.01) + ' a week in sales.', owner: 'Service Manager', due, check: 'Bev at or above ' + (x.bev_wk < 19 ? '19.0' : '20.0') + '%' }); }
+    // china / supplies spikes
+    const cGap = (x.china_wk - x.china_bud) / 100 * s, sGap = (x.supplies_wk - x.supplies_bud) / 100 * s;
+    if (cGap > 250 || sGap > 300) cands.push({ score: Math.max(cGap, sGap), short: 'china and supplies spiked',
+      title: cGap >= sGap ? 'China spike' : 'Supplies spike', kpi: 'China ' + pct(x.china_wk) + ' vs ' + x.china_bud.toFixed(2) + '%; supplies ' + pct(x.supplies_wk) + ' vs ' + x.supplies_bud.toFixed(2) + '%',
+      problem: 'About ' + k$(Math.max(cGap, 0) + Math.max(sGap, 0)) + ' over budget this week.', root: 'Breakage, a replacement order, or an unapproved supply order.',
+      actions: ['Send the order invoices to the DM', 'Check dish racks and bus tubs for overloading', 'DM approval for any non-standard order'],
+      impact: 'About ' + k$(Math.max(cGap, 0) + Math.max(sGap, 0)) + ' a week saved.', owner: 'Kitchen Manager', due, check: 'China and supplies at budget next week' });
+    if (noLy(x)) cands.push({ score: 300, short: 'no LY comparison',
+      title: 'No LY comparison in the report', kpi: 'LY sales = this year (' + money(x.sales_wk) + ')', problem: 'The report shows last year equal to this year, so sales growth cannot be judged.',
+      root: 'LY data missing or a new store.', actions: ['Confirm the correct LY sales with accounting'], impact: 'Clean comparison for the rest of the quarter.', owner: 'GM', due: soon, check: 'LY corrected on next report' });
+    cands.sort((a, b) => b.score - a.score);
+    const issues = cands.slice(0, 3).map(({ score, short, ...r }) => r);
+    const wins = [];
+    if (!noLy(x) && wk[0] > 0) wins.push('Sales ' + money(x.sales_var_wk, true) + ' vs LY on the week (' + pct(wk[0], 1, true) + ')' + (wk[1] > 0 ? ', QTD ' + pct(wk[1], 1, true) : ''));
+    if (x.labor_var < -0.25) wins.push('Labor ' + pct(x.labor_qtd) + ' QTD, ' + Math.abs(x.labor_var).toFixed(2) + ' pts under budget (about ' + k$(-x.labor_var / 100 * x.sales_qtd) + ')');
+    if (x.food_var < -0.25) wins.push('Food ' + pct(x.food_qtd) + ' QTD, ' + Math.abs(x.food_var).toFixed(2) + ' pts under budget');
+    if (x.sos_wk <= SOS_STD) wins.push('SOS ' + x.sos_wk.toFixed(2) + ' this week, under the 45 standard' + (rank(rep, 'sos_wk', sid, false) === 1 ? ' (best in KMG)' : ''));
+    if (x.bev_wk >= BEV_STD) wins.push('Beverage ' + pct(x.bev_wk) + ' this week, at or above target');
+    if (x.maint_var < -0.5) wins.push('Maintenance ' + pct(x.maint_qtd) + ' QTD, under budget');
+    if (x.efficiency >= 105) wins.push(x.efficiency.toFixed(1) + '% efficiency' + (rank(rep, 'efficiency', sid, true) === 1 ? ', highest in KMG' : ''));
+    if (!wins.length) wins.push('Supplies ' + pct(x.supplies_qtd) + ' QTD' + (x.supplies_var <= 0 ? ', under budget' : ''));
+    const top = cands[0];
+    let headline;
+    if (!top) headline = 'On track: ' + (noLy(x) ? money(x.sales_wk) + ' week' : 'sales ' + pct(wk[0], 1, true) + ' vs LY') + ', costs at or under budget';
+    else if (!noLy(x) && wk[0] > 0 && !/sales/.test(top.short)) headline = 'Sales ' + pct(wk[0], 1, true) + ' vs LY, but ' + top.short;
+    else headline = top.short.charAt(0).toUpperCase() + top.short.slice(1) + (cands[1] ? ', and ' + cands[1].short : '');
+    return { headline, wins: wins.slice(0, 4), issues, source: 'rules' };
+  }
+  function groupAnalysis(rep, gid) {
+    const x = rep.units[gid], m = rep.meta, wk = comp(x), due = 'WE ' + addDays(m.we, 7);
+    const ids = DISTRICTS[gid] ? DISTRICTS[gid].stores : STORES;
+    const owner = DISTRICTS[gid] ? DISTRICTS[gid].name + ' (DM)' : 'District Managers ' + DISTRICTS.JOSE.name + ' and ' + DISTRICTS.Maria.name;
+    const U = s => rep.units[s];
+    const list = (arr, f) => arr.map(s => '#' + s + ' (' + f(U(s)) + ')').join(', ');
+    const foodOver = ids.filter(s => U(s) && U(s).food_var > 0.25).sort((a, b) => U(b).food_var - U(a).food_var);
+    const sosOver = ids.filter(s => U(s) && U(s).sos_qtd > SOS_STD).sort((a, b) => U(b).sos_wk - U(a).sos_wk);
+    const salesNeg = ids.filter(s => U(s) && !noLy(U(s)) && comp(U(s))[1] < -2).sort((a, b) => comp(U(a))[1] - comp(U(b))[1]);
+    const maintOver = ids.filter(s => U(s) && U(s).maint_var > 0.5).sort((a, b) => U(b).maint_var * U(b).sales_qtd - U(a).maint_var * U(a).sales_qtd);
+    const laborOver = ids.filter(s => U(s) && U(s).labor_var > 0.25).sort((a, b) => U(b).labor_var - U(a).labor_var);
+    const issues = [];
+    const fQ = x.food_var / 100 * x.sales_qtd;
+    if (foodOver.length) { const wkGap = ids.reduce((a, s) => a + Math.max(0, (U(s).food_wk - U(s).food_bud) / 100 * U(s).sales_wk), 0);
+      issues.push({ score: Math.max(fQ, 0) + foodOver.length * 1000, title: 'Food over budget in ' + foodOver.length + ' of ' + ids.length + ' stores', kpi: 'QU Food ' + pct(x.food_qtd) + ' vs ' + x.food_bud.toFixed(2) + '%',
+        problem: 'Food is ' + pts(x.food_var) + ' QTD (' + money(fQ, true) + '). Drivers: ' + list(foodOver.slice(0, 6), u => pts(u.food_var)) + '.',
+        root: 'Portioning on proteins and batter, prep pars not tied to the forecast, and waste not logged.', actions: ['Portion audit on top 10 items at ' + foodOver.map(s => '#' + s).join(', '), 'Prep sheets built from the daily forecast and signed', 'Waste sheet every shift, reviewed by the GM daily'],
+        impact: 'Stores over budget this week spent about ' + k$(wkGap) + ' more than budget on food in one week.', owner, due, check: 'Every store at or under 21.5% food for the week' }); }
+    if (sosOver.length) issues.push({ score: sosOver.length * 900, title: 'Speed of service above the 45 standard', kpi: 'SOS ' + x.sos_wk.toFixed(2) + ' week / ' + x.sos_qtd.toFixed(2) + ' QTD vs 45',
+      problem: sosOver.length + ' of ' + ids.length + ' stores are over 45 QTD. Slowest this week: ' + list(sosOver.slice(0, 3), u => u.sos_wk.toFixed(2)) + '.',
+      root: 'Labor cushion is not going to the peaks; managers not running the floor at peak.', actions: ['Peak deployment chart posted at ' + sosOver.slice(0, 4).map(s => '#' + s).join(', '), 'Managers on the floor 100% of peak', 'Ticket-time check every 30 minutes on weekends'],
+      impact: 'Protects guest satisfaction and repeat traffic.', owner, due, check: 'Slowest 3 stores down at least 5 points' });
+    if (salesNeg.length) issues.push({ score: salesNeg.length * 800, title: 'Quarter sales below LY at ' + salesNeg.length + ' store' + (salesNeg.length > 1 ? 's' : ''), kpi: 'QU sales ' + pct(wk[1], 2, true) + ' vs LY',
+      problem: list(salesNeg, u => pct(comp(u)[1], 1, true)) + ' QTD.', root: 'Traffic loss, most often tied to slow service and guest experience.', actions: ['Fix the top 2 guest complaints at each store', 'Manager table touches at peak', 'DM in the weakest store at peak twice this week'],
+      impact: 'Getting the weakest store back to flat is the fastest sales recovery.', owner, due, check: 'Week sales vs LY positive at #' + salesNeg[0] });
+    if (maintOver.length) issues.push({ score: maintOver.length * 700, title: 'Maintenance over budget', kpi: 'QU Maint ' + pct(x.maint_qtd) + ' vs ' + x.maint_bud.toFixed(2) + '%',
+      problem: list(maintOver, u => k$(u.maint_var / 100 * u.sales_qtd) + ' over QTD') + '.', root: 'Reactive repairs; work orders not approved against budget.', actions: ['Every repair over $500 approved by the DM before it is booked', 'Open work-order list reviewed weekly'],
+      impact: 'Stops new overruns for the rest of the quarter.', owner, due, check: 'No new maintenance over budget next week' });
+    if (laborOver.length) issues.push({ score: laborOver.length * 600, title: 'Labor over budget at ' + laborOver.length + ' store' + (laborOver.length > 1 ? 's' : ''), kpi: 'QU Labor ' + pct(x.labor_qtd) + ' vs ' + x.labor_bud.toFixed(2) + '%',
+      problem: list(laborOver, u => pts(u.labor_var)) + '.', root: 'Schedules not written to the forecast; slow shifts not cut.', actions: ['Schedules reviewed by the DM before posting', 'Cut calls after peak'], impact: 'Each point back is about 1% of sales.', owner, due, check: 'Every store at or under its labor budget' });
+    issues.sort((a, b) => b.score - a.score);
+    const wins = [];
+    if (wk[0] > 0) wins.push('Week sales ' + money(x.sales_var_wk, true) + ' vs LY (' + pct(wk[0], 1, true) + '), ' + x.efficiency.toFixed(1) + '% efficiency');
+    if (x.labor_var < 0) wins.push('Labor ' + pct(x.labor_qtd) + ' QTD, ' + Math.abs(x.labor_var).toFixed(2) + ' pts under budget (about ' + k$(-x.labor_var / 100 * x.sales_qtd) + ')');
+    const best = ids.filter(s => U(s) && !noLy(U(s))).sort((a, b) => comp(U(b))[0] - comp(U(a))[0])[0];
+    if (best) wins.push('#' + best + ' best comp: ' + pct(comp(U(best))[0], 1, true) + ' vs LY');
+    const headline = (wk[0] >= 0 ? 'Sales ' + pct(wk[0], 1, true) + ' vs LY on the week' : 'Sales ' + pct(wk[0], 1, true) + ' vs LY on the week') +
+      (x.food_var > 0.1 ? ', but food is ' + k$(fQ) + ' over budget for the quarter' : sosOver.length > ids.length / 2 ? ', but service is over standard at ' + sosOver.length + ' stores' : '');
+    return { headline, wins, issues: issues.slice(0, 3).map(({ score, ...r }) => r), source: 'rules' };
+  }
+  function autoAnalysis(rep, u) { return STORE_DM[u] ? storeAnalysis(rep, u) : groupAnalysis(rep, u); }
+
+  /* ---------- rendering ---------- */
+  const LINES = [['food', 'Food'], ['labor', 'Labor'], ['maint', 'Maint.'], ['supplies', 'Supplies'], ['china', 'China'], ['linen', 'Linen']];
+  function variance(x) {
+    const vals = LINES.map(([k, l]) => [l, x[k + '_var'] / 100 * x.sales_qtd]);
+    const mx = Math.max(...vals.map(v => Math.abs(v[1]))) || 1;
+    const rows = vals.map(([l, v]) => '<div class="vrow"><span class="n">' + l + '<\/span><div class="track"><div class="bar ' + (v > 0 ? 'over' : 'under') + '" style="width:' + (Math.abs(v) / mx * 50).toFixed(1) + '%"><\/div><\/div><span class="amt ' + (v > 0 ? 't-bad' : 't-good') + '">' + money(v, true) + '<\/span><\/div>').join('');
+    const tot = vals.reduce((a, v) => a + v[1], 0);
+    return '<div class="card"><h2>Controllables vs budget, QTD dollars<\/h2><p class="sub">Variance in points × quarter sales (' + money(x.sales_qtd) + '). Red is over budget, green is under.<\/p>' + rows +
+      '<div class="axis"><span>← under budget<\/span><span>over budget →<\/span><\/div><div class="vtot"><span>Net controllables<\/span><span class="' + (tot > 0 ? 't-bad' : 't-good') + '">' + money(Math.abs(tot)) + (tot > 0 ? ' over' : ' under') + '<\/span><\/div><\/div>';
+  }
+  function sheet(x) {
+    const r = LINES.map(([k, l]) => { const wk = x[k + '_wk'], q = x[k + '_qtd'], b = x[k + '_bud'], v = x[k + '_var'], st = costSt(v);
+      const tr = wk > q + 0.05 ? '▲' : wk < q - 0.05 ? '▼' : '•', tc = wk > q + 0.05 ? 't-bad' : wk < q - 0.05 ? 't-good' : '';
+      return '<tr><td><b>' + l + '<\/b><\/td><td class="' + tc + '">' + pct(wk) + ' ' + tr + '<\/td><td>' + pct(q) + '<\/td><td>' + b.toFixed(2) + '%<\/td><td class="t-' + st + '">' + pts(v) + '<\/td><td><span class="pill ' + st + '">' + (Math.abs(v) <= 0.05 ? 'On budget' : LABEL[st]) + '<\/span><\/td><\/tr>'; }).join('');
+    return '<div class="card"><h2>Week vs quarter, % of sales<\/h2><p class="sub">▲ week worse than the quarter run rate, ▼ week better.<\/p><div class="scroll"><table><thead><tr><th>Line<\/th><th>Week<\/th><th>QTD<\/th><th>Budget<\/th><th>QTD var<\/th><th>Status<\/th><\/tr><\/thead><tbody>' + r + '<\/tbody><\/table><\/div><\/div>';
+  }
+  function kpis(x) {
+    const wk = comp(x), nl = noLy(x);
+    const t = [
+      ['Sales, week', money(x.sales_wk), nl ? 'No LY comparison in report' : money(x.sales_var_wk, true) + ' vs LY', nl ? 'warn' : salesSt(wk[0]), nl ? 'Unverified' : pct(wk[0], 1, true)],
+      ['Sales, QTD', money(x.sales_qtd), nl ? 'No LY comparison' : money(x.sales_var_qtd, true) + ' vs LY', nl ? 'warn' : salesSt(wk[1]), nl ? 'Unverified' : pct(wk[1], 1, true)],
+      ['Food, QTD', pct(x.food_qtd), 'Budget ' + x.food_bud.toFixed(2) + '% · week ' + pct(x.food_wk), costSt(x.food_var), pts(x.food_var)],
+      ['Labor, QTD', pct(x.labor_qtd), 'Budget ' + x.labor_bud.toFixed(2) + '% · week ' + pct(x.labor_wk), costSt(x.labor_var), pts(x.labor_var)],
+      ['Speed of service', x.sos_wk.toFixed(2), 'Standard 45 · QTD ' + x.sos_qtd.toFixed(2), sosSt(x.sos_wk), (x.sos_wk - SOS_STD >= 0 ? '+' : MINUS) + Math.abs(x.sos_wk - SOS_STD).toFixed(2) + ' vs 45'],
+      ['Beverage %', pct(x.bev_wk), 'Target 20.0% · QTD ' + pct(x.bev_qtd), bevSt(x.bev_wk), (x.bev_wk - BEV_STD >= 0 ? '+' : MINUS) + Math.abs(x.bev_wk - BEV_STD).toFixed(2) + ' pts'],
+    ];
+    return '<div class="kpis">' + t.map(([a, v, s, st, c]) => '<div class="kpi"><h3>' + a + '<\/h3><div class="v">' + v + '<\/div><span class="pill ' + st + '">' + esc(c) + '<\/span><div class="s">' + esc(s) + '<\/div><\/div>').join('') + '<\/div>';
+  }
+  function issuesHtml(a) {
+    return '<div class="issues">' + (a.issues || []).map((it, i) => '<article class="issue"><div class="ih"><h3>' + (i + 1) + '. ' + esc(it.title) + '<\/h3><span class="k">' + esc(it.kpi || '') + '<\/span><\/div><div class="ib">' +
+      '<section><h4>Problem identified<\/h4><p>' + esc(it.problem) + '<\/p><\/section><section><h4>Likely root cause<\/h4><p>' + esc(it.root) + '<\/p><\/section>' +
+      '<section><h4>Recommended actions<\/h4><ul>' + (it.actions || []).map(t => '<li>' + esc(t) + '<\/li>').join('') + '<\/ul><\/section>' +
+      '<section><h4>Expected impact<\/h4><p>' + esc(it.impact) + '<\/p><\/section><section class="acct"><h4>Accountability<\/h4><p><b>Owner:<\/b> ' + esc(it.owner) + '<br><b>Due:<\/b> ' + esc(it.due) + '<br><b>Check:<\/b> ' + esc(it.check) + '<\/p><\/section><\/div><\/article>').join('') +
+      (a.issues && a.issues.length ? '' : '<p class="sub">No issues flagged this week.<\/p>') + '<\/div>';
+  }
+  const K_D = sid => STORE_DM[sid] ? DISTRICTS[STORE_DM[sid]].stores : STORES;
+  const ORD = n => n + (n % 100 >= 11 && n % 100 <= 13 ? 'th' : ['th', 'st', 'nd', 'rd'][n % 10] || 'th');
+  function topDog(rep, ids, title) {
+    const v = ids.filter(s => rep.units[s] && rep.units[s].topdog > 0).sort((a, b) => rep.units[b].topdog - rep.units[a].topdog);
+    if (!v.length) return '';
+    const lead = rep.units[v[0]].topdog;
+    const rows = v.map((s, i) => { const x = rep.units[s], w = Math.max(4, Math.min(100, (x.topdog - 85) / Math.max(lead - 85, 1) * 100));
+      const pos = 1 + v.filter(o => rep.units[o].topdog > x.topdog).length;
+      return '<tr' + (pos <= 3 ? ' class="podium"' : '') + '><td><b>' + ORD(pos) + (v.some(o => o !== s && rep.units[o].topdog === x.topdog) ? ' (tie)' : '') + '<\/b><\/td><td><a href="#s' + s + '"><b>#' + s + '<\/b><\/a><\/td>' + (ids === STORES ? '<td style="text-align:left">' + esc(DISTRICTS[STORE_DM[s]].name) + '<\/td>' : '') +
+        '<td class="tdbar"><span style="width:' + w.toFixed(0) + '%"><\/span><\/td><td><b>' + x.topdog.toFixed(1) + '<\/b><\/td><td>' + (i ? (x.topdog - lead).toFixed(1) : 'Leader') + '<\/td><\/tr>'; }).join('');
+    return '<div class="card" id="topdog"><h2>' + esc(title) + '<\/h2><p class="sub">Ranked by Top Dog score from the report. Top 3 highlighted; gap is points behind the leader.<\/p><div class="scroll"><table><thead><tr><th>Pos.<\/th><th>Store<\/th>' + (ids === STORES ? '<th style="text-align:left">District<\/th>' : '') + '<th><\/th><th>Top Dog<\/th><th>Gap<\/th><\/tr><\/thead><tbody>' + rows + '<\/tbody><\/table><\/div><\/div>';
+  }
+  function ranks(rep, sid) {
+    const ids = STORES.filter(s => rep.units[s]);
+    const rk = (f, rev, keep = () => true) => { const v = ids.filter(s => keep(rep.units[s])).map(s => [s, f(rep.units[s])]).sort((a, b) => rev ? b[1] - a[1] : a[1] - b[1]); const me = v.find(r => r[0] === sid); if (!me) return null; return [1 + v.filter(r => rev ? r[1] > me[1] : r[1] < me[1]).length, v.length]; };
+    const x = rep.units[sid];
+    const td = rk(u => u.topdog || 0, true, u => typeof u.topdog === 'number' && u.topdog > 0);
+    const dIds = K_D(sid);
+    const tdD = (() => { const v = dIds.filter(s => rep.units[s] && rep.units[s].topdog > 0).sort((a, b) => rep.units[b].topdog - rep.units[a].topdog); const i = v.indexOf(sid); return i < 0 ? null : [i + 1, v.length]; })();
+    const rows = [['Top Dog' + (tdD ? ' (#' + tdD[0] + ' of ' + tdD[1] + ' in district)' : ''), td, x.topdog ? x.topdog.toFixed(1) : 'n/a'], ['Sales vs LY, week', rk(u => comp(u)[0], true, u => !noLy(u)), noLy(x) ? 'n/a' : pct(comp(x)[0], 1, true)], ['Food QTD vs budget', rk(u => u.food_var, false), pts(x.food_var)],
+      ['Labor QTD vs budget', rk(u => u.labor_var, false), pts(x.labor_var)], ['Speed of service, week', rk(u => u.sos_wk, false), x.sos_wk.toFixed(2)], ['Beverage %, week', rk(u => u.bev_wk, true), pct(x.bev_wk)], ['Efficiency', rk(u => u.efficiency, true), x.efficiency.toFixed(1) + '%']];
+    return '<div class="card"><h2>Where the store ranks in KMG<\/h2><p class="sub">#1 is best. Top 3 green, bottom 3 red.<\/p><div class="scroll"><table><thead><tr><th>Measure<\/th><th>This store<\/th><th>Rank<\/th><\/tr><\/thead><tbody>' +
+      rows.map(([l, r, v]) => '<tr><td>' + l + '<\/td><td>' + v + '<\/td>' + (r ? '<td class="' + (r[0] <= 3 ? 't-good' : r[0] > r[1] - 3 ? 't-bad' : '') + '"><b>#' + r[0] + '<\/b> of ' + r[1] + '<\/td>' : '<td>n/a<\/td>') + '<\/tr>').join('') + '<\/tbody><\/table><\/div><\/div>';
+  }
+  function storeTable(rep, gname, ids) {
+    const c = (st, t) => '<td class="t-' + st + '">' + t + '<\/td>';
+    const rows = ids.filter(s => rep.units[s]).map(s => { const x = rep.units[s], wk = comp(x);
+      return '<tr><td><a href="#s' + s + '"><b>#' + s + '<\/b><\/a><\/td><td>' + money(x.sales_wk) + '<\/td>' + (noLy(x) ? c('warn', 'n/a') : c(salesSt(wk[0]), pct(wk[0], 1, true))) + c(costSt(x.food_var), pct(x.food_qtd)) + c(costSt(x.labor_var), pct(x.labor_qtd)) + c(costSt(x.maint_var), pct(x.maint_qtd)) + c(sosSt(x.sos_wk), x.sos_wk.toFixed(2)) + c(bevSt(x.bev_wk), pct(x.bev_wk)) + '<\/tr>'; }).join('');
+    const links = ids.filter(s => rep.units[s]).map(s => { const x = rep.units[s]; return '<a class="' + (x.food_var > 0.25 || x.sos_wk > 48 ? 'bad' : 'good') + '" href="#s' + s + '">#' + s + '<\/a>'; }).join('');
+    return '<div class="card"><h2>' + esc(gname) + ' district stores<\/h2><p class="sub">Open a store. Red outline: food over budget QTD or SOS over 48 this week.<\/p><div class="links">' + links + '<\/div><\/div>' +
+      '<div class="card"><h2>' + esc(gname) + ' district at a glance<\/h2><p class="sub">Week sales, QTD costs, week SOS and beverage.<\/p><div class="scroll"><table><thead><tr><th>Store<\/th><th>Sales<\/th><th>vs LY<\/th><th>Food Q<\/th><th>Labor Q<\/th><th>Maint Q<\/th><th>SOS<\/th><th>Bev<\/th><\/tr><\/thead><tbody>' + rows + '<\/tbody><\/table><\/div><\/div>';
+  }
+  function trend(weeks, sid) {
+    const pts_ = weeks.filter(w => w.units && w.units[sid]).slice(-8);
+    if (pts_.length < 2) return '<div class="card"><h2>Week-over-week trend<\/h2><p class="sub">Only one week on file. Each new report you upload adds a column here.<\/p><\/div>';
+    const row = (l, f) => '<tr><td>' + l + '<\/td>' + pts_.map(w => '<td>' + f(w.units[sid]) + '<\/td>').join('') + '<\/tr>';
+    return '<div class="card"><h2>Week-over-week trend<\/h2><p class="sub">Last ' + pts_.length + ' weeks on file.<\/p><div class="scroll"><table><thead><tr><th>Measure<\/th>' + pts_.map(w => '<th>' + esc(w.meta.we.slice(0, 5)) + '<\/th>').join('') + '<\/tr><\/thead><tbody>' +
+      row('Sales', u => money(u.sales_wk)) + row('vs LY', u => noLy(u) ? 'n/a' : pct(comp(u)[0], 1, true)) + row('Food week', u => pct(u.food_wk)) + row('Food QTD', u => pct(u.food_qtd)) + row('Labor week', u => pct(u.labor_wk)) + row('Labor QTD', u => pct(u.labor_qtd)) + row('SOS week', u => u.sos_wk.toFixed(2)) + row('Beverage week', u => pct(u.bev_wk)) + '<\/tbody><\/table><\/div><\/div>';
+  }
+  const HL = [
+    { k: 'comp', best: 'Best comp', worst: 'Weakest comp', f: u => comp(u)[0], hi: true, ok: u => !noLy(u), fmt: v => pct(v, 1, true) + ' vs LY' },
+    { k: 'food', best: 'Best food cost', worst: 'Highest food cost', f: u => u.food_var, hi: false, fmt: v => pts(v) + ' QTD' },
+    { k: 'labor', best: 'Best labor', worst: 'Highest labor', f: u => u.labor_var, hi: false, fmt: v => pts(v) + ' QTD' },
+    { k: 'sos', best: 'Fastest service', worst: 'Slowest service', f: u => u.sos_wk, hi: false, fmt: v => 'SOS ' + v.toFixed(2) },
+    { k: 'bev', best: 'Best beverage %', worst: 'Lowest beverage %', f: u => u.bev_wk, hi: true, fmt: v => pct(v) },
+    { k: 'maint', best: 'Best maintenance', worst: 'Highest maintenance', f: u => u.maint_var, hi: false, fmt: v => pts(v) + ' QTD' },
+    { k: 'eff', best: 'Best efficiency', worst: 'Lowest efficiency', f: u => u.efficiency, hi: true, fmt: v => v.toFixed(1) + '%' },
+  ];
+  function leaders(rep, ids) {
+    return HL.map(h => {
+      const v = ids.filter(s => rep.units[s] && (!h.ok || h.ok(rep.units[s]))).map(s => [s, h.f(rep.units[s])]);
+      if (v.length < 2) return null;
+      const b = v.reduce((a, c) => (h.hi ? c[1] > a[1] : c[1] < a[1]) ? c : a), w = v.reduce((a, c) => (h.hi ? c[1] < a[1] : c[1] > a[1]) ? c : a);
+      return { h, best: v.filter(c => c[1] === b[1]).map(c => c[0]), bv: b[1], worst: v.filter(c => c[1] === w[1]).map(c => c[0]), wv: w[1] };
+    }).filter(Boolean);
+  }
+  function hlBadges(rep, u) {
+    if (!STORE_DM[u]) return '';
+    const out = [];
+    for (const [ids, scope] of [[STORES, 'in KMG'], [DISTRICTS[STORE_DM[u]].stores, 'in district']])
+      for (const L of leaders(rep, ids)) {
+        if (L.best.includes(u) && !out.some(o => o.k === L.h.k)) out.push({ k: L.h.k, c: scope === 'in KMG' ? 'hb good' : 'hb good soft', t: '★ ' + L.h.best + ' ' + scope });
+        if (L.worst.includes(u) && !out.some(o => o.k === L.h.k)) out.push({ k: L.h.k, c: scope === 'in KMG' ? 'hb bad' : 'hb bad soft', t: '▼ ' + L.h.worst + ' ' + scope });
+      }
+    return out.length ? '<div class="hbs">' + out.map(o => '<span class="' + o.c + '">' + esc(o.t) + '<\/span>').join('') + '<\/div>' : '';
+  }
+  function hlBoard(rep, ids, scope) {
+    const L = leaders(rep, ids);
+    const card = (cls, label, stores, val) => '<div class="hl ' + cls + '"><span class="hk">' + esc(label) + '<\/span><span class="hs">' + stores.map(s => '<a href="#s' + s + '">#' + s + '<\/a>').join(' · ') + '<\/span><span class="hv">' + esc(val) + '<\/span><\/div>';
+    return '<div class="band" style="padding-top:0"><div class="wrap"><h2>Highlights ' + esc(scope) + '<\/h2><p class="sub">Best and worst store on each measure this week. Tap a store to open it.<\/p>' +
+      '<h3 class="hlh good">Leaders<\/h3><div class="hlg">' + L.map(x => card('good', x.h.best, x.best, x.h.fmt(x.bv))).join('') + '<\/div>' +
+      '<h3 class="hlh bad">Needs attention<\/h3><div class="hlg">' + L.map(x => card('bad', x.h.worst, x.worst, x.h.fmt(x.wv))).join('') + '<\/div><\/div><\/div>';
+  }
+  const tdPos = (rep, ids, u) => 1 + ids.filter(o => rep.units[o] && rep.units[o].topdog > rep.units[u].topdog).length;
+  const tdList = (rep, ids) => ids.filter(s => rep.units[s] && rep.units[s].topdog > 0).sort((a, b) => rep.units[b].topdog - rep.units[a].topdog);
+  function medal(pos, size) {
+    const c = pos === 1 ? ['#FFE58A', '#F2B91D', '#B07E00'] : pos === 2 ? ['#F4F6FA', '#C3CAD8', '#7D879C'] : pos === 3 ? ['#F2C49B', '#C9834A', '#7E4A1E'] : ['#3B5BB5', '#142E6E', '#0A1B4D'];
+    const id = 'm' + pos + '_' + size;
+    return '<svg class="medal" viewBox="0 0 64 80" width="' + size + '" height="' + Math.round(size * 1.25) + '" aria-hidden="true"><defs><radialGradient id="' + id + '" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="' + c[0] + '"/><stop offset=".6" stop-color="' + c[1] + '"/><stop offset="1" stop-color="' + c[2] + '"/><\/radialGradient><\/defs>' +
+      '<path d="M18 0h12l6 22H24z" fill="#C41E14"/><path d="M34 0h12L40 22H28z" fill="#1546B4"/>' +
+      '<circle cx="32" cy="48" r="26" fill="' + c[2] + '"/><circle cx="32" cy="48" r="23" fill="url(#' + id + ')"/><circle cx="32" cy="48" r="17" fill="none" stroke="' + c[0] + '" stroke-opacity=".7" stroke-width="1.5"/>' +
+      '<text x="32" y="' + (pos > 9 ? 55 : 56) + '" text-anchor="middle" font-family="Archivo,Arial Black,sans-serif" font-weight="800" font-size="' + (pos > 9 ? 20 : 24) + '" fill="' + (pos <= 3 ? '#1B1300' : '#fff') + '">' + pos + '<\/text><\/svg>';
+  }
+  function podium(rep, ids, title) {
+    const v = tdList(rep, ids); if (v.length < 3) return '';
+    const lead = rep.units[v[0]].topdog;
+    const step = (s, h) => { const pos = tdPos(rep, v, s), x = rep.units[s];
+      return '<a class="pod p' + Math.min(pos, 4) + '" href="#s' + s + '">' + medal(pos, 56) + '<span class="ps">#' + esc(s) + '<\/span><span class="pv">' + x.topdog.toFixed(1) + '<\/span><span class="pd">' + esc(DISTRICTS[STORE_DM[s]].name) + '<\/span><span class="block" style="height:' + h + 'px"><b>' + ORD(pos) + '<\/b><\/span><\/a>'; };
+    const bottom = v.slice(-3).reverse();
+    const rows = v.map(s => { const x = rep.units[s], pos = tdPos(rep, v, s), w = Math.max(4, Math.min(100, (x.topdog - 85) / Math.max(lead - 85, 1) * 100));
+      return '<tr class="' + (pos <= 3 ? 'podium m' + pos : pos > v.length - 3 ? 'tail' : '') + '"><td class="tdpos">' + (pos <= 3 ? medal(pos, 22) : '<b>' + ORD(pos) + '<\/b>') + '<\/td><td><a href="#s' + s + '"><b>#' + s + '<\/b><\/a><\/td>' + (ids === STORES ? '<td style="text-align:left">' + esc(DISTRICTS[STORE_DM[s]].name) + '<\/td>' : '') +
+        '<td class="tdbar"><span style="width:' + w.toFixed(0) + '%"><\/span><\/td><td><b>' + x.topdog.toFixed(1) + '<\/b><\/td><td>' + (pos === 1 ? 'Leader' : (x.topdog - lead).toFixed(1)) + '<\/td><\/tr>'; }).join('');
+    return '<section class="tdsec band" id="topdog"><div class="wrap"><div class="tdhead"><span class="tdpaw">' + PAW(28) + '<\/span><div><h2>' + esc(title) + '<\/h2><p class="sub">Ranked by Top Dog score on the WE ' + esc(rep.meta.we) + ' report. Tap a store to open it.<\/p><\/div><\/div>' +
+      '<div class="tdgrid"><div><div class="pods">' + step(v[1], 110) + step(v[0], 150) + step(v[2], 80) + '<\/div>' +
+      '<div class="tdlow"><span>Bottom 3:<\/span> ' + bottom.map(s => '<a href="#s' + s + '">#' + s + ' <b>' + rep.units[s].topdog.toFixed(1) + '<\/b><\/a>').join('') + '<\/div><\/div>' +
+      '<div class="card tdtable"><div class="scroll"><table><thead><tr><th>Pos.<\/th><th>Store<\/th>' + (ids === STORES ? '<th style="text-align:left">District<\/th>' : '') + '<th><\/th><th>Top Dog<\/th><th>Gap<\/th><\/tr><\/thead><tbody>' + rows + '<\/tbody><\/table><\/div><\/div><\/div><\/div><\/section>';
+  }
+  const PAW = n => '<svg viewBox="0 0 24 24" width="' + n + '" height="' + n + '" aria-hidden="true"><g fill="currentColor"><ellipse cx="6" cy="9" rx="2.2" ry="2.8"/><ellipse cx="10.2" cy="5.6" rx="2.2" ry="2.8"/><ellipse cx="14.8" cy="5.6" rx="2.2" ry="2.8"/><ellipse cx="19" cy="9" rx="2.2" ry="2.8"/><path d="M12.5 11c-3.2 0-6.5 4.6-6.5 7.2 0 1.9 1.6 2.8 3.4 2.8 1.3 0 2-.6 3.1-.6s1.8.6 3.1.6c1.8 0 3.4-.9 3.4-2.8 0-2.6-3.3-7.2-6.5-7.2z"/><\/g><\/svg>';
+  function tdTile(rep, u) {
+    const x = rep.units[u]; if (!STORE_DM[u] || !(x.topdog > 0)) return '';
+    const all = tdList(rep, STORES), dist = tdList(rep, DISTRICTS[STORE_DM[u]].stores);
+    const pos = tdPos(rep, all, u), dpos = tdPos(rep, dist, u), lead = rep.units[all[0]].topdog;
+    const st = pos <= 3 ? 'top' : pos > all.length - 3 ? 'low' : '';
+    return '<a class="tdtile ' + st + '" href="#kmg" title="Open Top Dog standings">' + medal(pos, 54) + '<div><span class="tl">Top Dog<\/span><span class="tv">' + x.topdog.toFixed(1) + '<\/span><span class="ts">' + ORD(pos) + ' of ' + all.length + ' in KMG · ' + ORD(dpos) + ' of ' + dist.length + ' in district<\/span><span class="ts">' + (pos === 1 ? 'Leader' : (x.topdog - lead).toFixed(1) + ' behind #' + all[0]) + '<\/span><\/div><\/a>';
+  }
+  function tdBadge(rep, u) {
+    const x = rep.units[u];
+    if (!STORE_DM[u] || !(x.topdog > 0)) return '';
+    const pos = 1 + STORES.filter(o => rep.units[o] && rep.units[o].topdog > x.topdog).length;
+    const n = STORES.filter(o => rep.units[o] && rep.units[o].topdog > 0).length;
+    const cls = pos === 1 ? 'gold' : pos === 2 ? 'silver' : pos === 3 ? 'bronze' : pos > n - 3 ? 'low' : '';
+    const paw = '<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><g fill="currentColor"><ellipse cx="6" cy="9" rx="2.2" ry="2.8"/><ellipse cx="10.2" cy="5.6" rx="2.2" ry="2.8"/><ellipse cx="14.8" cy="5.6" rx="2.2" ry="2.8"/><ellipse cx="19" cy="9" rx="2.2" ry="2.8"/><path d="M12.5 11c-3.2 0-6.5 4.6-6.5 7.2 0 1.9 1.6 2.8 3.4 2.8 1.3 0 2-.6 3.1-.6s1.8.6 3.1.6c1.8 0 3.4-.9 3.4-2.8 0-2.6-3.3-7.2-6.5-7.2z"/><\/g><\/svg>';
+    return '<a class="tdb ' + cls + '" href="#kmg" title="Top Dog standings on the KMG tab">' + medal(pos, 18) + '<span>Top Dog <b>' + ORD(pos) + '<\/b> of ' + n + ' · ' + x.topdog.toFixed(1) + '<\/span><\/a>';
+  }
+  function view(rep, u, a, weeks, srcNote) {
+    const m = rep.meta, x = rep.units[u], q = (m.quarter || '')[0], wk = comp(x), nl = noLy(x);
+    const scope = STORE_DM[u] ? DISTRICTS[STORE_DM[u]].name + ' district' : DISTRICTS[u] ? DISTRICTS[u].stores.map(s => '#' + s).join(', ') : STORES.length + '-store review · ' + DISTRICTS.JOSE.name + ' and ' + DISTRICTS.Maria.name + ' districts';
+    const groups = STORE_DM[u] ? [] : DISTRICTS[u] ? [[DISTRICTS[u].name, DISTRICTS[u].stores]] : Object.values(DISTRICTS).map(d => [d.name, d.stores]);
+    const tdSec = STORE_DM[u] ? '' : DISTRICTS[u] ? podium(rep, DISTRICTS[u].stores, DISTRICTS[u].name + ' Top Dog standings') : podium(rep, STORES, 'KMG Top Dog standings');
+    const side = (STORE_DM[u] ? ranks(rep, u) : '') + groups.map(g => storeTable(rep, g[0], g[1])).join('') + trend(weeks, u);
+    return '<header class="band hd"><div class="wrap"><div class="top"><span class="store">' + esc(unitLabel(u)) + '<\/span>' + tdBadge(rep, u) + '<span>' + esc(scope) + '<\/span><span>Week ' + m.week + ' · WE ' + esc(m.we) + ' · Q' + esc(q) + ' ' + m.year + '<\/span><\/div>' + hlBadges(rep, u) +
+      '<div class="hgrid"><h1>' + esc(a.headline || unitLabel(u)) + '<\/h1><div class="hero"><span>Sales this week<\/span><b>' + money(x.sales_wk) + '<\/b><span class="d ' + (nl ? 'warn' : salesSt(wk[0])) + '">' + (nl ? 'No LY comparison' : pct(wk[0], 1, true) + ' vs LY (' + money(x.sales_var_wk, true) + ')') + '<\/span><br><span>Efficiency ' + x.efficiency.toFixed(1) + '%' + (x.topdog && !STORE_DM[u] ? ' · Top Dog ' + x.topdog.toFixed(1) : '') + '<\/span><\/div><\/div><\/div><\/header>' +
+      tdSec + '<div class="band" style="padding-top:22px"><div class="wrap">' + (STORE_DM[u] ? '<div class="kwrap">' + tdTile(rep, u) + kpis(x) + '<\/div>' : kpis(x)) + '<\/div><\/div>' +
+      (STORE_DM[u] ? '' : hlBoard(rep, DISTRICTS[u] ? DISTRICTS[u].stores : STORES, DISTRICTS[u] ? 'in the ' + DISTRICTS[u].name + ' district' : 'across KMG')) +
+      '<div class="band" style="padding-top:0"><div class="wrap"><h2 style="margin-bottom:10px">What went right<\/h2><ul class="wins">' + (a.wins || []).map(w => '<li>' + esc(w) + '<\/li>').join('') + '<\/ul><\/div><\/div>' +
+      '<div class="band" style="padding-top:0"><div class="wrap two">' + variance(x) + sheet(x) + '<\/div><\/div>' +
+      '<div class="band" style="padding-top:0"><div class="wrap"><div class="aph"><div><h2>Action plan<\/h2><p class="sub">' + esc(srcNote) + '<\/p><\/div><span class="aibox" data-ai="' + esc(u) + '"><\/span><\/div>' + issuesHtml(a) + '<\/div><\/div>' +
+      '<div class="band" style="padding-top:0"><div class="wrap two">' + side + '<\/div><\/div>' +
+      '<div class="vfoot band"><div class="wrap"><span>KMG GROUP · Budget Report Q' + esc(q) + ' ' + m.year + ' · WE ' + esc(m.we) + '<\/span><span>Source: Budget Report WE ' + esc(m.we) + ' (PDF). Dollar impacts = variance points × sales.<\/span><\/div><\/div>';
+  }
+  return { DISTRICTS, STORE_DM, STORES, parse, validate, weekIso, autoAnalysis, view, unitLabel, esc, comp, noLy, money, pct };
+})();
+if (typeof module !== 'undefined') module.exports = KMG;
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<style>
+#sc-pin{position:fixed;inset:0;background:rgba(6,12,28,.88);z-index:9999;display:none;align-items:center;justify-content:center;font-family:system-ui,sans-serif}
+#sc-pin .card{background:#121D45;border:1px solid #24306A;border-radius:14px;padding:26px;max-width:360px;width:90%;text-align:center;color:#EEF1F8}
+#sc-pin input{width:100%;box-sizing:border-box;padding:12px;border-radius:8px;border:1px solid #24306A;background:#0B1330;color:#EEF1F8;font-size:18px;text-align:center;letter-spacing:4px}
+#sc-pin button{width:100%;margin-top:10px;padding:12px;border:0;border-radius:8px;background:#C41E14;color:#fff;font-weight:700;cursor:pointer}
+#sc-pin button.ghost{background:transparent;border:1px solid #24306A;color:#A9B3D1}
+#sc-pin .err{color:#FF7A6E;font-size:13px;min-height:18px;margin-top:8px}
+#qBand .wrap{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+</style>
+<div id="sc-pin"><div class="card">
+<h2 style="margin:0 0 6px;font-size:19px">Upload authorization</h2>
+<p style="color:#A9B3D1;font-size:13px;margin:0 0 14px">Viewing is open. Saving a new week needs the upload PIN.</p>
+<input id="sc-pin-in" type="password" inputmode="numeric" placeholder="PIN" autocomplete="off">
+<button id="sc-pin-ok" type="button">Authorize upload</button>
+<button id="sc-pin-cancel" class="ghost" type="button">Cancel</button>
+<div class="err" id="sc-pin-err"></div>
+</div></div>
+<script>
+(function(){
+  firebase.initializeApp({apiKey:"AIzaSyDCkl_exvV_-rtb2P75AVjPxVG4Kwx1lNI",authDomain:"ihop-stores-evalautions.firebaseapp.com",databaseURL:"https://ihop-stores-evalautions-default-rtdb.firebaseio.com",projectId:"ihop-stores-evalautions"});
+  const auth=firebase.auth(), fb=firebase.database();
+  const snapDocs=v=>Object.entries(v||{}).map(([id,data])=>({id,data:()=>data}));
+  window.__scDb={
+    doc:(path)=>({set:(v)=>fb.ref('scorecards/'+path).set(v), delete:()=>fb.ref('scorecards/'+path).remove(),
+      get:async()=>{const s=await fb.ref('scorecards/'+path).once('value');return {exists:s.exists(), data:()=>s.val()};}}),
+    collection:(path)=>({onSnapshot:(cb,err)=>fb.ref('scorecards/'+path).on('value',s=>cb({docs:snapDocs(s.val())}),err),
+      get:async()=>{const s=await fb.ref('scorecards/'+path).once('value');return {docs:snapDocs(s.val())};}})
+  };
+  const authed=()=>{const u=auth.currentUser;return u&&(u.email==='score@kmgihop.app'||u.email==='fernandojrmonterrosa@gmail.com');};
+  window.__scEnsureAuth=()=>new Promise((resolve,reject)=>{
+    if(authed()) return resolve(true);
+    const m=document.getElementById('sc-pin'), err=document.getElementById('sc-pin-err');
+    m.style.display='flex'; err.textContent='';
+    document.getElementById('sc-pin-ok').onclick=async()=>{
+      try{ await auth.signInWithEmailAndPassword('score@kmgihop.app', document.getElementById('sc-pin-in').value.trim());
+        m.style.display='none'; resolve(true); }
+      catch(e){ err.textContent='Wrong PIN.'; } };
+    document.getElementById('sc-pin-cancel').onclick=()=>{ m.style.display='none'; reject(new Error('Upload cancelled — PIN required to save.')); };
+  });
+})();
+</script>
+<script>{
+  const $ = s => document.querySelector(s);
+  const app = $('#app'), weekSel = $('#weekSel'), status = $('#status'), upPanel = $('#upPanel');
+  const K = KMG;
+  let db = null, user = null, sample = null;
+  let wantIso = null, weeks = [], cur = null, analyses = {}, unsubA = null, names = {};
+
+  const setStatus = t => { status.textContent = t; };
+  const viewId = () => { const h = location.hash.slice(1); if (h === 'jose') return 'JOSE'; if (h === 'maria') return 'Maria'; if (/^s\d+$/.test(h) && K.STORE_DM[h.slice(1)]) return h.slice(1); return 'KMG'; };
+  const hashOf = u => u === 'KMG' ? 'kmg' : u === 'JOSE' ? 'jose' : u === 'Maria' ? 'maria' : 's' + u;
+
+  function tabs() {
+    const u = viewId();
+    document.querySelectorAll('[data-tab]').forEach(t => { const on = t.dataset.tab === hashOf(u); t.classList.toggle('on', on); if (on) { const w = $('.tw'); w.scrollLeft = t.offsetLeft - w.clientWidth / 2 + t.offsetWidth / 2; } });
+  }
+  function noteFor(a) {
+    if (!a || a.source === 'rules') return 'Written automatically from this week\'s numbers. Root causes are likely drivers; confirm them in the store.';
+    if (a.source === 'claude') return 'Written by Claude from this week\'s numbers' + (a.at ? ' on ' + new Date(a.at).toLocaleDateString() : '') + '. Confirm root causes in the store.';
+    return 'Reviewed analysis. Root causes are likely drivers; confirm them in the store.';
+  }
+  function render() {
+    tabs();
+    if (!cur) return;
+    const u = viewId();
+    if (!cur.units[u]) { app.innerHTML = '<div class="band"><div class="wrap"><p>' + K.esc(K.unitLabel(u)) + ' is not in the WE ' + K.esc(cur.meta.we) + ' report.<\/p><\/div><\/div>'; return; }
+    const saved = analyses[u];
+    const a = saved && saved.issues ? saved : K.autoAnalysis(cur, u);
+    const hist = weeks.filter(w => w.iso <= cur.iso);
+    app.innerHTML = K.view(cur, u, a, hist, noteFor(a));
+    const box = app.querySelector('.aibox');
+    if (box && sample) {
+      const b = document.createElement('button'); b.className = 'btn ghost'; b.type = 'button'; b.textContent = 'Rewrite with Claude'; b.onclick = () => rewrite(u, b); box.appendChild(b);
+    }
+    if (box && saved && saved.issues && db) {
+      const r = document.createElement('button'); r.className = 'btn ghost'; r.type = 'button'; r.textContent = 'Use automatic analysis'; r.onclick = () => resetAnalysis(u, r); box.appendChild(r);
+    }
+    const up = cur.uploadedBy ? names[cur.uploadedBy] : '';
+    setStatus('Week ' + cur.meta.week + ' · WE ' + cur.meta.we + (cur.uploadedAt ? ' · uploaded ' + new Date(cur.uploadedAt).toLocaleDateString() + (up ? ' by ' + up : '') : ''));
+  }
+  const qSel = document.getElementById('qSel');
+  const qKey = w => 'Q' + String(w.meta.quarter)[0] + ' ' + w.meta.year;
+  let qFilter = null;
+  function fillQuarters() {
+    const qs = [...new Set(weeks.map(qKey))].reverse();
+    const keepQ = qFilter && qs.includes(qFilter) ? qFilter : (qs[0] || null);
+    qSel.innerHTML = '';
+    qs.forEach(q => { const o = document.createElement('option'); o.value = q; o.textContent = q; qSel.appendChild(o); });
+    qFilter = keepQ; if (keepQ) qSel.value = keepQ;
+  }
+  function quarterBand() {
+    let band = document.getElementById('qBand');
+    if (!band) { band = document.createElement('div'); band.id = 'qBand'; band.className = 'band'; app.parentNode.insertBefore(band, app); }
+    if (!qFilter) { band.innerHTML = ''; return; }
+    const qw = weeks.filter(w => qKey(w) === qFilter);
+    if (!qw.length) { band.innerHTML = ''; return; }
+    const latest = qw[qw.length - 1], k = latest.units.KMG || {};
+    const sales = qw.reduce((s, w) => s + ((w.units.KMG || {}).sales_wk || 0), 0);
+    band.innerHTML = '<div class="wrap"><b>' + K.esc(qFilter) + '</b><span>' + qw.length + ' week' + (qw.length > 1 ? 's' : '') + ' on file (WE ' + K.esc(qw[0].meta.we) + ' – WE ' + K.esc(latest.meta.we) + ')</span><span>Sales in loaded weeks: <b>' + K.money(sales) + '</b></span><span>Quarter to date: Food ' + (k.food_qtd != null ? k.food_qtd.toFixed(2) + '% vs ' + k.food_bud.toFixed(2) + '% budget' : 'n/a') + ' · Labor ' + (k.labor_qtd != null ? k.labor_qtd.toFixed(2) + '% vs ' + k.labor_bud.toFixed(2) + '%' : 'n/a') + '</span></div>';
+  }
+  qSel.addEventListener('change', () => { qFilter = qSel.value; wantIso = null; cur = null; fillWeeks(); });
+  function fillWeeks() {
+    fillQuarters();
+    const keep = wantIso || (cur && cur.iso); wantIso = null;
+    weekSel.innerHTML = '';
+    const vis = qFilter ? weeks.filter(w => qKey(w) === qFilter) : weeks;
+    vis.slice().reverse().forEach(w => { const o = document.createElement('option'); o.value = w.iso; o.textContent = 'WE ' + w.meta.we + ' · Wk ' + w.meta.week; weekSel.appendChild(o); });
+    const pick = vis.find(w => w.iso === keep) || vis[vis.length - 1]; quarterBand();
+    if (pick) { weekSel.value = pick.iso; selectWeek(pick.iso); }
+  }
+  function selectWeek(iso) {
+    const w = weeks.find(x => x.iso === iso); if (!w) return;
+    const changed = !cur || cur.iso !== iso; cur = w;
+    if (changed) {
+      analyses = {}; if (unsubA) unsubA();
+      unsubA = db.collection('weeks/' + iso + '/analysis').onSnapshot(s => { analyses = {}; s.docs.forEach(d => { analyses[d.id] = d.data(); }); render(); }, () => render());
+    }
+    render();
+  }
+  $('#upBtn').addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); $('#file').click(); } });
+  weekSel.addEventListener('change', () => selectWeek(weekSel.value));
+  addEventListener('hashchange', () => { render(); scrollTo(0, 0); });
+
+  /* ---- upload ---- */
+  async function pdfLines(buf) {
+    const doc = await pdfjsLib.getDocument({ data: new Uint8Array(buf) }).promise;
+    const out = [];
+    for (let p = 1; p <= doc.numPages; p++) {
+      const tc = await (await doc.getPage(p)).getTextContent();
+      const items = tc.items.filter(i => i.str && i.str.trim()).map(i => ({ s: i.str.trim(), x: i.transform[4], y: i.transform[5] }));
+      items.sort((a, b) => b.y - a.y || a.x - b.x);
+      const rows = [];
+      for (const it of items) { const r = rows.find(r => Math.abs(r.y - it.y) < 2.5); if (r) r.items.push(it); else rows.push({ y: it.y, items: [it] }); }
+      rows.sort((a, b) => b.y - a.y);
+      for (const r of rows) { r.items.sort((a, b) => a.x - b.x); out.push(r.items.map(i => i.s).join('   ')); }
+    }
+    return out;
+  }
+  let pending = null;
+  $('#file').addEventListener('change', ev => { const f = ev.target.files[0]; ev.target.value = ''; if (f) handleFile(f); });
+  const drop = $('#drop'); let dragDepth = 0;
+  const hasFiles = e => e.dataTransfer && [...(e.dataTransfer.types || [])].includes('Files');
+  addEventListener('dragenter', e => { if (!hasFiles(e)) return; e.preventDefault(); dragDepth++; drop.hidden = false; });
+  addEventListener('dragover', e => { if (!hasFiles(e)) return; e.preventDefault(); e.dataTransfer.dropEffect = 'copy'; });
+  addEventListener('dragleave', e => { if (!hasFiles(e)) return; dragDepth = Math.max(0, dragDepth - 1); if (!dragDepth) drop.hidden = true; });
+  addEventListener('drop', e => {
+    if (!hasFiles(e)) return; e.preventDefault(); dragDepth = 0; drop.hidden = true;
+    const fs = [...e.dataTransfer.files]; if (!fs.length) return;
+    const f = fs.find(x => /\.pdf$/i.test(x.name) || x.type === 'application/pdf');
+    if (!f) { upPanel.hidden = false; upPanel.className = 'up badbox'; upPanel.innerHTML = '<p>' + K.esc(fs[0].name) + ' is not a PDF. Drop the weekly Budget Report PDF.<\/p>'; scrollTo(0, 0); return; }
+    if (!db) { upPanel.hidden = false; upPanel.className = 'up badbox'; upPanel.innerHTML = '<p>Sign in to claude.ai to upload.<\/p>'; return; }
+    handleFile(f);
+  });
+  async function handleFile(f) {
+    scrollTo(0, 0);
+    upPanel.hidden = false; upPanel.className = 'up'; upPanel.innerHTML = '<p>Reading ' + K.esc(f.name) + '…<\/p>';
+    try {
+      if (!window.pdfjsLib) throw new Error('The PDF reader did not load. Reload the page and try again.');
+      const rep = K.parse(await pdfLines(await f.arrayBuffer()));
+      const probs = K.validate(rep), iso = K.weekIso(rep.meta.we), exists = weeks.some(w => w.iso === iso);
+      pending = { rep, iso };
+      const k = rep.units.KMG;
+      upPanel.className = 'up ' + (probs.length ? 'warnbox' : 'okbox');
+      upPanel.innerHTML = '<h3>Week ' + rep.meta.week + ' · WE ' + K.esc(rep.meta.we) + ' · Q' + K.esc(rep.meta.quarter[0]) + ' ' + rep.meta.year + '<\/h3>' +
+        '<p>' + K.STORES.filter(s => rep.units[s]).length + ' stores read. KMG sales ' + (k ? K.money(k.sales_wk) : 'n/a') + '. ' + (probs.length ? 'Check these before saving:' : 'All checks passed: every store read and store sales add up to the district totals.') + '<\/p>' +
+        (probs.length ? '<ul>' + probs.map(p => '<li>' + K.esc(p) + '<\/li>').join('') + '<\/ul>' : '') +
+        (exists ? '<p><b>WE ' + K.esc(rep.meta.we) + ' is already saved.<\/b> Saving replaces it for everyone, and its analysis goes back to automatic.<\/p>' : '') +
+        '<div class="row"><button class="btn" id="saveUp" type="button">' + (exists ? 'Replace for everyone' : 'Save for everyone') + '<\/button><button class="btn ghost" id="cancelUp" type="button">Cancel<\/button><\/div>';
+      $('#saveUp').onclick = saveUpload; $('#cancelUp').onclick = () => { pending = null; upPanel.hidden = true; };
+    } catch (e) {
+      upPanel.className = 'up badbox'; upPanel.innerHTML = '<p>' + K.esc(e.message || String(e)) + '<\/p><div class="row"><button class="btn ghost" type="button" id="cancelUp">Close<\/button><\/div>';
+      $('#cancelUp').onclick = () => { upPanel.hidden = true; };
+    }
+  }
+  async function saveUpload() {
+    if (!pending || !db) return;
+    try { await window.__scEnsureAuth(); } catch (e) { const p = document.getElementById('upPanel'); if (p) p.insertAdjacentHTML('beforeend', '<p class="t-bad">' + K.esc(e.message) + '</p>'); return; }
+    const { rep, iso } = pending, btn = $('#saveUp');
+    btn.disabled = true; btn.textContent = 'Saving…';
+    try {
+      const uid = user ? await user.id().catch(() => null) : null;
+      const doc = { iso, meta: rep.meta, order: rep.order, units: rep.units, uploadedAt: new Date().toISOString() };
+      if (uid) doc.uploadedBy = uid;
+      if (weeks.some(w => w.iso === iso)) {
+        const old = await db.collection('weeks/' + iso + '/analysis').get();
+        for (const d of old.docs) await db.doc('weeks/' + iso + '/analysis/' + d.id).delete();
+      }
+      await db.doc('weeks/' + iso).set(doc);
+      pending = null; upPanel.className = 'up okbox'; upPanel.innerHTML = '<p>Saved. Everyone with access now sees WE ' + K.esc(rep.meta.we) + '.<\/p>';
+      wantIso = iso; cur = null; setTimeout(() => { upPanel.hidden = true; }, 4000);
+    } catch (e) {
+      btn.disabled = false; btn.textContent = 'Try again';
+      upPanel.insertAdjacentHTML('beforeend', '<p class="t-bad">Not saved: ' + K.esc(e && e.message || 'your access may be view-only. Ask the owner for edit access.') + '<\/p>');
+    }
+  }
+
+  /* ---- Claude rewrite ---- */
+  async function rewrite(u, btn) {
+    btn.disabled = true; btn.textContent = 'Claude is writing…';
+    const x = cur.units[u], base = K.autoAnalysis(cur, u);
+    const ctx = K.STORE_DM[u] ? { district: K.DISTRICTS[K.STORE_DM[u]].name, district_totals: cur.units[K.STORE_DM[u]], kmg_totals: cur.units.KMG } : { stores: Object.fromEntries((K.DISTRICTS[u] ? K.DISTRICTS[u].stores : K.STORES).map(s => [s, cur.units[s]])) };
+    const prompt = 'You are an experienced IHOP multi-unit operations consultant writing the weekly budget scorecard for ' + K.unitLabel(u) + ', week ' + cur.meta.week + ', week ending ' + cur.meta.we + ' (Q' + cur.meta.quarter[0] + ' ' + cur.meta.year + ').\n' +
+      'Data (percent of sales; _wk = week, _qtd = quarter to date, _bud = budget, _var = QTD variance in points; sales and ly in dollars; sos = speed of service, standard 45, lower is better; bev = beverage % of sales, target 20; efficiency as printed on the report):\n' + JSON.stringify({ unit: x, context: ctx }) + '\n' +
+      'A rule-based draft for reference: ' + JSON.stringify(base) + '\n' +
+      'Write a sharper analysis. Be direct and operational, like a high-performing field leader. Identify stores by number only. Dollar impacts = variance points x sales. Use plain sentences, no markdown. Due dates are relative to the week ending date (next week ending is ' + 'one week later). Only state facts the data supports; label root causes as likely.\n' +
+      'Return JSON only: {"headline": string (the main finding, under 90 characters), "wins": [2-4 short strings], "issues": [exactly 3 objects {"title","kpi","problem","root","actions":[3-4 strings],"impact","owner","due","check"}]}';
+    try {
+      const r = await sample.json(prompt, { modelTier: 'default' });
+      if (!r || typeof r.headline !== 'string' || !Array.isArray(r.issues)) throw new Error('Claude returned an unexpected answer.');
+      const clean = { headline: String(r.headline), wins: (r.wins || []).map(String).slice(0, 5), source: 'claude', at: new Date().toISOString(),
+        issues: r.issues.slice(0, 4).map(i => ({ title: String(i.title || ''), kpi: String(i.kpi || ''), problem: String(i.problem || ''), root: String(i.root || ''), actions: (i.actions || []).map(String).slice(0, 6), impact: String(i.impact || ''), owner: String(i.owner || ''), due: String(i.due || ''), check: String(i.check || '') })) };
+      if (db) await db.doc('weeks/' + cur.iso + '/analysis/' + u).set(clean); else { analyses[u] = clean; render(); }
+    } catch (e) {
+      btn.disabled = false; btn.textContent = e && e.code === 'not_granted' ? 'Claude not allowed here' : 'Try again';
+      setStatus('Claude rewrite failed: ' + (e && e.message || e));
+    }
+  }
+  async function resetAnalysis(u, btn) {
+    btn.disabled = true;
+    try { const s = await db.doc('weeks/' + cur.iso + '/analysis/' + u).get(); if (s.exists) await db.doc('weeks/' + cur.iso + '/analysis/' + u).delete(); }
+    catch (e) { btn.disabled = false; setStatus('Could not change it: ' + (e && e.message || 'view-only access')); }
+  }
+
+  /* ---- start ---- */
+  render();
+  const timer = setTimeout(() => { if (!weeks.length) app.innerHTML = '<div class="band"><div class="wrap"><p>Still loading the saved weeks. If this stays, reload the page and reload.<\/p><\/div><\/div>'; }, 10000);
+  (async () => {
+    db = window.__scDb; user = null; sample = null;
+    if (!sample) document.body.classList.add('noai');
+    if (!db) { clearTimeout(timer); app.innerHTML = '<div class="band"><div class="wrap"><p>Sign in to claude.ai to see the saved scorecards.<\/p><\/div><\/div>'; $('#upBtn').hidden = true; return; }
+    db.collection('weeks').onSnapshot(async s => {
+      clearTimeout(timer);
+      weeks = s.docs.map(d => d.data()).filter(w => w && w.meta && w.units).map(w => Object.assign({}, w, { iso: w.iso || K.weekIso(w.meta.we) })).sort((a, b) => a.iso < b.iso ? -1 : 1);
+      if (!weeks.length) { app.innerHTML = '<div class="band"><div class="wrap"><h2>No weeks saved yet<\/h2><p>Upload the weekly Budget Report PDF to build the scorecards.<\/p><\/div><\/div>'; return; }
+      if (user) { const ids = [...new Set(weeks.map(w => w.uploadedBy).filter(Boolean))]; if (ids.length) { try { const ps = await user.profiles(ids); ids.forEach(i => { names[i] = (ps[i] && ps[i].name) || ''; }); } catch (e) {} } }
+      fillWeeks();
+    }, e => { clearTimeout(timer); app.innerHTML = '<div class="band"><div class="wrap"><p>Could not load saved weeks: ' + K.esc(e && e.message || e) + '<\/p><\/div><\/div>'; });
+  })();
+}
+</script></body></html>
