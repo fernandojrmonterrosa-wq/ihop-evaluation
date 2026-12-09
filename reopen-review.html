@@ -414,7 +414,7 @@ a.btn { text-decoration: none; display: inline-block; }
   </section>
 </div>
 
-<script src="reopen-data.js"></script><script src="reopen-forms.js"></script>
+<script src="reopen-data.js"></script>
 <script>
 const REPORTS = (window.REPORTS || []).slice().sort((a, b) => b.id.localeCompare(a.id));
 const money = (v) => (v < 0 ? '−' : '') + '$' + Math.abs(v).toLocaleString('en-US', {minimumFractionDigits: 2, maximumFractionDigits: 2});
@@ -832,7 +832,10 @@ function renderForms() {
       msg.className = 'msg'; msg.textContent = 'Preparing the PDF…'; pdfBtn.disabled = true;
       try { await navigator.clipboard.writeText(f.to); } catch (e) {}
       try {
-        const blob = await (await fetch(f.file)).blob();
+        const b64 = (window.__FORMS || {})[f.file];
+        let blob;
+        if (b64) { const bin = atob(b64); const bytes = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i); blob = new Blob([bytes], {type: 'application/pdf'}); }
+        else blob = await (await fetch(f.file)).blob();
         const name = f.file.split('/').pop();
         const file = new File([blob], name, {type: 'application/pdf'});
         const shortBody = 'Hi team,\n\nAttached is your follow-up form (' + f.label + '). Please answer every box and send it back by end of day ' + f.due + '.\n\nThank you.\n\nAtentamente y respetuosamente,\nJose Monterrosa | Area Supervisor';
