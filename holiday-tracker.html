@@ -401,7 +401,7 @@ window.dash = {
     return {status: 'ok', data: []};
   },
   calc(name, def) { _calcs[name] = def; },
-  draw(name, fn) { _draws[name] = fn; },
+  draw(name, fn) { if (fn) { _draws[name] = fn; return; } document.querySelectorAll('[data-draw="' + name + '"]').forEach((el) => { const f = _draws[name]; if (f) { try { f(el); } catch (e) { console.warn(name, e); } } }); },
   params() { return _params; },
   setParams(p) { _params = {..._params, ...p}; const u = new URL(location.href); u.searchParams.set('week', _params.week); history.replaceState(null, '', u); window.tgRefresh(); },
   setLink(id) { history.replaceState(null, '', '#' + id); },
