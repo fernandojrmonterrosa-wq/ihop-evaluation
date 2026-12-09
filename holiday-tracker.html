@@ -1,0 +1,1140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Holiday Week Tracker — 2026 vs 2025</title>
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+
+<style>
+:root{
+  --color-bg:#faf7f2; --color-panel:#ffffff; --color-border-line:#e3ddd2; --color-fg:#2b2620; --color-fg-muted:#7a7264;
+  --color-ok:#2e7d32; --color-bad:#b3261e; --color-warn:#b8860b;
+  --cds-gap-xs:4px; --cds-gap-sm:8px; --cds-gap-md:14px; --cds-gap-lg:22px;
+  --cds-pad-xs:4px; --cds-pad-sm:8px; --cds-pad-md:12px; --cds-pad-lg:18px;
+  --cds-radius:10px; --cds-font-size-caption:12.5px; --cds-font-size-body:15px; --cds-font-size-heading:18px; --cds-font-size-title:26px;
+  --cds-font-weight-medium:600; --cds-text-secondary:#7a7264; --cds-surface-popover:#ffffff; --cds-border:#e3ddd2; --cds-shadow-popover:0 4px 16px rgba(0,0,0,.12);
+  --cds-chart-muted:#cbbfa8; --cds-chart-grid:#eee7da; --cds-chart-axis:#c9c0ae;
+  --font-anthropic-sans:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;
+  --font-anthropic-serif:Georgia,'Times New Roman',serif;
+}
+body{background:var(--color-bg);color:var(--color-fg);font-family:var(--font-anthropic-sans);margin:0;padding:20px 16px 48px;}
+.tg{max-width:1180px;margin:0 auto;}
+select.dash-select{font:inherit;font-size:13px;padding:5px 8px;border:1px solid var(--color-border-line);border-radius:8px;background:#fff;color:var(--color-fg);}
+</style>
+
+<style>
+.tg { display: flex; flex-direction: column; gap: var(--cds-gap-lg); font-family: var(--font-anthropic-sans); }
+.tg-title { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); margin: 0; }
+.tg-sub { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); margin: 0; }
+.tg-take { font-size: var(--cds-font-size-body); margin: 0; }
+.tg-bar { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); align-items: center; }
+.tg-bar label { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.tg-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--cds-gap-md); }
+.tg-card { background: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); display: flex; flex-direction: column; gap: var(--cds-gap-xs); }
+.tg-card h3 { margin: 0; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); }
+.tg-big { font-family: var(--font-anthropic-serif); font-weight: 400; font-size: var(--cds-font-size-title); font-variant-numeric: tabular-nums; }
+.tg-small { font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); font-variant-numeric: tabular-nums; margin: 0; }
+.tg-ok { color: var(--color-ok); } .tg-bad { color: var(--color-bad); } .tg-mut { color: var(--color-fg-muted); }
+.tg-h { margin: 0; font-size: var(--cds-font-size-heading); font-weight: var(--cds-font-weight-medium); }
+.tg-chart { position: relative; min-height: 280px; }
+.tg-chart svg text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); }
+.tg-tip { position: absolute; pointer-events: none; background: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: var(--cds-radius); padding: var(--cds-pad-sm); font-size: var(--cds-font-size-caption); white-space: nowrap; }
+.tg-legend { display: flex; gap: var(--cds-gap-md); font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+.tg-legend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 4px; vertical-align: middle; }
+.tg-wrap { overflow-x: auto; }
+.tg-table { border-collapse: collapse; width: 100%; font-size: var(--cds-font-size-caption); font-variant-numeric: tabular-nums; }
+.tg-table th, .tg-table td { padding: 6px 8px; border-bottom: 1px solid var(--color-border-line); text-align: right; white-space: nowrap; }
+.tg-table th:first-child, .tg-table td:first-child { text-align: left; }
+.tg-table th { color: var(--color-fg-muted); font-weight: var(--cds-font-weight-medium); }
+.tg-table tr.tg-tot td { font-weight: var(--cds-font-weight-medium); }
+.tg-tabs { display: flex; gap: var(--cds-gap-xs); border-bottom: 1px solid var(--color-border-line); margin-top: var(--cds-gap-sm); }
+.tg-tab { appearance: none; background: none; border: 0; border-bottom: 2px solid transparent; padding: var(--cds-pad-sm) var(--cds-pad-md); font: inherit; font-size: var(--cds-font-size-body); color: var(--color-fg-muted); cursor: pointer; }
+.tg-tab[aria-selected="true"] { color: var(--color-fg); border-bottom-color: var(--color-fg); font-weight: var(--cds-font-weight-medium); }
+.tg-panel { display: flex; flex-direction: column; gap: var(--cds-gap-lg); }
+.tg-panel[hidden], .tg-note[hidden], .tg-sec[hidden] { display: none; }
+.tg-table td.tg-peak { font-weight: var(--cds-font-weight-medium); }
+.tg-sbs th.tg-grp { text-align: center; border-left: 1px solid var(--color-border-line); }
+.tg-sbs .tg-gs { border-left: 1px solid var(--color-border-line); }
+.tg-sbs tbody td:first-child { position: sticky; left: 0; background: var(--color-bg); }
+.tg-note { border-left: 3px solid var(--color-warn); padding: var(--cds-pad-xs) var(--cds-pad-md); }
+.tg-up { display: flex; flex-direction: column; gap: var(--cds-gap-sm); }
+.tg-drop { display: flex; flex-direction: column; gap: var(--cds-gap-xs); border: 1.5px dashed var(--color-border-line); border-radius: var(--cds-radius); padding: var(--cds-pad-lg); cursor: pointer; background: var(--color-panel); }
+.tg-drop:hover, .tg-drop.tg-over { border-color: var(--color-fg-muted); background: color-mix(in srgb, var(--color-fg) 4%, var(--color-panel)); }
+.tg-drop b { font-weight: var(--cds-font-weight-medium); font-size: var(--cds-font-size-body); }
+.tg-up-file { position: absolute; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.tg-up-actions { display: flex; gap: var(--cds-gap-sm); flex-wrap: wrap; }
+.tg-up-actions[hidden] { display: none; }
+.tg-btn { appearance: none; font: inherit; font-size: var(--cds-font-size-caption); padding: 6px 14px; border-radius: var(--cds-radius); border: 1px solid var(--color-border-line); background: var(--color-panel); color: var(--color-fg); cursor: pointer; }
+.tg-btn.tg-primary { background: var(--color-fg); color: var(--color-bg); border-color: var(--color-fg); }
+.tg-btn:disabled { opacity: 0.5; cursor: default; }
+@media print { .tg-up { display: none; } }
+@media print { .tg-tabs { display: none; } #ly-stores { break-before: page; } }
+</style>
+</head>
+<body>
+<div class="tg">
+  <header id="header">
+    <h1 class="tg-title" data-draw="title">—</h1>
+    <p class="tg-sub" data-draw="subtitle">—</p>
+    <div class="tg-tabs" role="tablist" id="tabs">
+      <button class="tg-tab" role="tab" type="button" data-tab="compare" aria-selected="true">2026 vs 2025</button>
+      <button class="tg-tab" role="tab" type="button" data-tab="ly-stores" aria-selected="false">2025 by store</button>
+    </div>
+  </header>
+
+  <section class="tg-up" id="upload">
+    <label class="tg-drop" id="tg-drop" for="tg-file">
+      <b>Add a day: drop the R365 report here</b>
+      <span class="tg-small">Drag the Advanced Weekly Sales &amp; Labor PDF (2026 Thanksgiving, Christmas or New Year’s week) onto this box, or click to pick it. You’ll see what it holds before anything is saved. You’ll see what it holds before anything is saved.</span>
+    </label>
+    <input type="file" class="tg-up-file" id="tg-file" accept="application/pdf,.pdf" aria-label="R365 report PDF">
+    <p class="tg-small" id="tg-up-status" data-draw="up_status" aria-live="polite"></p>
+    <div class="tg-up-actions" id="tg-up-actions" hidden>
+      <button type="button" class="tg-btn tg-primary" id="tg-up-save">Save to tracker</button>
+      <button type="button" class="tg-btn" id="tg-up-cancel">Cancel</button>
+    </div>
+  </section>
+
+  <div class="tg-bar" id="filters">
+    <label for="tg-week">Week</label>
+    <select class="dash-select" id="tg-week" aria-label="Week">
+      <option value="thanksgiving">Thanksgiving week</option>
+      <option value="christmas">Christmas week</option>
+      <option value="newyear">New Year's week</option>
+    </select>
+    <label for="tg-district">District</label>
+    <select class="dash-select" id="tg-district" aria-label="District">
+      <option value="Jose Monterrosa">Jose Monterrosa District</option>
+      <option value="Maria Torres">Maria Torres District</option>
+      <option value="KMG">KMG (all 14 stores)</option>
+    </select>
+    <label for="tg-store">Store</label>
+    <select class="dash-select" id="tg-store" aria-label="Store" data-draw="store_select" data-source="ly2025 ty2026 ly_xmas ty_xmas ly_ny ty_ny up_tg up_xmas up_ny"></select>
+    <span class="tg-small" data-draw="scope">—</span>
+  </div>
+
+  <p class="tg-small tg-note" id="note-nodata" hidden>No 2025 report for this week is loaded yet, so there is nothing to compare against. Send the 2025 Advanced Weekly Sales &amp; Labor for this week (with check and guest counts) and the comparison fills in.</p>
+  <p class="tg-small tg-note" id="note-jf" data-district-note="Jose Monterrosa">Jose Monterrosa District: #3929 Mount Jackson opened in 2026, so it shows 2026 numbers only and is not counted in the district totals vs last year.</p>
+  <p class="tg-small tg-note" id="note-mj" data-district-note="Maria Torres" data-week-note="thanksgiving" hidden>Maria Torres District: in 2025, #3556 Owings Mills did only $56.63 on Sunday 11/30 (labor 941%) and $5,547 on Saturday vs a $11,840 forecast — likely a closure or system issue, so its weekend comparison will look inflated.</p>
+  <p class="tg-small tg-note" id="note-xmas" data-week-note="christmas" hidden>Christmas week: days line up by weekday, like R365’s PY column (Mon 12/21/2026 vs Mon 12/22/2025). Christmas Day is a Friday in 2026 but was a Thursday in 2025, so Thursday compares Christmas Eve 2026 with Christmas Day 2025, and Friday compares Christmas Day 2026 with the day after Christmas 2025. Read the Thu + Fri total together.</p>
+  <p class="tg-small tg-note" id="note-ny" data-week-note="newyear" hidden>New Year’s week: days line up by weekday, like R365’s PY column (Mon 12/28/2026 vs Mon 12/29/2025). New Year’s Eve is a Thursday in 2026 but was a Wednesday in 2025, so Wed, Thu and Fri each compare a different holiday day. Read the Wed–Fri total together.</p>
+
+  <section class="tg-panel" id="compare" role="tabpanel">
+  <p class="tg-take" id="takeaway" data-draw="takeaway">—</p>
+
+  <section class="tg-cards" id="cards">
+    <div class="tg-card" id="card-sales">
+      <h3>Net sales · days reported vs same days LY</h3>
+      <div class="tg-big" data-draw="k_sales" data-source="wtd" data-field="ty_sales">—</div>
+      <div class="tg-small">LY <span data-draw="k_ly_sales" data-source="wtd" data-field="ly_sales">—</span> · <b data-draw="k_sales_var" data-source="wtd" data-field="var_pct">—</b></div>
+    </div>
+    <div class="tg-card" id="card-guests">
+      <h3>Guests · vs same days LY</h3>
+      <div class="tg-big" data-draw="k_guests" data-source="wtd" data-field="ty_guests">—</div>
+      <div class="tg-small">LY <span data-draw="k_ly_guests" data-source="wtd" data-field="ly_guests">—</span> · <b data-draw="k_guest_var_n" data-source="wtd" data-field="guest_var">—</b> guests (<b data-draw="k_guest_var" data-source="wtd" data-field="guest_var_pct">—</b>)</div>
+    </div>
+    <div class="tg-card" id="card-check">
+      <h3>Avg check · vs same days LY</h3>
+      <div class="tg-big" data-draw="k_check" data-source="wtd" data-field="ty_avg_check">—</div>
+      <div class="tg-small">LY <span data-draw="k_ly_check" data-source="wtd" data-field="ly_avg_check">—</span></div>
+    </div>
+    <div class="tg-card" id="card-labor">
+      <h3>Labor % · vs same days LY</h3>
+      <div class="tg-big" data-draw="k_labor" data-source="wtd" data-field="ty_labor_pct">—</div>
+      <div class="tg-small">LY <span data-draw="k_ly_labor" data-source="wtd" data-field="ly_labor_pct">—</span> · <b data-draw="k_labor_var" data-source="wtd" data-field="labor_var_pts">—</b></div>
+    </div>
+    <div class="tg-card" id="card-week">
+      <h3>2025 full-week sales (the number to beat)</h3>
+      <div class="tg-big" data-draw="k_lyweek" data-source="wtd" data-field="ly_week_sales">—</div>
+      <div class="tg-small">2026 days reported: <span data-draw="k_days" data-source="wtd" data-field="days_reported">—</span> of 7</div>
+    </div>
+  </section>
+
+  <section id="daily-chart-sec">
+    <h2 class="tg-h">Daily net sales — 2025 vs 2026</h2>
+    <div class="tg-legend"><span><i data-draw="lg_ly"></i>2025</span><span><i data-draw="lg_ty"></i>2026</span></div>
+    <div class="tg-chart" id="daily-chart" data-draw="chart" data-source="daily"></div>
+  </section>
+
+  <section id="daily-table-sec">
+    <h2 class="tg-h">Day-by-day detail</h2>
+    <div class="tg-wrap">
+      <table class="tg-table" id="daily-table" data-source="daily" data-row-key="store,day">
+        <thead><tr>
+          <th data-field="label">Day</th>
+          <th data-field="ly_sales">2025 Sales</th>
+          <th data-field="ty_sales">2026 Sales</th>
+          <th data-field="var_usd">$ Var</th>
+          <th data-field="var_pct">% Var</th>
+          <th data-field="ly_guests">2025 Guests</th>
+          <th data-field="ty_guests">2026 Guests</th>
+          <th data-field="guest_var">Guest Var #</th>
+          <th data-field="guest_var_pct">Guest Var %</th>
+          <th data-field="ly_avg_check">2025 Avg Chk</th>
+          <th data-field="ty_avg_check">2026 Avg Chk</th>
+          <th data-field="ly_labor_pct">2025 Labor %</th>
+          <th data-field="ty_labor_pct">2026 Labor %</th>
+        </tr></thead>
+        <tbody data-draw="daily_rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="store-table-sec">
+    <h2 class="tg-h">Store scorecard — days reported, same days LY</h2>
+    <div class="tg-wrap">
+      <table class="tg-table" id="store-table" data-source="wtd" data-row-key="store">
+        <thead><tr>
+          <th data-field="label">Store</th>
+          <th data-field="ly_sales">2025 Sales</th>
+          <th data-field="ty_sales">2026 Sales</th>
+          <th data-field="var_usd">$ Var</th>
+          <th data-field="var_pct">% Var</th>
+          <th data-field="ly_guests">2025 Guests</th>
+          <th data-field="ty_guests">2026 Guests</th>
+          <th data-field="guest_var">Guest Var #</th>
+          <th data-field="guest_var_pct">Guest Var %</th>
+          <th data-field="ly_labor_pct">2025 Labor %</th>
+          <th data-field="ty_labor_pct">2026 Labor %</th>
+          <th data-field="labor_var_pts">Labor Var (pts)</th>
+          <th data-field="ty_ot_hrs">2026 OT Hrs</th>
+        </tr></thead>
+        <tbody data-draw="store_rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="sbs-sec">
+    <h2 class="tg-h">2025 vs 2026 side by side — by store, by day</h2>
+    <p class="tg-small">For each day: 2025 sales, 2026 sales and the % difference. WTD compares only the days reported so far in 2026.</p>
+    <div class="tg-wrap">
+      <table class="tg-table tg-sbs" id="sbs-table" data-source="sbs_m" data-row-key="store">
+        <thead>
+          <tr>
+            <th rowspan="2" data-field="label">Store</th>
+            <th colspan="3" class="tg-grp"><span data-draw="hd" data-d="Mon">—</span></th>
+            <th colspan="3" class="tg-grp"><span data-draw="hd" data-d="Tue">—</span></th>
+            <th colspan="3" class="tg-grp"><span data-draw="hd" data-d="Wed">—</span></th>
+            <th colspan="3" class="tg-grp"><span data-draw="hd" data-d="Thu">—</span></th>
+            <th colspan="3" class="tg-grp"><span data-draw="hd" data-d="Fri">—</span></th>
+            <th colspan="3" class="tg-grp"><span data-draw="hd" data-d="Sat">—</span></th>
+            <th colspan="3" class="tg-grp"><span data-draw="hd" data-d="Sun">—</span></th>
+            <th colspan="3" class="tg-grp">WTD</th>
+          </tr>
+          <tr>
+            <th class="tg-gs" data-field="Mon_ly">2025</th><th data-field="Mon_ty">2026</th><th data-field="Mon_var">Var</th>
+            <th class="tg-gs" data-field="Tue_ly">2025</th><th data-field="Tue_ty">2026</th><th data-field="Tue_var">Var</th>
+            <th class="tg-gs" data-field="Wed_ly">2025</th><th data-field="Wed_ty">2026</th><th data-field="Wed_var">Var</th>
+            <th class="tg-gs" data-field="Thu_ly">2025</th><th data-field="Thu_ty">2026</th><th data-field="Thu_var">Var</th>
+            <th class="tg-gs" data-field="Fri_ly">2025</th><th data-field="Fri_ty">2026</th><th data-field="Fri_var">Var</th>
+            <th class="tg-gs" data-field="Sat_ly">2025</th><th data-field="Sat_ty">2026</th><th data-field="Sat_var">Var</th>
+            <th class="tg-gs" data-field="Sun_ly">2025</th><th data-field="Sun_ty">2026</th><th data-field="Sun_var">Var</th>
+            <th class="tg-gs" data-field="wk_ly">2025</th><th data-field="wk_ty">2026</th><th data-field="wk_var">Var</th>
+          </tr>
+        </thead>
+        <tbody data-draw="sbs_rows"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="store-day-sec">
+    <h2 class="tg-h">Day by day by store — 2026</h2>
+    <p class="tg-small">Each store's 2026 net sales by day; WTD is the days reported so far. Shading shows each store's stronger days.</p>
+    <div class="tg-wrap">
+      <table class="tg-table" id="ty-sales-table" data-source="ty_sales_m" data-row-key="store">
+        <thead><tr>
+          <th data-field="label">Store</th>
+          <th data-field="Mon"><span data-draw="hd" data-d="Mon" data-y="ty">—</span></th>
+          <th data-field="Tue"><span data-draw="hd" data-d="Tue" data-y="ty">—</span></th>
+          <th data-field="Wed"><span data-draw="hd" data-d="Wed" data-y="ty">—</span></th>
+          <th data-field="Thu"><span data-draw="hd" data-d="Thu" data-y="ty">—</span></th>
+          <th data-field="Fri"><span data-draw="hd" data-d="Fri" data-y="ty">—</span></th>
+          <th data-field="Sat"><span data-draw="hd" data-d="Sat" data-y="ty">—</span></th>
+          <th data-field="Sun"><span data-draw="hd" data-d="Sun" data-y="ty">—</span></th>
+          <th data-field="week">WTD</th>
+        </tr></thead>
+        <tbody data-draw="ty_sales_rows"></tbody>
+      </table>
+    </div>
+
+    <h2 class="tg-h">Sales % vs LY by store, by day</h2>
+    <div class="tg-wrap">
+      <table class="tg-table" id="ty-var-table" data-source="ty_var_m" data-row-key="store">
+        <thead><tr>
+          <th data-field="label">Store</th>
+          <th data-field="Mon"><span data-draw="hd" data-d="Mon">—</span></th>
+          <th data-field="Tue"><span data-draw="hd" data-d="Tue">—</span></th>
+          <th data-field="Wed"><span data-draw="hd" data-d="Wed">—</span></th>
+          <th data-field="Thu"><span data-draw="hd" data-d="Thu">—</span></th>
+          <th data-field="Fri"><span data-draw="hd" data-d="Fri">—</span></th>
+          <th data-field="Sat"><span data-draw="hd" data-d="Sat">—</span></th>
+          <th data-field="Sun"><span data-draw="hd" data-d="Sun">—</span></th>
+          <th data-field="week">WTD</th>
+        </tr></thead>
+        <tbody data-draw="ty_var_rows"></tbody>
+      </table>
+    </div>
+
+    <h2 class="tg-h">Guest variance (#) vs LY by store, by day</h2>
+    <div class="tg-wrap">
+      <table class="tg-table" id="ty-gvar-table" data-source="ty_gvar_m" data-row-key="store">
+        <thead><tr>
+          <th data-field="label">Store</th>
+          <th data-field="Mon"><span data-draw="hd" data-d="Mon">—</span></th>
+          <th data-field="Tue"><span data-draw="hd" data-d="Tue">—</span></th>
+          <th data-field="Wed"><span data-draw="hd" data-d="Wed">—</span></th>
+          <th data-field="Thu"><span data-draw="hd" data-d="Thu">—</span></th>
+          <th data-field="Fri"><span data-draw="hd" data-d="Fri">—</span></th>
+          <th data-field="Sat"><span data-draw="hd" data-d="Sat">—</span></th>
+          <th data-field="Sun"><span data-draw="hd" data-d="Sun">—</span></th>
+          <th data-field="week">WTD</th>
+        </tr></thead>
+        <tbody data-draw="ty_gvar_rows"></tbody>
+      </table>
+    </div>
+  </section>
+  </section>
+
+  <section class="tg-panel" id="ly-stores" role="tabpanel" hidden>
+    <p class="tg-take" id="ly-take">In 2025 <b data-draw="wk_name">—</b> week, <b data-draw="ly_dist_name">—</b>'s biggest day was <b data-draw="ly_peak_day">—</b> and the top store was <b data-draw="ly_top_store">—</b> at <b data-draw="ly_top_sales" data-source="ly_sales_m" data-field="week">—</b>.</p>
+
+    <div id="ly-sales-sec">
+      <h2 class="tg-h">Net sales by store, by day — 2025</h2>
+      <p class="tg-small"><span data-draw="ly_range">—</span>. Shading shows each store's stronger days; bold is its peak day.</p>
+      <div class="tg-wrap">
+        <table class="tg-table" id="ly-sales-table" data-source="ly_sales_m" data-row-key="store">
+          <thead><tr>
+            <th data-field="label">Store</th>
+            <th data-field="Mon"><span data-draw="hd" data-d="Mon" data-y="ly">—</span></th>
+            <th data-field="Tue"><span data-draw="hd" data-d="Tue" data-y="ly">—</span></th>
+            <th data-field="Wed"><span data-draw="hd" data-d="Wed" data-y="ly">—</span></th>
+            <th data-field="Thu"><span data-draw="hd" data-d="Thu" data-y="ly">—</span></th>
+            <th data-field="Fri"><span data-draw="hd" data-d="Fri" data-y="ly">—</span></th>
+            <th data-field="Sat"><span data-draw="hd" data-d="Sat" data-y="ly">—</span></th>
+            <th data-field="Sun"><span data-draw="hd" data-d="Sun" data-y="ly">—</span></th>
+            <th data-field="week">Week</th>
+          </tr></thead>
+          <tbody data-draw="ly_sales_rows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="ly-guests-sec" class="tg-sec">
+      <h2 class="tg-h">Guests by store, by day — 2025</h2>
+      <div class="tg-wrap">
+        <table class="tg-table" id="ly-guests-table" data-source="ly_guests_m" data-row-key="store">
+          <thead><tr>
+            <th data-field="label">Store</th>
+            <th data-field="Mon"><span data-draw="hd" data-d="Mon" data-y="ly">—</span></th>
+            <th data-field="Tue"><span data-draw="hd" data-d="Tue" data-y="ly">—</span></th>
+            <th data-field="Wed"><span data-draw="hd" data-d="Wed" data-y="ly">—</span></th>
+            <th data-field="Thu"><span data-draw="hd" data-d="Thu" data-y="ly">—</span></th>
+            <th data-field="Fri"><span data-draw="hd" data-d="Fri" data-y="ly">—</span></th>
+            <th data-field="Sat"><span data-draw="hd" data-d="Sat" data-y="ly">—</span></th>
+            <th data-field="Sun"><span data-draw="hd" data-d="Sun" data-y="ly">—</span></th>
+            <th data-field="week">Week</th>
+          </tr></thead>
+          <tbody data-draw="ly_guests_rows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div id="ly-labor-sec">
+      <h2 class="tg-h">Labor % by store, by day — 2025</h2>
+      <div class="tg-wrap">
+        <table class="tg-table" id="ly-labor-table" data-source="ly_labor_m" data-row-key="store">
+          <thead><tr>
+            <th data-field="label">Store</th>
+            <th data-field="Mon"><span data-draw="hd" data-d="Mon" data-y="ly">—</span></th>
+            <th data-field="Tue"><span data-draw="hd" data-d="Tue" data-y="ly">—</span></th>
+            <th data-field="Wed"><span data-draw="hd" data-d="Wed" data-y="ly">—</span></th>
+            <th data-field="Thu"><span data-draw="hd" data-d="Thu" data-y="ly">—</span></th>
+            <th data-field="Fri"><span data-draw="hd" data-d="Fri" data-y="ly">—</span></th>
+            <th data-field="Sat"><span data-draw="hd" data-d="Sat" data-y="ly">—</span></th>
+            <th data-field="Sun"><span data-draw="hd" data-d="Sun" data-y="ly">—</span></th>
+            <th data-field="week">Week</th>
+          </tr></thead>
+          <tbody data-draw="ly_labor_rows"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</div>
+
+
+
+<script>
+window.TG_RTDB = 'https://ihop-stores-evalautions-default-rtdb.firebaseio.com';
+window.TG_DATA = {"ly2025": [{"store": "2010", "store_name": "Frederick", "day": "Mon", "date": "11/24/2025", "checks": 43.0, "guests": 79.0, "net_sales": 1262.73, "labor_pct": 35.06, "splh": 25.57, "act_hrs": 49.39, "sch_hrs": 131.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "2010", "store_name": "Frederick", "day": "Tue", "date": "11/25/2025", "checks": 188.0, "guests": 284.0, "net_sales": 5795.56, "labor_pct": 21.61, "splh": 35.48, "act_hrs": 163.34, "sch_hrs": 141.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "2010", "store_name": "Frederick", "day": "Wed", "date": "11/26/2025", "checks": 251.0, "guests": 433.0, "net_sales": 9091.99, "labor_pct": 27.67, "splh": 33.23, "act_hrs": 273.65, "sch_hrs": 214.75, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "2010", "store_name": "Frederick", "day": "Thu", "date": "11/27/2025", "checks": 187.0, "guests": 312.0, "net_sales": 7495.19, "labor_pct": 27.53, "splh": 35.39, "act_hrs": 211.78, "sch_hrs": 212.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "2010", "store_name": "Frederick", "day": "Fri", "date": "11/28/2025", "checks": 287.0, "guests": 561.0, "net_sales": 12466.41, "labor_pct": 22.52, "splh": 43.88, "act_hrs": 284.1, "sch_hrs": 267.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "2010", "store_name": "Frederick", "day": "Sat", "date": "11/29/2025", "checks": 339.0, "guests": 620.0, "net_sales": 13097.02, "labor_pct": 20.75, "splh": 43.86, "act_hrs": 298.59, "sch_hrs": 293.75, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "2010", "store_name": "Frederick", "day": "Sun", "date": "11/30/2025", "checks": 319.0, "guests": 578.0, "net_sales": 13046.46, "labor_pct": 22.99, "splh": 45.36, "act_hrs": 287.64, "sch_hrs": 270.0, "ot_hrs": 202.21, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "3129", "store_name": "Ashburn", "day": "Mon", "date": "11/24/2025", "checks": 169.0, "guests": 282.0, "net_sales": 4376.59, "labor_pct": 27.51, "splh": 31.13, "act_hrs": 140.59, "sch_hrs": 113.5, "ot_hrs": 0.0, "for_sales": 3939.0, "district": "Jose Monterrosa"}, {"store": "3129", "store_name": "Ashburn", "day": "Tue", "date": "11/25/2025", "checks": 163.0, "guests": 296.0, "net_sales": 4760.35, "labor_pct": 21.9, "splh": 39.11, "act_hrs": 121.71, "sch_hrs": 134.5, "ot_hrs": 0.0, "for_sales": 3884.0, "district": "Jose Monterrosa"}, {"store": "3129", "store_name": "Ashburn", "day": "Wed", "date": "11/26/2025", "checks": 255.0, "guests": 470.0, "net_sales": 8709.22, "labor_pct": 22.01, "splh": 43.57, "act_hrs": 199.9, "sch_hrs": 158.0, "ot_hrs": 0.0, "for_sales": 7009.0, "district": "Jose Monterrosa"}, {"store": "3129", "store_name": "Ashburn", "day": "Thu", "date": "11/27/2025", "checks": 248.0, "guests": 416.0, "net_sales": 8655.71, "labor_pct": 21.92, "splh": 43.06, "act_hrs": 201.0, "sch_hrs": 180.5, "ot_hrs": 0.0, "for_sales": 7528.0, "district": "Jose Monterrosa"}, {"store": "3129", "store_name": "Ashburn", "day": "Fri", "date": "11/28/2025", "checks": 224.0, "guests": 470.0, "net_sales": 7805.02, "labor_pct": 25.74, "splh": 38.08, "act_hrs": 204.94, "sch_hrs": 195.0, "ot_hrs": 0.0, "for_sales": 7736.0, "district": "Jose Monterrosa"}, {"store": "3129", "store_name": "Ashburn", "day": "Sat", "date": "11/29/2025", "checks": 318.0, "guests": 588.0, "net_sales": 9950.84, "labor_pct": 28.09, "splh": 38.42, "act_hrs": 258.99, "sch_hrs": 244.0, "ot_hrs": 0.0, "for_sales": 11856.0, "district": "Jose Monterrosa"}, {"store": "3129", "store_name": "Ashburn", "day": "Sun", "date": "11/30/2025", "checks": 325.0, "guests": 681.0, "net_sales": 11557.0, "labor_pct": 23.33, "splh": 50.14, "act_hrs": 230.47, "sch_hrs": 259.0, "ot_hrs": 228.21, "for_sales": 13764.0, "district": "Jose Monterrosa"}, {"store": "3278", "store_name": "Westminster", "day": "Mon", "date": "11/24/2025", "checks": 114.0, "guests": 183.0, "net_sales": 2797.97, "labor_pct": 27.98, "splh": 34.15, "act_hrs": 81.94, "sch_hrs": 102.0, "ot_hrs": 0.0, "for_sales": 3300.0, "district": "Maria Torres"}, {"store": "3278", "store_name": "Westminster", "day": "Tue", "date": "11/25/2025", "checks": 109.0, "guests": 163.0, "net_sales": 3315.45, "labor_pct": 22.52, "splh": 46.28, "act_hrs": 71.64, "sch_hrs": 89.5, "ot_hrs": 0.0, "for_sales": 3200.0, "district": "Maria Torres"}, {"store": "3278", "store_name": "Westminster", "day": "Wed", "date": "11/26/2025", "checks": 146.0, "guests": 277.0, "net_sales": 5111.17, "labor_pct": 17.51, "splh": 51.24, "act_hrs": 99.76, "sch_hrs": 99.5, "ot_hrs": 0.0, "for_sales": 3650.0, "district": "Maria Torres"}, {"store": "3278", "store_name": "Westminster", "day": "Thu", "date": "11/27/2025", "checks": 113.0, "guests": 219.0, "net_sales": 4357.21, "labor_pct": 22.65, "splh": 46.69, "act_hrs": 93.32, "sch_hrs": 101.0, "ot_hrs": 0.0, "for_sales": 3850.0, "district": "Maria Torres"}, {"store": "3278", "store_name": "Westminster", "day": "Fri", "date": "11/28/2025", "checks": 187.0, "guests": 395.0, "net_sales": 6949.95, "labor_pct": 18.58, "splh": 52.43, "act_hrs": 132.56, "sch_hrs": 155.0, "ot_hrs": 0.0, "for_sales": 7500.0, "district": "Maria Torres"}, {"store": "3278", "store_name": "Westminster", "day": "Sat", "date": "11/29/2025", "checks": 205.0, "guests": 475.0, "net_sales": 7644.53, "labor_pct": 23.6, "splh": 44.84, "act_hrs": 170.5, "sch_hrs": 185.5, "ot_hrs": 0.0, "for_sales": 8500.0, "district": "Maria Torres"}, {"store": "3278", "store_name": "Westminster", "day": "Sun", "date": "11/30/2025", "checks": 201.0, "guests": 436.0, "net_sales": 7882.3, "labor_pct": 27.31, "splh": 43.98, "act_hrs": 179.24, "sch_hrs": 200.5, "ot_hrs": 20.87, "for_sales": 10000.0, "district": "Maria Torres"}, {"store": "3281", "store_name": "Winchester", "day": "Mon", "date": "11/24/2025", "checks": 231.0, "guests": 452.0, "net_sales": 6384.02, "labor_pct": 18.26, "splh": 44.85, "act_hrs": 142.35, "sch_hrs": 103.5, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "3281", "store_name": "Winchester", "day": "Tue", "date": "11/25/2025", "checks": 217.0, "guests": 440.0, "net_sales": 6270.88, "labor_pct": 14.85, "splh": 51.82, "act_hrs": 121.01, "sch_hrs": 116.5, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "3281", "store_name": "Winchester", "day": "Wed", "date": "11/26/2025", "checks": 207.0, "guests": 474.0, "net_sales": 6891.57, "labor_pct": 19.31, "splh": 53.52, "act_hrs": 128.76, "sch_hrs": 120.5, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "3281", "store_name": "Winchester", "day": "Thu", "date": "11/27/2025", "checks": 118.0, "guests": 268.0, "net_sales": 4208.68, "labor_pct": 24.24, "splh": 41.66, "act_hrs": 101.02, "sch_hrs": 103.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "3281", "store_name": "Winchester", "day": "Fri", "date": "11/28/2025", "checks": 214.0, "guests": 534.0, "net_sales": 8293.65, "labor_pct": 16.77, "splh": 55.01, "act_hrs": 150.76, "sch_hrs": 145.5, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "3281", "store_name": "Winchester", "day": "Sat", "date": "11/29/2025", "checks": 236.0, "guests": 560.0, "net_sales": 8130.35, "labor_pct": 25.47, "splh": 35.21, "act_hrs": 230.92, "sch_hrs": 234.5, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "3281", "store_name": "Winchester", "day": "Sun", "date": "11/30/2025", "checks": 253.0, "guests": 577.0, "net_sales": 8378.09, "labor_pct": 28.83, "splh": 37.53, "act_hrs": 223.26, "sch_hrs": 236.0, "ot_hrs": 103.82, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "3384", "store_name": "Frederick", "day": "Mon", "date": "11/24/2025", "checks": 159.0, "guests": 263.0, "net_sales": 4329.15, "labor_pct": 25.31, "splh": 35.99, "act_hrs": 120.3, "sch_hrs": 119.25, "ot_hrs": 0.0, "for_sales": 4190.0, "district": "Maria Torres"}, {"store": "3384", "store_name": "Frederick", "day": "Tue", "date": "11/25/2025", "checks": 183.0, "guests": 296.0, "net_sales": 4988.81, "labor_pct": 23.4, "splh": 37.44, "act_hrs": 133.23, "sch_hrs": 128.25, "ot_hrs": 0.0, "for_sales": 5487.0, "district": "Maria Torres"}, {"store": "3384", "store_name": "Frederick", "day": "Wed", "date": "11/26/2025", "checks": 236.0, "guests": 363.0, "net_sales": 7759.05, "labor_pct": 15.99, "splh": 53.97, "act_hrs": 143.76, "sch_hrs": 146.75, "ot_hrs": 0.0, "for_sales": 7584.0, "district": "Maria Torres"}, {"store": "3384", "store_name": "Frederick", "day": "Thu", "date": "11/27/2025", "checks": 177.0, "guests": 225.0, "net_sales": 6611.32, "labor_pct": 15.6, "splh": 60.98, "act_hrs": 108.42, "sch_hrs": 113.25, "ot_hrs": 0.0, "for_sales": 5395.0, "district": "Maria Torres"}, {"store": "3384", "store_name": "Frederick", "day": "Fri", "date": "11/28/2025", "checks": 204.0, "guests": 307.0, "net_sales": 7614.73, "labor_pct": 24.17, "splh": 38.61, "act_hrs": 197.23, "sch_hrs": 199.25, "ot_hrs": 0.0, "for_sales": 8517.0, "district": "Maria Torres"}, {"store": "3384", "store_name": "Frederick", "day": "Sat", "date": "11/29/2025", "checks": 266.0, "guests": 416.0, "net_sales": 9981.5, "labor_pct": 21.84, "splh": 46.56, "act_hrs": 214.36, "sch_hrs": 221.75, "ot_hrs": 0.0, "for_sales": 10288.0, "district": "Maria Torres"}, {"store": "3384", "store_name": "Frederick", "day": "Sun", "date": "11/30/2025", "checks": 292.0, "guests": 434.0, "net_sales": 11000.55, "labor_pct": 22.31, "splh": 51.6, "act_hrs": 213.19, "sch_hrs": 233.75, "ot_hrs": 74.92, "for_sales": 10673.0, "district": "Maria Torres"}, {"store": "3436", "store_name": "Mt. Airy", "day": "Mon", "date": "11/24/2025", "checks": 62.0, "guests": 101.0, "net_sales": 1758.99, "labor_pct": 29.2, "splh": 31.39, "act_hrs": 56.04, "sch_hrs": 50.75, "ot_hrs": 0.0, "for_sales": 2200.0, "district": "Maria Torres"}, {"store": "3436", "store_name": "Mt. Airy", "day": "Tue", "date": "11/25/2025", "checks": 100.0, "guests": 179.0, "net_sales": 2730.27, "labor_pct": 24.42, "splh": 33.71, "act_hrs": 81.0, "sch_hrs": 71.75, "ot_hrs": 0.0, "for_sales": 3000.0, "district": "Maria Torres"}, {"store": "3436", "store_name": "Mt. Airy", "day": "Wed", "date": "11/26/2025", "checks": 106.0, "guests": 202.0, "net_sales": 3798.96, "labor_pct": 15.46, "splh": 40.81, "act_hrs": 93.08, "sch_hrs": 99.0, "ot_hrs": 0.0, "for_sales": 4000.0, "district": "Maria Torres"}, {"store": "3436", "store_name": "Mt. Airy", "day": "Thu", "date": "11/27/2025", "checks": 54.0, "guests": 112.0, "net_sales": 2143.22, "labor_pct": 37.36, "splh": 24.11, "act_hrs": 88.89, "sch_hrs": 87.75, "ot_hrs": 0.0, "for_sales": 2500.0, "district": "Maria Torres"}, {"store": "3436", "store_name": "Mt. Airy", "day": "Fri", "date": "11/28/2025", "checks": 107.0, "guests": 216.0, "net_sales": 4151.48, "labor_pct": 20.66, "splh": 36.49, "act_hrs": 113.78, "sch_hrs": 122.0, "ot_hrs": 0.0, "for_sales": 4500.0, "district": "Maria Torres"}, {"store": "3436", "store_name": "Mt. Airy", "day": "Sat", "date": "11/29/2025", "checks": 129.0, "guests": 302.0, "net_sales": 5219.54, "labor_pct": 21.69, "splh": 37.8, "act_hrs": 138.07, "sch_hrs": 140.0, "ot_hrs": 0.0, "for_sales": 4500.0, "district": "Maria Torres"}, {"store": "3436", "store_name": "Mt. Airy", "day": "Sun", "date": "11/30/2025", "checks": 160.0, "guests": 320.0, "net_sales": 6171.75, "labor_pct": 23.17, "splh": 42.16, "act_hrs": 146.4, "sch_hrs": 138.5, "ot_hrs": 70.84, "for_sales": 5300.0, "district": "Maria Torres"}, {"store": "3463", "store_name": "Bel Air", "day": "Mon", "date": "11/24/2025", "checks": 150.0, "guests": 269.0, "net_sales": 4448.2, "labor_pct": 26.84, "splh": 35.21, "act_hrs": 126.34, "sch_hrs": 140.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Maria Torres"}, {"store": "3463", "store_name": "Bel Air", "day": "Tue", "date": "11/25/2025", "checks": 157.0, "guests": 239.0, "net_sales": 4391.26, "labor_pct": 24.69, "splh": 35.79, "act_hrs": 122.69, "sch_hrs": 118.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Maria Torres"}, {"store": "3463", "store_name": "Bel Air", "day": "Wed", "date": "11/26/2025", "checks": 185.0, "guests": 383.0, "net_sales": 5906.55, "labor_pct": 19.77, "splh": 44.21, "act_hrs": 133.59, "sch_hrs": 129.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Maria Torres"}, {"store": "3463", "store_name": "Bel Air", "day": "Thu", "date": "11/27/2025", "checks": 165.0, "guests": 285.0, "net_sales": 6286.93, "labor_pct": 18.33, "splh": 51.87, "act_hrs": 121.21, "sch_hrs": 123.5, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Maria Torres"}, {"store": "3463", "store_name": "Bel Air", "day": "Fri", "date": "11/28/2025", "checks": 242.0, "guests": 539.0, "net_sales": 9778.18, "labor_pct": 19.27, "splh": 44.08, "act_hrs": 221.81, "sch_hrs": 213.25, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Maria Torres"}, {"store": "3463", "store_name": "Bel Air", "day": "Sat", "date": "11/29/2025", "checks": 233.0, "guests": 484.0, "net_sales": 9286.75, "labor_pct": 22.08, "splh": 45.44, "act_hrs": 204.4, "sch_hrs": 218.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Maria Torres"}, {"store": "3463", "store_name": "Bel Air", "day": "Sun", "date": "11/30/2025", "checks": 298.0, "guests": 641.0, "net_sales": 11282.06, "labor_pct": 21.44, "splh": 46.17, "act_hrs": 244.34, "sch_hrs": 220.25, "ot_hrs": 50.54, "for_sales": 0.0, "district": "Maria Torres"}, {"store": "3535", "store_name": "Halethorpe", "day": "Mon", "date": "11/24/2025", "checks": 103.0, "guests": 160.0, "net_sales": 2765.01, "labor_pct": 22.91, "splh": 32.06, "act_hrs": 86.24, "sch_hrs": 85.75, "ot_hrs": 0.0, "for_sales": 3018.0, "district": "Maria Torres"}, {"store": "3535", "store_name": "Halethorpe", "day": "Tue", "date": "11/25/2025", "checks": 103.0, "guests": 166.0, "net_sales": 3035.09, "labor_pct": 20.39, "splh": 35.95, "act_hrs": 84.42, "sch_hrs": 86.5, "ot_hrs": 0.0, "for_sales": 2665.0, "district": "Maria Torres"}, {"store": "3535", "store_name": "Halethorpe", "day": "Wed", "date": "11/26/2025", "checks": 129.0, "guests": 217.0, "net_sales": 4016.36, "labor_pct": 20.73, "splh": 38.72, "act_hrs": 103.74, "sch_hrs": 102.5, "ot_hrs": 0.0, "for_sales": 3106.0, "district": "Maria Torres"}, {"store": "3535", "store_name": "Halethorpe", "day": "Thu", "date": "11/27/2025", "checks": 119.0, "guests": 180.0, "net_sales": 4884.55, "labor_pct": 17.89, "splh": 54.59, "act_hrs": 89.48, "sch_hrs": 95.5, "ot_hrs": 0.0, "for_sales": 3299.0, "district": "Maria Torres"}, {"store": "3535", "store_name": "Halethorpe", "day": "Fri", "date": "11/28/2025", "checks": 123.0, "guests": 225.0, "net_sales": 4741.67, "labor_pct": 24.82, "splh": 35.37, "act_hrs": 134.05, "sch_hrs": 166.25, "ot_hrs": 0.0, "for_sales": 4174.0, "district": "Maria Torres"}, {"store": "3535", "store_name": "Halethorpe", "day": "Sat", "date": "11/29/2025", "checks": 171.0, "guests": 280.0, "net_sales": 6181.77, "labor_pct": 23.16, "splh": 37.12, "act_hrs": 166.52, "sch_hrs": 199.0, "ot_hrs": 0.0, "for_sales": 6801.0, "district": "Maria Torres"}, {"store": "3535", "store_name": "Halethorpe", "day": "Sun", "date": "11/30/2025", "checks": 183.0, "guests": 310.0, "net_sales": 6796.66, "labor_pct": 22.83, "splh": 45.45, "act_hrs": 149.54, "sch_hrs": 187.5, "ot_hrs": 42.88, "for_sales": 7096.0, "district": "Maria Torres"}, {"store": "3556", "store_name": "Owings Mills", "day": "Mon", "date": "11/24/2025", "checks": 148.0, "guests": 198.0, "net_sales": 4048.12, "labor_pct": 27.05, "splh": 39.05, "act_hrs": 103.67, "sch_hrs": 130.25, "ot_hrs": 0.0, "for_sales": 3824.0, "district": "Maria Torres"}, {"store": "3556", "store_name": "Owings Mills", "day": "Tue", "date": "11/25/2025", "checks": 158.0, "guests": 232.0, "net_sales": 4460.78, "labor_pct": 20.99, "splh": 39.35, "act_hrs": 113.35, "sch_hrs": 113.75, "ot_hrs": 0.0, "for_sales": 4305.0, "district": "Maria Torres"}, {"store": "3556", "store_name": "Owings Mills", "day": "Wed", "date": "11/26/2025", "checks": 185.0, "guests": 244.0, "net_sales": 5343.08, "labor_pct": 23.21, "splh": 39.36, "act_hrs": 135.74, "sch_hrs": 133.25, "ot_hrs": 0.0, "for_sales": 5312.0, "district": "Maria Torres"}, {"store": "3556", "store_name": "Owings Mills", "day": "Thu", "date": "11/27/2025", "checks": 229.0, "guests": 318.0, "net_sales": 8582.73, "labor_pct": 17.86, "splh": 57.01, "act_hrs": 150.54, "sch_hrs": 173.5, "ot_hrs": 0.0, "for_sales": 8789.0, "district": "Maria Torres"}, {"store": "3556", "store_name": "Owings Mills", "day": "Fri", "date": "11/28/2025", "checks": 217.0, "guests": 352.0, "net_sales": 7955.82, "labor_pct": 19.67, "splh": 43.13, "act_hrs": 184.46, "sch_hrs": 186.25, "ot_hrs": 0.0, "for_sales": 7568.0, "district": "Maria Torres"}, {"store": "3556", "store_name": "Owings Mills", "day": "Sat", "date": "11/29/2025", "checks": 158.0, "guests": 240.0, "net_sales": 5546.91, "labor_pct": 29.77, "splh": 32.87, "act_hrs": 168.76, "sch_hrs": 271.0, "ot_hrs": 0.0, "for_sales": 11840.0, "district": "Maria Torres"}, {"store": "3556", "store_name": "Owings Mills", "day": "Sun", "date": "11/30/2025", "checks": 27.0, "guests": 56.0, "net_sales": 56.63, "labor_pct": 941.37, "splh": 1.13, "act_hrs": 50.14, "sch_hrs": 275.0, "ot_hrs": 70.78, "for_sales": 12015.0, "district": "Maria Torres"}, {"store": "3605", "store_name": "Eldersburg", "day": "Mon", "date": "11/24/2025", "checks": 85.0, "guests": 120.0, "net_sales": 1967.21, "labor_pct": 37.21, "splh": 25.89, "act_hrs": 75.99, "sch_hrs": 73.5, "ot_hrs": 0.0, "for_sales": 2348.0, "district": "Maria Torres"}, {"store": "3605", "store_name": "Eldersburg", "day": "Tue", "date": "11/25/2025", "checks": 82.0, "guests": 114.0, "net_sales": 2168.4, "labor_pct": 36.41, "splh": 29.38, "act_hrs": 73.8, "sch_hrs": 106.0, "ot_hrs": 0.0, "for_sales": 2601.0, "district": "Maria Torres"}, {"store": "3605", "store_name": "Eldersburg", "day": "Wed", "date": "11/26/2025", "checks": 126.0, "guests": 214.0, "net_sales": 4081.09, "labor_pct": 20.24, "splh": 37.22, "act_hrs": 109.66, "sch_hrs": 120.5, "ot_hrs": 0.0, "for_sales": 2538.0, "district": "Maria Torres"}, {"store": "3605", "store_name": "Eldersburg", "day": "Thu", "date": "11/27/2025", "checks": 81.0, "guests": 136.0, "net_sales": 3025.24, "labor_pct": 26.65, "splh": 30.21, "act_hrs": 100.15, "sch_hrs": 110.0, "ot_hrs": 0.0, "for_sales": 2638.0, "district": "Maria Torres"}, {"store": "3605", "store_name": "Eldersburg", "day": "Fri", "date": "11/28/2025", "checks": 122.0, "guests": 218.0, "net_sales": 4562.0, "labor_pct": 28.73, "splh": 31.44, "act_hrs": 145.1, "sch_hrs": 186.5, "ot_hrs": 0.0, "for_sales": 3343.0, "district": "Maria Torres"}, {"store": "3605", "store_name": "Eldersburg", "day": "Sat", "date": "11/29/2025", "checks": 124.0, "guests": 239.0, "net_sales": 4468.72, "labor_pct": 32.29, "splh": 27.44, "act_hrs": 162.88, "sch_hrs": 200.5, "ot_hrs": 0.0, "for_sales": 5500.0, "district": "Maria Torres"}, {"store": "3605", "store_name": "Eldersburg", "day": "Sun", "date": "11/30/2025", "checks": 179.0, "guests": 333.0, "net_sales": 6363.03, "labor_pct": 24.51, "splh": 35.98, "act_hrs": 176.85, "sch_hrs": 210.0, "ot_hrs": 51.35, "for_sales": 6032.0, "district": "Maria Torres"}, {"store": "3616", "store_name": "Sterling", "day": "Mon", "date": "11/24/2025", "checks": 72.0, "guests": 125.0, "net_sales": 2274.64, "labor_pct": 24.47, "splh": 23.93, "act_hrs": 95.05, "sch_hrs": 71.75, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "3616", "store_name": "Sterling", "day": "Tue", "date": "11/25/2025", "checks": 85.0, "guests": 155.0, "net_sales": 2562.04, "labor_pct": 22.87, "splh": 27.94, "act_hrs": 91.69, "sch_hrs": 82.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "3616", "store_name": "Sterling", "day": "Wed", "date": "11/26/2025", "checks": 170.0, "guests": 312.0, "net_sales": 6153.91, "labor_pct": 14.76, "splh": 55.09, "act_hrs": 111.7, "sch_hrs": 114.5, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "3616", "store_name": "Sterling", "day": "Thu", "date": "11/27/2025", "checks": 163.0, "guests": 282.0, "net_sales": 6731.05, "labor_pct": 18.28, "splh": 42.22, "act_hrs": 159.41, "sch_hrs": 133.5, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "3616", "store_name": "Sterling", "day": "Fri", "date": "11/28/2025", "checks": 170.0, "guests": 282.0, "net_sales": 6618.55, "labor_pct": 19.13, "splh": 45.2, "act_hrs": 146.44, "sch_hrs": 138.5, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "3616", "store_name": "Sterling", "day": "Sat", "date": "11/29/2025", "checks": 217.0, "guests": 409.0, "net_sales": 7955.04, "labor_pct": 21.84, "splh": 44.98, "act_hrs": 176.87, "sch_hrs": 179.5, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "3616", "store_name": "Sterling", "day": "Sun", "date": "11/30/2025", "checks": 229.0, "guests": 449.0, "net_sales": 8779.4, "labor_pct": 25.03, "splh": 48.11, "act_hrs": 182.5, "sch_hrs": 186.5, "ot_hrs": 198.69, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "496", "store_name": "Leesburg", "day": "Mon", "date": "11/24/2025", "checks": 190.0, "guests": 320.0, "net_sales": 5841.31, "labor_pct": 18.48, "splh": 38.81, "act_hrs": 150.51, "sch_hrs": 144.0, "ot_hrs": 0.0, "for_sales": 4777.0, "district": "Jose Monterrosa"}, {"store": "496", "store_name": "Leesburg", "day": "Tue", "date": "11/25/2025", "checks": 178.0, "guests": 329.0, "net_sales": 5355.21, "labor_pct": 16.87, "splh": 38.52, "act_hrs": 139.02, "sch_hrs": 117.0, "ot_hrs": 0.0, "for_sales": 5711.0, "district": "Jose Monterrosa"}, {"store": "496", "store_name": "Leesburg", "day": "Wed", "date": "11/26/2025", "checks": 338.0, "guests": 574.0, "net_sales": 10223.82, "labor_pct": 16.44, "splh": 47.66, "act_hrs": 214.51, "sch_hrs": 192.5, "ot_hrs": 0.0, "for_sales": 10615.0, "district": "Jose Monterrosa"}, {"store": "496", "store_name": "Leesburg", "day": "Thu", "date": "11/27/2025", "checks": 242.0, "guests": 431.0, "net_sales": 6750.42, "labor_pct": 19.55, "splh": 38.44, "act_hrs": 175.61, "sch_hrs": 170.0, "ot_hrs": 0.0, "for_sales": 6733.0, "district": "Jose Monterrosa"}, {"store": "496", "store_name": "Leesburg", "day": "Fri", "date": "11/28/2025", "checks": 289.0, "guests": 551.0, "net_sales": 11011.12, "labor_pct": 18.88, "splh": 44.24, "act_hrs": 248.87, "sch_hrs": 281.5, "ot_hrs": 0.0, "for_sales": 10494.0, "district": "Jose Monterrosa"}, {"store": "496", "store_name": "Leesburg", "day": "Sat", "date": "11/29/2025", "checks": 262.0, "guests": 479.0, "net_sales": 9744.58, "labor_pct": 22.46, "splh": 38.26, "act_hrs": 254.66, "sch_hrs": 270.5, "ot_hrs": 0.0, "for_sales": 11179.0, "district": "Jose Monterrosa"}, {"store": "496", "store_name": "Leesburg", "day": "Sun", "date": "11/30/2025", "checks": 296.0, "guests": 513.0, "net_sales": 10459.6, "labor_pct": 26.51, "splh": 33.19, "act_hrs": 315.12, "sch_hrs": 290.0, "ot_hrs": 206.25, "for_sales": 12303.0, "district": "Jose Monterrosa"}, {"store": "580", "store_name": "Sterling", "day": "Mon", "date": "11/24/2025", "checks": 161.0, "guests": 263.0, "net_sales": 4296.17, "labor_pct": 29.11, "splh": 28.13, "act_hrs": 152.71, "sch_hrs": 147.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "580", "store_name": "Sterling", "day": "Tue", "date": "11/25/2025", "checks": 202.0, "guests": 317.0, "net_sales": 5684.48, "labor_pct": 22.29, "splh": 38.96, "act_hrs": 145.91, "sch_hrs": 150.5, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "580", "store_name": "Sterling", "day": "Wed", "date": "11/26/2025", "checks": 291.0, "guests": 491.0, "net_sales": 9864.29, "labor_pct": 21.83, "splh": 43.35, "act_hrs": 227.54, "sch_hrs": 223.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "580", "store_name": "Sterling", "day": "Thu", "date": "11/27/2025", "checks": 277.0, "guests": 470.0, "net_sales": 9775.32, "labor_pct": 20.37, "splh": 47.12, "act_hrs": 207.44, "sch_hrs": 216.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "580", "store_name": "Sterling", "day": "Fri", "date": "11/28/2025", "checks": 283.0, "guests": 566.0, "net_sales": 11219.42, "labor_pct": 23.95, "splh": 41.2, "act_hrs": 272.31, "sch_hrs": 271.5, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "580", "store_name": "Sterling", "day": "Sat", "date": "11/29/2025", "checks": 357.0, "guests": 756.0, "net_sales": 14106.98, "labor_pct": 22.56, "splh": 44.21, "act_hrs": 319.07, "sch_hrs": 320.5, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "580", "store_name": "Sterling", "day": "Sun", "date": "11/30/2025", "checks": 413.0, "guests": 842.0, "net_sales": 15474.25, "labor_pct": 23.62, "splh": 46.69, "act_hrs": 331.42, "sch_hrs": 308.5, "ot_hrs": 129.31, "for_sales": 0.0, "district": "Jose Monterrosa"}], "ty2026": [{"store": "2010", "store_name": "Frederick", "day": "Mon", "date": "11/23/2026", "checks": 173.0, "guests": 240.0, "net_sales": 5051.84, "labor_pct": 23.68, "splh": 33.57, "act_hrs": 150.47, "sch_hrs": 133.0, "ot_hrs": 0.0, "for_sales": 5393.0, "district": "Jose Monterrosa"}, {"store": "2010", "store_name": "Frederick", "day": "Tue", "date": "11/24/2026", "checks": 208.0, "guests": 294.0, "net_sales": 6559.7, "labor_pct": 24.11, "splh": 40.0, "act_hrs": 163.99, "sch_hrs": 145.0, "ot_hrs": 7.98, "for_sales": 5166.0, "district": "Jose Monterrosa"}, {"store": "2010", "store_name": "Frederick", "day": "Wed", "date": "11/25/2026", "checks": 285.0, "guests": 457.0, "net_sales": 9765.71, "labor_pct": 22.43, "splh": 40.36, "act_hrs": 241.99, "sch_hrs": 245.0, "ot_hrs": 20.2, "for_sales": 5870.0, "district": "Jose Monterrosa"}, {"store": "2010", "store_name": "Frederick", "day": "Thu", "date": "11/26/2026", "checks": 153.0, "guests": 226.0, "net_sales": 7104.33, "labor_pct": 18.84, "splh": 42.7, "act_hrs": 166.39, "sch_hrs": 170.0, "ot_hrs": 9.24, "for_sales": 5393.0, "district": "Jose Monterrosa"}, {"store": "2010", "store_name": "Frederick", "day": "Fri", "date": "11/27/2026", "checks": 303.0, "guests": 593.0, "net_sales": 13168.46, "labor_pct": 17.78, "splh": 51.4, "act_hrs": 256.19, "sch_hrs": 252.0, "ot_hrs": 42.42, "for_sales": 8098.0, "district": "Jose Monterrosa"}, {"store": "2010", "store_name": "Frederick", "day": "Sat", "date": "11/28/2026", "checks": 334.0, "guests": 528.0, "net_sales": 13475.27, "labor_pct": 19.3, "splh": 45.72, "act_hrs": 294.71, "sch_hrs": 290.0, "ot_hrs": 70.83, "for_sales": 16075.0, "district": "Jose Monterrosa"}, {"store": "2010", "store_name": "Frederick", "day": "Sun", "date": "11/29/2026", "checks": null, "guests": null, "net_sales": 12251.99, "labor_pct": 24.54, "splh": 42.39, "act_hrs": 289.01, "sch_hrs": 285.0, "ot_hrs": 89.81, "for_sales": 15997.0, "district": "Jose Monterrosa"}, {"store": "3129", "store_name": "Ashburn", "day": "Mon", "date": "11/23/2026", "checks": 124.0, "guests": 198.0, "net_sales": 3050.15, "labor_pct": 32.69, "splh": 29.89, "act_hrs": 102.05, "sch_hrs": 111.0, "ot_hrs": 0.0, "for_sales": 4105.0, "district": "Jose Monterrosa"}, {"store": "3129", "store_name": "Ashburn", "day": "Tue", "date": "11/24/2026", "checks": 171.0, "guests": 309.0, "net_sales": 5035.19, "labor_pct": 21.23, "splh": 46.72, "act_hrs": 107.78, "sch_hrs": 104.5, "ot_hrs": 0.0, "for_sales": 4018.0, "district": "Jose Monterrosa"}, {"store": "3129", "store_name": "Ashburn", "day": "Wed", "date": "11/25/2026", "checks": 229.0, "guests": 433.0, "net_sales": 7476.36, "labor_pct": 19.92, "splh": 49.81, "act_hrs": 150.11, "sch_hrs": 147.0, "ot_hrs": 0.0, "for_sales": 7950.0, "district": "Jose Monterrosa"}, {"store": "3129", "store_name": "Ashburn", "day": "Thu", "date": "11/26/2026", "checks": 184.0, "guests": 333.0, "net_sales": 6589.11, "labor_pct": 23.98, "splh": 40.52, "act_hrs": 162.63, "sch_hrs": 163.0, "ot_hrs": 4.12, "for_sales": 7850.0, "district": "Jose Monterrosa"}, {"store": "3129", "store_name": "Ashburn", "day": "Fri", "date": "11/27/2026", "checks": 244.0, "guests": 460.0, "net_sales": 8672.7, "labor_pct": 26.94, "splh": 38.9, "act_hrs": 222.94, "sch_hrs": 210.0, "ot_hrs": 21.68, "for_sales": 7523.0, "district": "Jose Monterrosa"}, {"store": "3129", "store_name": "Ashburn", "day": "Sat", "date": "11/28/2026", "checks": 276.0, "guests": 570.0, "net_sales": 9666.73, "labor_pct": 22.45, "splh": 39.89, "act_hrs": 242.35, "sch_hrs": 259.5, "ot_hrs": 23.53, "for_sales": 11500.0, "district": "Jose Monterrosa"}, {"store": "3129", "store_name": "Ashburn", "day": "Sun", "date": "11/29/2026", "checks": null, "guests": null, "net_sales": 11956.26, "labor_pct": 21.89, "splh": 54.54, "act_hrs": 219.21, "sch_hrs": 235.5, "ot_hrs": 72.34, "for_sales": 13423.0, "district": "Jose Monterrosa"}, {"store": "3278", "store_name": "Westminster", "day": "Mon", "date": "11/23/2026", "checks": 102.0, "guests": 136.0, "net_sales": 3001.12, "labor_pct": 31.47, "splh": 37.17, "act_hrs": 80.75, "sch_hrs": 86.5, "ot_hrs": 0.0, "for_sales": 3500.0, "district": "Maria Torres"}, {"store": "3278", "store_name": "Westminster", "day": "Tue", "date": "11/24/2026", "checks": 117.0, "guests": 185.0, "net_sales": 3250.5, "labor_pct": 26.54, "splh": 34.49, "act_hrs": 94.25, "sch_hrs": 92.5, "ot_hrs": 0.0, "for_sales": 3500.0, "district": "Maria Torres"}, {"store": "3278", "store_name": "Westminster", "day": "Wed", "date": "11/25/2026", "checks": 161.0, "guests": 264.0, "net_sales": 5722.39, "labor_pct": 17.48, "splh": 53.97, "act_hrs": 106.03, "sch_hrs": 108.0, "ot_hrs": 0.0, "for_sales": 3500.0, "district": "Maria Torres"}, {"store": "3278", "store_name": "Westminster", "day": "Thu", "date": "11/26/2026", "checks": 76.0, "guests": 130.0, "net_sales": 3190.53, "labor_pct": 14.46, "splh": 56.12, "act_hrs": 56.85, "sch_hrs": 55.5, "ot_hrs": 0.0, "for_sales": 3500.0, "district": "Maria Torres"}, {"store": "3278", "store_name": "Westminster", "day": "Fri", "date": "11/27/2026", "checks": 181.0, "guests": 386.0, "net_sales": 7546.8, "labor_pct": 17.76, "splh": 53.08, "act_hrs": 142.18, "sch_hrs": 133.5, "ot_hrs": 0.0, "for_sales": 6500.0, "district": "Maria Torres"}, {"store": "3278", "store_name": "Westminster", "day": "Sat", "date": "11/28/2026", "checks": 184.0, "guests": 294.0, "net_sales": 6984.19, "labor_pct": 23.83, "splh": 43.77, "act_hrs": 159.56, "sch_hrs": 165.5, "ot_hrs": 4.21, "for_sales": 9500.0, "district": "Maria Torres"}, {"store": "3278", "store_name": "Westminster", "day": "Sun", "date": "11/29/2026", "checks": null, "guests": null, "net_sales": 9015.49, "labor_pct": 23.3, "splh": 52.62, "act_hrs": 171.33, "sch_hrs": 164.0, "ot_hrs": 24.36, "for_sales": 9500.0, "district": "Maria Torres"}, {"store": "3281", "store_name": "Winchester", "day": "Mon", "date": "11/23/2026", "checks": 166.0, "guests": 322.0, "net_sales": 5314.57, "labor_pct": 23.85, "splh": 35.81, "act_hrs": 148.39, "sch_hrs": 143.75, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "3281", "store_name": "Winchester", "day": "Tue", "date": "11/24/2026", "checks": 193.0, "guests": 395.0, "net_sales": 6035.76, "labor_pct": 17.99, "splh": 47.37, "act_hrs": 127.42, "sch_hrs": 136.5, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "3281", "store_name": "Winchester", "day": "Wed", "date": "11/25/2026", "checks": 210.0, "guests": 445.0, "net_sales": 6945.12, "labor_pct": 19.31, "splh": 47.77, "act_hrs": 145.38, "sch_hrs": 150.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "3281", "store_name": "Winchester", "day": "Thu", "date": "11/26/2026", "checks": 68.0, "guests": 143.0, "net_sales": 2594.76, "labor_pct": 31.28, "splh": 31.79, "act_hrs": 81.62, "sch_hrs": 106.5, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "3281", "store_name": "Winchester", "day": "Fri", "date": "11/27/2026", "checks": 217.0, "guests": 559.0, "net_sales": 8959.45, "labor_pct": 19.36, "splh": 47.93, "act_hrs": 186.94, "sch_hrs": 192.25, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "3281", "store_name": "Winchester", "day": "Sat", "date": "11/28/2026", "checks": 184.0, "guests": 496.0, "net_sales": 7831.61, "labor_pct": 21.77, "splh": 44.05, "act_hrs": 177.79, "sch_hrs": 198.5, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "3281", "store_name": "Winchester", "day": "Sun", "date": "11/29/2026", "checks": null, "guests": null, "net_sales": 8545.5, "labor_pct": 22.82, "splh": 39.76, "act_hrs": 214.91, "sch_hrs": 224.5, "ot_hrs": 38.91, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "3384", "store_name": "Frederick", "day": "Mon", "date": "11/23/2026", "checks": 159.0, "guests": 205.0, "net_sales": 4382.62, "labor_pct": 28.85, "splh": 33.07, "act_hrs": 132.53, "sch_hrs": 126.25, "ot_hrs": 0.0, "for_sales": 4493.0, "district": "Maria Torres"}, {"store": "3384", "store_name": "Frederick", "day": "Tue", "date": "11/24/2026", "checks": 131.0, "guests": 179.0, "net_sales": 3573.54, "labor_pct": 24.89, "splh": 34.72, "act_hrs": 102.91, "sch_hrs": 107.25, "ot_hrs": 0.0, "for_sales": 5046.0, "district": "Maria Torres"}, {"store": "3384", "store_name": "Frederick", "day": "Wed", "date": "11/25/2026", "checks": 235.0, "guests": 331.0, "net_sales": 8861.62, "labor_pct": 16.14, "splh": 59.18, "act_hrs": 149.74, "sch_hrs": 159.75, "ot_hrs": 0.0, "for_sales": 7460.0, "district": "Maria Torres"}, {"store": "3384", "store_name": "Frederick", "day": "Thu", "date": "11/26/2026", "checks": 125.0, "guests": 152.0, "net_sales": 5226.12, "labor_pct": 23.09, "splh": 44.55, "act_hrs": 117.31, "sch_hrs": 136.0, "ot_hrs": 0.0, "for_sales": 6497.0, "district": "Maria Torres"}, {"store": "3384", "store_name": "Frederick", "day": "Fri", "date": "11/27/2026", "checks": 233.0, "guests": 311.0, "net_sales": 9446.84, "labor_pct": 19.58, "splh": 51.25, "act_hrs": 184.34, "sch_hrs": 184.25, "ot_hrs": 6.98, "for_sales": 7511.0, "district": "Maria Torres"}, {"store": "3384", "store_name": "Frederick", "day": "Sat", "date": "11/28/2026", "checks": 254.0, "guests": 389.0, "net_sales": 10889.04, "labor_pct": 19.65, "splh": 53.33, "act_hrs": 204.17, "sch_hrs": 203.25, "ot_hrs": 26.58, "for_sales": 10579.0, "district": "Maria Torres"}, {"store": "3384", "store_name": "Frederick", "day": "Sun", "date": "11/29/2026", "checks": null, "guests": null, "net_sales": 10894.86, "labor_pct": 22.29, "splh": 45.59, "act_hrs": 238.95, "sch_hrs": 215.75, "ot_hrs": 68.58, "for_sales": 10901.0, "district": "Maria Torres"}, {"store": "3436", "store_name": "Mt. Airy", "day": "Mon", "date": "11/23/2026", "checks": 66.0, "guests": 126.0, "net_sales": 2012.63, "labor_pct": 30.87, "splh": 25.37, "act_hrs": 79.33, "sch_hrs": 52.5, "ot_hrs": 0.0, "for_sales": 2000.0, "district": "Maria Torres"}, {"store": "3436", "store_name": "Mt. Airy", "day": "Tue", "date": "11/24/2026", "checks": 74.0, "guests": 141.0, "net_sales": 2212.57, "labor_pct": 34.9, "splh": 22.41, "act_hrs": 98.73, "sch_hrs": 71.0, "ot_hrs": 0.0, "for_sales": 2700.0, "district": "Maria Torres"}, {"store": "3436", "store_name": "Mt. Airy", "day": "Wed", "date": "11/25/2026", "checks": 108.0, "guests": 220.0, "net_sales": 3608.16, "labor_pct": 22.4, "splh": 32.08, "act_hrs": 112.47, "sch_hrs": 86.5, "ot_hrs": 0.0, "for_sales": 3800.0, "district": "Maria Torres"}, {"store": "3436", "store_name": "Mt. Airy", "day": "Thu", "date": "11/26/2026", "checks": 73.0, "guests": 173.0, "net_sales": 3126.26, "labor_pct": 23.81, "splh": 31.9, "act_hrs": 98.0, "sch_hrs": 82.5, "ot_hrs": 0.0, "for_sales": 2000.0, "district": "Maria Torres"}, {"store": "3436", "store_name": "Mt. Airy", "day": "Fri", "date": "11/27/2026", "checks": 102.0, "guests": 219.0, "net_sales": 3914.82, "labor_pct": 29.88, "splh": 25.13, "act_hrs": 155.79, "sch_hrs": 142.25, "ot_hrs": 6.64, "for_sales": 4000.0, "district": "Maria Torres"}, {"store": "3436", "store_name": "Mt. Airy", "day": "Sat", "date": "11/28/2026", "checks": 131.0, "guests": 310.0, "net_sales": 5642.44, "labor_pct": 25.2, "splh": 29.94, "act_hrs": 188.46, "sch_hrs": 138.0, "ot_hrs": 45.56, "for_sales": 5500.0, "district": "Maria Torres"}, {"store": "3436", "store_name": "Mt. Airy", "day": "Sun", "date": "11/29/2026", "checks": null, "guests": null, "net_sales": 5072.09, "labor_pct": 28.62, "splh": 29.61, "act_hrs": 171.28, "sch_hrs": 131.5, "ot_hrs": 54.43, "for_sales": 5500.0, "district": "Maria Torres"}, {"store": "3463", "store_name": "Bel Air", "day": "Mon", "date": "11/23/2026", "checks": 128.0, "guests": 218.0, "net_sales": 3584.52, "labor_pct": 34.26, "splh": 28.78, "act_hrs": 124.55, "sch_hrs": 129.0, "ot_hrs": 0.0, "for_sales": 4731.0, "district": "Maria Torres"}, {"store": "3463", "store_name": "Bel Air", "day": "Tue", "date": "11/24/2026", "checks": 154.0, "guests": 254.0, "net_sales": 4758.61, "labor_pct": 23.04, "splh": 41.44, "act_hrs": 114.82, "sch_hrs": 116.0, "ot_hrs": 0.0, "for_sales": 4873.0, "district": "Maria Torres"}, {"store": "3463", "store_name": "Bel Air", "day": "Wed", "date": "11/25/2026", "checks": 221.0, "guests": 458.0, "net_sales": 7346.45, "labor_pct": 18.74, "splh": 50.78, "act_hrs": 144.66, "sch_hrs": 136.75, "ot_hrs": 0.0, "for_sales": 5212.0, "district": "Maria Torres"}, {"store": "3463", "store_name": "Bel Air", "day": "Thu", "date": "11/26/2026", "checks": 93.0, "guests": 167.0, "net_sales": 3621.37, "labor_pct": 26.87, "splh": 37.04, "act_hrs": 97.76, "sch_hrs": 109.5, "ot_hrs": 0.0, "for_sales": 4879.0, "district": "Maria Torres"}, {"store": "3463", "store_name": "Bel Air", "day": "Fri", "date": "11/27/2026", "checks": 247.0, "guests": 553.0, "net_sales": 10491.56, "labor_pct": 18.25, "splh": 53.8, "act_hrs": 195.02, "sch_hrs": 192.5, "ot_hrs": 0.0, "for_sales": 8500.0, "district": "Maria Torres"}, {"store": "3463", "store_name": "Bel Air", "day": "Sat", "date": "11/28/2026", "checks": 214.0, "guests": 457.0, "net_sales": 8780.89, "labor_pct": 22.4, "splh": 45.63, "act_hrs": 192.42, "sch_hrs": 198.75, "ot_hrs": 0.39, "for_sales": 9501.0, "district": "Maria Torres"}, {"store": "3463", "store_name": "Bel Air", "day": "Sun", "date": "11/29/2026", "checks": null, "guests": null, "net_sales": 10468.49, "labor_pct": 20.64, "splh": 48.14, "act_hrs": 217.47, "sch_hrs": 230.5, "ot_hrs": 16.65, "for_sales": 11059.0, "district": "Maria Torres"}, {"store": "3535", "store_name": "Halethorpe", "day": "Mon", "date": "11/23/2026", "checks": 33.0, "guests": 52.0, "net_sales": 986.39, "labor_pct": 111.47, "splh": 9.65, "act_hrs": 102.22, "sch_hrs": 91.25, "ot_hrs": 0.0, "for_sales": 2291.0, "district": "Maria Torres"}, {"store": "3535", "store_name": "Halethorpe", "day": "Tue", "date": "11/24/2026", "checks": 86.0, "guests": 105.0, "net_sales": 2112.55, "labor_pct": 31.27, "splh": 27.39, "act_hrs": 77.12, "sch_hrs": 77.25, "ot_hrs": 0.0, "for_sales": 2526.0, "district": "Maria Torres"}, {"store": "3535", "store_name": "Halethorpe", "day": "Wed", "date": "11/25/2026", "checks": 105.0, "guests": 162.0, "net_sales": 3428.51, "labor_pct": 23.54, "splh": 37.44, "act_hrs": 91.58, "sch_hrs": 88.75, "ot_hrs": 0.0, "for_sales": 3039.0, "district": "Maria Torres"}, {"store": "3535", "store_name": "Halethorpe", "day": "Thu", "date": "11/26/2026", "checks": 78.0, "guests": 145.0, "net_sales": 3938.34, "labor_pct": 18.72, "splh": 49.12, "act_hrs": 80.17, "sch_hrs": 71.0, "ot_hrs": 0.0, "for_sales": 3115.0, "district": "Maria Torres"}, {"store": "3535", "store_name": "Halethorpe", "day": "Fri", "date": "11/27/2026", "checks": 114.0, "guests": 219.0, "net_sales": 4855.89, "labor_pct": 18.6, "splh": 42.63, "act_hrs": 113.92, "sch_hrs": 100.5, "ot_hrs": 9.3, "for_sales": 4199.0, "district": "Maria Torres"}, {"store": "3535", "store_name": "Halethorpe", "day": "Sat", "date": "11/28/2026", "checks": 123.0, "guests": 203.0, "net_sales": 4585.12, "labor_pct": 25.98, "splh": 32.92, "act_hrs": 139.29, "sch_hrs": 154.75, "ot_hrs": 23.96, "for_sales": 7629.0, "district": "Maria Torres"}, {"store": "3535", "store_name": "Halethorpe", "day": "Sun", "date": "11/29/2026", "checks": null, "guests": null, "net_sales": 6953.05, "labor_pct": 19.71, "splh": 46.04, "act_hrs": 151.02, "sch_hrs": 141.75, "ot_hrs": 33.87, "for_sales": 8807.0, "district": "Maria Torres"}, {"store": "3556", "store_name": "Owings Mills", "day": "Mon", "date": "11/23/2026", "checks": 160.0, "guests": 211.0, "net_sales": 4293.19, "labor_pct": 24.41, "splh": 37.71, "act_hrs": 113.86, "sch_hrs": 108.75, "ot_hrs": 0.0, "for_sales": 4200.0, "district": "Maria Torres"}, {"store": "3556", "store_name": "Owings Mills", "day": "Tue", "date": "11/24/2026", "checks": 156.0, "guests": 198.0, "net_sales": 4506.91, "labor_pct": 17.71, "splh": 59.22, "act_hrs": 76.11, "sch_hrs": 88.75, "ot_hrs": 0.0, "for_sales": 4200.0, "district": "Maria Torres"}, {"store": "3556", "store_name": "Owings Mills", "day": "Wed", "date": "11/25/2026", "checks": 206.0, "guests": 316.0, "net_sales": 6713.98, "labor_pct": 17.51, "splh": 64.32, "act_hrs": 104.38, "sch_hrs": 112.25, "ot_hrs": 0.0, "for_sales": 5500.0, "district": "Maria Torres"}, {"store": "3556", "store_name": "Owings Mills", "day": "Thu", "date": "11/26/2026", "checks": 262.0, "guests": 331.0, "net_sales": 9657.51, "labor_pct": 11.7, "splh": 80.76, "act_hrs": 119.59, "sch_hrs": 148.5, "ot_hrs": 0.0, "for_sales": 8000.0, "district": "Maria Torres"}, {"store": "3556", "store_name": "Owings Mills", "day": "Fri", "date": "11/27/2026", "checks": 215.0, "guests": 342.0, "net_sales": 9305.99, "labor_pct": 21.63, "splh": 42.52, "act_hrs": 218.85, "sch_hrs": 176.5, "ot_hrs": 2.8, "for_sales": 8000.0, "district": "Maria Torres"}, {"store": "3556", "store_name": "Owings Mills", "day": "Sat", "date": "11/28/2026", "checks": 246.0, "guests": 415.0, "net_sales": 9365.63, "labor_pct": 23.64, "splh": 42.14, "act_hrs": 222.27, "sch_hrs": 247.0, "ot_hrs": 21.78, "for_sales": 12500.0, "district": "Maria Torres"}, {"store": "3556", "store_name": "Owings Mills", "day": "Sun", "date": "11/29/2026", "checks": null, "guests": null, "net_sales": 9626.78, "labor_pct": 26.8, "splh": 49.67, "act_hrs": 193.83, "sch_hrs": 230.5, "ot_hrs": 54.25, "for_sales": 13000.0, "district": "Maria Torres"}, {"store": "3605", "store_name": "Eldersburg", "day": "Mon", "date": "11/23/2026", "checks": 79.0, "guests": 107.0, "net_sales": 2194.38, "labor_pct": 21.78, "splh": 33.18, "act_hrs": 66.14, "sch_hrs": 66.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Maria Torres"}, {"store": "3605", "store_name": "Eldersburg", "day": "Tue", "date": "11/24/2026", "checks": 98.0, "guests": 145.0, "net_sales": 2802.6, "labor_pct": 16.66, "splh": 39.85, "act_hrs": 70.33, "sch_hrs": 75.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Maria Torres"}, {"store": "3605", "store_name": "Eldersburg", "day": "Wed", "date": "11/25/2026", "checks": 110.0, "guests": 188.0, "net_sales": 3225.31, "labor_pct": 25.94, "splh": 29.03, "act_hrs": 111.1, "sch_hrs": 97.5, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Maria Torres"}, {"store": "3605", "store_name": "Eldersburg", "day": "Thu", "date": "11/26/2026", "checks": 57.0, "guests": 125.0, "net_sales": 2195.02, "labor_pct": 37.73, "splh": 24.93, "act_hrs": 88.05, "sch_hrs": 115.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Maria Torres"}, {"store": "3605", "store_name": "Eldersburg", "day": "Fri", "date": "11/27/2026", "checks": 126.0, "guests": 255.0, "net_sales": 4726.75, "labor_pct": 25.87, "splh": 34.81, "act_hrs": 135.77, "sch_hrs": 151.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Maria Torres"}, {"store": "3605", "store_name": "Eldersburg", "day": "Sat", "date": "11/28/2026", "checks": 132.0, "guests": 270.0, "net_sales": 4933.49, "labor_pct": 24.58, "splh": 38.42, "act_hrs": 128.4, "sch_hrs": 155.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Maria Torres"}, {"store": "3605", "store_name": "Eldersburg", "day": "Sun", "date": "11/29/2026", "checks": null, "guests": null, "net_sales": 5536.17, "labor_pct": 27.36, "splh": 36.14, "act_hrs": 153.2, "sch_hrs": 139.5, "ot_hrs": 4.83, "for_sales": 0.0, "district": "Maria Torres"}, {"store": "3616", "store_name": "Sterling", "day": "Mon", "date": "11/23/2026", "checks": 104.0, "guests": 144.0, "net_sales": 2776.45, "labor_pct": 32.49, "splh": 34.99, "act_hrs": 79.35, "sch_hrs": 79.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "3616", "store_name": "Sterling", "day": "Tue", "date": "11/24/2026", "checks": 99.0, "guests": 166.0, "net_sales": 2785.47, "labor_pct": 22.39, "splh": 37.16, "act_hrs": 74.96, "sch_hrs": 71.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "3616", "store_name": "Sterling", "day": "Wed", "date": "11/25/2026", "checks": 146.0, "guests": 265.0, "net_sales": 5176.05, "labor_pct": 15.95, "splh": 58.91, "act_hrs": 87.86, "sch_hrs": 80.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "3616", "store_name": "Sterling", "day": "Thu", "date": "11/26/2026", "checks": 121.0, "guests": 208.0, "net_sales": 4359.21, "labor_pct": 22.3, "splh": 43.31, "act_hrs": 100.66, "sch_hrs": 125.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "3616", "store_name": "Sterling", "day": "Fri", "date": "11/27/2026", "checks": 143.0, "guests": 307.0, "net_sales": 6261.25, "labor_pct": 20.71, "splh": 48.2, "act_hrs": 129.9, "sch_hrs": 117.0, "ot_hrs": 0.22, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "3616", "store_name": "Sterling", "day": "Sat", "date": "11/28/2026", "checks": 184.0, "guests": 373.0, "net_sales": 7436.73, "labor_pct": 19.09, "splh": 50.56, "act_hrs": 147.09, "sch_hrs": 149.5, "ot_hrs": 25.09, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "3616", "store_name": "Sterling", "day": "Sun", "date": "11/29/2026", "checks": null, "guests": null, "net_sales": 8293.54, "labor_pct": 22.02, "splh": 50.63, "act_hrs": 163.81, "sch_hrs": 134.0, "ot_hrs": 52.86, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "3929", "store_name": "Mount Jackson", "day": "Mon", "date": "11/23/2026", "checks": 71.0, "guests": 131.0, "net_sales": 2226.64, "labor_pct": 23.11, "splh": 34.36, "act_hrs": 64.81, "sch_hrs": 61.0, "ot_hrs": 0.0, "for_sales": 1900.0, "district": "Jose Monterrosa"}, {"store": "3929", "store_name": "Mount Jackson", "day": "Tue", "date": "11/24/2026", "checks": 61.0, "guests": 114.0, "net_sales": 2423.94, "labor_pct": 20.08, "splh": 36.12, "act_hrs": 67.11, "sch_hrs": 81.0, "ot_hrs": 0.0, "for_sales": 1900.0, "district": "Jose Monterrosa"}, {"store": "3929", "store_name": "Mount Jackson", "day": "Wed", "date": "11/25/2026", "checks": 74.0, "guests": 139.0, "net_sales": 2685.47, "labor_pct": 17.52, "splh": 31.58, "act_hrs": 85.03, "sch_hrs": 70.5, "ot_hrs": 0.0, "for_sales": 2000.0, "district": "Jose Monterrosa"}, {"store": "3929", "store_name": "Mount Jackson", "day": "Thu", "date": "11/26/2026", "checks": 56.0, "guests": 123.0, "net_sales": 2316.81, "labor_pct": 34.85, "splh": 22.26, "act_hrs": 104.08, "sch_hrs": 116.0, "ot_hrs": 0.0, "for_sales": 3000.0, "district": "Jose Monterrosa"}, {"store": "3929", "store_name": "Mount Jackson", "day": "Fri", "date": "11/27/2026", "checks": 74.0, "guests": 150.0, "net_sales": 2347.28, "labor_pct": 35.32, "splh": 21.29, "act_hrs": 110.26, "sch_hrs": 127.0, "ot_hrs": 0.0, "for_sales": 3400.0, "district": "Jose Monterrosa"}, {"store": "3929", "store_name": "Mount Jackson", "day": "Sat", "date": "11/28/2026", "checks": 106.0, "guests": 215.0, "net_sales": 3724.53, "labor_pct": 31.78, "splh": 26.39, "act_hrs": 141.14, "sch_hrs": 176.0, "ot_hrs": 22.28, "for_sales": 5000.0, "district": "Jose Monterrosa"}, {"store": "3929", "store_name": "Mount Jackson", "day": "Sun", "date": "11/29/2026", "checks": null, "guests": null, "net_sales": 3866.4, "labor_pct": 32.84, "splh": 23.88, "act_hrs": 161.88, "sch_hrs": 185.0, "ot_hrs": 40.57, "for_sales": 5000.0, "district": "Jose Monterrosa"}, {"store": "496", "store_name": "Leesburg", "day": "Mon", "date": "11/23/2026", "checks": 136.0, "guests": 212.0, "net_sales": 3938.21, "labor_pct": 29.18, "splh": 25.77, "act_hrs": 152.83, "sch_hrs": 131.0, "ot_hrs": 0.0, "for_sales": 5582.0, "district": "Jose Monterrosa"}, {"store": "496", "store_name": "Leesburg", "day": "Tue", "date": "11/24/2026", "checks": 198.0, "guests": 354.0, "net_sales": 6534.92, "labor_pct": 12.93, "splh": 51.94, "act_hrs": 125.81, "sch_hrs": 111.0, "ot_hrs": 0.0, "for_sales": 5034.0, "district": "Jose Monterrosa"}, {"store": "496", "store_name": "Leesburg", "day": "Wed", "date": "11/25/2026", "checks": 299.0, "guests": 541.0, "net_sales": 12438.52, "labor_pct": 18.26, "splh": 52.27, "act_hrs": 237.96, "sch_hrs": 214.0, "ot_hrs": 0.0, "for_sales": 10643.0, "district": "Jose Monterrosa"}, {"store": "496", "store_name": "Leesburg", "day": "Thu", "date": "11/26/2026", "checks": 157.0, "guests": 266.0, "net_sales": 5867.82, "labor_pct": 22.8, "splh": 38.4, "act_hrs": 152.82, "sch_hrs": 147.0, "ot_hrs": 1.62, "for_sales": 7146.0, "district": "Jose Monterrosa"}, {"store": "496", "store_name": "Leesburg", "day": "Fri", "date": "11/27/2026", "checks": 274.0, "guests": 508.0, "net_sales": 10377.39, "labor_pct": 16.92, "splh": 48.44, "act_hrs": 214.23, "sch_hrs": 197.0, "ot_hrs": 17.61, "for_sales": 10049.0, "district": "Jose Monterrosa"}, {"store": "496", "store_name": "Leesburg", "day": "Sat", "date": "11/28/2026", "checks": 268.0, "guests": 553.0, "net_sales": 10637.36, "labor_pct": 22.49, "splh": 37.4, "act_hrs": 284.45, "sch_hrs": 237.0, "ot_hrs": 26.44, "for_sales": 9306.0, "district": "Jose Monterrosa"}, {"store": "496", "store_name": "Leesburg", "day": "Sun", "date": "11/29/2026", "checks": null, "guests": null, "net_sales": 13728.62, "labor_pct": 19.01, "splh": 48.86, "act_hrs": 280.96, "sch_hrs": 243.0, "ot_hrs": 88.1, "for_sales": 10849.0, "district": "Jose Monterrosa"}, {"store": "580", "store_name": "Sterling", "day": "Mon", "date": "11/23/2026", "checks": 143.0, "guests": 235.0, "net_sales": 3987.98, "labor_pct": 30.52, "splh": 29.57, "act_hrs": 134.86, "sch_hrs": 139.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "580", "store_name": "Sterling", "day": "Tue", "date": "11/24/2026", "checks": 187.0, "guests": 313.0, "net_sales": 5497.77, "labor_pct": 27.16, "splh": 32.97, "act_hrs": 166.77, "sch_hrs": 151.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "580", "store_name": "Sterling", "day": "Wed", "date": "11/25/2026", "checks": 292.0, "guests": 550.0, "net_sales": 10482.12, "labor_pct": 17.26, "splh": 56.53, "act_hrs": 185.41, "sch_hrs": 152.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "580", "store_name": "Sterling", "day": "Thu", "date": "11/26/2026", "checks": 236.0, "guests": 461.0, "net_sales": 9806.33, "labor_pct": 18.47, "splh": 50.28, "act_hrs": 195.02, "sch_hrs": 219.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "580", "store_name": "Sterling", "day": "Fri", "date": "11/27/2026", "checks": 285.0, "guests": 606.0, "net_sales": 12127.29, "labor_pct": 20.78, "splh": 43.62, "act_hrs": 278.03, "sch_hrs": 281.5, "ot_hrs": 2.43, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "580", "store_name": "Sterling", "day": "Sat", "date": "11/28/2026", "checks": 362.0, "guests": 704.0, "net_sales": 14409.69, "labor_pct": 18.12, "splh": 50.6, "act_hrs": 284.78, "sch_hrs": 300.0, "ot_hrs": 21.54, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "580", "store_name": "Sterling", "day": "Sun", "date": "11/29/2026", "checks": null, "guests": null, "net_sales": 14373.71, "labor_pct": 21.18, "splh": 51.92, "act_hrs": 276.85, "sch_hrs": 303.0, "ot_hrs": 75.4, "for_sales": 0.0, "district": "Jose Monterrosa"}], "ly_xmas": [{"store": "2010", "store_name": "Frederick", "day": "Mon", "date": "12/22/2025", "checks": 200.0, "guests": 366.0, "net_sales": 6701.98, "labor_pct": 26.71, "splh": 35.52, "act_hrs": 188.7, "sch_hrs": 180.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "2010", "store_name": "Frederick", "day": "Tue", "date": "12/23/2025", "checks": 234.0, "guests": 413.0, "net_sales": 7884.02, "labor_pct": 19.96, "splh": 42.72, "act_hrs": 184.56, "sch_hrs": 190.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "2010", "store_name": "Frederick", "day": "Wed", "date": "12/24/2025", "checks": 218.0, "guests": 384.0, "net_sales": 7749.71, "labor_pct": 27.84, "splh": 39.92, "act_hrs": 194.13, "sch_hrs": 211.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "2010", "store_name": "Frederick", "day": "Thu", "date": "12/25/2025", "checks": 1.0, "guests": 1.0, "net_sales": 0.0, "labor_pct": 100.0, "splh": 0.0, "act_hrs": 24.0, "sch_hrs": 0.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "2010", "store_name": "Frederick", "day": "Fri", "date": "12/26/2025", "checks": 263.0, "guests": 472.0, "net_sales": 9566.71, "labor_pct": 24.84, "splh": 38.14, "act_hrs": 250.81, "sch_hrs": 271.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "2010", "store_name": "Frederick", "day": "Sat", "date": "12/27/2025", "checks": 291.0, "guests": 544.0, "net_sales": 11693.06, "labor_pct": 23.24, "splh": 47.24, "act_hrs": 247.51, "sch_hrs": 285.75, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "2010", "store_name": "Frederick", "day": "Sun", "date": "12/28/2025", "checks": 334.0, "guests": 604.0, "net_sales": 14069.39, "labor_pct": 20.38, "splh": 52.73, "act_hrs": 266.81, "sch_hrs": 272.0, "ot_hrs": 152.91, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "3129", "store_name": "Ashburn", "day": "Mon", "date": "12/22/2025", "checks": 196.0, "guests": 361.0, "net_sales": 5441.3, "labor_pct": 28.2, "splh": 33.99, "act_hrs": 160.06, "sch_hrs": 154.75, "ot_hrs": 0.0, "for_sales": 6247.0, "district": "Jose Monterrosa"}, {"store": "3129", "store_name": "Ashburn", "day": "Tue", "date": "12/23/2025", "checks": 223.0, "guests": 412.0, "net_sales": 7171.26, "labor_pct": 18.45, "splh": 43.46, "act_hrs": 165.0, "sch_hrs": 159.5, "ot_hrs": 0.0, "for_sales": 6355.0, "district": "Jose Monterrosa"}, {"store": "3129", "store_name": "Ashburn", "day": "Wed", "date": "12/24/2025", "checks": 214.0, "guests": 409.0, "net_sales": 7203.96, "labor_pct": 21.68, "splh": 44.07, "act_hrs": 163.48, "sch_hrs": 199.25, "ot_hrs": 0.0, "for_sales": 6559.0, "district": "Jose Monterrosa"}, {"store": "3129", "store_name": "Ashburn", "day": "Thu", "date": "12/25/2025", "checks": 1.0, "guests": 1.0, "net_sales": 28.02, "labor_pct": 0.0, "splh": 0.0, "act_hrs": 0.0, "sch_hrs": 0.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "3129", "store_name": "Ashburn", "day": "Fri", "date": "12/26/2025", "checks": 269.0, "guests": 584.0, "net_sales": 9667.44, "labor_pct": 23.15, "splh": 41.58, "act_hrs": 232.51, "sch_hrs": 230.75, "ot_hrs": 0.0, "for_sales": 8155.0, "district": "Jose Monterrosa"}, {"store": "3129", "store_name": "Ashburn", "day": "Sat", "date": "12/27/2025", "checks": 294.0, "guests": 598.0, "net_sales": 9474.64, "labor_pct": 25.02, "splh": 39.06, "act_hrs": 242.57, "sch_hrs": 265.5, "ot_hrs": 0.0, "for_sales": 11436.0, "district": "Jose Monterrosa"}, {"store": "3129", "store_name": "Ashburn", "day": "Sun", "date": "12/28/2025", "checks": 322.0, "guests": 676.0, "net_sales": 11794.23, "labor_pct": 20.92, "splh": 43.73, "act_hrs": 269.69, "sch_hrs": 254.5, "ot_hrs": 128.49, "for_sales": 13283.0, "district": "Jose Monterrosa"}, {"store": "3278", "store_name": "Westminster", "day": "Mon", "date": "12/22/2025", "checks": 139.0, "guests": 253.0, "net_sales": 3685.57, "labor_pct": 24.16, "splh": 39.35, "act_hrs": 93.66, "sch_hrs": 112.0, "ot_hrs": 0.0, "for_sales": 4500.0, "district": "Maria Torres"}, {"store": "3278", "store_name": "Westminster", "day": "Tue", "date": "12/23/2025", "checks": 133.0, "guests": 249.0, "net_sales": 4117.4, "labor_pct": 21.75, "splh": 48.2, "act_hrs": 85.43, "sch_hrs": 103.0, "ot_hrs": 0.0, "for_sales": 4388.0, "district": "Maria Torres"}, {"store": "3278", "store_name": "Westminster", "day": "Wed", "date": "12/24/2025", "checks": 146.0, "guests": 306.0, "net_sales": 5652.74, "labor_pct": 18.67, "splh": 51.29, "act_hrs": 110.2, "sch_hrs": 118.0, "ot_hrs": 0.0, "for_sales": 4412.0, "district": "Maria Torres"}, {"store": "3278", "store_name": "Westminster", "day": "Thu", "date": "12/25/2025", "checks": 0.0, "guests": 0.0, "net_sales": 0.0, "labor_pct": 100.0, "splh": 0.0, "act_hrs": 24.0, "sch_hrs": 0.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Maria Torres"}, {"store": "3278", "store_name": "Westminster", "day": "Fri", "date": "12/26/2025", "checks": 171.0, "guests": 365.0, "net_sales": 6715.27, "labor_pct": 25.43, "splh": 42.04, "act_hrs": 159.73, "sch_hrs": 194.0, "ot_hrs": 0.0, "for_sales": 6500.0, "district": "Maria Torres"}, {"store": "3278", "store_name": "Westminster", "day": "Sat", "date": "12/27/2025", "checks": 195.0, "guests": 419.0, "net_sales": 7222.64, "labor_pct": 23.94, "splh": 45.26, "act_hrs": 159.57, "sch_hrs": 204.5, "ot_hrs": 0.0, "for_sales": 9200.0, "district": "Maria Torres"}, {"store": "3278", "store_name": "Westminster", "day": "Sun", "date": "12/28/2025", "checks": 216.0, "guests": 452.0, "net_sales": 7551.89, "labor_pct": 29.49, "splh": 39.16, "act_hrs": 192.85, "sch_hrs": 221.5, "ot_hrs": 27.98, "for_sales": 10000.0, "district": "Maria Torres"}, {"store": "3281", "store_name": "Winchester", "day": "Mon", "date": "12/22/2025", "checks": 231.0, "guests": 511.0, "net_sales": 6876.69, "labor_pct": 16.38, "splh": 41.87, "act_hrs": 164.24, "sch_hrs": 127.5, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "3281", "store_name": "Winchester", "day": "Tue", "date": "12/23/2025", "checks": 237.0, "guests": 492.0, "net_sales": 6975.46, "labor_pct": 15.24, "splh": 45.32, "act_hrs": 153.92, "sch_hrs": 126.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "3281", "store_name": "Winchester", "day": "Wed", "date": "12/24/2025", "checks": 204.0, "guests": 479.0, "net_sales": 6971.97, "labor_pct": 23.2, "splh": 41.13, "act_hrs": 169.52, "sch_hrs": 169.5, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "3281", "store_name": "Winchester", "day": "Thu", "date": "12/25/2025", "checks": 3.0, "guests": 10.0, "net_sales": 0.0, "labor_pct": 100.0, "splh": 0.0, "act_hrs": 0.0, "sch_hrs": 0.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "3281", "store_name": "Winchester", "day": "Fri", "date": "12/26/2025", "checks": 213.0, "guests": 516.0, "net_sales": 7613.45, "labor_pct": 19.75, "splh": 47.65, "act_hrs": 159.77, "sch_hrs": 169.5, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "3281", "store_name": "Winchester", "day": "Sat", "date": "12/27/2025", "checks": 203.0, "guests": 480.0, "net_sales": 7374.88, "labor_pct": 26.39, "splh": 33.67, "act_hrs": 219.04, "sch_hrs": 223.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "3281", "store_name": "Winchester", "day": "Sun", "date": "12/28/2025", "checks": 238.0, "guests": 572.0, "net_sales": 8538.96, "labor_pct": 26.94, "splh": 39.62, "act_hrs": 215.53, "sch_hrs": 235.5, "ot_hrs": 100.72, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "3384", "store_name": "Frederick", "day": "Mon", "date": "12/22/2025", "checks": 199.0, "guests": 324.0, "net_sales": 6096.93, "labor_pct": 20.14, "splh": 44.86, "act_hrs": 135.91, "sch_hrs": 146.0, "ot_hrs": 0.0, "for_sales": 6143.0, "district": "Maria Torres"}, {"store": "3384", "store_name": "Frederick", "day": "Tue", "date": "12/23/2025", "checks": 195.0, "guests": 304.0, "net_sales": 7090.52, "labor_pct": 16.63, "splh": 51.54, "act_hrs": 137.56, "sch_hrs": 144.0, "ot_hrs": 0.0, "for_sales": 6848.0, "district": "Maria Torres"}, {"store": "3384", "store_name": "Frederick", "day": "Wed", "date": "12/24/2025", "checks": 192.0, "guests": 284.0, "net_sales": 6596.63, "labor_pct": 24.53, "splh": 40.99, "act_hrs": 160.93, "sch_hrs": 190.5, "ot_hrs": 0.0, "for_sales": 7944.0, "district": "Maria Torres"}, {"store": "3384", "store_name": "Frederick", "day": "Thu", "date": "12/25/2025", "checks": 3.0, "guests": 3.0, "net_sales": 45.6, "labor_pct": 382.1, "splh": 0.63, "act_hrs": 72.0, "sch_hrs": 0.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Maria Torres"}, {"store": "3384", "store_name": "Frederick", "day": "Fri", "date": "12/26/2025", "checks": 221.0, "guests": 306.0, "net_sales": 8049.93, "labor_pct": 22.87, "splh": 44.31, "act_hrs": 181.66, "sch_hrs": 215.0, "ot_hrs": 0.0, "for_sales": 7896.0, "district": "Maria Torres"}, {"store": "3384", "store_name": "Frederick", "day": "Sat", "date": "12/27/2025", "checks": 289.0, "guests": 427.0, "net_sales": 10787.35, "labor_pct": 17.95, "splh": 51.42, "act_hrs": 209.79, "sch_hrs": 233.75, "ot_hrs": 0.0, "for_sales": 9441.0, "district": "Maria Torres"}, {"store": "3384", "store_name": "Frederick", "day": "Sun", "date": "12/28/2025", "checks": 273.0, "guests": 369.0, "net_sales": 10006.03, "labor_pct": 24.52, "splh": 43.41, "act_hrs": 230.51, "sch_hrs": 247.25, "ot_hrs": 79.73, "for_sales": 10580.0, "district": "Maria Torres"}, {"store": "3436", "store_name": "Mt. Airy", "day": "Mon", "date": "12/22/2025", "checks": 91.0, "guests": 169.0, "net_sales": 3015.66, "labor_pct": 21.9, "splh": 36.33, "act_hrs": 83.0, "sch_hrs": 81.75, "ot_hrs": 0.0, "for_sales": 2000.0, "district": "Maria Torres"}, {"store": "3436", "store_name": "Mt. Airy", "day": "Tue", "date": "12/23/2025", "checks": 103.0, "guests": 188.0, "net_sales": 3413.63, "labor_pct": 22.93, "splh": 36.94, "act_hrs": 92.42, "sch_hrs": 88.75, "ot_hrs": 0.0, "for_sales": 2500.0, "district": "Maria Torres"}, {"store": "3436", "store_name": "Mt. Airy", "day": "Wed", "date": "12/24/2025", "checks": 97.0, "guests": 205.0, "net_sales": 4036.5, "labor_pct": 21.42, "splh": 37.91, "act_hrs": 106.49, "sch_hrs": 95.0, "ot_hrs": 0.0, "for_sales": 2000.0, "district": "Maria Torres"}, {"store": "3436", "store_name": "Mt. Airy", "day": "Thu", "date": "12/25/2025", "checks": 0.0, "guests": 0.0, "net_sales": 0.0, "labor_pct": 100.0, "splh": 0.0, "act_hrs": 0.0, "sch_hrs": 0.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Maria Torres"}, {"store": "3436", "store_name": "Mt. Airy", "day": "Fri", "date": "12/26/2025", "checks": 111.0, "guests": 198.0, "net_sales": 4029.06, "labor_pct": 24.22, "splh": 32.19, "act_hrs": 125.16, "sch_hrs": 110.25, "ot_hrs": 0.0, "for_sales": 3500.0, "district": "Maria Torres"}, {"store": "3436", "store_name": "Mt. Airy", "day": "Sat", "date": "12/27/2025", "checks": 129.0, "guests": 242.0, "net_sales": 4557.44, "labor_pct": 22.45, "splh": 33.69, "act_hrs": 135.29, "sch_hrs": 140.75, "ot_hrs": 0.0, "for_sales": 5000.0, "district": "Maria Torres"}, {"store": "3436", "store_name": "Mt. Airy", "day": "Sun", "date": "12/28/2025", "checks": 112.0, "guests": 225.0, "net_sales": 3995.61, "labor_pct": 25.59, "splh": 32.32, "act_hrs": 123.61, "sch_hrs": 132.25, "ot_hrs": 21.06, "for_sales": 5000.0, "district": "Maria Torres"}, {"store": "3463", "store_name": "Bel Air", "day": "Mon", "date": "12/22/2025", "checks": 183.0, "guests": 307.0, "net_sales": 4946.52, "labor_pct": 26.2, "splh": 35.67, "act_hrs": 138.67, "sch_hrs": 147.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Maria Torres"}, {"store": "3463", "store_name": "Bel Air", "day": "Tue", "date": "12/23/2025", "checks": 198.0, "guests": 367.0, "net_sales": 6384.21, "labor_pct": 21.34, "splh": 40.13, "act_hrs": 159.09, "sch_hrs": 157.25, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Maria Torres"}, {"store": "3463", "store_name": "Bel Air", "day": "Wed", "date": "12/24/2025", "checks": 214.0, "guests": 463.0, "net_sales": 7722.56, "labor_pct": 16.18, "splh": 55.98, "act_hrs": 137.94, "sch_hrs": 161.75, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Maria Torres"}, {"store": "3463", "store_name": "Bel Air", "day": "Thu", "date": "12/25/2025", "checks": 2.0, "guests": 2.0, "net_sales": 32.95, "labor_pct": 390.49, "splh": 1.37, "act_hrs": 24.0, "sch_hrs": 0.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Maria Torres"}, {"store": "3463", "store_name": "Bel Air", "day": "Fri", "date": "12/26/2025", "checks": 213.0, "guests": 459.0, "net_sales": 7859.66, "labor_pct": 22.94, "splh": 40.51, "act_hrs": 194.01, "sch_hrs": 210.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Maria Torres"}, {"store": "3463", "store_name": "Bel Air", "day": "Sat", "date": "12/27/2025", "checks": 226.0, "guests": 471.0, "net_sales": 8606.21, "labor_pct": 25.35, "splh": 40.54, "act_hrs": 212.31, "sch_hrs": 240.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Maria Torres"}, {"store": "3463", "store_name": "Bel Air", "day": "Sun", "date": "12/28/2025", "checks": 279.0, "guests": 625.0, "net_sales": 10591.05, "labor_pct": 18.09, "splh": 53.52, "act_hrs": 197.9, "sch_hrs": 235.0, "ot_hrs": 43.85, "for_sales": 0.0, "district": "Maria Torres"}, {"store": "3535", "store_name": "Halethorpe", "day": "Mon", "date": "12/22/2025", "checks": 127.0, "guests": 190.0, "net_sales": 3893.69, "labor_pct": 18.08, "splh": 42.95, "act_hrs": 90.65, "sch_hrs": 103.25, "ot_hrs": 0.0, "for_sales": 2740.0, "district": "Maria Torres"}, {"store": "3535", "store_name": "Halethorpe", "day": "Tue", "date": "12/23/2025", "checks": 120.0, "guests": 149.0, "net_sales": 3182.37, "labor_pct": 18.55, "splh": 39.36, "act_hrs": 80.85, "sch_hrs": 106.0, "ot_hrs": 0.0, "for_sales": 3077.0, "district": "Maria Torres"}, {"store": "3535", "store_name": "Halethorpe", "day": "Wed", "date": "12/24/2025", "checks": 152.0, "guests": 263.0, "net_sales": 5600.08, "labor_pct": 18.63, "splh": 45.44, "act_hrs": 123.23, "sch_hrs": 131.5, "ot_hrs": 0.0, "for_sales": 3316.0, "district": "Maria Torres"}, {"store": "3535", "store_name": "Halethorpe", "day": "Thu", "date": "12/25/2025", "checks": 2.0, "guests": 2.0, "net_sales": 57.47, "labor_pct": 0.0, "splh": 2.4, "act_hrs": 23.98, "sch_hrs": 0.0, "ot_hrs": 0.0, "for_sales": 3375.0, "district": "Maria Torres"}, {"store": "3535", "store_name": "Halethorpe", "day": "Fri", "date": "12/26/2025", "checks": 147.0, "guests": 260.0, "net_sales": 5417.61, "labor_pct": 22.04, "splh": 39.81, "act_hrs": 136.07, "sch_hrs": 151.25, "ot_hrs": 0.0, "for_sales": 4257.0, "district": "Maria Torres"}, {"store": "3535", "store_name": "Halethorpe", "day": "Sat", "date": "12/27/2025", "checks": 158.0, "guests": 276.0, "net_sales": 5929.97, "labor_pct": 20.91, "splh": 39.69, "act_hrs": 149.43, "sch_hrs": 191.5, "ot_hrs": 0.0, "for_sales": 6227.0, "district": "Maria Torres"}, {"store": "3535", "store_name": "Halethorpe", "day": "Sun", "date": "12/28/2025", "checks": 201.0, "guests": 367.0, "net_sales": 7562.64, "labor_pct": 19.37, "splh": 48.48, "act_hrs": 156.0, "sch_hrs": 186.25, "ot_hrs": 29.06, "for_sales": 6925.0, "district": "Maria Torres"}, {"store": "3556", "store_name": "Owings Mills", "day": "Mon", "date": "12/22/2025", "checks": 149.0, "guests": 205.0, "net_sales": 4262.35, "labor_pct": 27.65, "splh": 43.47, "act_hrs": 98.05, "sch_hrs": 123.75, "ot_hrs": 0.0, "for_sales": 4100.0, "district": "Maria Torres"}, {"store": "3556", "store_name": "Owings Mills", "day": "Tue", "date": "12/23/2025", "checks": 179.0, "guests": 269.0, "net_sales": 5323.73, "labor_pct": 17.74, "splh": 46.98, "act_hrs": 113.32, "sch_hrs": 113.25, "ot_hrs": 0.0, "for_sales": 4300.0, "district": "Maria Torres"}, {"store": "3556", "store_name": "Owings Mills", "day": "Wed", "date": "12/24/2025", "checks": 253.0, "guests": 433.0, "net_sales": 11528.43, "labor_pct": 13.66, "splh": 68.29, "act_hrs": 168.8, "sch_hrs": 186.25, "ot_hrs": 0.0, "for_sales": 7800.0, "district": "Maria Torres"}, {"store": "3556", "store_name": "Owings Mills", "day": "Thu", "date": "12/25/2025", "checks": 0.0, "guests": 0.0, "net_sales": 0.0, "labor_pct": 100.0, "splh": 0.0, "act_hrs": 24.0, "sch_hrs": 0.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Maria Torres"}, {"store": "3556", "store_name": "Owings Mills", "day": "Fri", "date": "12/26/2025", "checks": 245.0, "guests": 418.0, "net_sales": 8161.3, "labor_pct": 22.58, "splh": 41.05, "act_hrs": 198.8, "sch_hrs": 189.25, "ot_hrs": 0.0, "for_sales": 6900.0, "district": "Maria Torres"}, {"store": "3556", "store_name": "Owings Mills", "day": "Sat", "date": "12/27/2025", "checks": 276.0, "guests": 459.0, "net_sales": 10328.17, "labor_pct": 22.49, "splh": 44.03, "act_hrs": 234.57, "sch_hrs": 265.0, "ot_hrs": 0.0, "for_sales": 11500.0, "district": "Maria Torres"}, {"store": "3556", "store_name": "Owings Mills", "day": "Sun", "date": "12/28/2025", "checks": 243.0, "guests": 391.0, "net_sales": 9289.96, "labor_pct": 25.58, "splh": 39.29, "act_hrs": 236.47, "sch_hrs": 255.0, "ot_hrs": 90.85, "for_sales": 12000.0, "district": "Maria Torres"}, {"store": "3605", "store_name": "Eldersburg", "day": "Mon", "date": "12/22/2025", "checks": 105.0, "guests": 194.0, "net_sales": 3376.26, "labor_pct": 17.72, "splh": 40.27, "act_hrs": 83.85, "sch_hrs": 92.0, "ot_hrs": 0.0, "for_sales": 2265.0, "district": "Maria Torres"}, {"store": "3605", "store_name": "Eldersburg", "day": "Tue", "date": "12/23/2025", "checks": 124.0, "guests": 207.0, "net_sales": 3938.71, "labor_pct": 15.37, "splh": 43.12, "act_hrs": 91.33, "sch_hrs": 89.0, "ot_hrs": 0.0, "for_sales": 2633.0, "district": "Maria Torres"}, {"store": "3605", "store_name": "Eldersburg", "day": "Wed", "date": "12/24/2025", "checks": 127.0, "guests": 221.0, "net_sales": 4332.97, "labor_pct": 16.92, "splh": 35.55, "act_hrs": 121.89, "sch_hrs": 126.0, "ot_hrs": 0.0, "for_sales": 2583.0, "district": "Maria Torres"}, {"store": "3605", "store_name": "Eldersburg", "day": "Thu", "date": "12/25/2025", "checks": 1.0, "guests": 1.0, "net_sales": 0.0, "labor_pct": 100.0, "splh": 0.0, "act_hrs": 0.0, "sch_hrs": 0.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Maria Torres"}, {"store": "3605", "store_name": "Eldersburg", "day": "Fri", "date": "12/26/2025", "checks": 136.0, "guests": 265.0, "net_sales": 4563.08, "labor_pct": 27.37, "splh": 32.95, "act_hrs": 138.5, "sch_hrs": 143.0, "ot_hrs": 0.0, "for_sales": 4500.0, "district": "Maria Torres"}, {"store": "3605", "store_name": "Eldersburg", "day": "Sat", "date": "12/27/2025", "checks": 136.0, "guests": 261.0, "net_sales": 4778.77, "labor_pct": 29.13, "splh": 28.96, "act_hrs": 165.02, "sch_hrs": 180.0, "ot_hrs": 0.0, "for_sales": 6019.0, "district": "Maria Torres"}, {"store": "3605", "store_name": "Eldersburg", "day": "Sun", "date": "12/28/2025", "checks": 154.0, "guests": 313.0, "net_sales": 4827.95, "labor_pct": 28.29, "splh": 28.63, "act_hrs": 168.62, "sch_hrs": 183.0, "ot_hrs": 39.6, "for_sales": 7000.0, "district": "Maria Torres"}, {"store": "3616", "store_name": "Sterling", "day": "Mon", "date": "12/22/2025", "checks": 134.0, "guests": 270.0, "net_sales": 4536.91, "labor_pct": 17.71, "splh": 36.76, "act_hrs": 123.43, "sch_hrs": 112.5, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "3616", "store_name": "Sterling", "day": "Tue", "date": "12/23/2025", "checks": 160.0, "guests": 325.0, "net_sales": 6184.73, "labor_pct": 18.29, "splh": 47.18, "act_hrs": 131.09, "sch_hrs": 126.5, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "3616", "store_name": "Sterling", "day": "Wed", "date": "12/24/2025", "checks": 158.0, "guests": 297.0, "net_sales": 5669.91, "labor_pct": 22.05, "splh": 34.91, "act_hrs": 162.43, "sch_hrs": 157.5, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "3616", "store_name": "Sterling", "day": "Thu", "date": "12/25/2025", "checks": 0.0, "guests": 0.0, "net_sales": 0.0, "labor_pct": 100.0, "splh": 0.0, "act_hrs": 0.0, "sch_hrs": 0.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "3616", "store_name": "Sterling", "day": "Fri", "date": "12/26/2025", "checks": 150.0, "guests": 255.0, "net_sales": 5463.86, "labor_pct": 24.4, "splh": 32.33, "act_hrs": 169.0, "sch_hrs": 134.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "3616", "store_name": "Sterling", "day": "Sat", "date": "12/27/2025", "checks": 189.0, "guests": 457.0, "net_sales": 7870.87, "labor_pct": 23.51, "splh": 39.04, "act_hrs": 201.61, "sch_hrs": 196.5, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "3616", "store_name": "Sterling", "day": "Sun", "date": "12/28/2025", "checks": 210.0, "guests": 445.0, "net_sales": 8107.38, "labor_pct": 22.43, "splh": 45.54, "act_hrs": 178.02, "sch_hrs": 187.5, "ot_hrs": 207.44, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "496", "store_name": "Leesburg", "day": "Mon", "date": "12/22/2025", "checks": 215.0, "guests": 349.0, "net_sales": 6636.39, "labor_pct": 22.88, "splh": 37.52, "act_hrs": 176.89, "sch_hrs": 159.0, "ot_hrs": 0.0, "for_sales": 6856.0, "district": "Jose Monterrosa"}, {"store": "496", "store_name": "Leesburg", "day": "Tue", "date": "12/23/2025", "checks": 247.0, "guests": 450.0, "net_sales": 7616.62, "labor_pct": 15.73, "splh": 45.71, "act_hrs": 166.64, "sch_hrs": 170.0, "ot_hrs": 0.0, "for_sales": 6852.0, "district": "Jose Monterrosa"}, {"store": "496", "store_name": "Leesburg", "day": "Wed", "date": "12/24/2025", "checks": 193.0, "guests": 341.0, "net_sales": 6394.71, "labor_pct": 25.44, "splh": 33.2, "act_hrs": 192.61, "sch_hrs": 229.5, "ot_hrs": 0.0, "for_sales": 7491.0, "district": "Jose Monterrosa"}, {"store": "496", "store_name": "Leesburg", "day": "Thu", "date": "12/25/2025", "checks": 0.0, "guests": 0.0, "net_sales": 0.0, "labor_pct": 100.0, "splh": 0.0, "act_hrs": 24.0, "sch_hrs": 1.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "496", "store_name": "Leesburg", "day": "Fri", "date": "12/26/2025", "checks": 248.0, "guests": 460.0, "net_sales": 7291.41, "labor_pct": 26.57, "splh": 29.75, "act_hrs": 245.09, "sch_hrs": 252.0, "ot_hrs": 0.0, "for_sales": 10158.0, "district": "Jose Monterrosa"}, {"store": "496", "store_name": "Leesburg", "day": "Sat", "date": "12/27/2025", "checks": 269.0, "guests": 477.0, "net_sales": 9068.95, "labor_pct": 24.31, "splh": 35.32, "act_hrs": 256.75, "sch_hrs": 256.0, "ot_hrs": 0.0, "for_sales": 11159.0, "district": "Jose Monterrosa"}, {"store": "496", "store_name": "Leesburg", "day": "Sun", "date": "12/28/2025", "checks": 277.0, "guests": 524.0, "net_sales": 10098.53, "labor_pct": 24.55, "splh": 39.0, "act_hrs": 258.95, "sch_hrs": 295.0, "ot_hrs": 104.31, "for_sales": 12422.0, "district": "Jose Monterrosa"}, {"store": "580", "store_name": "Sterling", "day": "Mon", "date": "12/22/2025", "checks": 238.0, "guests": 484.0, "net_sales": 7879.86, "labor_pct": 16.91, "splh": 42.17, "act_hrs": 186.85, "sch_hrs": 193.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "580", "store_name": "Sterling", "day": "Tue", "date": "12/23/2025", "checks": 227.0, "guests": 425.0, "net_sales": 7889.51, "labor_pct": 17.58, "splh": 46.37, "act_hrs": 170.14, "sch_hrs": 193.5, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "580", "store_name": "Sterling", "day": "Wed", "date": "12/24/2025", "checks": 208.0, "guests": 377.0, "net_sales": 7729.78, "labor_pct": 27.57, "splh": 31.78, "act_hrs": 243.26, "sch_hrs": 265.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "580", "store_name": "Sterling", "day": "Thu", "date": "12/25/2025", "checks": 0.0, "guests": 0.0, "net_sales": 0.0, "labor_pct": 100.0, "splh": 0.0, "act_hrs": 24.0, "sch_hrs": 0.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "580", "store_name": "Sterling", "day": "Fri", "date": "12/26/2025", "checks": 279.0, "guests": 575.0, "net_sales": 11889.78, "labor_pct": 16.5, "splh": 50.26, "act_hrs": 236.56, "sch_hrs": 249.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "580", "store_name": "Sterling", "day": "Sat", "date": "12/27/2025", "checks": 360.0, "guests": 784.0, "net_sales": 15161.16, "labor_pct": 16.87, "splh": 49.55, "act_hrs": 305.98, "sch_hrs": 330.5, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "580", "store_name": "Sterling", "day": "Sun", "date": "12/28/2025", "checks": 361.0, "guests": 765.0, "net_sales": 14081.06, "labor_pct": 20.35, "splh": 44.77, "act_hrs": 314.49, "sch_hrs": 332.5, "ot_hrs": 82.22, "for_sales": 0.0, "district": "Jose Monterrosa"}], "ty_xmas": [], "ly_ny": [{"store": "2010", "store_name": "Frederick", "day": "Mon", "date": "12/29/2025", "checks": 216.0, "guests": 406.0, "net_sales": 7648.23, "labor_pct": 21.26, "splh": 47.41, "act_hrs": 161.32, "sch_hrs": 190.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "2010", "store_name": "Frederick", "day": "Tue", "date": "12/30/2025", "checks": 226.0, "guests": 399.0, "net_sales": 7653.39, "labor_pct": 20.52, "splh": 52.11, "act_hrs": 146.87, "sch_hrs": 169.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "2010", "store_name": "Frederick", "day": "Wed", "date": "12/31/2025", "checks": 290.0, "guests": 550.0, "net_sales": 11451.48, "labor_pct": 20.52, "splh": 45.81, "act_hrs": 249.97, "sch_hrs": 257.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "2010", "store_name": "Frederick", "day": "Thu", "date": "1/1/2026", "checks": 362.0, "guests": 656.0, "net_sales": 15225.96, "labor_pct": 15.28, "splh": 56.23, "act_hrs": 270.78, "sch_hrs": 273.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "2010", "store_name": "Frederick", "day": "Fri", "date": "1/2/2026", "checks": 238.0, "guests": 412.0, "net_sales": 9353.75, "labor_pct": 20.48, "splh": 40.95, "act_hrs": 228.44, "sch_hrs": 228.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "2010", "store_name": "Frederick", "day": "Sat", "date": "1/3/2026", "checks": 290.0, "guests": 491.0, "net_sales": 11736.73, "labor_pct": 20.97, "splh": 44.03, "act_hrs": 266.54, "sch_hrs": 258.75, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "2010", "store_name": "Frederick", "day": "Sun", "date": "1/4/2026", "checks": 314.0, "guests": 572.0, "net_sales": 12782.74, "labor_pct": 21.56, "splh": 46.09, "act_hrs": 277.37, "sch_hrs": 249.0, "ot_hrs": 169.81, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "3129", "store_name": "Ashburn", "day": "Mon", "date": "12/29/2025", "checks": 199.0, "guests": 424.0, "net_sales": 6680.89, "labor_pct": 20.45, "splh": 42.5, "act_hrs": 157.18, "sch_hrs": 142.5, "ot_hrs": 0.0, "for_sales": 6926.0, "district": "Jose Monterrosa"}, {"store": "3129", "store_name": "Ashburn", "day": "Tue", "date": "12/30/2025", "checks": 205.0, "guests": 372.0, "net_sales": 6520.43, "labor_pct": 17.66, "splh": 39.34, "act_hrs": 165.74, "sch_hrs": 140.5, "ot_hrs": 0.0, "for_sales": 7188.0, "district": "Jose Monterrosa"}, {"store": "3129", "store_name": "Ashburn", "day": "Wed", "date": "12/31/2025", "checks": 237.0, "guests": 432.0, "net_sales": 7367.8, "labor_pct": 22.88, "splh": 40.69, "act_hrs": 181.05, "sch_hrs": 169.0, "ot_hrs": 0.0, "for_sales": 6435.0, "district": "Jose Monterrosa"}, {"store": "3129", "store_name": "Ashburn", "day": "Thu", "date": "1/1/2026", "checks": 363.0, "guests": 705.0, "net_sales": 12727.7, "labor_pct": 16.36, "splh": 55.67, "act_hrs": 228.63, "sch_hrs": 241.0, "ot_hrs": 0.0, "for_sales": 13310.0, "district": "Jose Monterrosa"}, {"store": "3129", "store_name": "Ashburn", "day": "Fri", "date": "1/2/2026", "checks": 233.0, "guests": 406.0, "net_sales": 7329.69, "labor_pct": 24.58, "splh": 38.0, "act_hrs": 192.89, "sch_hrs": 179.5, "ot_hrs": 0.0, "for_sales": 7341.0, "district": "Jose Monterrosa"}, {"store": "3129", "store_name": "Ashburn", "day": "Sat", "date": "1/3/2026", "checks": 316.0, "guests": 645.0, "net_sales": 10773.23, "labor_pct": 21.72, "splh": 41.53, "act_hrs": 259.44, "sch_hrs": 266.0, "ot_hrs": 0.0, "for_sales": 10239.0, "district": "Jose Monterrosa"}, {"store": "3129", "store_name": "Ashburn", "day": "Sun", "date": "1/4/2026", "checks": 313.0, "guests": 629.0, "net_sales": 11025.84, "labor_pct": 24.23, "splh": 37.84, "act_hrs": 291.41, "sch_hrs": 246.5, "ot_hrs": 197.06, "for_sales": 10509.0, "district": "Jose Monterrosa"}, {"store": "3278", "store_name": "Westminster", "day": "Mon", "date": "12/29/2025", "checks": 139.0, "guests": 283.0, "net_sales": 5067.15, "labor_pct": 20.88, "splh": 54.82, "act_hrs": 92.44, "sch_hrs": 101.5, "ot_hrs": 0.0, "for_sales": 4200.0, "district": "Maria Torres"}, {"store": "3278", "store_name": "Westminster", "day": "Tue", "date": "12/30/2025", "checks": 126.0, "guests": 278.0, "net_sales": 4543.96, "labor_pct": 20.79, "splh": 47.49, "act_hrs": 95.68, "sch_hrs": 96.0, "ot_hrs": 0.0, "for_sales": 4400.0, "district": "Maria Torres"}, {"store": "3278", "store_name": "Westminster", "day": "Wed", "date": "12/31/2025", "checks": 174.0, "guests": 328.0, "net_sales": 5866.46, "labor_pct": 21.58, "splh": 51.99, "act_hrs": 112.84, "sch_hrs": 115.0, "ot_hrs": 0.0, "for_sales": 4500.0, "district": "Maria Torres"}, {"store": "3278", "store_name": "Westminster", "day": "Thu", "date": "1/1/2026", "checks": 208.0, "guests": 443.0, "net_sales": 8289.13, "labor_pct": 16.34, "splh": 55.55, "act_hrs": 149.22, "sch_hrs": 155.0, "ot_hrs": 0.0, "for_sales": 5800.0, "district": "Maria Torres"}, {"store": "3278", "store_name": "Westminster", "day": "Fri", "date": "1/2/2026", "checks": 146.0, "guests": 304.0, "net_sales": 5182.48, "labor_pct": 17.26, "splh": 58.41, "act_hrs": 88.72, "sch_hrs": 103.5, "ot_hrs": 0.0, "for_sales": 4500.0, "district": "Maria Torres"}, {"store": "3278", "store_name": "Westminster", "day": "Sat", "date": "1/3/2026", "checks": 216.0, "guests": 481.0, "net_sales": 7701.09, "labor_pct": 24.59, "splh": 43.85, "act_hrs": 175.62, "sch_hrs": 194.0, "ot_hrs": 0.0, "for_sales": 8500.0, "district": "Maria Torres"}, {"store": "3278", "store_name": "Westminster", "day": "Sun", "date": "1/4/2026", "checks": 217.0, "guests": 474.0, "net_sales": 8226.76, "labor_pct": 24.99, "splh": 47.68, "act_hrs": 172.53, "sch_hrs": 212.0, "ot_hrs": 37.66, "for_sales": 9000.0, "district": "Maria Torres"}, {"store": "3281", "store_name": "Winchester", "day": "Mon", "date": "12/29/2025", "checks": 219.0, "guests": 464.0, "net_sales": 6467.28, "labor_pct": 17.64, "splh": 48.74, "act_hrs": 132.69, "sch_hrs": 125.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "3281", "store_name": "Winchester", "day": "Tue", "date": "12/30/2025", "checks": 185.0, "guests": 370.0, "net_sales": 4907.0, "labor_pct": 24.0, "splh": 36.5, "act_hrs": 134.46, "sch_hrs": 132.5, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "3281", "store_name": "Winchester", "day": "Wed", "date": "12/31/2025", "checks": 231.0, "guests": 494.0, "net_sales": 6720.96, "labor_pct": 27.38, "splh": 32.88, "act_hrs": 204.43, "sch_hrs": 190.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "3281", "store_name": "Winchester", "day": "Thu", "date": "1/1/2026", "checks": 228.0, "guests": 505.0, "net_sales": 8086.75, "labor_pct": 22.56, "splh": 42.85, "act_hrs": 188.74, "sch_hrs": 234.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "3281", "store_name": "Winchester", "day": "Fri", "date": "1/2/2026", "checks": 211.0, "guests": 485.0, "net_sales": 7003.14, "labor_pct": 18.31, "splh": 41.95, "act_hrs": 166.95, "sch_hrs": 152.5, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "3281", "store_name": "Winchester", "day": "Sat", "date": "1/3/2026", "checks": 227.0, "guests": 532.0, "net_sales": 7245.83, "labor_pct": 26.9, "splh": 33.27, "act_hrs": 217.78, "sch_hrs": 233.5, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "3281", "store_name": "Winchester", "day": "Sun", "date": "1/4/2026", "checks": 243.0, "guests": 582.0, "net_sales": 8515.16, "labor_pct": 25.7, "splh": 38.18, "act_hrs": 223.03, "sch_hrs": 240.5, "ot_hrs": 117.21, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "3384", "store_name": "Frederick", "day": "Mon", "date": "12/29/2025", "checks": 191.0, "guests": 325.0, "net_sales": 6080.52, "labor_pct": 19.64, "splh": 45.41, "act_hrs": 133.9, "sch_hrs": 140.0, "ot_hrs": 0.0, "for_sales": 6076.0, "district": "Maria Torres"}, {"store": "3384", "store_name": "Frederick", "day": "Tue", "date": "12/30/2025", "checks": 215.0, "guests": 315.0, "net_sales": 6798.02, "labor_pct": 18.51, "splh": 56.79, "act_hrs": 119.7, "sch_hrs": 129.0, "ot_hrs": 0.0, "for_sales": 5524.0, "district": "Maria Torres"}, {"store": "3384", "store_name": "Frederick", "day": "Wed", "date": "12/31/2025", "checks": 226.0, "guests": 342.0, "net_sales": 7438.8, "labor_pct": 22.3, "splh": 46.15, "act_hrs": 161.19, "sch_hrs": 189.0, "ot_hrs": 0.0, "for_sales": 7055.0, "district": "Maria Torres"}, {"store": "3384", "store_name": "Frederick", "day": "Thu", "date": "1/1/2026", "checks": 343.0, "guests": 473.0, "net_sales": 13768.19, "labor_pct": 14.25, "splh": 62.73, "act_hrs": 219.49, "sch_hrs": 237.75, "ot_hrs": 0.0, "for_sales": 12062.0, "district": "Maria Torres"}, {"store": "3384", "store_name": "Frederick", "day": "Fri", "date": "1/2/2026", "checks": 243.0, "guests": 334.0, "net_sales": 8005.65, "labor_pct": 19.09, "splh": 48.36, "act_hrs": 165.53, "sch_hrs": 176.25, "ot_hrs": 0.0, "for_sales": 5088.0, "district": "Maria Torres"}, {"store": "3384", "store_name": "Frederick", "day": "Sat", "date": "1/3/2026", "checks": 302.0, "guests": 422.0, "net_sales": 10536.6, "labor_pct": 19.41, "splh": 48.63, "act_hrs": 216.68, "sch_hrs": 225.25, "ot_hrs": 0.0, "for_sales": 9517.0, "district": "Maria Torres"}, {"store": "3384", "store_name": "Frederick", "day": "Sun", "date": "1/4/2026", "checks": 298.0, "guests": 380.0, "net_sales": 10288.24, "labor_pct": 25.51, "splh": 46.06, "act_hrs": 223.36, "sch_hrs": 248.75, "ot_hrs": 102.32, "for_sales": 9434.0, "district": "Maria Torres"}, {"store": "3436", "store_name": "Mt. Airy", "day": "Mon", "date": "12/29/2025", "checks": 87.0, "guests": 197.0, "net_sales": 3084.58, "labor_pct": 26.6, "splh": 33.9, "act_hrs": 90.99, "sch_hrs": 86.5, "ot_hrs": 0.0, "for_sales": 2700.0, "district": "Maria Torres"}, {"store": "3436", "store_name": "Mt. Airy", "day": "Tue", "date": "12/30/2025", "checks": 98.0, "guests": 222.0, "net_sales": 3699.66, "labor_pct": 18.99, "splh": 40.25, "act_hrs": 91.92, "sch_hrs": 81.25, "ot_hrs": 0.0, "for_sales": 2700.0, "district": "Maria Torres"}, {"store": "3436", "store_name": "Mt. Airy", "day": "Wed", "date": "12/31/2025", "checks": 87.0, "guests": 165.0, "net_sales": 2930.56, "labor_pct": 14.12, "splh": 41.37, "act_hrs": 70.83, "sch_hrs": 88.25, "ot_hrs": 0.0, "for_sales": 2700.0, "district": "Maria Torres"}, {"store": "3436", "store_name": "Mt. Airy", "day": "Thu", "date": "1/1/2026", "checks": 130.0, "guests": 260.0, "net_sales": 5442.71, "labor_pct": 23.66, "splh": 39.57, "act_hrs": 137.56, "sch_hrs": 150.0, "ot_hrs": 0.0, "for_sales": 5900.0, "district": "Maria Torres"}, {"store": "3436", "store_name": "Mt. Airy", "day": "Fri", "date": "1/2/2026", "checks": 98.0, "guests": 190.0, "net_sales": 3665.5, "labor_pct": 19.47, "splh": 44.96, "act_hrs": 81.53, "sch_hrs": 81.25, "ot_hrs": 0.0, "for_sales": 2500.0, "district": "Maria Torres"}, {"store": "3436", "store_name": "Mt. Airy", "day": "Sat", "date": "1/3/2026", "checks": 139.0, "guests": 254.0, "net_sales": 4882.07, "labor_pct": 25.38, "splh": 35.6, "act_hrs": 137.12, "sch_hrs": 146.0, "ot_hrs": 0.0, "for_sales": 5000.0, "district": "Maria Torres"}, {"store": "3436", "store_name": "Mt. Airy", "day": "Sun", "date": "1/4/2026", "checks": 125.0, "guests": 243.0, "net_sales": 4466.12, "labor_pct": 31.72, "splh": 31.97, "act_hrs": 139.71, "sch_hrs": 150.25, "ot_hrs": 57.87, "for_sales": 5000.0, "district": "Maria Torres"}, {"store": "3463", "store_name": "Bel Air", "day": "Mon", "date": "12/29/2025", "checks": 190.0, "guests": 375.0, "net_sales": 6627.11, "labor_pct": 20.63, "splh": 50.96, "act_hrs": 130.04, "sch_hrs": 136.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Maria Torres"}, {"store": "3463", "store_name": "Bel Air", "day": "Tue", "date": "12/30/2025", "checks": 214.0, "guests": 400.0, "net_sales": 6985.43, "labor_pct": 22.49, "splh": 40.64, "act_hrs": 171.87, "sch_hrs": 151.75, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Maria Torres"}, {"store": "3463", "store_name": "Bel Air", "day": "Wed", "date": "12/31/2025", "checks": 232.0, "guests": 506.0, "net_sales": 8017.61, "labor_pct": 17.37, "splh": 51.55, "act_hrs": 155.53, "sch_hrs": 162.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Maria Torres"}, {"store": "3463", "store_name": "Bel Air", "day": "Thu", "date": "1/1/2026", "checks": 332.0, "guests": 679.0, "net_sales": 13028.57, "labor_pct": 14.47, "splh": 59.15, "act_hrs": 220.27, "sch_hrs": 225.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Maria Torres"}, {"store": "3463", "store_name": "Bel Air", "day": "Fri", "date": "1/2/2026", "checks": 237.0, "guests": 417.0, "net_sales": 7535.57, "labor_pct": 20.73, "splh": 44.13, "act_hrs": 170.77, "sch_hrs": 170.25, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Maria Torres"}, {"store": "3463", "store_name": "Bel Air", "day": "Sat", "date": "1/3/2026", "checks": 245.0, "guests": 433.0, "net_sales": 8784.02, "labor_pct": 24.07, "splh": 47.52, "act_hrs": 184.85, "sch_hrs": 220.25, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Maria Torres"}, {"store": "3463", "store_name": "Bel Air", "day": "Sun", "date": "1/4/2026", "checks": 286.0, "guests": 590.0, "net_sales": 10676.83, "labor_pct": 26.12, "splh": 44.72, "act_hrs": 238.73, "sch_hrs": 237.75, "ot_hrs": 115.61, "for_sales": 0.0, "district": "Maria Torres"}, {"store": "3535", "store_name": "Halethorpe", "day": "Mon", "date": "12/29/2025", "checks": 111.0, "guests": 164.0, "net_sales": 3717.64, "labor_pct": 19.74, "splh": 38.98, "act_hrs": 95.38, "sch_hrs": 96.75, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Maria Torres"}, {"store": "3535", "store_name": "Halethorpe", "day": "Tue", "date": "12/30/2025", "checks": 119.0, "guests": 210.0, "net_sales": 3859.85, "labor_pct": 16.54, "splh": 44.73, "act_hrs": 86.29, "sch_hrs": 90.5, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Maria Torres"}, {"store": "3535", "store_name": "Halethorpe", "day": "Wed", "date": "12/31/2025", "checks": 121.0, "guests": 186.0, "net_sales": 4675.78, "labor_pct": 17.91, "splh": 43.11, "act_hrs": 108.45, "sch_hrs": 118.5, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Maria Torres"}, {"store": "3535", "store_name": "Halethorpe", "day": "Thu", "date": "1/1/2026", "checks": 282.0, "guests": 483.0, "net_sales": 11006.24, "labor_pct": 16.75, "splh": 57.49, "act_hrs": 191.44, "sch_hrs": 183.5, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Maria Torres"}, {"store": "3535", "store_name": "Halethorpe", "day": "Fri", "date": "1/2/2026", "checks": 151.0, "guests": 249.0, "net_sales": 4616.62, "labor_pct": 20.07, "splh": 39.86, "act_hrs": 115.82, "sch_hrs": 117.75, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Maria Torres"}, {"store": "3535", "store_name": "Halethorpe", "day": "Sat", "date": "1/3/2026", "checks": 187.0, "guests": 320.0, "net_sales": 6597.44, "labor_pct": 24.69, "splh": 37.86, "act_hrs": 174.28, "sch_hrs": 188.75, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Maria Torres"}, {"store": "3535", "store_name": "Halethorpe", "day": "Sun", "date": "1/4/2026", "checks": 197.0, "guests": 298.0, "net_sales": 6834.01, "labor_pct": 25.76, "splh": 42.91, "act_hrs": 159.27, "sch_hrs": 186.25, "ot_hrs": 79.81, "for_sales": 0.0, "district": "Maria Torres"}, {"store": "3556", "store_name": "Owings Mills", "day": "Mon", "date": "12/29/2025", "checks": 173.0, "guests": 262.0, "net_sales": 5353.7, "labor_pct": 21.61, "splh": 50.16, "act_hrs": 106.72, "sch_hrs": 126.75, "ot_hrs": 0.0, "for_sales": 5100.0, "district": "Maria Torres"}, {"store": "3556", "store_name": "Owings Mills", "day": "Tue", "date": "12/30/2025", "checks": 190.0, "guests": 338.0, "net_sales": 6567.67, "labor_pct": 15.91, "splh": 51.92, "act_hrs": 126.5, "sch_hrs": 125.75, "ot_hrs": 0.0, "for_sales": 5500.0, "district": "Maria Torres"}, {"store": "3556", "store_name": "Owings Mills", "day": "Wed", "date": "12/31/2025", "checks": 246.0, "guests": 391.0, "net_sales": 7710.83, "labor_pct": 15.66, "splh": 51.88, "act_hrs": 148.62, "sch_hrs": 151.25, "ot_hrs": 0.0, "for_sales": 6000.0, "district": "Maria Torres"}, {"store": "3556", "store_name": "Owings Mills", "day": "Thu", "date": "1/1/2026", "checks": 389.0, "guests": 602.0, "net_sales": 14269.91, "labor_pct": 15.32, "splh": 59.63, "act_hrs": 239.3, "sch_hrs": 220.75, "ot_hrs": 0.0, "for_sales": 12000.0, "district": "Maria Torres"}, {"store": "3556", "store_name": "Owings Mills", "day": "Fri", "date": "1/2/2026", "checks": 244.0, "guests": 378.0, "net_sales": 7790.3, "labor_pct": 20.33, "splh": 42.0, "act_hrs": 185.46, "sch_hrs": 170.75, "ot_hrs": 0.0, "for_sales": 5000.0, "district": "Maria Torres"}, {"store": "3556", "store_name": "Owings Mills", "day": "Sat", "date": "1/3/2026", "checks": 279.0, "guests": 454.0, "net_sales": 9990.99, "labor_pct": 24.39, "splh": 43.25, "act_hrs": 231.01, "sch_hrs": 257.0, "ot_hrs": 0.0, "for_sales": 10500.0, "district": "Maria Torres"}, {"store": "3556", "store_name": "Owings Mills", "day": "Sun", "date": "1/4/2026", "checks": 291.0, "guests": 474.0, "net_sales": 11231.97, "labor_pct": 26.42, "splh": 47.75, "act_hrs": 235.23, "sch_hrs": 253.5, "ot_hrs": 172.37, "for_sales": 11500.0, "district": "Maria Torres"}, {"store": "3605", "store_name": "Eldersburg", "day": "Mon", "date": "12/29/2025", "checks": 105.0, "guests": 237.0, "net_sales": 3729.21, "labor_pct": 15.82, "splh": 45.33, "act_hrs": 82.28, "sch_hrs": 90.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Maria Torres"}, {"store": "3605", "store_name": "Eldersburg", "day": "Tue", "date": "12/30/2025", "checks": 125.0, "guests": 239.0, "net_sales": 4447.01, "labor_pct": 15.19, "splh": 55.16, "act_hrs": 80.63, "sch_hrs": 98.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Maria Torres"}, {"store": "3605", "store_name": "Eldersburg", "day": "Wed", "date": "12/31/2025", "checks": 129.0, "guests": 244.0, "net_sales": 3810.83, "labor_pct": 35.19, "splh": 25.22, "act_hrs": 151.13, "sch_hrs": 159.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Maria Torres"}, {"store": "3605", "store_name": "Eldersburg", "day": "Thu", "date": "1/1/2026", "checks": 139.0, "guests": 266.0, "net_sales": 4988.15, "labor_pct": 18.79, "splh": 40.21, "act_hrs": 124.06, "sch_hrs": 154.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Maria Torres"}, {"store": "3605", "store_name": "Eldersburg", "day": "Fri", "date": "1/2/2026", "checks": 111.0, "guests": 205.0, "net_sales": 3520.81, "labor_pct": 26.55, "splh": 30.01, "act_hrs": 117.3, "sch_hrs": 137.5, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Maria Torres"}, {"store": "3605", "store_name": "Eldersburg", "day": "Sat", "date": "1/3/2026", "checks": 139.0, "guests": 253.0, "net_sales": 4732.24, "labor_pct": 29.93, "splh": 27.74, "act_hrs": 170.59, "sch_hrs": 178.5, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Maria Torres"}, {"store": "3605", "store_name": "Eldersburg", "day": "Sun", "date": "1/4/2026", "checks": 179.0, "guests": 414.0, "net_sales": 6760.84, "labor_pct": 24.7, "splh": 38.21, "act_hrs": 176.96, "sch_hrs": 183.5, "ot_hrs": 83.11, "for_sales": 0.0, "district": "Maria Torres"}, {"store": "3616", "store_name": "Sterling", "day": "Mon", "date": "12/29/2025", "checks": 121.0, "guests": 268.0, "net_sales": 4234.61, "labor_pct": 20.36, "splh": 44.28, "act_hrs": 95.64, "sch_hrs": 108.5, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "3616", "store_name": "Sterling", "day": "Tue", "date": "12/30/2025", "checks": 136.0, "guests": 281.0, "net_sales": 5466.58, "labor_pct": 19.02, "splh": 39.52, "act_hrs": 138.31, "sch_hrs": 130.5, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "3616", "store_name": "Sterling", "day": "Wed", "date": "12/31/2025", "checks": 155.0, "guests": 298.0, "net_sales": 5339.94, "labor_pct": 19.73, "splh": 31.48, "act_hrs": 169.65, "sch_hrs": 131.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "3616", "store_name": "Sterling", "day": "Thu", "date": "1/1/2026", "checks": 229.0, "guests": 501.0, "net_sales": 9891.56, "labor_pct": 14.34, "splh": 59.43, "act_hrs": 166.45, "sch_hrs": 181.5, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "3616", "store_name": "Sterling", "day": "Fri", "date": "1/2/2026", "checks": 144.0, "guests": 341.0, "net_sales": 5871.89, "labor_pct": 21.21, "splh": 52.52, "act_hrs": 111.8, "sch_hrs": 109.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "3616", "store_name": "Sterling", "day": "Sat", "date": "1/3/2026", "checks": 193.0, "guests": 362.0, "net_sales": 6351.71, "labor_pct": 24.36, "splh": 34.81, "act_hrs": 182.49, "sch_hrs": 171.5, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "3616", "store_name": "Sterling", "day": "Sun", "date": "1/4/2026", "checks": 203.0, "guests": 432.0, "net_sales": 7519.7, "labor_pct": 22.48, "splh": 51.58, "act_hrs": 145.78, "sch_hrs": 169.5, "ot_hrs": 220.86, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "496", "store_name": "Leesburg", "day": "Mon", "date": "12/29/2025", "checks": 197.0, "guests": 362.0, "net_sales": 6184.65, "labor_pct": 22.51, "splh": 39.98, "act_hrs": 154.7, "sch_hrs": 137.0, "ot_hrs": 0.0, "for_sales": 6539.0, "district": "Jose Monterrosa"}, {"store": "496", "store_name": "Leesburg", "day": "Tue", "date": "12/30/2025", "checks": 204.0, "guests": 318.0, "net_sales": 5905.55, "labor_pct": 20.57, "splh": 36.64, "act_hrs": 161.19, "sch_hrs": 135.0, "ot_hrs": 0.0, "for_sales": 6417.0, "district": "Jose Monterrosa"}, {"store": "496", "store_name": "Leesburg", "day": "Wed", "date": "12/31/2025", "checks": 292.0, "guests": 512.0, "net_sales": 9396.17, "labor_pct": 17.97, "splh": 43.33, "act_hrs": 216.83, "sch_hrs": 225.0, "ot_hrs": 0.0, "for_sales": 8048.0, "district": "Jose Monterrosa"}, {"store": "496", "store_name": "Leesburg", "day": "Thu", "date": "1/1/2026", "checks": 331.0, "guests": 612.0, "net_sales": 11467.73, "labor_pct": 18.81, "splh": 43.06, "act_hrs": 266.32, "sch_hrs": 261.0, "ot_hrs": 0.0, "for_sales": 10009.0, "district": "Jose Monterrosa"}, {"store": "496", "store_name": "Leesburg", "day": "Fri", "date": "1/2/2026", "checks": 257.0, "guests": 479.0, "net_sales": 8378.51, "labor_pct": 19.9, "splh": 44.13, "act_hrs": 189.88, "sch_hrs": 183.0, "ot_hrs": 0.0, "for_sales": 7487.0, "district": "Jose Monterrosa"}, {"store": "496", "store_name": "Leesburg", "day": "Sat", "date": "1/3/2026", "checks": 330.0, "guests": 596.0, "net_sales": 10755.17, "labor_pct": 18.1, "splh": 45.5, "act_hrs": 236.37, "sch_hrs": 251.0, "ot_hrs": 0.0, "for_sales": 9235.0, "district": "Jose Monterrosa"}, {"store": "496", "store_name": "Leesburg", "day": "Sun", "date": "1/4/2026", "checks": 264.0, "guests": 415.0, "net_sales": 9210.04, "labor_pct": 24.35, "splh": 36.99, "act_hrs": 248.99, "sch_hrs": 258.0, "ot_hrs": 134.31, "for_sales": 11916.0, "district": "Jose Monterrosa"}, {"store": "580", "store_name": "Sterling", "day": "Mon", "date": "12/29/2025", "checks": 221.0, "guests": 431.0, "net_sales": 7360.56, "labor_pct": 18.24, "splh": 41.65, "act_hrs": 176.74, "sch_hrs": 169.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "580", "store_name": "Sterling", "day": "Tue", "date": "12/30/2025", "checks": 214.0, "guests": 400.0, "net_sales": 6832.73, "labor_pct": 17.59, "splh": 42.77, "act_hrs": 159.75, "sch_hrs": 153.5, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "580", "store_name": "Sterling", "day": "Wed", "date": "12/31/2025", "checks": 300.0, "guests": 512.0, "net_sales": 10337.82, "labor_pct": 14.71, "splh": 52.24, "act_hrs": 197.91, "sch_hrs": 208.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "580", "store_name": "Sterling", "day": "Thu", "date": "1/1/2026", "checks": 350.0, "guests": 690.0, "net_sales": 13862.75, "labor_pct": 15.82, "splh": 49.74, "act_hrs": 278.72, "sch_hrs": 250.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "580", "store_name": "Sterling", "day": "Fri", "date": "1/2/2026", "checks": 261.0, "guests": 551.0, "net_sales": 9854.97, "labor_pct": 20.6, "splh": 42.64, "act_hrs": 231.14, "sch_hrs": 233.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "580", "store_name": "Sterling", "day": "Sat", "date": "1/3/2026", "checks": 327.0, "guests": 642.0, "net_sales": 12081.97, "labor_pct": 24.1, "splh": 37.01, "act_hrs": 326.41, "sch_hrs": 298.0, "ot_hrs": 0.0, "for_sales": 0.0, "district": "Jose Monterrosa"}, {"store": "580", "store_name": "Sterling", "day": "Sun", "date": "1/4/2026", "checks": 361.0, "guests": 707.0, "net_sales": 13458.64, "labor_pct": 22.19, "splh": 41.64, "act_hrs": 323.19, "sch_hrs": 305.5, "ot_hrs": 156.06, "for_sales": 0.0, "district": "Jose Monterrosa"}], "ty_ny": []};
+window.TG_UP = {up_tg: [], up_xmas: [], up_ny: []};
+const _calcs = {}, _draws = {}, _cache = {};
+let _params = {week: new URLSearchParams(location.search).get('week') || 'thanksgiving'};
+function _compute(name) {
+  if (_cache[name]) return _cache[name];
+  const c = _calcs[name]; if (!c) return null;
+  const args = c.inputs.map((i) => _calcs[i] ? _compute(i) : (window.TG_DATA[i] !== undefined ? window.TG_DATA[i] : window.TG_UP[i]));
+  _cache[name] = c.fn(...args);
+  return _cache[name];
+}
+window.tgRefresh = () => { for (const k of Object.keys(_cache)) delete _cache[k]; _renderAll(); };
+window.tgReloadUp = async () => {
+  const map = {up_tg: 'thanksgiving', up_xmas: 'christmas', up_ny: 'newyear'};
+  for (const [k, w] of Object.entries(map)) {
+    try {
+      const r = await fetch(window.TG_RTDB + '/holiday/up/' + w + '.json');
+      const j = r.ok ? await r.json() : null;
+      window.TG_UP[k] = j ? Object.values(j) : [];
+    } catch (e) { window.TG_UP[k] = []; }
+  }
+};
+function _renderAll() {
+  document.querySelectorAll('[data-draw]').forEach((el) => { const f = _draws[el.getAttribute('data-draw')]; if (f) { try { f(el); } catch (e) { console.warn(el.getAttribute('data-draw'), e); } } });
+  if (window._onData) window._onData();
+}
+window.dash = {
+  colors: ['#7fb2e0'],
+  data(name) {
+    if (_calcs[name]) { try { return {status: 'ok', data: _compute(name)}; } catch (e) { return {status: 'error', data: null}; } }
+    if (window.TG_DATA[name] !== undefined) return {status: 'ok', data: window.TG_DATA[name]};
+    if (window.TG_UP[name] !== undefined) return {status: 'ok', data: window.TG_UP[name]};
+    return {status: 'ok', data: []};
+  },
+  calc(name, def) { _calcs[name] = def; },
+  draw(name, fn) { _draws[name] = fn; },
+  params() { return _params; },
+  setParams(p) { _params = {..._params, ...p}; const u = new URL(location.href); u.searchParams.set('week', _params.week); history.replaceState(null, '', u); window.tgRefresh(); },
+  setLink(id) { history.replaceState(null, '', '#' + id); },
+  onData(fn) { window._onData = fn; }
+};
+window.addEventListener('DOMContentLoaded', async () => { await window.tgReloadUp(); window.tgRefresh(); });
+</script>
+
+<script>
+// Reads an R365 “Advanced Weekly Sales & Labor” PDF in the browser: no upload anywhere, just the file's own text.
+// R365 "Advanced Weekly Sales & Labor" PDF -> rows. Runs in the browser (and in node for testing).
+async function r365Parse(buf) {
+  const u8 = new Uint8Array(buf);
+  let bin = ''; for (let i = 0; i < u8.length; i += 8192) bin += String.fromCharCode.apply(null, u8.subarray(i, i + 8192));
+  const objs = {};
+  const re = /(\d+) 0 obj([\s\S]*?)endobj/g; let m;
+  while ((m = re.exec(bin))) objs[+m[1]] = {body: m[2], at: m.index + m[0].indexOf(m[2])};
+  const inflate = async (bytes) => {
+    // skip the 2-byte zlib header and inflate the raw deflate data; ignore the checksum at the end
+    const ds = new DecompressionStream('deflate-raw');
+    const w = ds.writable.getWriter(); w.write(bytes.slice(2)).catch(() => {}); w.close().catch(() => {});
+    const r = ds.readable.getReader(); const parts = []; let n = 0;
+    try { for (;;) { const {done, value} = await r.read(); if (done) break; parts.push(value); n += value.length; } } catch (e) { if (!n) throw e; }
+    const out = new Uint8Array(n); let o = 0; for (const p of parts) { out.set(p, o); o += p.length; } return out;
+  };
+  const stream = async (n) => {
+    const o = objs[n]; if (!o) return '';
+    const s = o.body.indexOf('stream'); if (s < 0) return '';
+    let a = s + 6; if (o.body[a] === '\r') a++; if (o.body[a] === '\n') a++;
+    const e = o.body.lastIndexOf('endstream');
+    const lm = /\/Length (\d+)(?! 0 R)/.exec(o.body.slice(0, s));
+    const len = lm ? +lm[1] : e - a;
+    const bytes = u8.subarray(o.at + a, o.at + a + len);
+    let data; try { data = /FlateDecode/.test(o.body.slice(0, s)) ? await inflate(bytes) : bytes; } catch (err) { throw new Error('This PDF couldn’t be opened (it may be damaged or not an R365 export).'); }
+    let t = ''; for (let i = 0; i < data.length; i += 8192) t += String.fromCharCode.apply(null, data.subarray(i, i + 8192));
+    return t;
+  };
+  const ref = (body, key) => { const r = new RegExp('/' + key + ' (\\d+) 0 R').exec(body); return r ? +r[1] : null; };
+  // fonts: obj -> code->unicode map
+  const cmaps = {};
+  const fontMap = async (n) => {
+    if (cmaps[n]) return cmaps[n];
+    const map = {}; const tu = ref(objs[n] ? objs[n].body : '', 'ToUnicode');
+    if (tu != null) {
+      const cm = await stream(tu);
+      const hex = (h) => parseInt(h, 16);
+      const uni = (h) => { let s = ''; for (let i = 0; i < h.length; i += 4) s += String.fromCharCode(hex(h.slice(i, i + 4))); return s; };
+      for (const blk of cm.matchAll(/beginbfchar([\s\S]*?)endbfchar/g)) for (const p of blk[1].matchAll(/<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>/g)) map[hex(p[1])] = uni(p[2]);
+      for (const blk of cm.matchAll(/beginbfrange([\s\S]*?)endbfrange/g)) for (const p of blk[1].matchAll(/<([0-9A-Fa-f]+)>\s*<([0-9A-Fa-f]+)>\s*(<([0-9A-Fa-f]+)>|\[([^\]]*)\])/g)) {
+        const lo = hex(p[1]), hi = hex(p[2]);
+        if (p[4]) { const b = hex(p[4]); for (let c = lo; c <= hi; c++) map[c] = String.fromCharCode(b + c - lo); }
+        else { const arr = [...p[5].matchAll(/<([0-9A-Fa-f]+)>/g)]; arr.forEach((x, i) => { map[lo + i] = uni(x[1]); }); }
+      }
+    }
+    return (cmaps[n] = map);
+  };
+  // pages in order
+  const pagesRoot = (() => { for (const k in objs) if (/\/Type \/Pages/.test(objs[k].body) && /\/Kids/.test(objs[k].body)) return objs[k]; return null; })();
+  const kids = (o) => { const km = /\/Kids \[([^\]]*)\]/.exec(o.body); return km ? [...km[1].matchAll(/(\d+) 0 R/g)].map((x) => +x[1]) : []; };
+  const pageIds = [];
+  const walk = (o) => { for (const k of kids(o)) { const c = objs[k]; if (!c) continue; if (/\/Type \/Pages/.test(c.body)) walk(c); else pageIds.push(k); } };
+  if (pagesRoot) walk(pagesRoot);
+  const cells = []; // {page, x, y, w, h, text}
+  for (let pi = 0; pi < pageIds.length; pi++) {
+    const pg = objs[pageIds[pi]].body;
+    const resN = ref(pg, 'Resources'); const res = resN != null && objs[resN] ? objs[resN].body : pg;
+    const fonts = {};
+    const fd = /\/Font\s*<<([\s\S]*?)>>/.exec(res);
+    if (fd) for (const f of fd[1].matchAll(/\/(\S+) (\d+) 0 R/g)) fonts[f[1]] = await fontMap(+f[2]);
+    const cs = ref(pg, 'Contents'); const content = cs != null ? await stream(cs) : '';
+    // tokenize
+    const toks = content.match(/<[0-9A-Fa-f\s]*>|\((?:\\.|[^\\)])*\)|\[|\]|\/[^\s\/\[\]<>()]+|[^\s\[\]<>()\/]+/g) || [];
+    const stack = [{clip: null, cm: [0, 0]}]; let st = stack[0];
+    let args = [], font = {}, tx = 0, ty = 0, lx = 0, ly = 0, inArr = null, cur = null;
+    const dec = (t) => {
+      if (t[0] === '<') { const h = t.slice(1, -1).replace(/\s/g, ''); let s = ''; for (let i = 0; i + 4 <= h.length; i += 4) { const c = parseInt(h.slice(i, i + 4), 16); s += font[c] != null ? font[c] : ''; } return s; }
+      return t.slice(1, -1).replace(/\\(.)/g, '$1');
+    };
+    const emit = (s) => {
+      if (!s) return;
+      const clip = st.clip;
+      const key = clip ? pi + ':' + clip.join(',') : null;
+      if (cur && cur.key === key && key) { cur.text += (cur.ly !== ty ? ' ' : '') + s; cur.ly = ty; return; }
+      cur = {key, page: pi, x: clip ? clip[0] : st.cm[0] + tx, y: clip ? clip[1] + clip[3] : st.cm[1] + ty, text: s, ly: ty};
+      cells.push(cur);
+    };
+    for (const t of toks) {
+      if (t === '[') { inArr = []; continue; }
+      if (t === ']') { args.push(inArr); inArr = null; continue; }
+      if (inArr) { inArr.push(t); continue; }
+      if (/^[A-Za-z'"*]+$/.test(t) && !/^(true|false|null)$/.test(t)) {
+        const a = args; args = [];
+        switch (t) {
+          case 'q': st = {clip: st.clip, cm: st.cm.slice(), pending: null}; stack.push(st); break;
+          case 'Q': stack.pop(); st = stack[stack.length - 1] || {clip: null, cm: [0, 0]}; cur = null; break;
+          case 're': st.pending = a.map(Number); break;
+          case 'W': if (st.pending) st.clip = st.pending; break;
+          case 'n': st.pending = null; break;
+          case 'cm': st.cm = [st.cm[0] + +a[4], st.cm[1] + +a[5]]; break;
+          case 'BT': tx = ty = lx = ly = 0; break;
+          case 'Tf': font = fonts[a[0].slice(1)] || {}; break;
+          case 'Td': case 'TD': lx += +a[0]; ly += +a[1]; tx = lx; ty = ly; break;
+          case 'Tm': lx = tx = +a[4]; ly = ty = +a[5]; break;
+          case 'Tj': case "'": emit(dec(a[a.length - 1])); break;
+          case 'TJ': emit((a[0] || []).filter((x) => x[0] === '<' || x[0] === '(').map(dec).join('')); break;
+        }
+        continue;
+      }
+      args.push(t);
+    }
+  }
+  // rows: group cells by page and top y
+  const lines = [];
+  const byRow = {};
+  for (const c of cells) { const k = c.page + '|' + Math.round(c.y); (byRow[k] = byRow[k] || {page: c.page, y: c.y, cells: []}).cells.push(c); }
+  const rows = Object.values(byRow).sort((a, b) => a.page - b.page || b.y - a.y);
+  for (const r of rows) lines.push(r.cells.sort((a, b) => a.x - b.x).filter((c) => c.text.trim()).map((c) => ({x: Math.round(c.x * 10) / 10, t: c.text.trim().replace(/\s+/g, ' ')})));
+  return lines;
+}
+
+// cell lines -> one row per store per day
+function r365Rows(lines, maria) {
+  const isNum = (t) => /^-?\(?\$?[\d,]*\.?\d+\)?%?$/.test(t);
+  const num = (t) => { if (t == null) return null; const neg = /^\(.*\)$/.test(t); const v = parseFloat(String(t).replace(/[$,%()\s]/g, '')); return Number.isFinite(v) ? (neg ? -v : v) : null; };
+  const isHeader = (l) => new Set(l.map((c) => c.x)).size >= 4 && l.every((c) => !isNum(c.t)) && !/Powered by/.test(l.map((c) => c.t).join(' '));
+  // split into sections: header + data lines
+  const secs = []; let cur = null;
+  for (const l of lines) {
+    if (!l.length) continue;
+    if (isHeader(l)) { cur = {head: l, labeled: l[0].t === 'Location Name', rows: []}; secs.push(cur); continue; }
+    if (!cur) continue;
+    if (cur.labeled ? isNum(l[0].t) : !isNum(l[0].t)) continue; // footer, title, stray text
+    if (/Powered by/.test(l.map((c) => c.t).join(' '))) continue;
+    if (l.filter((c) => isNum(c.t)).length < 2) continue;
+    cur.rows.push(l);
+  }
+  const vals = (head, l) => { const o = {}; for (const c of l) { const h = head.find((hc) => Math.abs(hc.x - c.x) < 3); if (h && h.t !== 'Location Name') o[h.t] = c.t; } return o; };
+  // each labeled section is a table; unlabeled sections are more columns of those tables, in the same row order
+  const groups = secs.filter((x) => x.labeled).map((x) => ({rows: x.rows.map((l) => ({label: l[0].t, v: vals(x.head, l)}))}));
+  let gi = 0;
+  for (const sct of secs.filter((x) => !x.labeled)) {
+    let k = -1;
+    for (let j = 0; j < groups.length; j++) { const c = (gi + j) % groups.length; if (groups[c].rows.length === sct.rows.length) { k = c; break; } }
+    if (k < 0) throw new Error('This report looks cut off or incomplete: its labor columns don’t line up with the store rows.');
+    sct.rows.forEach((l, i) => Object.assign(groups[k].rows[i].v, vals(sct.head, l)));
+    gi = (k + 1) % groups.length;
+  }
+  const dayRe = /^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday) (\d{1,2}\/\d{1,2}\/\d{4})$/;
+  const stRe = /^(\d{3,4}) (.+)$/;
+  const detail = groups.find((gr) => gr.rows.some((r) => dayRe.test(r.label)));
+  if (!detail) throw new Error('This doesn’t look like an R365 Advanced Weekly Sales & Labor report (no day-by-day rows found).');
+  const out = []; let st = null;
+  const pick = (v, ...names) => { for (const n of names) if (v[n] != null) return num(v[n]); return null; };
+  for (const r of detail.rows) {
+    const sm = stRe.exec(r.label);
+    if (sm && !dayRe.test(r.label)) { st = {store: sm[1], name: sm[2].trim()}; continue; }
+    const dm = dayRe.exec(r.label);
+    if (!dm || !st) continue;
+    const v = r.v;
+    const net = pick(v, 'Total Act Net Sales', 'Net Sales'), act = pick(v, 'Act Labor Hrs');
+    if (net == null) throw new Error('No net sales column found in this report.');
+    let splh = pick(v, 'Sales Per Labor Hour', 'Sales Per Labor Hr');
+    if (splh == null && act) splh = Math.round(net / act * 100) / 100;
+    out.push({store: st.store, store_name: st.name, day: dm[1].slice(0, 3), date: dm[2],
+      checks: pick(v, 'Check Count'), guests: pick(v, 'Guest Count'), net_sales: net,
+      labor_pct: pick(v, 'Labor Percent'), splh, act_hrs: act, sch_hrs: pick(v, 'Sch Labor Hrs'),
+      ot_hrs: pick(v, 'Act OT Hrs'), for_sales: pick(v, 'For Net Sales'),
+      district: maria.has(st.store) ? 'Maria Torres' : 'Jose Monterrosa'});
+  }
+  if (!out.length) throw new Error('No day rows found in this report.');
+  return out;
+}
+if (typeof window !== 'undefined') { window.r365Parse = r365Parse; window.r365Rows = r365Rows; }
+if (typeof module !== 'undefined') module.exports = {r365Parse, r365Rows};
+
+</script>
+<script>
+// The three holiday weeks. Days line up by weekday (Mon with Mon), like R365's PY column.
+window.TG_WEEKS = {
+  thanksgiving: {name: 'Thanksgiving', title: 'Thanksgiving Week — 2026 vs 2025',
+    range: 'Mon 11/23/2026 – Sun 11/29/2026 vs Mon 11/24/2025 – Sun 11/30/2025', lyRange: 'Mon 11/24/2025 – Sun 11/30/2025',
+    ty: ['11/23','11/24','11/25','11/26','11/27','11/28','11/29'], ly: ['11/24','11/25','11/26','11/27','11/28','11/29','11/30'],
+    lab: {Mon:'Mon', Tue:'Tue', Wed:'Wed (Eve)', Thu:'Thanksgiving', Fri:'Black Friday', Sat:'Sat', Sun:'Sun'}},
+  christmas: {name: 'Christmas', title: 'Christmas Week — 2026 vs 2025',
+    range: 'Mon 12/21/2026 – Sun 12/27/2026 vs Mon 12/22/2025 – Sun 12/28/2025', lyRange: 'Mon 12/22/2025 – Sun 12/28/2025',
+    ty: ['12/21','12/22','12/23','12/24','12/25','12/26','12/27'], ly: ['12/22','12/23','12/24','12/25','12/26','12/27','12/28'],
+    lab: {Mon:'Mon', Tue:'Tue', Wed:'Wed', Thu:'Thu (Xmas Eve)', Fri:'Fri (Christmas)', Sat:'Sat', Sun:'Sun'},
+    lyLab: {Mon:'Mon', Tue:'Tue', Wed:'Wed (Xmas Eve)', Thu:'Thu (Christmas)', Fri:'Fri', Sat:'Sat', Sun:'Sun'}},
+  newyear: {name: "New Year's", title: "New Year's Week — 2026-27 vs 2025-26",
+    range: 'Mon 12/28/2026 – Sun 1/3/2027 vs Mon 12/29/2025 – Sun 1/4/2026', lyRange: 'Mon 12/29/2025 – Sun 1/4/2026',
+    ty: ['12/28','12/29','12/30','12/31','1/1','1/2','1/3'], ly: ['12/29','12/30','12/31','1/1','1/2','1/3','1/4'],
+    lab: {Mon:'Mon', Tue:'Tue', Wed:'Wed', Thu:'Thu (NYE)', Fri:"Fri (New Year's)", Sat:'Sat', Sun:'Sun'},
+    lyLab: {Mon:'Mon', Tue:'Tue', Wed:'Wed (NYE)', Thu:"Thu (New Year's)", Fri:'Fri', Sat:'Sat', Sun:'Sun'}}
+};
+window.TG = { district: 'Jose Monterrosa', store: 'Jose Monterrosa' };
+window.tgWeek = () => { const w = dash.params().week; return window.TG_WEEKS[w] ? w : 'thanksgiving'; };
+// 2026 rows = the loaded file, with days added from dropped reports on top (a blank in a report keeps the file's value)
+window.TG_FIELDS = ['date','checks','guests','net_sales','labor_pct','splh','act_hrs','sch_hrs','ot_hrs','for_sales'];
+window.tgMergeTY = (fileRows, upDocs) => {
+  const m = new Map(), order = [];
+  for (const r of fileRows || []) { const k = String(r.store) + '|' + r.day; if (!m.has(k)) order.push(k); m.set(k, {...r}); }
+  for (const d of upDocs || []) {
+    for (const day of ['Mon','Tue','Wed','Thu','Fri','Sat','Sun']) {
+      if (d[day + '_net_sales'] == null || d[day + '_net_sales'] === '') continue;
+      const k = String(d.store) + '|' + day;
+      const base = m.get(k) || {store: String(d.store), store_name: d.store_name, day, district: d.district};
+      for (const f of window.TG_FIELDS) { const v = d[day + '_' + f]; if (v != null && v !== '') base[f] = v; }
+      base.store_name = base.store_name || d.store_name; base.district = base.district || d.district;
+      if (!m.has(k)) order.push(k); m.set(k, base);
+    }
+  }
+  return order.map((k) => m.get(k));
+};
+
+dash.calc('daily', {
+  title: 'Daily 2025 vs 2026 by store',
+  description: 'For the week picked: each store and each district total, day by day, 2026 matched to the same weekday of 2025.',
+  inputs: ['ly2025', 'ty2026', 'ly_xmas', 'ty_xmas', 'ly_ny', 'ty_ny', 'up_tg', 'up_xmas', 'up_ny'],
+  fn: (ly_tg, ty_tg, ly_xmas, ty_xmas, ly_ny, ty_ny, up_tg, up_xmas, up_ny) => {
+    const w = window.tgWeek();
+    const ly2025 = {thanksgiving: ly_tg, christmas: ly_xmas, newyear: ly_ny}[w], ty2026 = window.tgMergeTY({thanksgiving: ty_tg, christmas: ty_xmas, newyear: ty_ny}[w], {thanksgiving: up_tg, christmas: up_xmas, newyear: up_ny}[w]);
+    const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+    const lab = window.TG_WEEKS[w].lab;
+    const distOf = {};
+    for (const r of ly2025) distOf[String(r.store)] = r.district;
+    const inLY = new Set(Object.keys(distOf));
+    for (const r of ty2026) if (!distOf[String(r.store)] && r.district) distOf[String(r.store)] = r.district;
+    const lyG = new Set(ly2025.filter((r) => r.guests != null && r.guests !== '' && +r.checks > 0).map((r) => String(r.store) + '|' + r.day));
+    const agg = () => ({sales:0, guests:0, checks:0, gc:0, labor:0, n:0});
+    const add = (a, r, cmp) => { const s = +r.net_sales || 0; a.sales += s; a.guests += +r.guests || 0; a.checks += +r.checks || 0; if (cmp) a.gc += +r.guests || 0; a.labor += s * (+r.labor_pct || 0) / 100; a.n++; };
+    const map = (rows) => { const m = {}; for (const r of rows) { const st = String(r.store); if (!(+r.net_sales > 0) || !distOf[st]) continue; const cmp = lyG.has(st + '|' + r.day); for (const k of (inLY.has(st) || !inLY.size ? [st, distOf[st], 'KMG'] : [st])) { const key = k + '|' + r.day; (m[key] = m[key] || agg()); add(m[key], r, cmp); } } return m; };
+    const L = map(ly2025), T = map(ty2026);
+    const keys = [];
+    for (const r of ly2025) { const st = String(r.store); for (const k of [distOf[st], st]) if (!keys.some((x) => x.k === k)) keys.push({k, district: distOf[st]}); }
+    for (const r of ty2026) { const st = String(r.store); if (!inLY.has(st) && distOf[st]) { for (const k of [distOf[st], st]) if (!keys.some((x) => x.k === k)) keys.push({k, district: distOf[st]}); } }
+    if (keys.length) keys.push({k: 'KMG', district: 'KMG'});
+    const out = [];
+    for (const {k, district} of keys) for (const d of days) {
+      const l = L[k + '|' + d], t = T[k + '|' + d];
+      const lg = l && l.checks ? l.guests : null, tg = t && t.checks ? (lg ? t.gc : t.guests) : null;
+      const row = { store: k, district, day: d, label: lab[d],
+        ly_sales: l ? l.sales : null, ty_sales: t ? t.sales : null,
+        ly_guests: lg, ty_guests: tg,
+        ly_avg_check: l && l.checks ? l.sales / l.checks : null, ty_avg_check: t && t.checks ? t.sales / t.checks : null,
+        ly_labor_pct: l && l.sales ? l.labor / l.sales : null, ty_labor_pct: t && t.sales ? t.labor / t.sales : null };
+      row.var_usd = t && l ? t.sales - l.sales : null;
+      row.var_pct = t && l && l.sales ? t.sales / l.sales - 1 : null;
+      row.guest_var_pct = tg != null && lg && t.gc ? t.gc / lg - 1 : null;
+      row.guest_var = tg != null && lg && t.gc ? t.gc - lg : null;
+      out.push(row);
+    }
+    return out;
+  }
+});
+
+dash.calc('wtd', {
+  title: 'Week-to-date 2026 vs same days 2025',
+  description: 'For the week picked: totals for each store and district over the days reported in 2026, against the same weekdays of 2025.',
+  inputs: ['ly2025', 'ty2026', 'ly_xmas', 'ty_xmas', 'ly_ny', 'ty_ny', 'up_tg', 'up_xmas', 'up_ny'],
+  fn: (ly_tg, ty_tg, ly_xmas, ty_xmas, ly_ny, ty_ny, up_tg, up_xmas, up_ny) => {
+    const w = window.tgWeek();
+    const ly2025 = {thanksgiving: ly_tg, christmas: ly_xmas, newyear: ly_ny}[w], ty2026 = window.tgMergeTY({thanksgiving: ty_tg, christmas: ty_xmas, newyear: ty_ny}[w], {thanksgiving: up_tg, christmas: up_xmas, newyear: up_ny}[w]);
+    const tyKeys = new Set(ty2026.filter((r) => +r.net_sales > 0).map((r) => String(r.store) + '|' + r.day));
+    const lyG = new Set(ly2025.filter((r) => r.guests != null && r.guests !== '' && +r.checks > 0).map((r) => String(r.store) + '|' + r.day));
+    const tyG = new Set(ty2026.filter((r) => +r.net_sales > 0 && +r.checks > 0).map((r) => String(r.store) + '|' + r.day));
+    const names = {}, distOf = {}, order = [], newSt = new Set();
+    const z = () => ({ly_sales:0, ty_sales:0, ly_guests:0, ty_guests:0, ly_checks:0, ty_checks:0, ly_labor:0, ty_labor:0, ty_ot:0, ly_week:0, ty_gc:0, ly_csales:0, ty_csales:0, days:new Set()});
+    const acc = {};
+    const get = (k) => { if (!acc[k]) { acc[k] = z(); order.push(k); } return acc[k]; };
+    for (const r of ly2025) {
+      const st = String(r.store); names[st] = r.store_name; distOf[st] = r.district; const s = +r.net_sales || 0;
+      for (const k of [r.district, st, 'KMG']) {
+        const a = get(k); a.ly_week += s;
+        if (tyKeys.has(st + '|' + r.day)) { a.ly_sales += s; if (tyG.has(st + '|' + r.day)) { a.ly_guests += +r.guests || 0; a.ly_checks += +r.checks || 0; a.ly_csales += s; } a.ly_labor += s * (+r.labor_pct || 0) / 100; }
+      }
+    }
+    for (const r of ty2026) {
+      const st = String(r.store); const s = +r.net_sales || 0;
+      if (!(s > 0)) continue;
+      if (!distOf[st]) { if (!r.district) continue; names[st] = r.store_name; distOf[st] = r.district; newSt.add(st); }
+      const cmp = lyG.has(st + '|' + r.day);
+      for (const k of (newSt.has(st) && ly2025.length ? [st] : [distOf[st], st, 'KMG'])) {
+        const a = get(k); if (cmp) a.ty_gc += +r.guests || 0; a.ty_sales += s; a.ty_guests += +r.guests || 0; a.ty_checks += +r.checks || 0; if (+r.checks > 0) a.ty_csales += s; a.ty_labor += s * (+r.labor_pct || 0) / 100; a.ty_ot += +r.ot_hrs || 0; a.days.add(r.day);
+      }
+    }
+    return order.map((k) => {
+      const a = acc[k]; const isNew = newSt.has(k); const isDist = !names[k]; const has = a.ty_sales > 0 && !isNew; const lyHas = a.ly_week > 0;
+      if (isNew) {
+        const tyl = a.ty_sales ? a.ty_labor / a.ty_sales : null;
+        return { store: k, district: distOf[k], is_district: false, is_new: true, label: '#' + k + ' ' + names[k] + ' (no LY)',
+          days_reported: a.days.size, ly_week_sales: null, ly_sales: null, ty_sales: a.ty_sales, var_usd: null, var_pct: null,
+          ly_guests: null, ty_guests: a.ty_checks ? a.ty_guests : null, guest_var_pct: null, guest_var: null,
+          ly_avg_check: null, ty_avg_check: a.ty_checks ? a.ty_csales / a.ty_checks : null,
+          ly_labor_pct: null, ty_labor_pct: tyl, labor_var_pts: null, ty_ot_hrs: a.ty_ot };
+      }
+      const lyl = a.ly_sales ? a.ly_labor / a.ly_sales : null, tyl = has ? a.ty_labor / a.ty_sales : null;
+      const lg = has && a.ly_checks ? a.ly_guests : null, tg = has && a.ty_checks ? (lg ? a.ty_gc : a.ty_guests) : null;
+      return { store: k, district: isDist ? k : distOf[k], is_district: isDist,
+        label: k === 'KMG' ? 'KMG (all stores)' : isDist ? k + ' District' : '#' + k + ' ' + names[k],
+        days_reported: a.days.size, ly_week_sales: a.ly_week || null,
+        ly_sales: has && lyHas ? a.ly_sales : null, ty_sales: has ? a.ty_sales : null,
+        var_usd: has && lyHas ? a.ty_sales - a.ly_sales : null, var_pct: has && a.ly_sales ? a.ty_sales / a.ly_sales - 1 : null,
+        ly_guests: lg, ty_guests: tg,
+        guest_var_pct: tg != null && lg && a.ty_gc ? a.ty_gc / lg - 1 : null,
+        guest_var: tg != null && lg && a.ty_gc ? a.ty_gc - lg : null,
+        ly_avg_check: has && a.ly_checks ? a.ly_csales / a.ly_checks : null, ty_avg_check: has && a.ty_checks ? a.ty_csales / a.ty_checks : null,
+        ly_labor_pct: has && lyHas ? lyl : null, ty_labor_pct: tyl,
+        labor_var_pts: has && lyl != null ? (tyl - lyl) * 100 : null,
+        ty_ot_hrs: has ? a.ty_ot : null };
+    });
+  }
+});
+
+const tgPivot = (daily, wtd, field, weekField) => {
+  const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+  const byKey = {};
+  for (const r of daily) { (byKey[r.store] = byKey[r.store] || {})[r.day] = r[field]; }
+  return wtd.map((w) => { const row = {store: w.store, district: w.district, is_district: w.is_district, label: w.label}; for (const d of days) row[d] = byKey[w.store] ? (byKey[w.store][d] ?? null) : null; row.week = w[weekField] ?? null; return row; });
+};
+window.tgPivot = tgPivot;
+
+dash.calc('sbs_m', {
+  title: '2025 vs 2026 side by side by store and day',
+  description: 'For each store and day: 2025 net sales, 2026 net sales and the % change; WTD covers the days reported in 2026.',
+  inputs: ['daily', 'wtd'],
+  fn: (daily, wtd) => {
+    const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+    const byKey = {};
+    for (const r of daily) (byKey[r.store] = byKey[r.store] || {})[r.day] = r;
+    return wtd.map((w) => {
+      const row = {store: w.store, district: w.district, is_district: w.is_district, label: w.label};
+      for (const d of days) { const r = (byKey[w.store] || {})[d] || {}; row[d + '_ly'] = r.ly_sales ?? null; row[d + '_ty'] = r.ty_sales ?? null; row[d + '_var'] = r.var_pct ?? null; }
+      row.wk_ly = w.ly_sales; row.wk_ty = w.ty_sales; row.wk_var = w.var_pct;
+      return row;
+    });
+  }
+});
+
+dash.calc('ty_sales_m', {
+  title: '2026 net sales by store and day',
+  description: 'Each store’s 2026 net sales by day for the week picked, with week-to-date total.',
+  inputs: ['daily', 'wtd'],
+  fn: (daily, wtd) => window.tgPivot(daily, wtd, 'ty_sales', 'ty_sales')
+});
+
+dash.calc('ty_var_m', {
+  title: '2026 sales % vs LY by store and day',
+  description: 'Each store’s 2026 net sales vs the same weekday of 2025, by day, with week-to-date change.',
+  inputs: ['daily', 'wtd'],
+  fn: (daily, wtd) => window.tgPivot(daily, wtd, 'var_pct', 'var_pct')
+});
+
+dash.calc('ty_gvar_m', {
+  title: '2026 guest variance (#) by store and day',
+  description: 'Each store’s 2026 guests minus guests on the same weekday of 2025, by day, with week-to-date change.',
+  inputs: ['daily', 'wtd'],
+  fn: (daily, wtd) => window.tgPivot(daily, wtd, 'guest_var', 'guest_var')
+});
+
+dash.calc('ly_sales_m', {
+  title: '2025 net sales by store and day',
+  description: 'Each store’s 2025 net sales for the week picked, one column per day, with each district total.',
+  inputs: ['ly2025', 'ly_xmas', 'ly_ny'],
+  fn: (ly_tg, ly_xmas, ly_ny) => {
+    const ly2025 = {thanksgiving: ly_tg, christmas: ly_xmas, newyear: ly_ny}[window.tgWeek()];
+    const rows = {}, order = [];
+    for (const r of ly2025) {
+      const st = String(r.store); const s = +r.net_sales || 0;
+      for (const [k, lbl] of [[st, '#' + st + ' ' + r.store_name], [r.district, r.district + ' District'], ['KMG', 'KMG (all stores)']]) {
+        if (!rows[k]) { rows[k] = {store: k, district: k === 'KMG' ? 'KMG' : r.district, is_district: k === r.district || k === 'KMG', label: lbl, week: 0}; order.push(k); }
+        const o = rows[k]; o[r.day] = (o[r.day] || 0) + s; o.week += s;
+      }
+    }
+    return order.map((k) => rows[k]);
+  }
+});
+
+dash.calc('ly_guests_m', {
+  title: '2025 guests by store and day',
+  description: 'Each store’s 2025 guest count for the week picked, one column per day, with each district total (where the report has guest counts).',
+  inputs: ['ly2025', 'ly_xmas', 'ly_ny'],
+  fn: (ly_tg, ly_xmas, ly_ny) => {
+    const ly2025 = {thanksgiving: ly_tg, christmas: ly_xmas, newyear: ly_ny}[window.tgWeek()];
+    const rows = {}, order = [];
+    for (const r of ly2025) {
+      if (r.guests == null || r.guests === '') continue;
+      const st = String(r.store); const g = +r.guests || 0;
+      for (const [k, lbl] of [[st, '#' + st + ' ' + r.store_name], [r.district, r.district + ' District'], ['KMG', 'KMG (all stores)']]) {
+        if (!rows[k]) { rows[k] = {store: k, district: k === 'KMG' ? 'KMG' : r.district, is_district: k === r.district || k === 'KMG', label: lbl, week: 0}; order.push(k); }
+        const o = rows[k]; o[r.day] = (o[r.day] || 0) + g; o.week += g;
+      }
+    }
+    return order.map((k) => rows[k]);
+  }
+});
+
+dash.calc('ly_labor_m', {
+  title: '2025 labor % by store and day',
+  description: 'Each store’s 2025 labor % for the week picked, one column per day; district and week figures are weighted by sales.',
+  inputs: ['ly2025', 'ly_xmas', 'ly_ny'],
+  fn: (ly_tg, ly_xmas, ly_ny) => {
+    const ly2025 = {thanksgiving: ly_tg, christmas: ly_xmas, newyear: ly_ny}[window.tgWeek()];
+    const acc = {}, order = [];
+    for (const r of ly2025) {
+      const st = String(r.store); const s = +r.net_sales || 0, lab = s * (+r.labor_pct || 0) / 100;
+      for (const [k, lbl] of [[st, '#' + st + ' ' + r.store_name], [r.district, r.district + ' District'], ['KMG', 'KMG (all stores)']]) {
+        if (!acc[k]) { acc[k] = {store: k, district: k === 'KMG' ? 'KMG' : r.district, is_district: k === r.district || k === 'KMG', label: lbl, sales: {}, labor: {}, ws: 0, wl: 0}; order.push(k); }
+        const o = acc[k]; o.sales[r.day] = (o.sales[r.day] || 0) + s; o.labor[r.day] = (o.labor[r.day] || 0) + lab; o.ws += s; o.wl += lab;
+      }
+    }
+    return order.map((k) => {
+      const o = acc[k], row = {store: k, district: o.district, is_district: o.is_district, label: o.label};
+      for (const d of Object.keys(o.sales)) row[d] = o.sales[d] ? o.labor[d] / o.sales[d] : null;
+      row.week = o.ws ? o.wl / o.ws : null;
+      return row;
+    });
+  }
+});
+</script>
+
+<script>
+const money = d3.format('$,.0f'), money2 = d3.format('$,.2f'), num = d3.format(',.0f'), pct = d3.format('.1%'), spct = d3.format('+.1%'), pts = d3.format('+.1f'), hrs = d3.format(',.1f'), snum = d3.format('+,.0f');
+const LY_DAYS = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const WK_SRC = {thanksgiving: ['ly2025', 'ty2026', 'up_tg'], christmas: ['ly_xmas', 'ty_xmas', 'up_xmas'], newyear: ['ly_ny', 'ty_ny', 'up_ny']};
+const wk = () => window.TG_WEEKS[window.tgWeek()];
+const fmt = (v, f) => (v == null || Number.isNaN(v) ? '—' : f(v));
+const goodBad = (el, v, higherGood) => { el.classList.remove('tg-ok','tg-bad','tg-mut'); if (v == null) { el.classList.add('tg-mut'); return; } const good = higherGood ? v >= 0 : v <= 0; el.classList.add(good ? 'tg-ok' : 'tg-bad'); };
+const wtdRow = () => { const w = dash.data('wtd'); if (w.status !== 'ok' || !w.data) return null; return w.data.find((r) => r.store === TG.store) || null; };
+const setWhere = (el) => { el.setAttribute('data-where', 'store=' + encodeURIComponent(TG.store)); };
+const isDistView = () => TG.store === TG.district;
+const dname = () => (TG.district === 'KMG' ? 'KMG' : [TG.district, 'District'].join(' '));
+const inView = (rows) => { const m = TG.district === 'KMG' ? rows : rows.filter((r) => r.district === TG.district); return [...m.filter((r) => !r.is_district), ...m.filter((r) => r.is_district && r.store !== 'KMG'), ...m.filter((r) => r.store === 'KMG')]; };
+const redrawAll = () => ['store_select','scope','takeaway','k_sales','k_ly_sales','k_sales_var','k_guests','k_ly_guests','k_guest_var','k_guest_var_n','k_check','k_ly_check','k_labor','k_ly_labor','k_labor_var','k_lyweek','k_days','chart','daily_rows','store_rows','sbs_rows','ty_sales_rows','ty_var_rows','ty_gvar_rows','ly_sales_rows','ly_guests_rows','ly_labor_rows','ly_dist_name','ly_top_store','ly_top_sales','ly_peak_day'].forEach((n) => dash.draw(n));
+
+// Notes, the guests table and the week picker follow the week and district
+const applyNotes = () => {
+  const w = window.tgWeek();
+  const ws = document.querySelectorAll('#tg-week');
+  ws.forEach((s) => { if (document.activeElement !== s && s.value !== w) s.value = w; });
+  document.querySelectorAll('[data-district-note], [data-week-note]').forEach((p) => {
+    const dn = p.getAttribute('data-district-note'), wn = p.getAttribute('data-week-note');
+    p.hidden = (dn != null && dn !== TG.district && TG.district !== 'KMG') || (wn != null && wn !== w);
+  });
+  const ly = dash.data(WK_SRC[w][0]);
+  document.querySelectorAll('#note-nodata').forEach((p) => { p.hidden = !(ly.status === 'ok' && Array.isArray(ly.data) && ly.data.length === 0); });
+  const hasG = ly.status === 'ok' && Array.isArray(ly.data) && ly.data.some((r) => (TG.district === 'KMG' || r.district === TG.district) && r.guests != null && r.guests !== '');
+  document.querySelectorAll('#ly-guests-sec').forEach((s) => { s.hidden = !hasG; });
+};
+dash.onData(applyNotes);
+
+document.querySelectorAll('#tg-week').forEach((s) => s.addEventListener('change', () => { dash.setParams({week: s.value}); }));
+document.querySelectorAll('#tg-district').forEach((s) => s.addEventListener('change', () => { TG.district = s.value; TG.store = s.value; applyNotes(); redrawAll(); }));
+
+dash.draw('title', (el) => { el.textContent = wk().title; });
+dash.draw('subtitle', (el) => { el.textContent = 'Week of ' + wk().range + ' · aligned by weekday, like R365’s PY column'; });
+dash.draw('wk_name', (el) => { el.textContent = wk().name; });
+dash.draw('ly_range', (el) => { el.textContent = wk().lyRange; });
+dash.draw('hd', (el) => {
+  const W = wk(), d = el.dataset.d, i = LY_DAYS.indexOf(d), y = el.dataset.y;
+  if (y === 'ty') el.textContent = W.lab[d] + ' ' + W.ty[i];
+  else if (y === 'ly') el.textContent = (W.lyLab || W.lab)[d] + ' ' + W.ly[i];
+  else el.textContent = W.lab[d];
+});
+
+dash.draw('store_select', (sel) => {
+  const [lyId, tyId, upId] = WK_SRC[window.tgWeek()];
+  const d = dash.data(lyId), t0 = dash.data(tyId), up = dash.data(upId);
+  const t = {status: t0.status, data: window.tgMergeTY(t0.status === 'ok' ? t0.data : [], up.status === 'ok' ? up.data : [])};
+  const seen = new Set(), opts = [new Option(TG.district === 'KMG' ? 'KMG (all 14 stores)' : TG.district + ' District (all stores)', TG.district)];
+  const all = [...(d.status === 'ok' ? d.data : []), ...(t.status === 'ok' ? t.data : [])];
+  for (const r of all) { const st = String(r.store); if ((TG.district !== 'KMG' && r.district !== TG.district) || seen.has(st)) continue; seen.add(st); opts.push(new Option('#' + st + ' ' + r.store_name, st)); }
+  if (TG.store !== TG.district && !seen.has(TG.store)) TG.store = TG.district;
+  sel.replaceChildren(...opts);
+  sel.value = TG.store;
+  sel.onchange = () => { TG.store = sel.value; redrawAll(); };
+});
+
+const card = (name, field, f, color) => dash.draw(name, (el) => {
+  setWhere(el);
+  const r = wtdRow();
+  el.classList.remove('tg-ok','tg-bad','tg-mut');
+  if (!r) { el.textContent = '—'; return; }
+  el.textContent = fmt(r[field], f);
+  if (color && r[field] != null) goodBad(el, r[field], color === 'up');
+});
+card('k_sales', 'ty_sales', money); card('k_ly_sales', 'ly_sales', money); card('k_sales_var', 'var_pct', spct, 'up');
+card('k_guests', 'ty_guests', num); card('k_ly_guests', 'ly_guests', num); card('k_guest_var', 'guest_var_pct', spct, 'up'); card('k_guest_var_n', 'guest_var', snum, 'up');
+card('k_check', 'ty_avg_check', money2); card('k_ly_check', 'ly_avg_check', money2);
+card('k_labor', 'ty_labor_pct', pct); card('k_ly_labor', 'ly_labor_pct', pct); card('k_labor_var', 'labor_var_pts', (v) => pts(v) + ' pts', 'down');
+card('k_lyweek', 'ly_week_sales', money); card('k_days', 'days_reported', num);
+
+dash.draw('scope', (el) => { el.textContent = isDistView() ? 'Showing all ' + TG.district + ' stores combined' : 'Showing store #' + TG.store; });
+
+dash.draw('takeaway', (el) => {
+  const r = wtdRow(), W = wk();
+  const who = isDistView() ? dname() : 'Store #' + TG.store;
+  if (!r) { el.textContent = 'No data loaded for ' + W.name + ' week yet.'; return; }
+  if (r.is_new) { el.textContent = who + ' (new store, no 2025 history) did ' + money(r.ty_sales) + ' in ' + r.days_reported + ' day' + (r.days_reported > 1 ? 's' : '') + (r.ty_guests != null ? ' with ' + num(r.ty_guests) + ' guests' : '') + ' and labor at ' + pct(r.ty_labor_pct) + '.'; return; }
+  if (!r.days_reported) { el.textContent = r.ly_week_sales ? 'No 2026 days loaded yet. ' + who + ' did ' + money(r.ly_week_sales) + ' in 2025 ' + W.name + ' week — that is the number to beat.' : 'No data loaded for ' + W.name + ' week yet.'; return; }
+  if (r.var_pct == null) { el.textContent = who + ' did ' + money(r.ty_sales) + ' in ' + r.days_reported + ' day' + (r.days_reported > 1 ? 's' : '') + ' of 2026 ' + W.name + ' week. No 2025 report is loaded for this week yet.'; return; }
+  const v = r.var_pct;
+  let t = who + ' is ' + (v >= 0 ? 'up ' : 'down ') + pct(Math.abs(v)) + ' (' + (r.var_usd >= 0 ? '+' : '−') + money(Math.abs(r.var_usd)) + ') vs the same ' + r.days_reported + ' day' + (r.days_reported > 1 ? 's' : '') + ' of 2025';
+  if (r.guest_var_pct != null) t += ', with guests ' + snum(r.guest_var) + ' (' + spct(r.guest_var_pct) + ')';
+  t += ' and labor at ' + pct(r.ty_labor_pct) + ' (' + pts(r.labor_var_pts) + ' pts vs LY).';
+  el.textContent = t;
+});
+
+dash.draw('lg_ly', (el) => { el.style.background = 'var(--cds-chart-muted)'; });
+dash.draw('lg_ty', (el) => { el.style.background = dash.colors[0]; });
+
+dash.draw('chart', (el) => {
+  const d = dash.data('daily');
+  if (d.status === 'error') { el.textContent = 'Failed to load'; return; }
+  if (d.status !== 'ok' || !d.data) { el.textContent = '—'; return; }
+  const rows = d.data.filter((r) => r.store === TG.store);
+  el.replaceChildren();
+  if (!rows.length) { el.textContent = 'No data for this week yet.'; return; }
+  const lab = wk().lab;
+  const W = Math.max(300, el.clientWidth || 600), H = 280, m = {t: 10, r: 8, b: 34, l: 56};
+  const x0 = d3.scaleBand().domain(rows.map((r) => r.day)).range([m.l, W - m.r]).padding(0.2);
+  const x1 = d3.scaleBand().domain(['ly','ty']).range([0, x0.bandwidth()]).padding(0.08);
+  const max = d3.max(rows, (r) => Math.max(r.ly_sales || 0, r.ty_sales || 0)) || 1;
+  const y = d3.scaleLinear().domain([0, max]).nice().range([H - m.b, m.t]);
+  const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img').attr('aria-label', 'Daily net sales, 2025 vs 2026, Monday to Sunday of ' + wk().name + ' week');
+  svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(5).tickSize(-(W - m.l - m.r)).tickFormat(d3.format('$~s')))
+    .call((g) => g.select('.domain').remove()).call((g) => g.selectAll('line').style('stroke', 'var(--cds-chart-grid)'));
+  svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x0).tickFormat((k) => lab[k]).tickSize(0))
+    .call((g) => g.select('.domain').style('stroke', 'var(--cds-chart-axis)')).call((g) => g.selectAll('text').attr('dy', '1.2em'));
+  const tip = d3.select(el).append('div').attr('class', 'tg-tip').style('display', 'none');
+  const bars = [];
+  rows.forEach((r) => { if (r.ly_sales != null) bars.push({r, k: 'ly', v: r.ly_sales}); if (r.ty_sales != null) bars.push({r, k: 'ty', v: r.ty_sales}); });
+  svg.append('g').selectAll('rect').data(bars).join('rect')
+    .attr('x', (b) => x0(b.r.day) + x1(b.k)).attr('width', x1.bandwidth())
+    .attr('y', (b) => y(b.v || 0)).attr('height', (b) => y(0) - y(b.v || 0)).attr('rx', 2)
+    .style('fill', (b) => b.k === 'ly' ? 'var(--cds-chart-muted)' : dash.colors[0])
+    .on('pointerenter pointermove', (ev, b) => {
+      const r = b.r; const [px, py] = d3.pointer(ev, el);
+      tip.style('display', 'block').text('');
+      tip.append('div').style('font-weight', '600').text(lab[r.day]);
+      tip.append('div').text('2025: ' + fmt(r.ly_sales, money) + (r.ly_guests != null ? ' · ' + num(r.ly_guests) + ' guests' : ''));
+      tip.append('div').text('2026: ' + fmt(r.ty_sales, money) + (r.ty_guests != null ? ' · ' + num(r.ty_guests) + ' guests' : ''));
+      if (r.var_pct != null) tip.append('div').text('Var: ' + spct(r.var_pct) + ' (' + money(r.var_usd) + ')');
+      const tw = tip.node().offsetWidth; tip.style('left', Math.min(Math.max(0, px + 10), W - tw) + 'px').style('top', Math.max(0, py - 60) + 'px');
+    })
+    .on('pointerleave', () => tip.style('display', 'none'));
+});
+
+dash.draw('daily_rows', (tb) => {
+  const d = dash.data('daily');
+  tb.replaceChildren();
+  if (d.status !== 'ok' || !d.data) return;
+  const rows = d.data.filter((r) => r.store === TG.store);
+  const cells = [['label', (v) => v], ['ly_sales', money], ['ty_sales', money], ['var_usd', money, 'up'], ['var_pct', spct, 'up'], ['ly_guests', num], ['ty_guests', num], ['guest_var', snum, 'up'], ['guest_var_pct', spct, 'up'], ['ly_avg_check', money2], ['ty_avg_check', money2], ['ly_labor_pct', pct], ['ty_labor_pct', pct]];
+  for (const r of rows) {
+    const tr = document.createElement('tr'); tr.setAttribute('data-key', encodeURIComponent(r.store) + ',' + encodeURIComponent(r.day));
+    for (const [f, fm, c] of cells) { const td = document.createElement('td'); td.textContent = fmt(r[f], fm); if (c && r[f] != null) goodBad(td, r[f], true); if (f === 'ty_labor_pct' && r.ty_labor_pct != null && r.ly_labor_pct != null) goodBad(td, r.ty_labor_pct - r.ly_labor_pct, false); tr.appendChild(td); }
+    tb.appendChild(tr);
+  }
+});
+
+dash.draw('store_rows', (tb) => {
+  const d = dash.data('wtd');
+  tb.replaceChildren();
+  if (d.status !== 'ok' || !d.data) return;
+  const cells = [['label', (v) => v], ['ly_sales', money], ['ty_sales', money], ['var_usd', money, 'up'], ['var_pct', spct, 'up'], ['ly_guests', num], ['ty_guests', num], ['guest_var', snum, 'up'], ['guest_var_pct', spct, 'up'], ['ly_labor_pct', pct], ['ty_labor_pct', pct], ['labor_var_pts', pts, 'down'], ['ty_ot_hrs', hrs]];
+  const mine = inView(d.data);
+  const rows = [...mine.filter((r) => !r.is_district), ...mine.filter((r) => r.is_district)];
+  for (const r of rows) {
+    const tr = document.createElement('tr'); tr.setAttribute('data-key', encodeURIComponent(r.store)); if (r.is_district) tr.className = 'tg-tot';
+    for (const [f, fm, c] of cells) { const td = document.createElement('td'); td.textContent = fmt(r[f], fm); if (c && r[f] != null) goodBad(td, r[f], c === 'up'); tr.appendChild(td); }
+    tb.appendChild(tr);
+  }
+});
+
+dash.draw('sbs_rows', (tb) => {
+  const d = dash.data('sbs_m');
+  tb.replaceChildren();
+  if (d.status !== 'ok' || !d.data) return;
+  const mine = inView(d.data);
+  const groups = [...LY_DAYS, 'wk'];
+  for (const r of [...mine.filter((x) => !x.is_district), ...mine.filter((x) => x.is_district)]) {
+    const tr = document.createElement('tr'); tr.setAttribute('data-key', encodeURIComponent(r.store)); if (r.is_district) tr.className = 'tg-tot';
+    const lab = document.createElement('td'); lab.textContent = r.label; tr.appendChild(lab);
+    for (const g of groups) {
+      const a = document.createElement('td'); a.className = 'tg-gs tg-mut'; a.textContent = fmt(r[g + '_ly'], money); tr.appendChild(a);
+      const b = document.createElement('td'); b.textContent = fmt(r[g + '_ty'], money); tr.appendChild(b);
+      const c = document.createElement('td'); c.textContent = fmt(r[g + '_var'], spct); if (r[g + '_var'] != null) goodBad(c, r[g + '_var'], true); c.classList.add('tg-peak'); tr.appendChild(c);
+    }
+    tb.appendChild(tr);
+  }
+});
+
+const matrix = (name, src, f, shade, color) => dash.draw(name, (tb) => {
+  const d = dash.data(src);
+  tb.replaceChildren();
+  if (d.status !== 'ok' || !d.data) return;
+  const mine = inView(d.data);
+  for (const r of [...mine.filter((x) => !x.is_district), ...mine.filter((x) => x.is_district)]) {
+    const tr = document.createElement('tr'); tr.setAttribute('data-key', encodeURIComponent(r.store)); if (r.is_district) tr.className = 'tg-tot';
+    const vals = LY_DAYS.map((k) => r[k] || 0), mx = Math.max(...vals), mn = Math.min(...vals);
+    const lab = document.createElement('td'); lab.textContent = r.label; tr.appendChild(lab);
+    for (const k of LY_DAYS) {
+      const td = document.createElement('td'); td.textContent = fmt(r[k], f);
+      if (shade && r[k] != null && mx > mn) { const p = Math.round(6 + 30 * (r[k] - mn) / (mx - mn)); td.style.background = 'color-mix(in srgb, ' + dash.colors[0] + ' ' + p + '%, transparent)'; }
+      if (shade && r[k] === mx && r[k] != null) td.classList.add('tg-peak');
+      if (color && r[k] != null) goodBad(td, r[k], true);
+      tr.appendChild(td);
+    }
+    const wk2 = document.createElement('td'); wk2.textContent = fmt(r.week, f); wk2.classList.add('tg-peak'); if (color && r.week != null) goodBad(wk2, r.week, true); tr.appendChild(wk2);
+    tb.appendChild(tr);
+  }
+});
+matrix('ty_sales_rows', 'ty_sales_m', money, true);
+matrix('ty_var_rows', 'ty_var_m', spct, false, true);
+matrix('ty_gvar_rows', 'ty_gvar_m', snum, false, true);
+matrix('ly_sales_rows', 'ly_sales_m', money, true);
+matrix('ly_guests_rows', 'ly_guests_m', num, true);
+matrix('ly_labor_rows', 'ly_labor_m', pct, false);
+
+const lyTop = () => { const d = dash.data('ly_sales_m'); if (d.status !== 'ok' || !d.data) return null; const s = d.data.filter((r) => !r.is_district && (TG.district === 'KMG' || r.district === TG.district)); return s.length ? s.reduce((a, b) => (b.week > a.week ? b : a)) : null; };
+dash.draw('ly_dist_name', (el) => { el.textContent = dname(); });
+dash.draw('ly_top_store', (el) => { const t = lyTop(); el.textContent = t ? t.label : '—'; });
+dash.draw('ly_top_sales', (el) => { const t = lyTop(); if (t) el.setAttribute('data-where', 'store=' + encodeURIComponent(t.store)); el.textContent = t ? money(t.week) : '—'; });
+dash.draw('ly_peak_day', (el) => {
+  const d = dash.data('ly_sales_m'); const r = d.status === 'ok' && d.data ? d.data.find((x) => x.store === TG.district) : null;
+  if (!r) { el.textContent = '—'; return; }
+  const k = LY_DAYS.reduce((a, b) => ((r[b] || 0) > (r[a] || 0) ? b : a));
+  el.textContent = (wk().lyLab || wk().lab)[k] + ' (' + money(r[k]) + ')';
+});
+
+const showTab = (id) => {
+  const panels = document.querySelectorAll('.tg-panel');
+  if (!panels.length) return;
+  let found = false; panels.forEach((p) => { if (p.id === id) found = true; });
+  if (!found) id = panels[0].id;
+  panels.forEach((p) => { p.hidden = p.id !== id; });
+  document.querySelectorAll('.tg-tab').forEach((b) => b.setAttribute('aria-selected', String(b.getAttribute('data-tab') === id)));
+};
+document.querySelectorAll('.tg-tab').forEach((b) => b.addEventListener('click', () => { const id = b.getAttribute('data-tab'); showTab(id); dash.setLink(id); }));
+const startTab = (location.hash || '').replace('#', '');
+if (startTab === 'ly-stores') showTab('ly-stores');
+let tgPrintTab = null;
+window.addEventListener('beforeprint', () => { if (tgPrintTab == null) { const open = document.querySelector('.tg-panel:not([hidden])'); tgPrintTab = open ? open.id : 'compare'; } document.querySelectorAll('.tg-panel').forEach((p) => { p.hidden = false; }); });
+window.addEventListener('afterprint', () => { if (tgPrintTab != null) { showTab(tgPrintTab); tgPrintTab = null; } });
+</script>
+
+
+<script>
+// Drop an R365 report on the tracker to add 2026 days. Reads the PDF in the browser (r365.js), shows what it holds, and saves only when an editor presses Save.
+
+// ---- Drop a report to add days ----
+const TG_MARIA = ['3278','3384','3436','3463','3535','3556','3605'];
+const TG_UPSRC = {thanksgiving: 'up_tg', christmas: 'up_xmas', newyear: 'up_ny'};
+window.TGUP = window.TGUP || {msg: '', bad: false, pending: null};
+const upSay = (msg, bad) => { window.TGUP.msg = msg; window.TGUP.bad = !!bad; dash.draw('up_status'); };
+dash.draw('up_status', (el) => { el.textContent = window.TGUP.msg || ''; el.classList.toggle('tg-bad', !!window.TGUP.bad); });
+const upActions = (show) => { document.querySelectorAll('#tg-up-actions').forEach((a) => { a.hidden = !show; }); document.querySelectorAll('#tg-up-save').forEach((b) => { b.disabled = false; }); };
+const mdOf = (date) => { const p = String(date).split('/'); return {md: (+p[0]) + '/' + (+p[1]), y: +p[2]}; };
+const findWeek = (rows) => {
+  const dates = [...new Set(rows.map((r) => r.date))];
+  for (const [w, W] of Object.entries(window.TG_WEEKS)) {
+    const ty = W.ty.map((x) => { const p = x.split('/'); return (+p[0]) + '/' + (+p[1]); });
+    if (dates.every((d) => { const {md, y} = mdOf(d); return (y === 2026 || y === 2027) && ty.includes(md); })) return {week: w, dates};
+    const ly = W.ly.map((x) => { const p = x.split('/'); return (+p[0]) + '/' + (+p[1]); });
+    if (dates.every((d) => { const {md, y} = mdOf(d); return (y === 2025 || y === 2026) && ly.includes(md); }) && dates.some((d) => mdOf(d).y === 2025)) return {week: w, dates, lastYear: true};
+  }
+  return {week: null, dates};
+};
+const handleFile = async (file) => {
+  upActions(false); window.TGUP.pending = null;
+  if (!file) return;
+  if (!/\.pdf$/i.test(file.name) && file.type !== 'application/pdf') { upSay('That file isn’t a PDF. Drop the R365 Advanced Weekly Sales & Labor report as a PDF.', true); return; }
+  upSay('Reading ' + file.name + '…');
+  let rows;
+  try { rows = window.r365Rows(await window.r365Parse(await file.arrayBuffer()), new Set(TG_MARIA)); }
+  catch (e) { upSay('Couldn’t read ' + file.name + ': ' + (e && e.message ? e.message : 'unknown error') + ' Nothing was saved.', true); return; }
+  const fw = findWeek(rows);
+  if (fw.lastYear) { upSay(file.name + ' is a 2025 report (' + fw.dates[0] + ' – ' + fw.dates[fw.dates.length - 1] + '). The tracker already has 2025; drop a 2026 report. Nothing was saved.', true); return; }
+  if (!fw.week) { upSay(file.name + ' covers ' + fw.dates.join(', ') + ', which isn’t a day of 2026 Thanksgiving, Christmas or New Year’s week. Nothing was saved.', true); return; }
+  const W = window.TG_WEEKS[fw.week];
+  const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].filter((d) => rows.some((r) => r.day === d && +r.net_sales > 0));
+  const zero = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].filter((d) => rows.some((r) => r.day === d) && !days.includes(d));
+  const stores = new Set(rows.map((r) => r.store));
+  const tot = (pred) => rows.filter(pred).reduce((a, r) => a + (+r.net_sales || 0), 0);
+  const noGuests = rows.filter((r) => +r.net_sales > 0).every((r) => r.guests == null);
+  let msg = W.name + ' week 2026 · ' + (days.length ? days.join(', ') : 'no days with sales') + ' · ' + stores.size + ' stores · ' + money(tot(() => true)) + ' net sales (Jose Monterrosa ' + money(tot((r) => r.district === 'Jose Monterrosa')) + ', Maria Torres ' + money(tot((r) => r.district === 'Maria Torres')) + ').';
+  if (zero.length) msg += ' ' + zero.join(', ') + ' show $0 sales and will be skipped.';
+  if (noGuests) msg += ' This version of the report has no check or guest counts, so guest numbers already in the tracker stay as they are.';
+  if (!days.length) { upSay(msg + ' Nothing to save.', true); return; }
+  window.TGUP.pending = {week: fw.week, rows, file: file.name, days};
+  upSay(msg + ' Save to add these days to the tracker?');
+  upActions(true);
+};
+const saveUpload = async () => {
+  const P = window.TGUP.pending; if (!P) return;
+  document.querySelectorAll('#tg-up-save').forEach((b) => { b.disabled = true; });
+  upSay('Saving…');
+  try {
+    const cur = dash.data(TG_UPSRC[P.week]);
+    const have = {}; for (const d of (cur.status === 'ok' ? cur.data : [])) have[String(d.store)] = d;
+    const by = {}; for (const r of P.rows) (by[r.store] = by[r.store] || []).push(r);
+    let n = 0;
+    for (const [st, rs] of Object.entries(by)) {
+      const prev = have[st] || {};
+      const doc = {};
+      for (const [k, v] of Object.entries(prev)) if (k !== 'id') doc[k] = v;
+      doc.store = st; doc.store_name = rs[0].store_name; doc.district = rs[0].district;
+      for (const r of rs) {
+        if (!(+r.net_sales > 0)) continue;
+        for (const f of window.TG_FIELDS) { const v = r[f]; if (v != null) doc[r.day + '_' + f] = v; }
+      }
+      doc.file = P.file; doc.saved_at = new Date().toISOString();
+      const resp = await fetch(window.TG_RTDB + '/holiday/up/' + P.week + '/' + st + '.json', {method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(doc)});
+      if (!resp.ok) throw new Error('the save was refused (' + resp.status + ')');
+      n++;
+    }
+    window.TGUP.pending = null; upActions(false);
+    upSay('Saved ' + P.days.join(', ') + ' for ' + n + ' stores from ' + P.file + '. The tracker now shows ' + window.TG_WEEKS[P.week].name + ' week.');
+    await window.tgReloadUp(); if (dash.params().week !== P.week) dash.setParams({week: P.week}); else window.tgRefresh();
+  } catch (e) {
+    upActions(true);
+    upSay('Not saved: ' + (e && e.message ? e.message : 'the save was refused') + ' Try again in a moment.', true);
+  }
+};
+document.querySelectorAll('#tg-file').forEach((inp) => inp.addEventListener('change', () => { const f = inp.files && inp.files[0]; handleFile(f); inp.value = ''; }));
+document.querySelectorAll('#tg-drop').forEach((z) => {
+  z.addEventListener('dragover', (e) => { e.preventDefault(); z.classList.add('tg-over'); });
+  z.addEventListener('dragleave', () => z.classList.remove('tg-over'));
+  z.addEventListener('drop', (e) => { e.preventDefault(); z.classList.remove('tg-over'); const f = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]; handleFile(f); });
+});
+document.querySelectorAll('#tg-up-save').forEach((b) => b.addEventListener('click', saveUpload));
+document.querySelectorAll('#tg-up-cancel').forEach((b) => b.addEventListener('click', () => { window.TGUP.pending = null; upActions(false); upSay(''); }));
+
+</script>
+</body>
+</html>
