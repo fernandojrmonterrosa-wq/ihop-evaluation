@@ -1,9 +1,16 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Manager Perception Pulse</title>
+<meta name="claude:search" content="An anonymous four-question employee survey that scores every restaurant manager across two districts of 14 stores. Staff rate each manager 1 to 5 in English or Spanish, on a tablet passed down the line in kiosk mode or on a printed paper form. Results give each manager an overall and a favorable percentage, store and district roll-ups, written comments, and a quarter-by-quarter comparison of every manager. Also called a manager perception pulse, an employee voice survey, or an upward feedback tool.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Public+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
-
+<style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#faf9f5;color:#141413}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+</head>
+<body>
 <style>
 :root{
   --ground:#F1F3F6; --surface:#FFFFFF; --surface-2:#E9EDF3; --line:#D8DFE9;
@@ -65,6 +72,15 @@ button{font:inherit;color:inherit}
 .tabs button[aria-selected="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
 
 .wrap{max-width:1040px;margin:0 auto;padding:20px 16px 72px}
+
+/* ---------- district bar ---------- */
+.distbar{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.distbar button{display:flex;align-items:center;gap:8px;border:1px solid var(--line);background:var(--surface);
+  color:var(--muted);border-radius:9px;padding:9px 14px;font-size:14px;font-weight:600;cursor:pointer}
+.distbar button small{font-family:var(--mono);font-size:10px;font-weight:600;background:var(--surface-2);
+  color:var(--faint);border-radius:4px;padding:2px 6px}
+.distbar button[aria-pressed="true"]{background:var(--primary);border-color:var(--primary);color:#fff}
+.distbar button[aria-pressed="true"] small{background:rgba(255,255,255,.22);color:#fff}
 
 /* ---------- store rail ---------- */
 .rail{display:flex;gap:6px;overflow-x:auto;padding-bottom:6px;margin-bottom:18px;scrollbar-width:thin}
@@ -152,7 +168,7 @@ input[type=text]{border:1px solid var(--line);background:var(--surface);color:va
 .qbar{display:grid;grid-template-columns:78px 1fr 40px;align-items:center;gap:9px}
 .qbar .lab{font-family:var(--mono);font-size:9.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .track{height:7px;background:var(--surface-2);border-radius:999px;overflow:hidden}
-.fill{height:100%;border-radius:999px;background:var(--primary)}
+.fill{display:block;height:100%;border-radius:999px;background:var(--primary)}
 .fill.good{background:var(--good)} .fill.warn{background:var(--warn)} .fill.bad{background:var(--bad)}
 .qbar .val{font-family:var(--mono);font-size:11.5px;text-align:right;color:var(--ink)}
 
@@ -323,3083 +339,35 @@ td.delta.up{color:var(--good)} td.delta.down{color:var(--bad)} td.delta.flat{col
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <script>
-/* Firebase adapter: replaces Claude artifact storage with Realtime Database.
-   Survey submissions are public create-only; config is public-read;
-   responses/results/setup require the owner's Google sign-in. */
+/* Firebase adapter v2: 2 districts, PIN or owner Google unlocks private tabs,
+   public per-store counts so the open survey shows collected numbers. */
 (function(){
 "use strict";
 var OWNER_EMAIL = "fernandojrmonterrosa@gmail.com";
-var PULSE_SEED = {
- "config": {
-  "activePeriod": "Q4 2026",
-  "periods": [
-   "Sample · Q2 2026",
-   "Sample · Q3 2026",
-   "Q3 2026",
-   "Q4 2026"
-  ],
-  "stores": {
-   "496": {
-    "managers": [
-     "Felix O",
-     "Jorge V",
-     "Abel J",
-     ""
-    ]
-   },
-   "580": {
-    "managers": [
-     "katie k",
-     "Adriana T",
-     "Wanda A",
-     "Luis P"
-    ]
-   },
-   "2010": {
-    "managers": [
-     "Diego S",
-     "Sindy V",
-     "Oscar",
-     ""
-    ]
-   },
-   "3129": {
-    "managers": [
-     "Jorge H",
-     "Fernando H",
-     "Christopher K"
-    ]
-   },
-   "3616": {
-    "managers": [
-     "Glenda Sosa",
-     "Ingris M",
-     ""
-    ]
-   },
-   "3281": {
-    "managers": [
-     "Silvia C",
-     "Gregg V",
-     "Katie L"
-    ]
-   },
-   "3929": {
-    "managers": [
-     "Michael R",
-     "Richara",
-     ""
-    ]
-   }
-  }
- },
- "responses": {
-  "seed_000": {
-   "store": "496",
-   "period": "Sample · Q2 2026",
-   "lang": "EN",
-   "comment": "",
-   "at": "2026-05-04T10:00:00Z",
-   "ratings": {
-    "0": [
-     5,
-     4,
-     4,
-     5
-    ],
-    "1": [
-     4,
-     5,
-     4,
-     3
-    ],
-    "2": [
-     5,
-     2,
-     4,
-     3
-    ],
-    "3": [
-     2,
-     2,
-     3,
-     2
-    ]
-   }
-  },
-  "seed_001": {
-   "store": "496",
-   "period": "Sample · Q2 2026",
-   "lang": "EN",
-   "comment": "",
-   "at": "2026-05-04T15:35:00Z",
-   "ratings": {
-    "0": [
-     5,
-     5,
-     4,
-     4
-    ],
-    "1": [
-     4,
-     5,
-     4,
-     3
-    ],
-    "2": [
-     3,
-     3,
-     5,
-     4
-    ],
-    "3": [
-     2,
-     2,
-     3,
-     2
-    ]
-   }
-  },
-  "seed_002": {
-   "store": "496",
-   "period": "Sample · Q2 2026",
-   "lang": "EN",
-   "comment": "",
-   "at": "2026-05-05T11:07:00Z",
-   "ratings": {
-    "0": [
-     5,
-     5,
-     3,
-     3
-    ],
-    "1": [
-     3,
-     4,
-     4,
-     3
-    ],
-    "3": [
-     2,
-     2,
-     4,
-     1
-    ]
-   }
-  },
-  "seed_003": {
-   "store": "496",
-   "period": "Sample · Q2 2026",
-   "lang": "EN",
-   "comment": "",
-   "at": "2026-05-05T16:42:00Z",
-   "ratings": {
-    "1": [
-     5,
-     5,
-     4,
-     3
-    ],
-    "2": [
-     4,
-     3,
-     3,
-     4
-    ],
-    "3": [
-     2,
-     3,
-     3,
-     2
-    ]
-   }
-  },
-  "seed_004": {
-   "store": "496",
-   "period": "Sample · Q2 2026",
-   "lang": "EN",
-   "comment": "",
-   "at": "2026-05-06T12:14:00Z",
-   "ratings": {
-    "0": [
-     5,
-     4,
-     3,
-     4
-    ],
-    "1": [
-     5,
-     3,
-     5,
-     4
-    ],
-    "2": [
-     3,
-     3,
-     4,
-     4
-    ],
-    "3": [
-     1,
-     2,
-     2,
-     2
-    ]
-   }
-  },
-  "seed_005": {
-   "store": "496",
-   "period": "Sample · Q2 2026",
-   "lang": "EN",
-   "comment": "",
-   "at": "2026-05-06T17:49:00Z",
-   "ratings": {
-    "0": [
-     5,
-     4,
-     3,
-     4
-    ],
-    "1": [
-     4,
-     4,
-     5,
-     4
-    ],
-    "2": [
-     4,
-     3,
-     3,
-     3
-    ],
-    "3": [
-     3,
-     2,
-     3,
-     2
-    ]
-   }
-  },
-  "seed_006": {
-   "store": "496",
-   "period": "Sample · Q2 2026",
-   "lang": "EN",
-   "comment": "",
-   "at": "2026-05-07T13:21:00Z",
-   "ratings": {
-    "0": [
-     5,
-     3,
-     3,
-     4
-    ],
-    "2": [
-     4,
-     3,
-     5,
-     4
-    ],
-    "3": [
-     1,
-     2,
-     3,
-     2
-    ]
-   }
-  },
-  "seed_007": {
-   "store": "496",
-   "period": "Sample · Q2 2026",
-   "lang": "EN",
-   "comment": "",
-   "at": "2026-05-07T18:56:00Z",
-   "ratings": {
-    "0": [
-     5,
-     4,
-     4,
-     4
-    ],
-    "1": [
-     5,
-     4,
-     3,
-     3
-    ],
-    "2": [
-     4,
-     3,
-     4,
-     4
-    ],
-    "3": [
-     2,
-     1,
-     4,
-     2
-    ]
-   }
-  },
-  "seed_008": {
-   "store": "496",
-   "period": "Sample · Q2 2026",
-   "lang": "EN",
-   "comment": "",
-   "at": "2026-05-08T10:03:00Z",
-   "ratings": {
-    "0": [
-     5,
-     4,
-     4,
-     4
-    ],
-    "1": [
-     4,
-     4,
-     4,
-     4
-    ],
-    "2": [
-     3,
-     4,
-     5,
-     3
-    ],
-    "3": [
-     2,
-     2,
-     3,
-     2
-    ]
-   }
-  },
-  "seed_009": {
-   "store": "496",
-   "period": "Sample · Q2 2026",
-   "lang": "EN",
-   "comment": "",
-   "at": "2026-05-08T14:28:00Z",
-   "ratings": {
-    "0": [
-     4,
-     3,
-     3,
-     4
-    ],
-    "1": [
-     4,
-     3,
-     5,
-     4
-    ],
-    "2": [
-     3,
-     3,
-     4,
-     4
-    ],
-    "3": [
-     2,
-     2,
-     3,
-     1
-    ]
-   }
-  },
-  "seed_010": {
-   "store": "496",
-   "period": "Sample · Q3 2026",
-   "lang": "EN",
-   "comment": "More help on the line when the bus rush hits.",
-   "at": "2026-08-03T10:00:00Z",
-   "ratings": {
-    "0": [
-     5,
-     5,
-     4,
-     4
-    ],
-    "1": [
-     5,
-     5,
-     4,
-     3
-    ],
-    "3": [
-     3,
-     2,
-     3,
-     2
-    ]
-   }
-  },
-  "seed_011": {
-   "store": "496",
-   "period": "Sample · Q3 2026",
-   "lang": "EN",
-   "comment": "",
-   "at": "2026-08-03T11:10:00Z",
-   "ratings": {
-    "1": [
-     3,
-     4,
-     4,
-     3
-    ],
-    "2": [
-     4,
-     3,
-     4,
-     4
-    ],
-    "3": [
-     4,
-     2,
-     3,
-     1
-    ]
-   }
-  },
-  "seed_012": {
-   "store": "496",
-   "period": "Sample · Q3 2026",
-   "lang": "EN",
-   "comment": "Train the new servers before you put them on a full section.",
-   "at": "2026-08-03T15:35:00Z",
-   "ratings": {
-    "0": [
-     4,
-     5,
-     5,
-     4
-    ],
-    "1": [
-     4,
-     4,
-     4,
-     3
-    ],
-    "2": [
-     4,
-     3,
-     4,
-     3
-    ]
-   }
-  },
-  "seed_013": {
-   "store": "496",
-   "period": "Sample · Q3 2026",
-   "lang": "EN",
-   "comment": "Schedules posted earlier than Friday night, please.",
-   "at": "2026-08-04T11:07:00Z",
-   "ratings": {
-    "0": [
-     5,
-     5,
-     4,
-     5
-    ],
-    "1": [
-     3,
-     5,
-     4,
-     4
-    ],
-    "2": [
-     4,
-     3,
-     3,
-     5
-    ],
-    "3": [
-     2,
-     3,
-     3,
-     2
-    ]
-   }
-  },
-  "seed_014": {
-   "store": "496",
-   "period": "Sample · Q3 2026",
-   "lang": "EN",
-   "comment": "",
-   "at": "2026-08-04T12:17:00Z",
-   "ratings": {
-    "1": [
-     3,
-     4,
-     4,
-     2
-    ],
-    "2": [
-     4,
-     3,
-     4,
-     3
-    ],
-    "3": [
-     3,
-     2,
-     3,
-     1
-    ]
-   }
-  },
-  "seed_015": {
-   "store": "496",
-   "period": "Sample · Q3 2026",
-   "lang": "EN",
-   "comment": "",
-   "at": "2026-08-04T16:42:00Z",
-   "ratings": {
-    "0": [
-     5,
-     5,
-     4,
-     5
-    ],
-    "1": [
-     5,
-     3,
-     4,
-     3
-    ],
-    "2": [
-     4,
-     4,
-     4,
-     4
-    ],
-    "3": [
-     2,
-     3,
-     2,
-     2
-    ]
-   }
-  },
-  "seed_016": {
-   "store": "3929",
-   "period": "Sample · Q3 2026",
-   "lang": "EN",
-   "comment": "Put someone on expo during the Sunday rush.",
-   "at": "2026-08-05T10:00:00Z",
-   "ratings": {
-    "0": [
-     4,
-     4,
-     5,
-     4
-    ],
-    "1": [
-     3,
-     3,
-     2,
-     3
-    ],
-    "2": [
-     5,
-     5,
-     5,
-     4
-    ]
-   }
-  },
-  "seed_017": {
-   "store": "3929",
-   "period": "Sample · Q3 2026",
-   "lang": "EN",
-   "comment": "",
-   "at": "2026-08-05T11:10:00Z",
-   "ratings": {
-    "0": [
-     5,
-     4,
-     4,
-     4
-    ],
-    "2": [
-     4,
-     5,
-     5,
-     4
-    ]
-   }
-  },
-  "seed_018": {
-   "store": "496",
-   "period": "Sample · Q3 2026",
-   "lang": "EN",
-   "comment": "",
-   "at": "2026-08-05T12:14:00Z",
-   "ratings": {
-    "0": [
-     4,
-     5,
-     3,
-     5
-    ],
-    "1": [
-     4,
-     3,
-     5,
-     3
-    ],
-    "2": [
-     4,
-     4,
-     4,
-     3
-    ]
-   }
-  },
-  "seed_019": {
-   "store": "3929",
-   "period": "Sample · Q3 2026",
-   "lang": "EN",
-   "comment": "We need a real training plan for the new cooks.",
-   "at": "2026-08-05T15:35:00Z",
-   "ratings": {
-    "0": [
-     4,
-     4,
-     4,
-     4
-    ],
-    "1": [
-     3,
-     2,
-     3,
-     3
-    ],
-    "2": [
-     5,
-     5,
-     5,
-     4
-    ]
-   }
-  },
-  "seed_020": {
-   "store": "496",
-   "period": "Sample · Q3 2026",
-   "lang": "EN",
-   "comment": "",
-   "at": "2026-08-05T17:49:00Z",
-   "ratings": {
-    "0": [
-     4,
-     5,
-     4,
-     5
-    ],
-    "1": [
-     5,
-     5,
-     5,
-     3
-    ],
-    "2": [
-     5,
-     2,
-     3,
-     4
-    ],
-    "3": [
-     2,
-     4,
-     2,
-     1
-    ]
-   }
-  },
-  "seed_021": {
-   "store": "3929",
-   "period": "Sample · Q3 2026",
-   "lang": "EN",
-   "comment": "",
-   "at": "2026-08-06T11:07:00Z",
-   "ratings": {
-    "0": [
-     4,
-     4,
-     5,
-     4
-    ],
-    "1": [
-     2,
-     2,
-     3,
-     3
-    ],
-    "2": [
-     5,
-     5,
-     5,
-     4
-    ]
-   }
-  },
-  "seed_022": {
-   "store": "496",
-   "period": "Sample · Q3 2026",
-   "lang": "EN",
-   "comment": "Say thank you once in a while.",
-   "at": "2026-08-06T13:21:00Z",
-   "ratings": {
-    "0": [
-     5,
-     5,
-     4,
-     5
-    ],
-    "1": [
-     3,
-     3,
-     3,
-     3
-    ],
-    "2": [
-     4,
-     3,
-     3,
-     4
-    ]
-   }
-  },
-  "seed_023": {
-   "store": "3929",
-   "period": "Sample · Q3 2026",
-   "lang": "EN",
-   "comment": "",
-   "at": "2026-08-06T16:42:00Z",
-   "ratings": {
-    "1": [
-     3,
-     2,
-     3,
-     2
-    ],
-    "2": [
-     5,
-     5,
-     5,
-     4
-    ]
-   }
-  },
-  "seed_024": {
-   "store": "496",
-   "period": "Sample · Q3 2026",
-   "lang": "EN",
-   "comment": "Be consistent with breaks.",
-   "at": "2026-08-06T18:56:00Z",
-   "ratings": {
-    "1": [
-     4,
-     4,
-     4,
-     3
-    ],
-    "2": [
-     3,
-     3,
-     5,
-     5
-    ],
-    "3": [
-     4,
-     3,
-     3,
-     2
-    ]
-   }
-  },
-  "seed_025": {
-   "store": "496",
-   "period": "Sample · Q3 2026",
-   "lang": "EN",
-   "comment": "",
-   "at": "2026-08-07T10:03:00Z",
-   "ratings": {
-    "0": [
-     5,
-     5,
-     3,
-     5
-    ],
-    "1": [
-     4,
-     4,
-     4,
-     3
-    ],
-    "2": [
-     4,
-     3,
-     4,
-     4
-    ],
-    "3": [
-     3,
-     4,
-     3,
-     2
-    ]
-   }
-  },
-  "seed_026": {
-   "store": "3929",
-   "period": "Sample · Q3 2026",
-   "lang": "EN",
-   "comment": "",
-   "at": "2026-08-07T12:14:00Z",
-   "ratings": {
-    "0": [
-     4,
-     4,
-     3,
-     4
-    ],
-    "2": [
-     5,
-     5,
-     5,
-     4
-    ]
-   }
-  },
-  "seed_027": {
-   "store": "496",
-   "period": "Sample · Q3 2026",
-   "lang": "EN",
-   "comment": "",
-   "at": "2026-08-07T14:28:00Z",
-   "ratings": {
-    "0": [
-     4,
-     4,
-     4,
-     5
-    ],
-    "1": [
-     4,
-     4,
-     4,
-     3
-    ],
-    "2": [
-     4,
-     3,
-     4,
-     5
-    ],
-    "3": [
-     3,
-     4,
-     3,
-     2
-    ]
-   }
-  },
-  "seed_028": {
-   "store": "3929",
-   "period": "Sample · Q3 2026",
-   "lang": "EN",
-   "comment": "",
-   "at": "2026-08-07T17:49:00Z",
-   "ratings": {
-    "0": [
-     4,
-     4,
-     4,
-     4
-    ],
-    "1": [
-     3,
-     3,
-     4,
-     2
-    ]
-   }
-  },
-  "seed_029": {
-   "store": "3929",
-   "period": "Sample · Q3 2026",
-   "lang": "EN",
-   "comment": "Stop changing the schedule after it's posted.",
-   "at": "2026-08-08T13:21:00Z",
-   "ratings": {
-    "0": [
-     3,
-     5,
-     5,
-     5
-    ],
-    "1": [
-     4,
-     3,
-     2,
-     4
-    ],
-    "2": [
-     5,
-     5,
-     4,
-     5
-    ]
-   }
-  },
-  "seed_030": {
-   "store": "3929",
-   "period": "Sample · Q3 2026",
-   "lang": "EN",
-   "comment": "",
-   "at": "2026-08-08T18:56:00Z",
-   "ratings": {
-    "0": [
-     3,
-     3,
-     4,
-     5
-    ],
-    "1": [
-     4,
-     3,
-     3,
-     3
-    ],
-    "2": [
-     5,
-     5,
-     5,
-     3
-    ]
-   }
-  },
-  "seed_031": {
-   "store": "3929",
-   "period": "Sample · Q3 2026",
-   "lang": "EN",
-   "comment": "",
-   "at": "2026-08-09T10:03:00Z",
-   "ratings": {
-    "0": [
-     4,
-     3,
-     3,
-     4
-    ],
-    "1": [
-     2,
-     2,
-     3,
-     3
-    ]
-   }
-  },
-  "seed_032": {
-   "store": "3929",
-   "period": "Sample · Q3 2026",
-   "lang": "EN",
-   "comment": "",
-   "at": "2026-08-09T14:28:00Z",
-   "ratings": {
-    "0": [
-     4,
-     4,
-     5,
-     3
-    ],
-    "2": [
-     5,
-     5,
-     5,
-     4
-    ]
-   }
-  },
-  "seed_033": {
-   "store": "580",
-   "period": "Q3 2026",
-   "lang": "EN",
-   "comment": "",
-   "at": "2026-09-22T14:42:23.400Z",
-   "ratings": {
-    "0": [
-     3,
-     5,
-     5,
-     5
-    ],
-    "1": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "2": [
-     5,
-     5,
-     5,
-     5
-    ]
-   }
-  },
-  "seed_034": {
-   "store": "580",
-   "period": "Q3 2026",
-   "lang": "EN",
-   "comment": "Consider employees wages and not saturated the floor with servers. \n",
-   "at": "2026-09-22T14:45:39.006Z",
-   "ratings": {
-    "0": [
-     3,
-     5,
-     5,
-     3
-    ],
-    "1": [
-     5,
-     5,
-     5,
-     4
-    ],
-    "2": [
-     4,
-     5,
-     5,
-     5
-    ],
-    "3": [
-     5,
-     5,
-     5,
-     5
-    ]
-   }
-  },
-  "seed_035": {
-   "store": "580",
-   "period": "Q3 2026",
-   "lang": "EN",
-   "comment": "Kindness is important",
-   "at": "2026-09-22T14:51:51.107Z",
-   "ratings": {
-    "0": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "1": [
-     5,
-     4,
-     5,
-     5
-    ],
-    "2": [
-     4,
-     5,
-     5,
-     5
-    ],
-    "3": [
-     5,
-     5,
-     5,
-     4
-    ]
-   }
-  },
-  "seed_036": {
-   "store": "580",
-   "period": "Q3 2026",
-   "lang": "ES",
-   "comment": "",
-   "at": "2026-09-22T14:53:51.075Z",
-   "ratings": {
-    "0": [
-     3,
-     5,
-     4,
-     4
-    ],
-    "1": [
-     4,
-     4,
-     3,
-     3
-    ],
-    "2": [
-     4,
-     3,
-     3,
-     3
-    ]
-   }
-  },
-  "seed_037": {
-   "store": "3616",
-   "period": "Q3 2026",
-   "lang": "EN",
-   "comment": "",
-   "at": "2026-09-22T17:47:22.930Z",
-   "ratings": {
-    "0": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "1": [
-     3,
-     3,
-     3,
-     2
-    ]
-   }
-  },
-  "seed_038": {
-   "store": "3616",
-   "period": "Q3 2026",
-   "lang": "EN",
-   "comment": "",
-   "at": "2026-09-22T17:50:49.244Z",
-   "ratings": {
-    "0": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "1": [
-     5,
-     3,
-     5,
-     5
-    ],
-    "2": [
-     5,
-     5,
-     5,
-     5
-    ]
-   }
-  },
-  "seed_039": {
-   "store": "3616",
-   "period": "Q3 2026",
-   "lang": "ES",
-   "comment": "",
-   "at": "2026-09-22T17:52:13.051Z",
-   "ratings": {
-    "0": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "1": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "2": [
-     5,
-     5,
-     5,
-     5
-    ]
-   }
-  },
-  "seed_040": {
-   "store": "3616",
-   "period": "Q3 2026",
-   "lang": "ES",
-   "comment": "",
-   "at": "2026-09-22T17:54:39.229Z",
-   "ratings": {
-    "0": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "1": [
-     5,
-     5,
-     5,
-     5
-    ]
-   }
-  },
-  "seed_041": {
-   "store": "3616",
-   "period": "Q3 2026",
-   "lang": "ES",
-   "comment": "",
-   "at": "2026-09-22T17:55:34.046Z",
-   "ratings": {
-    "0": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "1": [
-     5,
-     5,
-     5,
-     5
-    ]
-   }
-  },
-  "seed_042": {
-   "store": "3616",
-   "period": "Q3 2026",
-   "lang": "ES",
-   "comment": "",
-   "at": "2026-09-22T18:12:43.904Z",
-   "ratings": {
-    "0": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "1": [
-     5,
-     4,
-     5,
-     5
-    ],
-    "2": [
-     5,
-     3,
-     4,
-     5
-    ]
-   }
-  },
-  "seed_043": {
-   "store": "496",
-   "period": "Q3 2026",
-   "lang": "ES",
-   "comment": "",
-   "at": "2026-09-22T18:14:24.650Z",
-   "ratings": {
-    "0": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "1": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "2": [
-     5,
-     5,
-     5,
-     5
-    ]
-   }
-  },
-  "seed_044": {
-   "store": "496",
-   "period": "Q3 2026",
-   "lang": "EN",
-   "comment": "",
-   "at": "2026-09-22T20:41:04.119Z",
-   "ratings": {
-    "0": [
-     5,
-     4,
-     5,
-     4
-    ],
-    "1": [
-     3,
-     4,
-     4,
-     3
-    ],
-    "2": [
-     5,
-     5,
-     4,
-     4
-    ]
-   }
-  },
-  "seed_045": {
-   "store": "496",
-   "period": "Q3 2026",
-   "lang": "ES",
-   "comment": "",
-   "at": "2026-09-22T20:45:38.688Z",
-   "ratings": {
-    "0": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "1": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "2": [
-     5,
-     5,
-     5,
-     5
-    ]
-   }
-  },
-  "seed_046": {
-   "store": "496",
-   "period": "Q3 2026",
-   "lang": "ES",
-   "comment": "",
-   "at": "2026-09-22T20:47:54.065Z",
-   "ratings": {
-    "0": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "1": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "2": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "3": [
-     5,
-     5,
-     5,
-     5
-    ]
-   }
-  },
-  "seed_047": {
-   "store": "496",
-   "period": "Q3 2026",
-   "lang": "EN",
-   "comment": "",
-   "at": "2026-09-22T20:50:08.219Z",
-   "ratings": {
-    "0": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "1": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "2": [
-     5,
-     5,
-     5,
-     5
-    ]
-   }
-  },
-  "seed_048": {
-   "store": "3281",
-   "period": "Q3 2026",
-   "lang": "EN",
-   "comment": "",
-   "at": "2026-09-23T12:56:43.117Z",
-   "ratings": {
-    "0": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "1": [
-     5,
-     3,
-     3,
-     5
-    ]
-   }
-  },
-  "seed_049": {
-   "store": "3281",
-   "period": "Q3 2026",
-   "lang": "EN",
-   "comment": "Make sure everyone is treated the same and hold every team member to the same expectation. \n",
-   "at": "2026-09-23T13:12:16.021Z",
-   "ratings": {
-    "0": [
-     2,
-     4,
-     3,
-     1
-    ],
-    "1": [
-     3,
-     1,
-     2,
-     4
-    ],
-    "2": [
-     2,
-     1,
-     1,
-     2
-    ]
-   }
-  },
-  "seed_050": {
-   "store": "3281",
-   "period": "Q3 2026",
-   "lang": "ES",
-   "comment": "",
-   "at": "2026-09-23T13:14:36.958Z",
-   "ratings": {
-    "0": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "1": [
-     5,
-     5,
-     5,
-     5
-    ]
-   }
-  },
-  "seed_051": {
-   "store": "3281",
-   "period": "Q3 2026",
-   "lang": "ES",
-   "comment": "",
-   "at": "2026-09-23T13:19:03.942Z",
-   "ratings": {
-    "0": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "1": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "2": [
-     2,
-     1,
-     3,
-     3
-    ]
-   }
-  },
-  "seed_052": {
-   "store": "3281",
-   "period": "Q3 2026",
-   "lang": "ES",
-   "comment": "",
-   "at": "2026-09-23T13:22:25.697Z",
-   "ratings": {
-    "0": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "1": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "2": [
-     5,
-     5,
-     5,
-     5
-    ]
-   }
-  },
-  "seed_053": {
-   "store": "3281",
-   "period": "Q3 2026",
-   "lang": "ES",
-   "comment": "",
-   "at": "2026-09-23T13:25:31.463Z",
-   "ratings": {
-    "0": [
-     5,
-     5,
-     4,
-     3
-    ],
-    "1": [
-     4,
-     4,
-     3,
-     4
-    ],
-    "2": [
-     4,
-     4,
-     4,
-     3
-    ]
-   }
-  },
-  "seed_054": {
-   "store": "3281",
-   "period": "Q3 2026",
-   "lang": "ES",
-   "comment": "",
-   "at": "2026-09-23T13:28:16.561Z",
-   "ratings": {
-    "0": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "1": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "2": [
-     5,
-     5,
-     5,
-     5
-    ]
-   }
-  },
-  "seed_055": {
-   "store": "3281",
-   "period": "Q3 2026",
-   "lang": "EN",
-   "comment": "",
-   "at": "2026-09-23T13:33:30.739Z",
-   "ratings": {
-    "0": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "1": [
-     5,
-     3,
-     3,
-     3
-    ],
-    "2": [
-     5,
-     5,
-     4,
-     5
-    ]
-   }
-  },
-  "seed_056": {
-   "store": "3281",
-   "period": "Q3 2026",
-   "lang": "EN",
-   "comment": "",
-   "at": "2026-09-23T13:39:00.542Z",
-   "ratings": {
-    "0": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "1": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "2": [
-     2,
-     4,
-     4,
-     5
-    ]
-   }
-  },
-  "seed_057": {
-   "store": "3929",
-   "period": "Q3 2026",
-   "lang": "EN",
-   "comment": "Be present on the floor during busy times",
-   "at": "2026-09-23T16:03:13.264Z",
-   "ratings": {
-    "0": [
-     5,
-     5,
-     5,
-     4
-    ],
-    "1": [
-     2,
-     1,
-     2,
-     4
-    ],
-    "2": [
-     5,
-     5,
-     4,
-     4
-    ]
-   }
-  },
-  "seed_058": {
-   "store": "3929",
-   "period": "Q3 2026",
-   "lang": "EN",
-   "comment": "N/A",
-   "at": "2026-09-23T16:08:30.275Z",
-   "ratings": {
-    "0": [
-     4,
-     5,
-     4,
-     4
-    ],
-    "1": [
-     3,
-     2,
-     3,
-     3
-    ],
-    "2": [
-     4,
-     4,
-     4,
-     4
-    ]
-   }
-  },
-  "seed_059": {
-   "store": "3929",
-   "period": "Q3 2026",
-   "lang": "EN",
-   "comment": "",
-   "at": "2026-09-23T16:09:50.151Z",
-   "ratings": {
-    "0": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "1": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "2": [
-     5,
-     5,
-     5,
-     5
-    ]
-   }
-  },
-  "seed_060": {
-   "store": "3929",
-   "period": "Q3 2026",
-   "lang": "EN",
-   "comment": "",
-   "at": "2026-09-23T16:13:07.453Z",
-   "ratings": {
-    "0": [
-     5,
-     5,
-     5,
-     4
-    ],
-    "1": [
-     2,
-     2,
-     4,
-     4
-    ],
-    "2": [
-     5,
-     4,
-     4,
-     5
-    ]
-   }
-  },
-  "seed_061": {
-   "store": "3929",
-   "period": "Q3 2026",
-   "lang": "EN",
-   "comment": "",
-   "at": "2026-09-23T16:16:02.670Z",
-   "ratings": {
-    "0": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "1": [
-     2,
-     2,
-     1,
-     1
-    ],
-    "2": [
-     3,
-     3,
-     2,
-     2
-    ]
-   }
-  },
-  "seed_062": {
-   "store": "2010",
-   "period": "Q3 2026",
-   "lang": "ES",
-   "comment": "",
-   "at": "2026-09-25T14:50:30.713Z",
-   "ratings": {
-    "0": [
-     4,
-     4,
-     4,
-     4
-    ],
-    "1": [
-     2,
-     2,
-     3,
-     3
-    ],
-    "2": [
-     3,
-     3,
-     3,
-     3
-    ],
-    "3": [
-     3,
-     3,
-     3,
-     3
-    ]
-   }
-  },
-  "seed_063": {
-   "store": "2010",
-   "period": "Q3 2026",
-   "lang": "ES",
-   "comment": "",
-   "at": "2026-09-25T14:55:09.522Z",
-   "ratings": {
-    "0": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "1": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "3": [
-     5,
-     5,
-     5,
-     5
-    ]
-   }
-  },
-  "seed_064": {
-   "store": "2010",
-   "period": "Q3 2026",
-   "lang": "ES",
-   "comment": "",
-   "at": "2026-09-25T14:57:12.136Z",
-   "ratings": {
-    "0": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "1": [
-     5,
-     5,
-     5,
-     5
-    ]
-   }
-  },
-  "seed_065": {
-   "store": "2010",
-   "period": "Q3 2026",
-   "lang": "EN",
-   "comment": "",
-   "at": "2026-09-25T15:01:11.589Z",
-   "ratings": {
-    "0": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "1": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "3": [
-     5,
-     5,
-     5,
-     5
-    ]
-   }
-  },
-  "seed_066": {
-   "store": "2010",
-   "period": "Q3 2026",
-   "lang": "EN",
-   "comment": "",
-   "at": "2026-09-25T15:26:39.088Z",
-   "ratings": {
-    "0": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "1": [
-     3,
-     4,
-     4,
-     4
-    ]
-   }
-  },
-  "seed_067": {
-   "store": "2010",
-   "period": "Q3 2026",
-   "lang": "EN",
-   "comment": "",
-   "at": "2026-09-25T15:29:59.411Z",
-   "ratings": {
-    "0": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "1": [
-     5,
-     5,
-     5,
-     5
-    ]
-   }
-  },
-  "seed_068": {
-   "store": "2010",
-   "period": "Q3 2026",
-   "lang": "EN",
-   "comment": "",
-   "at": "2026-09-25T15:39:33.357Z",
-   "ratings": {
-    "0": [
-     3,
-     5,
-     5,
-     4
-    ],
-    "1": [
-     4,
-     3,
-     3,
-     3
-    ]
-   }
-  },
-  "seed_069": {
-   "store": "496",
-   "period": "Q3 2026",
-   "lang": "EN",
-   "comment": "Probably help on tables when we are really busy and not just push it to rush , so we can do a better job",
-   "at": "2026-09-25T17:01:33.779Z",
-   "ratings": {
-    "0": [
-     5,
-     4,
-     4,
-     4
-    ],
-    "1": [
-     3,
-     4,
-     4,
-     3
-    ]
-   }
-  },
-  "seed_070": {
-   "store": "496",
-   "period": "Q3 2026",
-   "lang": "EN",
-   "comment": "",
-   "at": "2026-09-25T17:08:16.492Z",
-   "ratings": {
-    "0": [
-     4,
-     4,
-     5,
-     4
-    ],
-    "1": [
-     4,
-     5,
-     5,
-     5
-    ],
-    "2": [
-     5,
-     5,
-     4,
-     4
-    ]
-   }
-  },
-  "seed_071": {
-   "store": "3616",
-   "period": "Q3 2026",
-   "lang": "EN",
-   "comment": "",
-   "at": "2026-09-25T17:14:19.248Z",
-   "ratings": {
-    "0": [
-     5,
-     5,
-     5,
-     5
-    ]
-   }
-  },
-  "seed_072": {
-   "store": "496",
-   "period": "Q3 2026",
-   "lang": "EN",
-   "comment": "",
-   "at": "2026-09-25T17:15:22.767Z",
-   "ratings": {
-    "0": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "1": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "2": [
-     5,
-     5,
-     5,
-     5
-    ]
-   }
-  },
-  "seed_073": {
-   "store": "496",
-   "period": "Q3 2026",
-   "lang": "EN",
-   "comment": "",
-   "at": "2026-09-25T17:28:05.804Z",
-   "ratings": {
-    "0": [
-     5,
-     4,
-     5,
-     4
-    ],
-    "1": [
-     4,
-     5,
-     5,
-     5
-    ]
-   }
-  },
-  "seed_074": {
-   "store": "3129",
-   "period": "Q3 2026",
-   "lang": "EN",
-   "comment": "",
-   "at": "2026-09-26T13:07:40.986Z",
-   "ratings": {
-    "0": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "1": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "2": [
-     3,
-     3,
-     3,
-     5
-    ]
-   }
-  },
-  "seed_075": {
-   "store": "3129",
-   "period": "Q3 2026",
-   "lang": "ES",
-   "comment": "",
-   "at": "2026-09-26T13:18:16.437Z",
-   "ratings": {
-    "0": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "1": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "2": [
-     2,
-     2,
-     2,
-     2
-    ]
-   }
-  },
-  "seed_076": {
-   "store": "3129",
-   "period": "Q3 2026",
-   "lang": "EN",
-   "comment": "Listen to criticism \n",
-   "at": "2026-09-26T13:20:00.288Z",
-   "ratings": {
-    "0": [
-     3,
-     3,
-     4,
-     3
-    ],
-    "1": [
-     3,
-     4,
-     4,
-     4
-    ],
-    "2": [
-     4,
-     4,
-     4,
-     4
-    ]
-   }
-  },
-  "seed_077": {
-   "store": "3129",
-   "period": "Q3 2026",
-   "lang": "ES",
-   "comment": "Está todo muy bien \n",
-   "at": "2026-09-26T13:26:56.534Z",
-   "ratings": {
-    "0": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "1": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "2": [
-     5,
-     5,
-     5,
-     5
-    ]
-   }
-  },
-  "seed_078": {
-   "store": "3129",
-   "period": "Q3 2026",
-   "lang": "EN",
-   "comment": "More fairness \n",
-   "at": "2026-09-26T13:29:03.405Z",
-   "ratings": {
-    "0": [
-     5,
-     5,
-     5,
-     3
-    ],
-    "1": [
-     3,
-     5,
-     2,
-     2
-    ],
-    "2": [
-     5,
-     2,
-     4,
-     5
-    ]
-   }
-  },
-  "seed_079": {
-   "store": "3129",
-   "period": "Q3 2026",
-   "lang": "EN",
-   "comment": "I am ok with my managers ",
-   "at": "2026-09-26T13:30:43.785Z",
-   "ratings": {
-    "0": [
-     5,
-     3,
-     5,
-     5
-    ],
-    "1": [
-     5,
-     5,
-     5,
-     5
-    ]
-   }
-  },
-  "seed_080": {
-   "store": "3129",
-   "period": "Q3 2026",
-   "lang": "ES",
-   "comment": "",
-   "at": "2026-09-26T13:36:43.800Z",
-   "ratings": {
-    "0": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "1": [
-     4,
-     3,
-     3,
-     3
-    ]
-   }
-  },
-  "seed_081": {
-   "store": "3129",
-   "period": "Q3 2026",
-   "lang": "EN",
-   "comment": "",
-   "at": "2026-09-26T13:36:56.085Z",
-   "ratings": {
-    "0": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "1": [
-     4,
-     5,
-     5,
-     5
-    ],
-    "2": [
-     3,
-     2,
-     3,
-     3
-    ]
-   }
-  },
-  "seed_082": {
-   "store": "3129",
-   "period": "Q3 2026",
-   "lang": "ES",
-   "comment": "",
-   "at": "2026-09-26T13:37:34.678Z",
-   "ratings": {
-    "0": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "1": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "2": [
-     5,
-     5,
-     5,
-     5
-    ]
-   }
-  },
-  "seed_083": {
-   "store": "3129",
-   "period": "Q3 2026",
-   "lang": "EN",
-   "comment": "Give positive feedback when we do something well",
-   "at": "2026-09-26T13:38:29.308Z",
-   "ratings": {
-    "0": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "1": [
-     3,
-     4,
-     3,
-     3
-    ]
-   }
-  },
-  "seed_084": {
-   "store": "3129",
-   "period": "Q3 2026",
-   "lang": "ES",
-   "comment": "ayudar un poco mas",
-   "at": "2026-09-26T13:41:22.903Z",
-   "ratings": {
-    "0": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "1": [
-     4,
-     3,
-     3,
-     4
-    ]
-   }
-  },
-  "seed_085": {
-   "store": "3129",
-   "period": "Q3 2026",
-   "lang": "ES",
-   "comment": "Un gran equipo de trabajo mis respetos para todos en todas las áreas ",
-   "at": "2026-09-26T13:47:55.309Z",
-   "ratings": {
-    "0": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "1": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "2": [
-     5,
-     5,
-     5,
-     5
-    ]
-   }
-  },
-  "seed_086": {
-   "store": "3616",
-   "period": "Q3 2026",
-   "lang": "ES",
-   "comment": "",
-   "at": "2026-09-26T16:47:19.397Z",
-   "ratings": {
-    "0": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "1": [
-     4,
-     5,
-     5,
-     4
-    ],
-    "2": [
-     5,
-     4,
-     5,
-     5
-    ]
-   }
-  },
-  "seed_087": {
-   "store": "3616",
-   "period": "Q3 2026",
-   "lang": "EN",
-   "comment": "",
-   "at": "2026-09-26T16:49:00.698Z",
-   "ratings": {
-    "0": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "1": [
-     5,
-     5,
-     5,
-     5
-    ]
-   }
-  },
-  "seed_088": {
-   "store": "496",
-   "period": "Q3 2026",
-   "lang": "EN",
-   "comment": "Listen more",
-   "at": "2026-10-12T21:58:23.018Z",
-   "ratings": {
-    "0": [
-     4,
-     5,
-     4,
-     4
-    ],
-    "1": [
-     4,
-     5,
-     4,
-     4
-    ],
-    "2": [
-     3,
-     3,
-     3,
-     3
-    ]
-   }
-  },
-  "seed_089": {
-   "store": "3281",
-   "period": "Q4 2026",
-   "lang": "EN",
-   "comment": "",
-   "at": "2026-11-17T16:56:35.222Z",
-   "ratings": {
-    "0": [
-     4,
-     4,
-     4,
-     4
-    ],
-    "1": [
-     4,
-     3,
-     3,
-     4
-    ],
-    "2": [
-     3,
-     3,
-     3,
-     3
-    ]
-   }
-  },
-  "seed_090": {
-   "store": "3281",
-   "period": "Q4 2026",
-   "lang": "EN",
-   "comment": "",
-   "at": "2026-11-17T16:57:30.776Z",
-   "ratings": {
-    "0": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "1": [
-     5,
-     4,
-     4,
-     5
-    ],
-    "2": [
-     5,
-     5,
-     5,
-     5
-    ]
-   }
-  },
-  "seed_091": {
-   "store": "3281",
-   "period": "Q4 2026",
-   "lang": "EN",
-   "comment": "",
-   "at": "2026-11-17T17:00:05.039Z",
-   "ratings": {
-    "0": [
-     4,
-     5,
-     4,
-     3
-    ],
-    "1": [
-     5,
-     3,
-     4,
-     5
-    ]
-   }
-  },
-  "seed_092": {
-   "store": "3281",
-   "period": "Q4 2026",
-   "lang": "ES",
-   "comment": "",
-   "at": "2026-11-17T17:07:12.081Z",
-   "ratings": {
-    "0": [
-     5,
-     4,
-     5,
-     5
-    ],
-    "1": [
-     5,
-     4,
-     5,
-     5
-    ],
-    "2": [
-     5,
-     4,
-     5,
-     5
-    ]
-   }
-  },
-  "seed_093": {
-   "store": "3281",
-   "period": "Q4 2026",
-   "lang": "ES",
-   "comment": "",
-   "at": "2026-11-17T17:11:44.908Z",
-   "ratings": {
-    "0": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "1": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "2": [
-     5,
-     5,
-     5,
-     5
-    ]
-   }
-  },
-  "seed_094": {
-   "store": "3281",
-   "period": "Q4 2026",
-   "lang": "ES",
-   "comment": "",
-   "at": "2026-11-17T17:13:41.147Z",
-   "ratings": {
-    "0": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "1": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "2": [
-     5,
-     5,
-     5,
-     5
-    ]
-   }
-  },
-  "seed_095": {
-   "store": "3281",
-   "period": "Q4 2026",
-   "lang": "ES",
-   "comment": "",
-   "at": "2026-11-17T17:16:55.720Z",
-   "ratings": {
-    "0": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "1": [
-     4,
-     3,
-     3,
-     4
-    ],
-    "2": [
-     3,
-     2,
-     3,
-     4
-    ]
-   }
-  },
-  "seed_096": {
-   "store": "2010",
-   "period": "Q4 2026",
-   "lang": "EN",
-   "comment": "",
-   "at": "2026-11-19T16:26:53.626Z",
-   "ratings": {
-    "0": [
-     5,
-     4,
-     5,
-     5
-    ],
-    "1": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "2": [
-     5,
-     5,
-     5,
-     5
-    ]
-   }
-  },
-  "seed_097": {
-   "store": "2010",
-   "period": "Q4 2026",
-   "lang": "EN",
-   "comment": "",
-   "at": "2026-11-19T16:28:05.749Z",
-   "ratings": {
-    "0": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "1": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "2": [
-     5,
-     5,
-     5,
-     5
-    ]
-   }
-  },
-  "seed_098": {
-   "store": "2010",
-   "period": "Q4 2026",
-   "lang": "EN",
-   "comment": "",
-   "at": "2026-11-19T16:30:19.619Z",
-   "ratings": {
-    "0": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "1": [
-     5,
-     5,
-     5,
-     5
-    ]
-   }
-  },
-  "seed_099": {
-   "store": "2010",
-   "period": "Q4 2026",
-   "lang": "EN",
-   "comment": "",
-   "at": "2026-11-19T16:32:19.911Z",
-   "ratings": {
-    "0": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "1": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "2": [
-     5,
-     5,
-     5,
-     5
-    ]
-   }
-  },
-  "seed_100": {
-   "store": "2010",
-   "period": "Q4 2026",
-   "lang": "ES",
-   "comment": "",
-   "at": "2026-11-19T16:37:45.030Z",
-   "ratings": {
-    "0": [
-     3,
-     4,
-     4,
-     3
-    ],
-    "1": [
-     3,
-     3,
-     3,
-     2
-    ]
-   }
-  },
-  "seed_101": {
-   "store": "2010",
-   "period": "Q4 2026",
-   "lang": "ES",
-   "comment": "",
-   "at": "2026-11-19T16:40:18.274Z",
-   "ratings": {
-    "0": [
-     2,
-     2,
-     2,
-     2
-    ],
-    "1": [
-     4,
-     2,
-     2,
-     2
-    ]
-   }
-  },
-  "seed_102": {
-   "store": "2010",
-   "period": "Q4 2026",
-   "lang": "ES",
-   "comment": "",
-   "at": "2026-11-19T16:42:22.831Z",
-   "ratings": {
-    "0": [
-     5,
-     3,
-     4,
-     4
-    ],
-    "1": [
-     4,
-     4,
-     4,
-     4
-    ]
-   }
-  },
-  "seed_103": {
-   "store": "2010",
-   "period": "Q4 2026",
-   "lang": "ES",
-   "comment": "",
-   "at": "2026-11-19T16:45:10.449Z",
-   "ratings": {
-    "0": [
-     4,
-     5,
-     5,
-     5
-    ],
-    "1": [
-     4,
-     5,
-     5,
-     5
-    ]
-   }
-  },
-  "seed_104": {
-   "store": "2010",
-   "period": "Q4 2026",
-   "lang": "ES",
-   "comment": "",
-   "at": "2026-11-19T16:47:08.698Z",
-   "ratings": {
-    "0": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "1": [
-     5,
-     5,
-     5,
-     5
-    ]
-   }
-  },
-  "seed_105": {
-   "store": "496",
-   "period": "Q4 2026",
-   "lang": "EN",
-   "comment": "",
-   "at": "2026-11-23T15:17:55.964Z",
-   "ratings": {
-    "0": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "1": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "2": [
-     5,
-     5,
-     5,
-     5
-    ]
-   }
-  },
-  "seed_106": {
-   "store": "496",
-   "period": "Q4 2026",
-   "lang": "EN",
-   "comment": "",
-   "at": "2026-11-23T15:19:05.182Z",
-   "ratings": {
-    "0": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "1": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "2": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "3": [
-     5,
-     5,
-     5,
-     5
-    ]
-   }
-  },
-  "seed_107": {
-   "store": "496",
-   "period": "Q4 2026",
-   "lang": "EN",
-   "comment": "",
-   "at": "2026-11-23T15:19:45.760Z",
-   "ratings": {
-    "0": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "1": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "2": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "3": [
-     5,
-     5,
-     5,
-     5
-    ]
-   }
-  },
-  "seed_108": {
-   "store": "496",
-   "period": "Q4 2026",
-   "lang": "EN",
-   "comment": "",
-   "at": "2026-11-23T15:20:10.657Z",
-   "ratings": {
-    "0": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "1": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "2": [
-     5,
-     5,
-     5,
-     5
-    ]
-   }
-  },
-  "seed_109": {
-   "store": "496",
-   "period": "Q4 2026",
-   "lang": "ES",
-   "comment": "",
-   "at": "2026-11-23T15:23:04.389Z",
-   "ratings": {
-    "0": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "1": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "2": [
-     5,
-     5,
-     5,
-     5
-    ]
-   }
-  },
-  "seed_110": {
-   "store": "496",
-   "period": "Q4 2026",
-   "lang": "ES",
-   "comment": "",
-   "at": "2026-11-23T15:23:42.035Z",
-   "ratings": {
-    "0": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "1": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "2": [
-     5,
-     5,
-     5,
-     5
-    ]
-   }
-  },
-  "seed_111": {
-   "store": "496",
-   "period": "Q4 2026",
-   "lang": "ES",
-   "comment": "",
-   "at": "2026-11-23T15:24:22.874Z",
-   "ratings": {
-    "0": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "1": [
-     5,
-     5,
-     5,
-     5
-    ]
-   }
-  },
-  "seed_112": {
-   "store": "496",
-   "period": "Q4 2026",
-   "lang": "ES",
-   "comment": "",
-   "at": "2026-11-23T15:25:09.627Z",
-   "ratings": {
-    "0": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "1": [
-     5,
-     5,
-     5,
-     5
-    ]
-   }
-  },
-  "seed_113": {
-   "store": "496",
-   "period": "Q4 2026",
-   "lang": "ES",
-   "comment": "",
-   "at": "2026-11-23T15:26:28.318Z",
-   "ratings": {
-    "0": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "1": [
-     5,
-     5,
-     5,
-     5
-    ],
-    "2": [
-     5,
-     5,
-     5,
-     5
-    ]
-   }
-  }
- }
-};
+var PIN_EMAIL = "pulse@kmgihop.app";
+var PULSE_SEED = {"config": {"activePeriod": "Q4 2026", "periods": ["Sample · Q2 2026", "Sample · Q3 2026", "Q3 2026", "Q4 2026"], "stores": {"496": {"managers": ["Felix O", "Jorge V", "Abel J", ""], "count": 4}, "580": {"managers": ["katie k", "Adriana T", "Wanda A", "Luis P"], "count": 4}, "2010": {"managers": ["Diego S", "Sindy V", "Oscar", ""], "count": 4}, "3129": {"managers": ["Jorge H", "Fernando H", "Christopher K"], "count": 3}, "3616": {"managers": ["Glenda Sosa", "Ingris M", ""], "count": 3}, "3281": {"managers": ["Silvia C", "Gregg V", "Katie L"], "count": 3}, "3929": {"managers": ["Michael R", "Richara", ""], "count": 3}, "3384": {"managers": ["", "", ""], "count": 3}, "3436": {"managers": ["", "", ""], "count": 3}, "3463": {"managers": ["", "", ""], "count": 3}, "3278": {"managers": ["", "", ""], "count": 3}, "3605": {"managers": ["", "", ""], "count": 3}, "3535": {"managers": ["", "", ""], "count": 3}, "3556": {"managers": ["", "", ""], "count": 3}}}, "responses": {"seed_000": {"store": "496", "period": "Sample · Q2 2026", "lang": "EN", "comment": "", "at": "2026-05-04T10:00:00Z", "ratings": {"0": [5, 4, 4, 5], "1": [4, 5, 4, 3], "2": [5, 2, 4, 3], "3": [2, 2, 3, 2]}}, "seed_001": {"store": "496", "period": "Sample · Q2 2026", "lang": "EN", "comment": "", "at": "2026-05-04T15:35:00Z", "ratings": {"0": [5, 5, 4, 4], "1": [4, 5, 4, 3], "2": [3, 3, 5, 4], "3": [2, 2, 3, 2]}}, "seed_002": {"store": "496", "period": "Sample · Q2 2026", "lang": "EN", "comment": "", "at": "2026-05-05T11:07:00Z", "ratings": {"0": [5, 5, 3, 3], "1": [3, 4, 4, 3], "3": [2, 2, 4, 1]}}, "seed_003": {"store": "496", "period": "Sample · Q2 2026", "lang": "EN", "comment": "", "at": "2026-05-05T16:42:00Z", "ratings": {"1": [5, 5, 4, 3], "2": [4, 3, 3, 4], "3": [2, 3, 3, 2]}}, "seed_004": {"store": "496", "period": "Sample · Q2 2026", "lang": "EN", "comment": "", "at": "2026-05-06T12:14:00Z", "ratings": {"0": [5, 4, 3, 4], "1": [5, 3, 5, 4], "2": [3, 3, 4, 4], "3": [1, 2, 2, 2]}}, "seed_005": {"store": "496", "period": "Sample · Q2 2026", "lang": "EN", "comment": "", "at": "2026-05-06T17:49:00Z", "ratings": {"0": [5, 4, 3, 4], "1": [4, 4, 5, 4], "2": [4, 3, 3, 3], "3": [3, 2, 3, 2]}}, "seed_006": {"store": "496", "period": "Sample · Q2 2026", "lang": "EN", "comment": "", "at": "2026-05-07T13:21:00Z", "ratings": {"0": [5, 3, 3, 4], "2": [4, 3, 5, 4], "3": [1, 2, 3, 2]}}, "seed_007": {"store": "496", "period": "Sample · Q2 2026", "lang": "EN", "comment": "", "at": "2026-05-07T18:56:00Z", "ratings": {"0": [5, 4, 4, 4], "1": [5, 4, 3, 3], "2": [4, 3, 4, 4], "3": [2, 1, 4, 2]}}, "seed_008": {"store": "496", "period": "Sample · Q2 2026", "lang": "EN", "comment": "", "at": "2026-05-08T10:03:00Z", "ratings": {"0": [5, 4, 4, 4], "1": [4, 4, 4, 4], "2": [3, 4, 5, 3], "3": [2, 2, 3, 2]}}, "seed_009": {"store": "496", "period": "Sample · Q2 2026", "lang": "EN", "comment": "", "at": "2026-05-08T14:28:00Z", "ratings": {"0": [4, 3, 3, 4], "1": [4, 3, 5, 4], "2": [3, 3, 4, 4], "3": [2, 2, 3, 1]}}, "seed_010": {"store": "496", "period": "Sample · Q3 2026", "lang": "EN", "comment": "More help on the line when the bus rush hits.", "at": "2026-08-03T10:00:00Z", "ratings": {"0": [5, 5, 4, 4], "1": [5, 5, 4, 3], "3": [3, 2, 3, 2]}}, "seed_011": {"store": "496", "period": "Sample · Q3 2026", "lang": "EN", "comment": "", "at": "2026-08-03T11:10:00Z", "ratings": {"1": [3, 4, 4, 3], "2": [4, 3, 4, 4], "3": [4, 2, 3, 1]}}, "seed_012": {"store": "496", "period": "Sample · Q3 2026", "lang": "EN", "comment": "Train the new servers before you put them on a full section.", "at": "2026-08-03T15:35:00Z", "ratings": {"0": [4, 5, 5, 4], "1": [4, 4, 4, 3], "2": [4, 3, 4, 3]}}, "seed_013": {"store": "496", "period": "Sample · Q3 2026", "lang": "EN", "comment": "Schedules posted earlier than Friday night, please.", "at": "2026-08-04T11:07:00Z", "ratings": {"0": [5, 5, 4, 5], "1": [3, 5, 4, 4], "2": [4, 3, 3, 5], "3": [2, 3, 3, 2]}}, "seed_014": {"store": "496", "period": "Sample · Q3 2026", "lang": "EN", "comment": "", "at": "2026-08-04T12:17:00Z", "ratings": {"1": [3, 4, 4, 2], "2": [4, 3, 4, 3], "3": [3, 2, 3, 1]}}, "seed_015": {"store": "496", "period": "Sample · Q3 2026", "lang": "EN", "comment": "", "at": "2026-08-04T16:42:00Z", "ratings": {"0": [5, 5, 4, 5], "1": [5, 3, 4, 3], "2": [4, 4, 4, 4], "3": [2, 3, 2, 2]}}, "seed_016": {"store": "3929", "period": "Sample · Q3 2026", "lang": "EN", "comment": "Put someone on expo during the Sunday rush.", "at": "2026-08-05T10:00:00Z", "ratings": {"0": [4, 4, 5, 4], "1": [3, 3, 2, 3], "2": [5, 5, 5, 4]}}, "seed_017": {"store": "3929", "period": "Sample · Q3 2026", "lang": "EN", "comment": "", "at": "2026-08-05T11:10:00Z", "ratings": {"0": [5, 4, 4, 4], "2": [4, 5, 5, 4]}}, "seed_018": {"store": "496", "period": "Sample · Q3 2026", "lang": "EN", "comment": "", "at": "2026-08-05T12:14:00Z", "ratings": {"0": [4, 5, 3, 5], "1": [4, 3, 5, 3], "2": [4, 4, 4, 3]}}, "seed_019": {"store": "3929", "period": "Sample · Q3 2026", "lang": "EN", "comment": "We need a real training plan for the new cooks.", "at": "2026-08-05T15:35:00Z", "ratings": {"0": [4, 4, 4, 4], "1": [3, 2, 3, 3], "2": [5, 5, 5, 4]}}, "seed_020": {"store": "496", "period": "Sample · Q3 2026", "lang": "EN", "comment": "", "at": "2026-08-05T17:49:00Z", "ratings": {"0": [4, 5, 4, 5], "1": [5, 5, 5, 3], "2": [5, 2, 3, 4], "3": [2, 4, 2, 1]}}, "seed_021": {"store": "3929", "period": "Sample · Q3 2026", "lang": "EN", "comment": "", "at": "2026-08-06T11:07:00Z", "ratings": {"0": [4, 4, 5, 4], "1": [2, 2, 3, 3], "2": [5, 5, 5, 4]}}, "seed_022": {"store": "496", "period": "Sample · Q3 2026", "lang": "EN", "comment": "Say thank you once in a while.", "at": "2026-08-06T13:21:00Z", "ratings": {"0": [5, 5, 4, 5], "1": [3, 3, 3, 3], "2": [4, 3, 3, 4]}}, "seed_023": {"store": "3929", "period": "Sample · Q3 2026", "lang": "EN", "comment": "", "at": "2026-08-06T16:42:00Z", "ratings": {"1": [3, 2, 3, 2], "2": [5, 5, 5, 4]}}, "seed_024": {"store": "496", "period": "Sample · Q3 2026", "lang": "EN", "comment": "Be consistent with breaks.", "at": "2026-08-06T18:56:00Z", "ratings": {"1": [4, 4, 4, 3], "2": [3, 3, 5, 5], "3": [4, 3, 3, 2]}}, "seed_025": {"store": "496", "period": "Sample · Q3 2026", "lang": "EN", "comment": "", "at": "2026-08-07T10:03:00Z", "ratings": {"0": [5, 5, 3, 5], "1": [4, 4, 4, 3], "2": [4, 3, 4, 4], "3": [3, 4, 3, 2]}}, "seed_026": {"store": "3929", "period": "Sample · Q3 2026", "lang": "EN", "comment": "", "at": "2026-08-07T12:14:00Z", "ratings": {"0": [4, 4, 3, 4], "2": [5, 5, 5, 4]}}, "seed_027": {"store": "496", "period": "Sample · Q3 2026", "lang": "EN", "comment": "", "at": "2026-08-07T14:28:00Z", "ratings": {"0": [4, 4, 4, 5], "1": [4, 4, 4, 3], "2": [4, 3, 4, 5], "3": [3, 4, 3, 2]}}, "seed_028": {"store": "3929", "period": "Sample · Q3 2026", "lang": "EN", "comment": "", "at": "2026-08-07T17:49:00Z", "ratings": {"0": [4, 4, 4, 4], "1": [3, 3, 4, 2]}}, "seed_029": {"store": "3929", "period": "Sample · Q3 2026", "lang": "EN", "comment": "Stop changing the schedule after it's posted.", "at": "2026-08-08T13:21:00Z", "ratings": {"0": [3, 5, 5, 5], "1": [4, 3, 2, 4], "2": [5, 5, 4, 5]}}, "seed_030": {"store": "3929", "period": "Sample · Q3 2026", "lang": "EN", "comment": "", "at": "2026-08-08T18:56:00Z", "ratings": {"0": [3, 3, 4, 5], "1": [4, 3, 3, 3], "2": [5, 5, 5, 3]}}, "seed_031": {"store": "3929", "period": "Sample · Q3 2026", "lang": "EN", "comment": "", "at": "2026-08-09T10:03:00Z", "ratings": {"0": [4, 3, 3, 4], "1": [2, 2, 3, 3]}}, "seed_032": {"store": "3929", "period": "Sample · Q3 2026", "lang": "EN", "comment": "", "at": "2026-08-09T14:28:00Z", "ratings": {"0": [4, 4, 5, 3], "2": [5, 5, 5, 4]}}, "seed_033": {"store": "580", "period": "Q3 2026", "lang": "EN", "comment": "", "at": "2026-09-22T14:42:23.400Z", "ratings": {"0": [3, 5, 5, 5], "1": [5, 5, 5, 5], "2": [5, 5, 5, 5]}}, "seed_034": {"store": "580", "period": "Q3 2026", "lang": "EN", "comment": "Consider employees wages and not saturated the floor with servers. \n", "at": "2026-09-22T14:45:39.006Z", "ratings": {"0": [3, 5, 5, 3], "1": [5, 5, 5, 4], "2": [4, 5, 5, 5], "3": [5, 5, 5, 5]}}, "seed_035": {"store": "580", "period": "Q3 2026", "lang": "EN", "comment": "Kindness is important", "at": "2026-09-22T14:51:51.107Z", "ratings": {"0": [5, 5, 5, 5], "1": [5, 4, 5, 5], "2": [4, 5, 5, 5], "3": [5, 5, 5, 4]}}, "seed_036": {"store": "580", "period": "Q3 2026", "lang": "ES", "comment": "", "at": "2026-09-22T14:53:51.075Z", "ratings": {"0": [3, 5, 4, 4], "1": [4, 4, 3, 3], "2": [4, 3, 3, 3]}}, "seed_037": {"store": "3616", "period": "Q3 2026", "lang": "EN", "comment": "", "at": "2026-09-22T17:47:22.930Z", "ratings": {"0": [5, 5, 5, 5], "1": [3, 3, 3, 2]}}, "seed_038": {"store": "3616", "period": "Q3 2026", "lang": "EN", "comment": "", "at": "2026-09-22T17:50:49.244Z", "ratings": {"0": [5, 5, 5, 5], "1": [5, 3, 5, 5], "2": [5, 5, 5, 5]}}, "seed_039": {"store": "3616", "period": "Q3 2026", "lang": "ES", "comment": "", "at": "2026-09-22T17:52:13.051Z", "ratings": {"0": [5, 5, 5, 5], "1": [5, 5, 5, 5], "2": [5, 5, 5, 5]}}, "seed_040": {"store": "3616", "period": "Q3 2026", "lang": "ES", "comment": "", "at": "2026-09-22T17:54:39.229Z", "ratings": {"0": [5, 5, 5, 5], "1": [5, 5, 5, 5]}}, "seed_041": {"store": "3616", "period": "Q3 2026", "lang": "ES", "comment": "", "at": "2026-09-22T17:55:34.046Z", "ratings": {"0": [5, 5, 5, 5], "1": [5, 5, 5, 5]}}, "seed_042": {"store": "3616", "period": "Q3 2026", "lang": "ES", "comment": "", "at": "2026-09-22T18:12:43.904Z", "ratings": {"0": [5, 5, 5, 5], "1": [5, 4, 5, 5], "2": [5, 3, 4, 5]}}, "seed_043": {"store": "496", "period": "Q3 2026", "lang": "ES", "comment": "", "at": "2026-09-22T18:14:24.650Z", "ratings": {"0": [5, 5, 5, 5], "1": [5, 5, 5, 5], "2": [5, 5, 5, 5]}}, "seed_044": {"store": "496", "period": "Q3 2026", "lang": "EN", "comment": "", "at": "2026-09-22T20:41:04.119Z", "ratings": {"0": [5, 4, 5, 4], "1": [3, 4, 4, 3], "2": [5, 5, 4, 4]}}, "seed_045": {"store": "496", "period": "Q3 2026", "lang": "ES", "comment": "", "at": "2026-09-22T20:45:38.688Z", "ratings": {"0": [5, 5, 5, 5], "1": [5, 5, 5, 5], "2": [5, 5, 5, 5]}}, "seed_046": {"store": "496", "period": "Q3 2026", "lang": "ES", "comment": "", "at": "2026-09-22T20:47:54.065Z", "ratings": {"0": [5, 5, 5, 5], "1": [5, 5, 5, 5], "2": [5, 5, 5, 5], "3": [5, 5, 5, 5]}}, "seed_047": {"store": "496", "period": "Q3 2026", "lang": "EN", "comment": "", "at": "2026-09-22T20:50:08.219Z", "ratings": {"0": [5, 5, 5, 5], "1": [5, 5, 5, 5], "2": [5, 5, 5, 5]}}, "seed_048": {"store": "3281", "period": "Q3 2026", "lang": "EN", "comment": "", "at": "2026-09-23T12:56:43.117Z", "ratings": {"0": [5, 5, 5, 5], "1": [5, 3, 3, 5]}}, "seed_049": {"store": "3281", "period": "Q3 2026", "lang": "EN", "comment": "Make sure everyone is treated the same and hold every team member to the same expectation. \n", "at": "2026-09-23T13:12:16.021Z", "ratings": {"0": [2, 4, 3, 1], "1": [3, 1, 2, 4], "2": [2, 1, 1, 2]}}, "seed_050": {"store": "3281", "period": "Q3 2026", "lang": "ES", "comment": "", "at": "2026-09-23T13:14:36.958Z", "ratings": {"0": [5, 5, 5, 5], "1": [5, 5, 5, 5]}}, "seed_051": {"store": "3281", "period": "Q3 2026", "lang": "ES", "comment": "", "at": "2026-09-23T13:19:03.942Z", "ratings": {"0": [5, 5, 5, 5], "1": [5, 5, 5, 5], "2": [2, 1, 3, 3]}}, "seed_052": {"store": "3281", "period": "Q3 2026", "lang": "ES", "comment": "", "at": "2026-09-23T13:22:25.697Z", "ratings": {"0": [5, 5, 5, 5], "1": [5, 5, 5, 5], "2": [5, 5, 5, 5]}}, "seed_053": {"store": "3281", "period": "Q3 2026", "lang": "ES", "comment": "", "at": "2026-09-23T13:25:31.463Z", "ratings": {"0": [5, 5, 4, 3], "1": [4, 4, 3, 4], "2": [4, 4, 4, 3]}}, "seed_054": {"store": "3281", "period": "Q3 2026", "lang": "ES", "comment": "", "at": "2026-09-23T13:28:16.561Z", "ratings": {"0": [5, 5, 5, 5], "1": [5, 5, 5, 5], "2": [5, 5, 5, 5]}}, "seed_055": {"store": "3281", "period": "Q3 2026", "lang": "EN", "comment": "", "at": "2026-09-23T13:33:30.739Z", "ratings": {"0": [5, 5, 5, 5], "1": [5, 3, 3, 3], "2": [5, 5, 4, 5]}}, "seed_056": {"store": "3281", "period": "Q3 2026", "lang": "EN", "comment": "", "at": "2026-09-23T13:39:00.542Z", "ratings": {"0": [5, 5, 5, 5], "1": [5, 5, 5, 5], "2": [2, 4, 4, 5]}}, "seed_057": {"store": "3929", "period": "Q3 2026", "lang": "EN", "comment": "Be present on the floor during busy times", "at": "2026-09-23T16:03:13.264Z", "ratings": {"0": [5, 5, 5, 4], "1": [2, 1, 2, 4], "2": [5, 5, 4, 4]}}, "seed_058": {"store": "3929", "period": "Q3 2026", "lang": "EN", "comment": "N/A", "at": "2026-09-23T16:08:30.275Z", "ratings": {"0": [4, 5, 4, 4], "1": [3, 2, 3, 3], "2": [4, 4, 4, 4]}}, "seed_059": {"store": "3929", "period": "Q3 2026", "lang": "EN", "comment": "", "at": "2026-09-23T16:09:50.151Z", "ratings": {"0": [5, 5, 5, 5], "1": [5, 5, 5, 5], "2": [5, 5, 5, 5]}}, "seed_060": {"store": "3929", "period": "Q3 2026", "lang": "EN", "comment": "", "at": "2026-09-23T16:13:07.453Z", "ratings": {"0": [5, 5, 5, 4], "1": [2, 2, 4, 4], "2": [5, 4, 4, 5]}}, "seed_061": {"store": "3929", "period": "Q3 2026", "lang": "EN", "comment": "", "at": "2026-09-23T16:16:02.670Z", "ratings": {"0": [5, 5, 5, 5], "1": [2, 2, 1, 1], "2": [3, 3, 2, 2]}}, "seed_062": {"store": "2010", "period": "Q3 2026", "lang": "ES", "comment": "", "at": "2026-09-25T14:50:30.713Z", "ratings": {"0": [4, 4, 4, 4], "1": [2, 2, 3, 3], "2": [3, 3, 3, 3], "3": [3, 3, 3, 3]}}, "seed_063": {"store": "2010", "period": "Q3 2026", "lang": "ES", "comment": "", "at": "2026-09-25T14:55:09.522Z", "ratings": {"0": [5, 5, 5, 5], "1": [5, 5, 5, 5], "3": [5, 5, 5, 5]}}, "seed_064": {"store": "2010", "period": "Q3 2026", "lang": "ES", "comment": "", "at": "2026-09-25T14:57:12.136Z", "ratings": {"0": [5, 5, 5, 5], "1": [5, 5, 5, 5]}}, "seed_065": {"store": "2010", "period": "Q3 2026", "lang": "EN", "comment": "", "at": "2026-09-25T15:01:11.589Z", "ratings": {"0": [5, 5, 5, 5], "1": [5, 5, 5, 5], "3": [5, 5, 5, 5]}}, "seed_066": {"store": "2010", "period": "Q3 2026", "lang": "EN", "comment": "", "at": "2026-09-25T15:26:39.088Z", "ratings": {"0": [5, 5, 5, 5], "1": [3, 4, 4, 4]}}, "seed_067": {"store": "2010", "period": "Q3 2026", "lang": "EN", "comment": "", "at": "2026-09-25T15:29:59.411Z", "ratings": {"0": [5, 5, 5, 5], "1": [5, 5, 5, 5]}}, "seed_068": {"store": "2010", "period": "Q3 2026", "lang": "EN", "comment": "", "at": "2026-09-25T15:39:33.357Z", "ratings": {"0": [3, 5, 5, 4], "1": [4, 3, 3, 3]}}, "seed_069": {"store": "496", "period": "Q3 2026", "lang": "EN", "comment": "Probably help on tables when we are really busy and not just push it to rush , so we can do a better job", "at": "2026-09-25T17:01:33.779Z", "ratings": {"0": [5, 4, 4, 4], "1": [3, 4, 4, 3]}}, "seed_070": {"store": "496", "period": "Q3 2026", "lang": "EN", "comment": "", "at": "2026-09-25T17:08:16.492Z", "ratings": {"0": [4, 4, 5, 4], "1": [4, 5, 5, 5], "2": [5, 5, 4, 4]}}, "seed_071": {"store": "3616", "period": "Q3 2026", "lang": "EN", "comment": "", "at": "2026-09-25T17:14:19.248Z", "ratings": {"0": [5, 5, 5, 5]}}, "seed_072": {"store": "496", "period": "Q3 2026", "lang": "EN", "comment": "", "at": "2026-09-25T17:15:22.767Z", "ratings": {"0": [5, 5, 5, 5], "1": [5, 5, 5, 5], "2": [5, 5, 5, 5]}}, "seed_073": {"store": "496", "period": "Q3 2026", "lang": "EN", "comment": "", "at": "2026-09-25T17:28:05.804Z", "ratings": {"0": [5, 4, 5, 4], "1": [4, 5, 5, 5]}}, "seed_074": {"store": "3129", "period": "Q3 2026", "lang": "EN", "comment": "", "at": "2026-09-26T13:07:40.986Z", "ratings": {"0": [5, 5, 5, 5], "1": [5, 5, 5, 5], "2": [3, 3, 3, 5]}}, "seed_075": {"store": "3129", "period": "Q3 2026", "lang": "ES", "comment": "", "at": "2026-09-26T13:18:16.437Z", "ratings": {"0": [5, 5, 5, 5], "1": [5, 5, 5, 5], "2": [2, 2, 2, 2]}}, "seed_076": {"store": "3129", "period": "Q3 2026", "lang": "EN", "comment": "Listen to criticism \n", "at": "2026-09-26T13:20:00.288Z", "ratings": {"0": [3, 3, 4, 3], "1": [3, 4, 4, 4], "2": [4, 4, 4, 4]}}, "seed_077": {"store": "3129", "period": "Q3 2026", "lang": "ES", "comment": "Está todo muy bien \n", "at": "2026-09-26T13:26:56.534Z", "ratings": {"0": [5, 5, 5, 5], "1": [5, 5, 5, 5], "2": [5, 5, 5, 5]}}, "seed_078": {"store": "3129", "period": "Q3 2026", "lang": "EN", "comment": "More fairness \n", "at": "2026-09-26T13:29:03.405Z", "ratings": {"0": [5, 5, 5, 3], "1": [3, 5, 2, 2], "2": [5, 2, 4, 5]}}, "seed_079": {"store": "3129", "period": "Q3 2026", "lang": "EN", "comment": "I am ok with my managers ", "at": "2026-09-26T13:30:43.785Z", "ratings": {"0": [5, 3, 5, 5], "1": [5, 5, 5, 5]}}, "seed_080": {"store": "3129", "period": "Q3 2026", "lang": "ES", "comment": "", "at": "2026-09-26T13:36:43.800Z", "ratings": {"0": [5, 5, 5, 5], "1": [4, 3, 3, 3]}}, "seed_081": {"store": "3129", "period": "Q3 2026", "lang": "EN", "comment": "", "at": "2026-09-26T13:36:56.085Z", "ratings": {"0": [5, 5, 5, 5], "1": [4, 5, 5, 5], "2": [3, 2, 3, 3]}}, "seed_082": {"store": "3129", "period": "Q3 2026", "lang": "ES", "comment": "", "at": "2026-09-26T13:37:34.678Z", "ratings": {"0": [5, 5, 5, 5], "1": [5, 5, 5, 5], "2": [5, 5, 5, 5]}}, "seed_083": {"store": "3129", "period": "Q3 2026", "lang": "EN", "comment": "Give positive feedback when we do something well", "at": "2026-09-26T13:38:29.308Z", "ratings": {"0": [5, 5, 5, 5], "1": [3, 4, 3, 3]}}, "seed_084": {"store": "3129", "period": "Q3 2026", "lang": "ES", "comment": "ayudar un poco mas", "at": "2026-09-26T13:41:22.903Z", "ratings": {"0": [5, 5, 5, 5], "1": [4, 3, 3, 4]}}, "seed_085": {"store": "3129", "period": "Q3 2026", "lang": "ES", "comment": "Un gran equipo de trabajo mis respetos para todos en todas las áreas ", "at": "2026-09-26T13:47:55.309Z", "ratings": {"0": [5, 5, 5, 5], "1": [5, 5, 5, 5], "2": [5, 5, 5, 5]}}, "seed_086": {"store": "3616", "period": "Q3 2026", "lang": "ES", "comment": "", "at": "2026-09-26T16:47:19.397Z", "ratings": {"0": [5, 5, 5, 5], "1": [4, 5, 5, 4], "2": [5, 4, 5, 5]}}, "seed_087": {"store": "3616", "period": "Q3 2026", "lang": "EN", "comment": "", "at": "2026-09-26T16:49:00.698Z", "ratings": {"0": [5, 5, 5, 5], "1": [5, 5, 5, 5]}}, "seed_088": {"store": "496", "period": "Q3 2026", "lang": "EN", "comment": "Listen more", "at": "2026-10-12T21:58:23.018Z", "ratings": {"0": [4, 5, 4, 4], "1": [4, 5, 4, 4], "2": [3, 3, 3, 3]}}, "seed_089": {"store": "3281", "period": "Q4 2026", "lang": "EN", "comment": "", "at": "2026-11-17T16:56:35.222Z", "ratings": {"0": [4, 4, 4, 4], "1": [4, 3, 3, 4], "2": [3, 3, 3, 3]}}, "seed_090": {"store": "3281", "period": "Q4 2026", "lang": "EN", "comment": "", "at": "2026-11-17T16:57:30.776Z", "ratings": {"0": [5, 5, 5, 5], "1": [5, 4, 4, 5], "2": [5, 5, 5, 5]}}, "seed_091": {"store": "3281", "period": "Q4 2026", "lang": "EN", "comment": "", "at": "2026-11-17T17:00:05.039Z", "ratings": {"0": [4, 5, 4, 3], "1": [5, 3, 4, 5]}}, "seed_092": {"store": "3281", "period": "Q4 2026", "lang": "ES", "comment": "", "at": "2026-11-17T17:07:12.081Z", "ratings": {"0": [5, 4, 5, 5], "1": [5, 4, 5, 5], "2": [5, 4, 5, 5]}}, "seed_093": {"store": "3281", "period": "Q4 2026", "lang": "ES", "comment": "", "at": "2026-11-17T17:11:44.908Z", "ratings": {"0": [5, 5, 5, 5], "1": [5, 5, 5, 5], "2": [5, 5, 5, 5]}}, "seed_094": {"store": "3281", "period": "Q4 2026", "lang": "ES", "comment": "", "at": "2026-11-17T17:13:41.147Z", "ratings": {"0": [5, 5, 5, 5], "1": [5, 5, 5, 5], "2": [5, 5, 5, 5]}}, "seed_095": {"store": "3281", "period": "Q4 2026", "lang": "ES", "comment": "", "at": "2026-11-17T17:16:55.720Z", "ratings": {"0": [5, 5, 5, 5], "1": [4, 3, 3, 4], "2": [3, 2, 3, 4]}}, "seed_096": {"store": "2010", "period": "Q4 2026", "lang": "EN", "comment": "", "at": "2026-11-19T16:26:53.626Z", "ratings": {"0": [5, 4, 5, 5], "1": [5, 5, 5, 5], "2": [5, 5, 5, 5]}}, "seed_097": {"store": "2010", "period": "Q4 2026", "lang": "EN", "comment": "", "at": "2026-11-19T16:28:05.749Z", "ratings": {"0": [5, 5, 5, 5], "1": [5, 5, 5, 5], "2": [5, 5, 5, 5]}}, "seed_098": {"store": "2010", "period": "Q4 2026", "lang": "EN", "comment": "", "at": "2026-11-19T16:30:19.619Z", "ratings": {"0": [5, 5, 5, 5], "1": [5, 5, 5, 5]}}, "seed_099": {"store": "2010", "period": "Q4 2026", "lang": "EN", "comment": "", "at": "2026-11-19T16:32:19.911Z", "ratings": {"0": [5, 5, 5, 5], "1": [5, 5, 5, 5], "2": [5, 5, 5, 5]}}, "seed_100": {"store": "2010", "period": "Q4 2026", "lang": "ES", "comment": "", "at": "2026-11-19T16:37:45.030Z", "ratings": {"0": [3, 4, 4, 3], "1": [3, 3, 3, 2]}}, "seed_101": {"store": "2010", "period": "Q4 2026", "lang": "ES", "comment": "", "at": "2026-11-19T16:40:18.274Z", "ratings": {"0": [2, 2, 2, 2], "1": [4, 2, 2, 2]}}, "seed_102": {"store": "2010", "period": "Q4 2026", "lang": "ES", "comment": "", "at": "2026-11-19T16:42:22.831Z", "ratings": {"0": [5, 3, 4, 4], "1": [4, 4, 4, 4]}}, "seed_103": {"store": "2010", "period": "Q4 2026", "lang": "ES", "comment": "", "at": "2026-11-19T16:45:10.449Z", "ratings": {"0": [4, 5, 5, 5], "1": [4, 5, 5, 5]}}, "seed_104": {"store": "2010", "period": "Q4 2026", "lang": "ES", "comment": "", "at": "2026-11-19T16:47:08.698Z", "ratings": {"0": [5, 5, 5, 5], "1": [5, 5, 5, 5]}}, "seed_105": {"store": "496", "period": "Q4 2026", "lang": "EN", "comment": "", "at": "2026-11-23T15:17:55.964Z", "ratings": {"0": [5, 5, 5, 5], "1": [5, 5, 5, 5], "2": [5, 5, 5, 5]}}, "seed_106": {"store": "496", "period": "Q4 2026", "lang": "EN", "comment": "", "at": "2026-11-23T15:19:05.182Z", "ratings": {"0": [5, 5, 5, 5], "1": [5, 5, 5, 5], "2": [5, 5, 5, 5], "3": [5, 5, 5, 5]}}, "seed_107": {"store": "496", "period": "Q4 2026", "lang": "EN", "comment": "", "at": "2026-11-23T15:19:45.760Z", "ratings": {"0": [5, 5, 5, 5], "1": [5, 5, 5, 5], "2": [5, 5, 5, 5], "3": [5, 5, 5, 5]}}, "seed_108": {"store": "496", "period": "Q4 2026", "lang": "EN", "comment": "", "at": "2026-11-23T15:20:10.657Z", "ratings": {"0": [5, 5, 5, 5], "1": [5, 5, 5, 5], "2": [5, 5, 5, 5]}}, "seed_109": {"store": "496", "period": "Q4 2026", "lang": "ES", "comment": "", "at": "2026-11-23T15:23:04.389Z", "ratings": {"0": [5, 5, 5, 5], "1": [5, 5, 5, 5], "2": [5, 5, 5, 5]}}, "seed_110": {"store": "496", "period": "Q4 2026", "lang": "ES", "comment": "", "at": "2026-11-23T15:23:42.035Z", "ratings": {"0": [5, 5, 5, 5], "1": [5, 5, 5, 5], "2": [5, 5, 5, 5]}}, "seed_111": {"store": "496", "period": "Q4 2026", "lang": "ES", "comment": "", "at": "2026-11-23T15:24:22.874Z", "ratings": {"0": [5, 5, 5, 5], "1": [5, 5, 5, 5]}}, "seed_112": {"store": "496", "period": "Q4 2026", "lang": "ES", "comment": "", "at": "2026-11-23T15:25:09.627Z", "ratings": {"0": [5, 5, 5, 5], "1": [5, 5, 5, 5]}}, "seed_113": {"store": "496", "period": "Q4 2026", "lang": "ES", "comment": "", "at": "2026-11-23T15:26:28.318Z", "ratings": {"0": [5, 5, 5, 5], "1": [5, 5, 5, 5], "2": [5, 5, 5, 5]}}}, "counts": {"Sample · Q2 2026": {"496": 10}, "Sample · Q3 2026": {"496": 12, "3929": 11}, "Q3 2026": {"580": 4, "3616": 9, "496": 10, "3281": 9, "3929": 5, "2010": 7, "3129": 12}, "Q4 2026": {"3281": 7, "2010": 9, "496": 9}}};
 firebase.initializeApp({"apiKey": "AIzaSyDCkl_exvV_-rtb2P75AVjPxVG4Kwx1lNI", "authDomain": "ihop-stores-evalautions.web.app", "databaseURL": "https://ihop-stores-evalautions-default-rtdb.firebaseio.com", "projectId": "ihop-stores-evalautions", "storageBucket": "ihop-stores-evalautions.firebasestorage.app", "messagingSenderId": "621651767387", "appId": "1:621651767387:web:1597e798deec18b8decf7e"});
 var auth = firebase.auth();
 var rtdb = firebase.database();
 var configRef = rtdb.ref("pulse/config");
 var responsesRef = rtdb.ref("pulse/responses");
+var countsRef = rtdb.ref("pulse/counts");
 window.__pulseOwner = false;
 window.__pulseUser = null;
+window.__pulseCounts = {};
+countsRef.on("value", function(s){
+  window.__pulseCounts = s.val() || {};
+  if(window.__pulseRerender) window.__pulseRerender();
+});
 var authReady = new Promise(function(res){
   var done=false;
   auth.onAuthStateChanged(function(u){
     window.__pulseUser = u;
-    window.__pulseOwner = !!(u && (u.email === OWNER_EMAIL || u.email === "pulse@kmgihop.app"));
+    window.__pulseOwner = !!(u && (u.email === OWNER_EMAIL || u.email === PIN_EMAIL));
     renderAuthBar();
     if(!done){ done=true; res(); }
     else if(window.__pulseRerender){ window.__pulseRerender(); }
-    if(window.__pulseOwner){ maybeSeed(); }
+    if(u && u.email === OWNER_EMAIL){ maybeSeed(); }
   });
 });
 auth.getRedirectResult().catch(function(){});
@@ -3410,27 +378,21 @@ function maybeSeed(){
     if(s.exists()) return null;
     return configRef.set(PULSE_SEED.config).then(function(){
       return responsesRef.set(PULSE_SEED.responses);
-    });
+    }).then(function(){ return countsRef.set(PULSE_SEED.counts); });
   }).catch(function(){}).then(function(){ seeding=false; });
 }
 function renderAuthBar(){
   var bar=document.getElementById("pulseAuthBar"); if(!bar) return;
   var u=window.__pulseUser;
   if(u && window.__pulseOwner){
-    bar.innerHTML = '<span>Signed in as <strong>'+u.email+'</strong> — results &amp; setup unlocked.</span> <button id="pulseSignOut" type="button">Sign out</button>';
-  } else if(u){
-    bar.innerHTML = '<span>Signed in as '+u.email+' — this account cannot view results. Sign in with the owner account.</span> <button id="pulseSignOut" type="button">Sign out</button>';
+    bar.innerHTML = '<span>Unlocked ('+u.email+') — results, trends and setup are open.</span> <button id="pulseSignOut" type="button">Lock</button>';
   } else {
-    bar.innerHTML = '<span>Surveys are anonymous. Results, trends and setup are private.</span> <input id="pulsePin" type="password" inputmode="numeric" placeholder="PIN" maxlength="12" style="width:90px;padding:6px 8px;border-radius:8px;border:1px solid #cbd5e1"> <button id="pulsePinBtn" type="button">Unlock with PIN</button> <button id="pulseSignIn" type="button">Sign in with Google</button> <span id="pulsePinMsg"></span>';
+    bar.innerHTML = '<span>Surveys are anonymous. Results, trends and setup are private.</span> ' +
+      '<input id="pulsePin" type="password" inputmode="numeric" placeholder="PIN" style="width:90px"> ' +
+      '<button id="pulsePinBtn" type="button">Unlock with PIN</button> ' +
+      '<button id="pulseSignIn" type="button">Sign in with Google</button> <span id="pulseAuthMsg"></span>';
   }
-  var si=document.getElementById("pulseSignIn"), so=document.getElementById("pulseSignOut");
-  var pb=document.getElementById("pulsePinBtn"), pi=document.getElementById("pulsePin");
-  if(pb) pb.addEventListener("click", function(){
-    var pin=(pi.value||"").trim(); var pm=document.getElementById("pulsePinMsg");
-    if(pin.length<6){ if(pm) pm.textContent=" PIN: 6+ digits."; return; }
-    auth.signInWithEmailAndPassword("pulse@kmgihop.app", pin).catch(function(){ if(pm) pm.textContent=" Wrong PIN."; pi.value=""; });
-  });
-  if(pi) pi.addEventListener("keydown", function(e){ if(e.key==="Enter" && pb) pb.click(); });
+  var si=document.getElementById("pulseSignIn"), so=document.getElementById("pulseSignOut"), pb=document.getElementById("pulsePinBtn");
   if(si) si.addEventListener("click", function(){
     var p=new firebase.auth.GoogleAuthProvider();
     var mobile=/Android|iPhone|iPad/i.test(navigator.userAgent);
@@ -3438,10 +400,18 @@ function renderAuthBar(){
     else { auth.signInWithPopup(p).catch(function(){ auth.signInWithRedirect(p); }); }
   });
   if(so) so.addEventListener("click", function(){ auth.signOut(); });
+  if(pb) pb.addEventListener("click", function(){
+    var pin=(document.getElementById("pulsePin")||{}).value||"";
+    var msg=document.getElementById("pulseAuthMsg");
+    if(!pin){ if(msg) msg.textContent="Enter the PIN."; return; }
+    auth.signInWithEmailAndPassword(PIN_EMAIL, pin).catch(function(){
+      if(msg) msg.textContent="Wrong PIN.";
+    });
+  });
 }
 document.addEventListener("DOMContentLoaded", renderAuthBar);
 window.__pulseGateHtml = function(){
-  return '<div class="notice amber" style="margin:18px 0"><span><strong>Private.</strong> Enter the PIN or sign in with Google (owner account) to view results, trends and setup. The survey itself stays anonymous and open.</span></div>';
+  return '<div class="notice amber" style="margin:18px 0"><span><strong>Private.</strong> Enter the PIN or sign in with the owner Google account (top of this page) to view results, trends and setup. The survey itself stays anonymous and open.</span></div>';
 };
 var dbAdapter = {
   doc: function(path){
@@ -3457,7 +427,12 @@ var dbAdapter = {
   },
   collection: function(name){
     return {
-      add: function(doc){ return responsesRef.push(doc); },
+      add: function(doc){
+        return responsesRef.push(doc).then(function(r){
+          var cRef = countsRef.child(doc.period).child(doc.store);
+          return cRef.transaction(function(v){ return (v||0)+1; }).then(function(){ return r; }).catch(function(){ return r; });
+        });
+      },
       doc: function(id){ return { delete: function(){ return responsesRef.child(id).remove(); } }; },
       limit: function(n){
         return {
@@ -3517,9 +492,17 @@ window.claude = {
 "use strict";
 
 /* ---------------- constants ---------------- */
+var DISTRICTS = [
+  {key:"jose",  name:"Jose Monterrosa"},
+  {key:"maria", name:"Maria Torres"}
+];
 var STORES = [
-  {id:"496",  mgrs:4}, {id:"580",  mgrs:4}, {id:"2010", mgrs:4},
-  {id:"3129", mgrs:3}, {id:"3616", mgrs:3}, {id:"3281", mgrs:3}, {id:"3929", mgrs:3}
+  {id:"496",  d:"jose", mgrs:4}, {id:"580",  d:"jose", mgrs:4}, {id:"2010", d:"jose", mgrs:4},
+  {id:"3129", d:"jose", mgrs:3}, {id:"3616", d:"jose", mgrs:3}, {id:"3281", d:"jose", mgrs:3},
+  {id:"3929", d:"jose", mgrs:3},
+  {id:"3384", d:"maria", mgrs:3}, {id:"3436", d:"maria", mgrs:3}, {id:"3463", d:"maria", mgrs:3},
+  {id:"3278", d:"maria", mgrs:3}, {id:"3605", d:"maria", mgrs:3}, {id:"3535", d:"maria", mgrs:3},
+  {id:"3556", d:"maria", mgrs:3}
 ];
 var QUESTIONS = [
   {key:"Respect",   text:"This manager treats me and the team with respect and speaks to us professionally, even during a busy rush."},
@@ -3606,7 +589,7 @@ function QS(){ return L().Q; }
 var db=null, user=null, downloads=null;
 var canWrite=null, isAdmin=null;
 var config=null, responses=[], loaded=false;
-var tab="survey", surveyStore="496", resultsStore="ALL";
+var tab="survey", surveyStore="496", resultsStore="ALL", viewDistrict="all";
 var drafts={};    // drafts[storeId][mIndex] = [v,v,v,v]
 var skips={};     // skips[storeId][mIndex] = true
 var notes={};     // notes[storeId] = comment text
@@ -3625,7 +608,9 @@ function draftCount(id){
 function lsGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
 function lsSet(k,v){ try{ if(v==null) localStorage.removeItem(k); else localStorage.setItem(k,v); }catch(e){} }
 function collected(storeId, period){
-  return responses.filter(function(r){ return r.store===storeId && r.period===period; }).length;
+  var n = responses.filter(function(r){ return r.store===storeId && r.period===period; }).length;
+  var pub = (((window.__pulseCounts||{})[period]||{})[storeId]) || 0;
+  return Math.max(n, pub);
 }
 function startKiosk(){
   kiosk=true; handoff=false; drafts={}; skips={}; notes={};
@@ -3643,17 +628,47 @@ function defaultConfig(){
   STORES.forEach(function(st){
     var names=[];
     for(var i=0;i<st.mgrs;i++) names.push("");
-    s[st.id]={managers:names};
+    s[st.id]={managers:names, count:st.mgrs};
   });
   return {activePeriod:"Q3 2026", periods:["Q3 2026","Q4 2026"], stores:s};
 }
 function cfg(){ return config || defaultConfig(); }
+function mgrCount(id){
+  var st=STORES.find(function(x){return x.id===id;});
+  var base = st ? st.mgrs : 3;
+  var e=(cfg().stores||{})[id]||{};
+  var c=parseInt(e.count,10);
+  return (c>=1 && c<=5) ? c : base;
+}
 function storeCfg(id){
-  var c=cfg(), st=STORES.find(function(x){return x.id===id;});
-  var e=(c.stores&&c.stores[id])||{};
-  var names=(e.managers||[]).slice(0,st.mgrs);
-  while(names.length<st.mgrs) names.push("");
+  var n=mgrCount(id);
+  var e=(cfg().stores||{})[id]||{};
+  var names=(e.managers||[]).slice(0,n);
+  while(names.length<n) names.push("");
   return names;
+}
+function districtOf(id){
+  var st=STORES.find(function(x){ return x.id===id; });
+  if(!st) return "";
+  var d=DISTRICTS.find(function(x){ return x.key===st.d; });
+  return d ? d.name : "";
+}
+function districtStores(){
+  return STORES.filter(function(s){ return viewDistrict==="all" || s.d===viewDistrict; });
+}
+function districtLabel(){
+  if(viewDistrict==="all") return "Both districts";
+  var d=DISTRICTS.find(function(x){ return x.key===viewDistrict; });
+  return d ? d.name : "Both districts";
+}
+function districtBar(mode){
+  var h='<div class="distbar" role="group" aria-label="District">';
+  h+='<button type="button" data-dist="all" data-dmode="'+mode+'" aria-pressed="'+(viewDistrict==="all")+'">All stores<small>'+STORES.length+'</small></button>';
+  DISTRICTS.forEach(function(d){
+    var n=STORES.filter(function(s){ return s.d===d.key; }).length;
+    h+='<button type="button" data-dist="'+d.key+'" data-dmode="'+mode+'" aria-pressed="'+(viewDistrict===d.key)+'">'+esc(d.name)+'<small>'+n+'</small></button>';
+  });
+  return h+'</div>';
 }
 function mgrName(id,i){
   var n=storeCfg(id)[i];
@@ -3683,7 +698,8 @@ function aggregate(storeId, period){
   var st=STORES.find(function(x){return x.id===storeId;});
   var rs=responses.filter(function(r){ return r.store===storeId && r.period===period; });
   var mgrs=[];
-  for(var m=0;m<st.mgrs;m++){
+  var NM=mgrCount(storeId);
+  for(var m=0;m<NM;m++){
     var rows=[];
     rs.forEach(function(r){
       var a=r.ratings && r.ratings[String(m)];
@@ -3734,7 +750,7 @@ function renderSurvey(){
     var c=collected(surveyStore,p);
     html+='<div class="kioskbar"><span class="tag">Kiosk</span>'+
           '<select class="kstore" id="kioskStore" aria-label="Switch store">'+
-            STORES.map(function(st){
+            districtStores().map(function(st){
               var d=draftCount(st.id);
               return '<option value="'+st.id+'"'+(st.id===surveyStore?" selected":"")+'>IHOP #'+st.id+(d?"  \u2022 "+d+" open":"")+'</option>';
             }).join("")+
@@ -3744,7 +760,7 @@ function renderSurvey(){
           '<button type="button" id="endKiosk">'+esc(T("endKiosk"))+'</button></div>';
     if(handoff){ host.innerHTML=html+handoffCard(p); wireHandoff(); return; }
   } else {
-    html+='<div class="rail" role="group" aria-label="Pick your store">'+storeRail(surveyStore,"survey")+'</div>';
+    html+=districtBar("survey")+'<div class="rail" role="group" aria-label="Pick your store">'+storeRail(surveyStore,"survey")+'</div>';
   }
   if(!p){
     html+='<div class="notice amber"><span>No survey period is open yet. Open <strong>Setup</strong> and name the period (for example <em>Q4 2026</em>) before collecting.</span></div>';
@@ -3760,7 +776,7 @@ function renderSurvey(){
   html+=langSel();
   html+='<div class="notice"><span>'+T("notice")(esc(surveyStore))+'</span></div>';
 
-  var names=STORES.find(function(x){return x.id===surveyStore;}).mgrs;
+  var names=mgrCount(surveyStore);
   for(var m=0;m<names;m++){
     html+='<div class="panel mgr m'+(m+1)+(SK()[m]?" skipped":"")+'" data-m="'+m+'">'+
       '<div class="panel-head">'+
@@ -3867,13 +883,14 @@ function wireHandoff(){
   if(e2) e2.addEventListener("click", endKiosk);
 }
 function storeRail(sel, mode){
-  var h="";
-  STORES.forEach(function(st,i){
-    if(i===3) h+='<span class="sep"></span>';
+  var h="", last=null;
+  districtStores().forEach(function(st){
+    if(viewDistrict==="all" && last!==null && st.d!==last) h+='<span class="sep"></span>';
+    last=st.d;
     var mark = (mode==="survey" && draftCount(st.id)) ? '<i class="dot" title="unfinished survey"></i>' : '';
     h+='<button type="button" data-store="'+st.id+'" data-mode="'+mode+'" aria-pressed="'+(sel===st.id)+'">#'+st.id+mark+'</button>';
   });
-  if(mode==="results") h='<button type="button" data-store="ALL" data-mode="results" aria-pressed="'+(sel==="ALL")+'">DISTRICT</button><span class="sep"></span>'+h;
+  if(mode==="results") h='<button type="button" data-store="ALL" data-mode="results" aria-pressed="'+(sel==="ALL")+'">ROLL-UP</button><span class="sep"></span>'+h;
   return h;
 }
 
@@ -3881,7 +898,7 @@ function submitSurvey(){
   var msg=document.getElementById("surveyMsg");
   var st=STORES.find(function(x){return x.id===surveyStore;});
   var ratings={}, complete=0, partial=false;
-  for(var m=0;m<st.mgrs;m++){
+  for(var m=0;m<mgrCount(surveyStore);m++){
     if(SK()[m]) continue;
     var a=D()[m];
     if(!a){ continue; }
@@ -3929,7 +946,7 @@ function afterSubmit(msg, localOnly){
 function renderResults(){
   var host=document.getElementById("view-results");
   var p=activePeriod();
-  var html='<div class="rail" role="group" aria-label="Pick a store">'+storeRail(resultsStore,"results")+'</div>';
+  var html=districtBar("results")+'<div class="rail" role="group" aria-label="Pick a store">'+storeRail(resultsStore,"results")+'</div>';
   html+=periodPicker();
   if(!p){ host.innerHTML=html+'<div class="notice amber"><span>Nothing collected yet. Open <strong>Setup</strong>, name a period, then run the survey.</span></div>'; return; }
   if(!hasData(activePeriod())){
@@ -3975,7 +992,7 @@ function storeView(id){
   var b=band(a.team);
   var h="";
   h+='<div class="statstrip">'+
-     stat("Store","#"+id, st.mgrs+" managers")+
+     stat("Store","#"+id, mgrCount(id)+" managers \u00b7 "+districtOf(id))+
      stat("Surveys returned", a.n, a.n<MIN_N ? "Below the "+MIN_N+"-survey floor" : "Sample is usable")+
      stat("Team overall", pct1(a.team), b.label)+
      stat("Team favorable", pct1(a.teamFav), "share of 4s and 5s")+
@@ -4067,7 +1084,7 @@ function trendBlock(storeId,mi){
 
 function districtView(){
   var p=currentPeriod();
-  var rows=STORES.map(function(st){ return {st:st, a:aggregate(st.id,p)}; });
+  var rows=districtStores().map(function(st){ return {st:st, a:aggregate(st.id,p)}; });
   var withData=rows.filter(function(r){return r.a.n>0;});
   var dTeam=null,dFav=null,dLow=null,dN=0;
   if(withData.length){
@@ -4076,19 +1093,20 @@ function districtView(){
     dLow=Math.min.apply(null,withData.map(function(r){return r.a.lowest;}));
   }
   var h='<div class="statstrip">'+
-    stat("Stores reporting", withData.length+" / "+STORES.length, esc(p))+
-    stat("Surveys returned", dN, "across the district")+
-    stat("District overall", pct1(dTeam), band(dTeam).label)+
-    stat("District favorable", pct1(dFav), "share of 4s and 5s")+
+    stat("Stores reporting", withData.length+" / "+districtStores().length, esc(districtLabel()))+
+    stat("Surveys returned", dN, esc(p))+
+    stat(viewDistrict==="all"?"Overall":"District overall", pct1(dTeam), band(dTeam).label)+
+    stat("Favorable", pct1(dFav), "share of 4s and 5s")+
     stat("Lowest manager", pct1(dLow), dLow!=null && dLow<0.70 ? "somebody is on a plan" : "nobody below 70%")+
     '</div>';
-  h+='<div class="sectionhead"><h2>Store by store</h2><span class="hint">Sort your week by the last two columns</span></div>';
+  h+='<div class="sectionhead"><h2>Store by store</h2><span class="hint">'+esc(districtLabel())+' \u00b7 sort your week by the last two columns</span></div>';
   h+='<div class="tablewrap"><table><thead><tr>'+
-     '<th>Store</th><th class="n">Surveys</th><th class="n">GM overall</th><th class="n">Team overall</th>'+
+     '<th>Store</th>'+(viewDistrict==="all"?'<th>District</th>':'')+'<th class="n">Surveys</th><th class="n">GM overall</th><th class="n">Team overall</th>'+
      '<th class="n">Favorable</th><th class="n">Lowest mgr</th><th class="n">Comments</th><th>Next move</th></tr></thead><tbody>';
   rows.forEach(function(r){
     var gm=r.a.mgrs[0];
     h+='<tr><td class="store">#'+r.st.id+'</td>'+
+       (viewDistrict==="all"?'<td>'+esc(districtOf(r.st.id))+'</td>':'')+
        '<td class="n">'+r.a.n+'</td>'+
        '<td class="n">'+pct1(gm.overall)+'</td>'+
        '<td class="n">'+pct1(r.a.team)+'</td>'+
@@ -4098,7 +1116,7 @@ function districtView(){
        '<td>'+esc(nextMove(r.a))+'</td></tr>';
   });
   h+='</tbody></table></div>';
-  h+='<div class="sectionhead"><h2>Where the district is weakest</h2><span class="hint">Same question, all 7 stores</span></div>';
+  h+='<div class="sectionhead"><h2>Where it is weakest</h2><span class="hint">Same question, '+districtStores().length+' stores</span></div>';
   h+='<div class="panel"><div class="qrow"><div class="qbars">';
   for(var q=0;q<4;q++){
     var vals=[];
@@ -4110,8 +1128,8 @@ function districtView(){
        '<span class="val num">'+pct(avg)+'</span></div>';
   }
   h+='</div></div></div>';
-  var dc=commentsFor(null,p);
-  h+='<div class="sectionhead"><h2>Every comment in the district</h2><span class="hint">'+
+  var dc=commentsFor(null,p).filter(function(c){ return districtStores().some(function(x){ return x.id===c.store; }); });
+  h+='<div class="sectionhead"><h2>Every comment</h2><span class="hint">'+
      (dc.length ? dc.length+' written comment'+(dc.length>1?"s":"")+' \u00b7 '+esc(p) : 'nothing written in '+esc(p))+'</span></div>';
   h+= dc.length ? commentBlock(dc,true)
      : '<div class="notice"><span>No written comments in '+esc(p)+' yet. The box is optional, so this is normal early in a cycle.</span></div>';
@@ -4137,8 +1155,8 @@ function trendPeriods(){
 }
 function managerRows(){
   var ps=trendPeriods(), out=[];
-  STORES.forEach(function(st){
-    for(var m=0;m<st.mgrs;m++){
+  districtStores().forEach(function(st){
+    for(var m=0;m<mgrCount(st.id);m++){
       var vals=ps.map(function(p){
         var a=aggregate(st.id,p).mgrs[m];
         return {p:p, overall:a.overall, fav:a.fav, n:a.n};
@@ -4204,6 +1222,7 @@ function renderTrends(){
   var ps=trendPeriods();
   var h="";
 
+  h+=districtBar("trends");
   h+='<div class="segbtns" style="margin-bottom:16px">'+
      '<span class="lbl">Sort</span>'+
      '<button type="button" data-tsort="change" aria-pressed="'+(trendSort==="change")+'">Biggest drop first</button>'+
@@ -4230,7 +1249,7 @@ function renderTrends(){
   var from=ps.length>1?ps[ps.length-2]:null, to=ps[ps.length-1];
 
   function districtAvg(per){
-    var v=[]; STORES.forEach(function(st){
+    var v=[]; districtStores().forEach(function(st){
       aggregate(st.id,per).mgrs.forEach(function(m){ if(m.overall!=null) v.push(m.overall); });
     });
     return v.length ? v.reduce(function(a,b){return a+b;},0)/v.length : null;
@@ -4256,7 +1275,7 @@ function renderTrends(){
   }
 
   h+='<div class="sectionhead"><h2>Every manager, quarter by quarter</h2>'+
-     '<span class="hint">overall score each cycle · ○ marks a cycle under '+MIN_N+' surveys</span></div>';
+     '<span class="hint">'+esc(districtLabel())+' · ○ marks a cycle under '+MIN_N+' surveys</span></div>';
   h+='<div class="tablewrap"><table class="matrix"><thead><tr>'+
      '<th>Store</th><th>Manager</th><th>Role</th>';
   ps.forEach(function(pp){ h+='<th class="n">'+esc(shortPeriod(pp))+'</th>'; });
@@ -4279,13 +1298,13 @@ function renderTrends(){
   h+='</tbody></table></div>';
 
   if(ps.length>1){
-    h+='<div class="sectionhead"><h2>Question by question, district-wide</h2><span class="hint">where the whole district moved</span></div>';
+    h+='<div class="sectionhead"><h2>Question by question</h2><span class="hint">'+esc(districtLabel())+' — where the whole group moved</span></div>';
     h+='<div class="tablewrap"><table><thead><tr><th>Question</th>';
     ps.forEach(function(pp){ h+='<th class="n">'+esc(shortPeriod(pp))+'</th>'; });
     h+='<th class="n">Change</th></tr></thead><tbody>';
     for(var q=0;q<4;q++){
       var series=ps.map(function(pp){
-        var v=[]; STORES.forEach(function(st){
+        var v=[]; districtStores().forEach(function(st){
           aggregate(st.id,pp).mgrs.forEach(function(m){ if(m.q[q]!=null) v.push(m.q[q]); });
         });
         return v.length ? v.reduce(function(a,b){return a+b;},0)/v.length : null;
@@ -4349,7 +1368,7 @@ function pdfTrends(){
   var up=moved.filter(function(r){ return r.delta*100>=5; }).length;
   var down=moved.filter(function(r){ return r.delta*100<=-5; }).length;
 
-  var y=pdfHead(doc, M+10, "Quarter-over-Quarter Manager Scores", "DISTRICT",
+  var y=pdfHead(doc, M+10, "Quarter-over-Quarter Manager Scores", districtLabel().toUpperCase(),
     ps.join("   >   ")+"      "+rows.length+" managers      "+up+" improved / "+down+" declined");
   y=pdfStatLine(doc,y,[["Managers tracked",rows.length],["Improved",up],["Declined",down],
                        ["Cycles",ps.length],["Latest cycle",ps[ps.length-1],140]]);
@@ -4388,7 +1407,7 @@ function pdfTrends(){
     var qrows=[];
     for(var q=0;q<4;q++){
       var series=ps.map(function(pp){
-        var v=[]; STORES.forEach(function(st){
+        var v=[]; districtStores().forEach(function(st){
           aggregate(st.id,pp).mgrs.forEach(function(m){ if(m.q[q]!=null) v.push(m.q[q]); });
         });
         return v.length ? v.reduce(function(a,b){return a+b;},0)/v.length : null;
@@ -4402,7 +1421,7 @@ function pdfTrends(){
 
   pdfFoot(doc, "Quarter comparison  ·  'o' marks a cycle under "+MIN_N+
                " surveys  ·  a move under 5 points is noise, not improvement");
-  deliverPdf(doc, "manager-pulse-quarter-comparison-"+slug(ps[ps.length-1])+".pdf");
+  deliverPdf(doc, "manager-pulse-quarters-"+slug(districtLabel())+"-"+slug(ps[ps.length-1])+".pdf");
 }
 
 /* ---------------- render: setup ---------------- */
@@ -4421,19 +1440,25 @@ function renderSetup(){
      '<input type="text" id="newPeriod" placeholder="New period name" style="max-width:230px"'+(locked?" disabled":"")+'>'+
      '<button class="btn" id="addPeriod"'+(locked?" disabled":"")+'>Open period</button></div></div></div>';
 
-  h+='<div class="sectionhead"><h2>Manager names by store</h2><span class="hint">Row 1 is always the GM</span></div>';
-  h+='<div class="setgrid">';
-  STORES.forEach(function(st){
-    var names=storeCfg(st.id);
-    h+='<div class="panel"><div class="panel-head"><span class="who" style="font-family:var(--mono);font-size:14px">#'+st.id+'</span>'+
-       '<span class="rolechip">'+st.mgrs+' managers</span></div><div class="qrow">';
-    names.forEach(function(n,i){
-      h+='<div class="mgrrow"><span class="idx">'+(i===0?"GM":"M"+(i+1))+'</span>'+
-         '<input type="text" class="mname" data-store="'+st.id+'" data-i="'+i+'" value="'+esc(n)+'" placeholder="'+(i===0?"GM name":"Manager name")+'"'+(locked?" disabled":"")+'></div>';
+  DISTRICTS.forEach(function(D){
+    var list=STORES.filter(function(x){ return x.d===D.key; });
+    h+='<div class="sectionhead"><h2>'+esc(D.name)+'</h2><span class="hint">'+list.length+' stores \u00b7 row 1 is always the GM</span></div>';
+    h+='<div class="setgrid">';
+    list.forEach(function(st){
+      var names=storeCfg(st.id), cnt=mgrCount(st.id);
+      h+='<div class="panel"><div class="panel-head"><span class="who" style="font-family:var(--mono);font-size:14px">#'+st.id+'</span>'+
+         '<label class="toggle" style="margin-left:auto">managers '+
+         '<select class="mcount" data-store="'+st.id+'"'+(locked?" disabled":"")+'>'+
+         [1,2,3,4,5].map(function(k){ return '<option value="'+k+'"'+(k===cnt?" selected":"")+'>'+k+'</option>'; }).join("")+
+         '</select></label></div><div class="qrow">';
+      names.forEach(function(n,i){
+        h+='<div class="mgrrow"><span class="idx">'+(i===0?"GM":"M"+(i+1))+'</span>'+
+           '<input type="text" class="mname" data-store="'+st.id+'" data-i="'+i+'" value="'+esc(n)+'" placeholder="'+(i===0?"GM name":"Manager name")+'"'+(locked?" disabled":"")+'></div>';
+      });
+      h+='</div></div>';
     });
-    h+='</div></div>';
+    h+='</div>';
   });
-  h+='</div>';
   h+='<div class="actions"><button class="btn primary" id="saveCfg"'+(locked?" disabled":"")+'>Save setup</button>'+
      '<span class="msg" id="setupMsg"></span></div>';
   h+='<div class="sectionhead"><h2>Clear a period</h2><span class="hint">Use this to wipe the sample data before your first real cycle</span></div>';
@@ -4458,15 +1483,31 @@ function renderSetup(){
     var c=JSON.parse(JSON.stringify(cfg())); c.activePeriod=this.value; viewPeriod=null;
     saveConfig(c,"Now collecting into “"+this.value+"”.");
   });
+  document.querySelectorAll(".mcount").forEach(function(sel){
+    sel.addEventListener("change", function(){
+      var c=JSON.parse(JSON.stringify(cfg()));
+      if(!c.stores) c.stores={};
+      if(!c.stores[this.dataset.store]) c.stores[this.dataset.store]={managers:[]};
+      c.stores[this.dataset.store].count=parseInt(this.value,10);
+      saveConfig(c,"#"+this.dataset.store+" now has "+this.value+" manager slots.");
+    });
+  });
   var save=document.getElementById("saveCfg");
   if(save) save.addEventListener("click",function(){
     var c=JSON.parse(JSON.stringify(cfg()));
+    if(!c.stores) c.stores={};
+    document.querySelectorAll(".mcount").forEach(function(sel){
+      var s=sel.dataset.store;
+      if(!c.stores[s]) c.stores[s]={managers:[]};
+      c.stores[s].count=parseInt(sel.value,10);
+    });
     document.querySelectorAll(".mname").forEach(function(inp){
       var s=inp.dataset.store, i=+inp.dataset.i;
       if(!c.stores[s]) c.stores[s]={managers:[]};
+      if(!c.stores[s].managers) c.stores[s].managers=[];
       c.stores[s].managers[i]=inp.value.trim();
     });
-    saveConfig(c,"Names saved.");
+    saveConfig(c,"Setup saved.");
   });
   var wipe=document.getElementById("wipePeriod");
   if(wipe) wipe.addEventListener("click",function(){
@@ -4606,7 +1647,7 @@ function pdfBlankForm(storeId, formLang){
   });
   y+=10;
 
-  for(var m=0;m<st.mgrs;m++){
+  for(var m=0;m<mgrCount(storeId);m++){
     if(y>660){ doc.addPage(); y=PT.M+10; }
     var mc=MCOLORS[m % MCOLORS.length];
     doc.setFillColor(mc[0],mc[1],mc[2]); doc.rect(PT.M,y-12,PT.W-2*PT.M,19,"F");
@@ -4688,12 +1729,12 @@ function pdfReport(){
   var doc=new J({unit:"pt",format:"letter"});
   var p=currentPeriod();
   if(resultsStore==="ALL"){
-    var rows=STORES.map(function(st){ return {st:st, a:aggregate(st.id,p)}; });
+    var rows=districtStores().map(function(st){ return {st:st, a:aggregate(st.id,p)}; });
     var wd=rows.filter(function(r){return r.a.n>0;});
     var dT=null,dF=null,dL=null,dN=0;
     if(wd.length){ var so=0,sf=0; wd.forEach(function(r){so+=r.a.team;sf+=r.a.teamFav;dN+=r.a.n;});
       dT=so/wd.length; dF=sf/wd.length; dL=Math.min.apply(null,wd.map(function(r){return r.a.lowest;})); }
-    var y=pdfHead(doc, PT.M+10, "Manager Perception Pulse", "DISTRICT", "Period: "+p+"     "+wd.length+" of "+STORES.length+" stores reporting");
+    var y=pdfHead(doc, PT.M+10, "Manager Perception Pulse", districtLabel().toUpperCase(), "Period: "+p+"     "+wd.length+" of "+districtStores().length+" stores reporting");
     y=pdfStatLine(doc,y,[["Surveys returned",dN],["District overall",pct1(dT)],["Favorable",pct1(dF)],["Lowest manager",pct1(dL)],["Status",band(dT).label,120]]);
     y+=14;
     y=pdfTable(doc,y,
@@ -4702,7 +1743,7 @@ function pdfReport(){
       rows.map(function(r){ return {cells:["#"+r.st.id, r.a.n, pct1(r.a.mgrs[0].overall), pct1(r.a.team), pct1(r.a.teamFav), pct1(r.a.lowest), commentsFor(r.st.id,p).length, nextMove(r.a)]}; }));
     y+=10;
     doc.setFont("helvetica","bold"); doc.setFontSize(8.5);
-    doc.text("WEAKEST QUESTION ACROSS ALL SEVEN STORES", PT.M, y); y+=14;
+    doc.text("WEAKEST QUESTION ACROSS "+districtStores().length+" STORES", PT.M, y); y+=14;
     for(var q=0;q<4;q++){
       var vals=[]; wd.forEach(function(r){ r.a.mgrs.forEach(function(m){ if(m.q[q]!=null) vals.push(m.q[q]); }); });
       var avg=vals.length? vals.reduce(function(a,b){return a+b;},0)/vals.length : null;
@@ -4716,7 +1757,7 @@ function pdfReport(){
       doc.text(pct(avg), PT.M+424, y);
       y+=17;
     }
-    var dcs=commentsFor(null,p);
+    var dcs=commentsFor(null,p).filter(function(c){ return districtStores().some(function(x){ return x.id===c.store; }); });
     if(dcs.length){
       y+=14;
       if(y>650){ doc.addPage(); y=PT.M+10; }
@@ -4734,7 +1775,7 @@ function pdfReport(){
     }
   } else {
     var id=resultsStore, a=aggregate(id,p), st=STORES.find(function(x){return x.id===id;});
-    var y2=pdfHead(doc, PT.M+10, "Manager Perception Pulse", "IHOP #"+id, "Period: "+p+"     "+st.mgrs+" managers     "+a.n+" surveys returned");
+    var y2=pdfHead(doc, PT.M+10, "Manager Perception Pulse", "IHOP #"+id, "Period: "+p+"     "+mgrCount(id)+" managers     "+a.n+" surveys returned");
     y2=pdfStatLine(doc,y2,[["Surveys returned",a.n],["Team overall",pct1(a.team)],["Favorable",pct1(a.teamFav)],["Lowest manager",pct1(a.lowest)],["Status",band(a.team).label,120]]);
     if(a.n>0 && a.n<MIN_N){
       y2+=6; doc.setFont("helvetica","bold"); doc.setFontSize(8); doc.setTextColor(179,58,44);
@@ -4771,7 +1812,7 @@ function pdfReport(){
     }
   }
   pdfFoot(doc, "Manager Perception Pulse  ·  "+p+"  ·  90%+ strong | 80-89% on track | 70-79% watch | under 70% action plan");
-  deliverPdf(doc, "manager-pulse-"+(resultsStore==="ALL"?"district":resultsStore)+"-"+slug(p)+".pdf");
+  deliverPdf(doc, "manager-pulse-"+(resultsStore==="ALL"?slug(districtLabel()):resultsStore)+"-"+slug(p)+".pdf");
 }
 
 /* ---------------- shell ---------------- */
@@ -4804,6 +1845,17 @@ document.querySelectorAll(".tabs button").forEach(function(b){
   b.addEventListener("click",function(){ setTab(this.dataset.tab); });
 });
 document.addEventListener("click",function(e){
+  var d=e.target.closest("[data-dist]");
+  if(!d) return;
+  viewDistrict=d.dataset.dist;
+  lsSet("mpp_dist", viewDistrict);
+  var list=districtStores();
+  if(!list.some(function(x){ return x.id===surveyStore; })) { surveyStore=list[0].id; handoff=false; }
+  if(resultsStore!=="ALL" && !list.some(function(x){ return x.id===resultsStore; })) resultsStore="ALL";
+  if(kiosk) lsSet("mpp_kiosk", surveyStore);
+  renderAll();
+});
+document.addEventListener("click",function(e){
   var b=e.target.closest("[data-store]");
   if(!b) return;
   if(b.dataset.mode==="survey"){ surveyStore=b.dataset.store; handoff=false; renderSurvey(); }
@@ -4818,6 +1870,8 @@ function notice(text, amber){
 
 /* first paint, then light up */
 config=defaultConfig();
+var savedDist=lsGet("mpp_dist");
+if(savedDist==="jose"||savedDist==="maria"||savedDist==="all") viewDistrict=savedDist;
 var savedLang=lsGet("mpp_lang");
 if(savedLang==="es"||savedLang==="en") lang=savedLang;
 var savedKiosk=lsGet("mpp_kiosk");
@@ -4826,7 +1880,7 @@ if(savedKiosk && STORES.some(function(s){return s.id===savedKiosk;})){
 }
 setTab("survey");
 
-window.__pulseRerender = function(){ setTab(tab); };
+window.__pulseRerender = function(){ renderAuthBar(); setTab(tab); };
 (async function boot(){
   try{ db = window.claude && claude.use ? await claude.use("db") : null; }catch(e){ db=null; }
   try{ downloads = window.claude && claude.use ? await claude.use("downloads") : null; }catch(e){ downloads=null; }
@@ -4854,4 +1908,5 @@ window.__pulseRerender = function(){ setTab(tab); };
 })();
 </script>
 
-</body></html>
+</body>
+</html>
