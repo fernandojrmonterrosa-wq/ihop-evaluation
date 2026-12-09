@@ -1,120 +1,92 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>KMG IHOP — Store Tools</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KMG IHOP | Store Tools</title>
 <style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body { font-family: -apple-system, "Segoe UI", Roboto, Arial, sans-serif; background: #eef2f8; color: #12264f; min-height: 100vh; display: flex; flex-direction: column; }
-  .hero { position: relative; background: linear-gradient(100deg, #071a3d 0%, #0a2a63 55%, #0a2a63 100%); color: #fff; overflow: hidden; }
-  .hero-img { position: absolute; right: 0; top: 0; height: 100%; width: 58%; object-fit: cover; object-position: center; }
-  .hero-shade { position: absolute; inset: 0; background: linear-gradient(90deg, #071a3d 30%, rgba(7,26,61,.75) 55%, rgba(7,26,61,0) 85%); }
-  .hero-inner { position: relative; max-width: 1100px; margin: 0 auto; padding: 34px 22px 30px; }
-  .logo { font-size: 2.6rem; font-weight: 900; letter-spacing: .06em; line-height: 1; }
-  .smile { width: 74px; height: 20px; margin: 2px 0 22px 4px; }
-  .kicker { font-size: .8rem; letter-spacing: .28em; color: #b9cdf2; font-weight: 700; }
-  h1 { font-size: 2.5rem; font-weight: 900; letter-spacing: .02em; margin: 8px 0 10px; }
-  .motto { display: flex; align-items: center; gap: 12px; font-size: .85rem; letter-spacing: .3em; font-weight: 800; }
-  .motto::before { content: ""; width: 34px; height: 3px; background: #e4002b; }
-  .datepill { display: inline-block; margin-top: 18px; border: 1.5px solid #4d7fd6; border-radius: 10px; padding: 10px 22px; font-weight: 800; font-size: 1.05rem; background: rgba(10,42,99,.55); }
-  main { flex: 1; max-width: 1100px; width: 100%; margin: 0 auto; padding: 26px 18px 10px; }
-  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; }
-  .card { display: block; background: #fff; border-radius: 16px; padding: 22px 20px; text-decoration: none; color: inherit; box-shadow: 0 2px 10px rgba(10,42,99,.10); border-top: 4px solid #0a2a63; transition: transform .12s ease, box-shadow .12s ease; }
-  .card:hover { transform: translateY(-3px); box-shadow: 0 8px 22px rgba(10,42,99,.18); }
-  .card .icon { font-size: 2rem; }
-  .card h2 { font-size: 1.15rem; margin: 10px 0 6px; color: #0a2a63; }
-  .card p { font-size: .9rem; color: #4a5b7d; line-height: 1.45; }
-  .badge { display: inline-block; margin-top: 12px; font-size: .72rem; font-weight: 800; letter-spacing: .06em; padding: 4px 10px; border-radius: 999px; background: #e3ecfd; color: #0a2a63; }
-  .badge.open { background: #ffe3e9; color: #b00020; }
-  footer { margin-top: 28px; background: #1447c8; color: #fff; border-top: 3px solid #e4002b; }
-  .foot-inner { max-width: 1100px; margin: 0 auto; padding: 16px 22px; display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
-  .foot-badge { width: 74px; height: 74px; border-radius: 50%; object-fit: cover; border: 3px solid #fff; background: #fff; }
-  .sig .name { font-size: 1.15rem; font-weight: 800; }
-  .sig .role { font-size: .85rem; color: #c9dcff; margin-top: 2px; }
-  .tagline { margin-left: auto; font-size: .8rem; letter-spacing: .22em; color: #dbe7ff; }
-  .tagline b { color: #fff; }
-  @media (max-width: 640px) { h1 { font-size: 1.9rem; } .hero-img { width: 100%; opacity: .35; } .hero-shade { background: linear-gradient(90deg, rgba(7,26,61,.92), rgba(7,26,61,.55)); } .tagline { margin-left: 0; } }
+  :root{--navy:#061936;--navy2:#0a2a5e;--red:#c41e14;--ice:#dcecfb;--ink:#14264d;--mute:#4a5a7d;--gold:#e8b33d}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,'Segoe UI',Arial,sans-serif;background:linear-gradient(180deg,#bcd8f5 0,#dcecfb 220px,#eaf3fd 100%);color:var(--ink);overflow-x:hidden}
+  .garland{height:26px;background:radial-gradient(circle at 10px 8px,#1d6b3a 9px,transparent 10px),radial-gradient(circle at 30px 14px,#14532d 8px,transparent 9px);background-size:44px 26px;background-repeat:repeat-x;background-color:#0d3b22;position:relative}
+  .lights{position:absolute;inset:0;background:
+    radial-gradient(circle 3px at 22px 12px,#ffd75e 98%,transparent),radial-gradient(circle 3px at 66px 16px,#ff6b5e 98%,transparent),
+    radial-gradient(circle 3px at 110px 10px,#7dd3fc 98%,transparent),radial-gradient(circle 3px at 154px 15px,#ffd75e 98%,transparent);
+    background-size:176px 26px;background-repeat:repeat-x;animation:twinkle 1.6s ease-in-out infinite alternate}
+  @keyframes twinkle{from{opacity:.55}to{opacity:1}}
+  header{background:linear-gradient(100deg,var(--navy) 55%,var(--navy2));color:#fff;position:relative;overflow:hidden}
+  .hero{max-width:1180px;margin:auto;display:flex;align-items:center;gap:20px;padding:26px 22px 30px;position:relative;z-index:2}
+  .hero-text{flex:1;min-width:260px}
+  .logo{font:900 44px/1 Georgia,serif;letter-spacing:1px}
+  .logo .smile{display:block;width:120px;height:14px;border-bottom:6px solid var(--red);border-radius:0 0 120px 120px;margin:2px 0 10px 6px}
+  h1{margin:0;font:900 clamp(34px,5.5vw,58px)/1.05 Arial,sans-serif;letter-spacing:1px}
+  .holly{font-size:.55em;vertical-align:middle}
+  .motto{margin-top:12px;letter-spacing:3px;font-weight:700;font-size:clamp(11px,1.6vw,15px);color:#cfe2ff}
+  .motto:before,.motto:after{content:"";display:inline-block;width:34px;height:2px;background:var(--red);vertical-align:middle;margin:0 10px}
+  .hero img.pancakes{width:min(430px,42vw);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.45);object-fit:cover}
+  main{max-width:1180px;margin:auto;padding:26px 18px 10px;position:relative;z-index:2}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:18px}
+  .card{position:relative;background:#fff;border-radius:16px;padding:26px 20px 18px;text-decoration:none;color:var(--ink);text-align:center;box-shadow:0 4px 14px rgba(10,30,70,.14);border:1px solid #c9dcf2;overflow:hidden;transition:transform .18s,box-shadow .18s}
+  .card:hover,.card:focus-visible{transform:translateY(-4px) scale(1.015);box-shadow:0 0 0 2px var(--gold),0 12px 26px rgba(10,30,70,.22)}
+  .card:before{content:"";position:absolute;top:0;right:0;border-style:solid;border-width:0 44px 44px 0;border-color:transparent var(--red) transparent transparent;opacity:.9}
+  .bow{position:absolute;top:6px;left:10px;font-size:26px;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
+  .icon{font-size:44px;line-height:1;margin:6px 0 10px}
+  .card h2{margin:0 0 8px;font-size:21px;color:var(--navy2)}
+  .card p{margin:0 0 14px;color:var(--mute);font-size:14.5px;line-height:1.45;min-height:42px}
+  .badge{display:inline-block;padding:6px 14px;border-radius:999px;font-size:13px;font-weight:700;background:#fde8e6;color:#a82318}
+  .badge.open{background:#e4f2ea;color:#156e45}
+  .badge.anon{background:#e8eefc;color:#1d4ed8}
+  .holidays{text-align:center;font:italic 700 clamp(20px,3.4vw,30px) Georgia,serif;color:var(--red);margin:30px 0 6px;text-shadow:0 1px #fff}
+  .holidays span{color:#086244}
+  footer{background:linear-gradient(90deg,#0a2a5e,#123a7d,#0a2a5e);color:#fff;margin-top:18px;border-top:4px solid var(--red)}
+  .foot{max-width:1180px;margin:auto;display:flex;align-items:center;gap:16px;padding:16px 22px;flex-wrap:wrap}
+  .foot img{width:58px;height:58px;object-fit:contain;border-radius:50%;background:#fff;padding:4px}
+  .foot .who b{font-size:19px;display:block}
+  .foot .who span{color:#cfe2ff;font-size:14px}
+  .foot .slogan{margin-left:auto;font-weight:800;letter-spacing:1px;font-size:clamp(13px,2vw,18px)}
+  .snow{position:fixed;inset:0;pointer-events:none;z-index:5;overflow:hidden}
+  .snow i{position:absolute;top:-4%;color:#fff;text-shadow:0 0 6px #bcd8f5;animation:fall linear infinite}
+  @keyframes fall{to{transform:translateY(108vh) translateX(3vw) rotate(300deg)}}
+  @media (prefers-reduced-motion:reduce){.snow,.lights{animation:none;display:none}.card{transition:none}}
+  @media (max-width:640px){.hero{flex-direction:column;text-align:center}.hero img.pancakes{width:100%}.foot .slogan{margin:0}}
 </style>
 </head>
 <body>
-  <header class="hero">
-    <img class="hero-img" src="hero-pancakes.jpg" alt="">
-    <div class="hero-shade"></div>
-    <div class="hero-inner">
-      <div class="logo">IHOP</div>
-      <svg class="smile" viewBox="0 0 74 20"><path d="M4 4 Q37 26 70 4" stroke="#e4002b" stroke-width="5" fill="none" stroke-linecap="round"/></svg>
-      <h1>STORE TOOLS</h1>
+<div class="garland"><div class="lights"></div></div>
+<header>
+  <div class="hero">
+    <div class="hero-text">
+      <div class="logo">IHOP<span class="smile"></span></div>
+      <h1>STORE TOOLS <span class="holly">🎄</span></h1>
       <div class="motto">EXECUTION · ACCOUNTABILITY · RESULTS</div>
     </div>
-  </header>
-  <main>
-    <div class="grid">
-      <a class="card" href="index.html">
-        <div class="icon">📋</div>
-        <h2>Store Evaluations</h2>
-        <p>Weekly operations evaluations for all 14 stores, with photos and cloud sync.</p>
-        <span class="badge">Private — PIN</span>
-      </a>
-      <a class="card" href="budget-checkbook.html">
-        <div class="icon">💰</div>
-        <h2>Budget Checkbook</h2>
-        <p>Weekly controllable costs vs budget. Each store signs in with its PIN.</p>
-        <span class="badge">Store PIN</span>
-      </a>
-      <a class="card" href="manager-pulse.html">
-        <div class="icon">💬</div>
-        <h2>Manager Pulse</h2>
-        <p>Anonymous team survey on managers. Results are private.</p>
-        <span class="badge">Anonymous survey</span>
-      </a>
-      <a class="card" href="bonus-tracker.html">
-        <div class="icon">🏆</div>
-        <h2>Bonus Tracker</h2>
-        <p>Quarterly bonus pools and manager payouts by store.</p>
-        <span class="badge">Private — PIN</span>
-      </a>
-      <a class="card" href="https://fernandojrmonterrosa-wq.github.io/Speed-Of-Service-JOSE-GROUPS-/">
-        <div class="icon">⏱️</div>
-        <h2>SOS by Server</h2>
-        <p>Dine-in speed of service by server, table and daypart vs the 45-minute goal.</p>
-        <span class="badge open">Open to anyone</span>
-      </a>
-      <a class="card" href="86-tracker.html">
-        <div class="icon">🚫</div>
-        <h2>86 Weekly Tracker</h2>
-        <p>Out-of-stock items by district and store vs the 3.5-per-day target.</p>
-        <span class="badge open">Open to anyone</span>
-      </a>
-      <a class="card" href="budget-scorecards.html">
-        <div class="icon">🏆</div>
-        <h2>BUDGET REPORTS</h2>
-        <p>Weekly Top Dog standings, controllables vs budget, by week and quarter.</p>
-        <span class="badge">Open · PIN to upload</span>
-      </a>
-      <a class="card" href="reopen-review.html">
-        <div class="icon">🧾</div>
-        <h2>Reopen &amp; Discount Review</h2>
-        <p>Reopened checks, discounts over $20, voids and GM follow-ups.</p>
-        <span class="badge">Private — PIN</span>
-      </a>
-      <a class="card" href="clock.html">
-        <div class="icon">🕐</div>
-        <h2>Clock Tracker</h2>
-        <p>Manager and crew-chief clock in/out vs schedule. Private.</p>
-        <span class="badge">Private — PIN</span>
-      </a>
-    </div>
-  </main>
-  <footer>
-    <div class="foot-inner">
-      <img class="foot-badge" src="badge.jpg" alt="KMG IHOP Area Supervisor">
-      <div class="sig">
-        <div class="name">Jose Monterrosa</div>
-        <div class="role">Area Supervisor · KMG Group</div>
-      </div>
-      <div class="tagline">GREAT PEOPLE. GREAT SERVICE. <b>GREAT IHOP.</b></div>
-    </div>
-  </footer>
+    <img class="pancakes" src="hero-pancakes.jpg" alt="IHOP pancakes">
+  </div>
+</header>
+<main>
+  <div class="grid">
+    <a class="card" href="index.html"><span class="bow">🎀</span><div class="icon">📋</div><h2>Store Evaluations</h2><p>Weekly operations evaluations for all 14 stores, with photos and cloud sync.</p><span class="badge">🔒 Private — PIN</span></a>
+    <a class="card" href="budget-checkbook.html"><span class="bow">🎀</span><div class="icon">🧮</div><h2>Budget Checkbook</h2><p>Weekly controllable costs vs budget. Each store signs in with its PIN.</p><span class="badge">🔒 Store PIN</span></a>
+    <a class="card" href="budget-scorecards.html"><span class="bow">🎀</span><div class="icon">🏆</div><h2>BUDGET REPORTS</h2><p>Weekly Top Dog standings, controllables vs budget, by week and quarter.</p><span class="badge open">🌐 Open · PIN to upload</span></a>
+    <a class="card" href="manager-pulse.html"><span class="bow">🎀</span><div class="icon">💬</div><h2>Manager Pulse</h2><p>Anonymous team survey on managers. Results are private.</p><span class="badge anon">👥 Anonymous survey</span></a>
+    <a class="card" href="bonus-tracker.html"><span class="bow">🎀</span><div class="icon">💰</div><h2>Bonus Tracker</h2><p>Quarterly bonus pools and manager payouts by store.</p><span class="badge">🔒 Private — PIN</span></a>
+    <a class="card" href="https://fernandojrmonterrosa-wq.github.io/Speed-Of-Service-JOSE-GROUPS-/"><span class="bow">🎀</span><div class="icon">🍽️</div><h2>SOS by Server</h2><p>Dine-in speed of service by server, table and daypart vs the 45-minute goal.</p><span class="badge open">🌐 Open to anyone</span></a>
+    <a class="card" href="86-tracker.html"><span class="bow">🎀</span><div class="icon">🚫</div><h2>86 Weekly Tracker</h2><p>Out-of-stock items by district and store vs the 3.5-per-day target.</p><span class="badge open">🌐 Open to anyone</span></a>
+    <a class="card" href="reopen-review.html"><span class="bow">🎀</span><div class="icon">🧾</div><h2>Reopen &amp; Discount Review</h2><p>Reopened checks, discounts over $20, voids and GM follow-ups.</p><span class="badge">🔒 Private — PIN</span></a>
+    <a class="card" href="clock.html"><span class="bow">🎀</span><div class="icon">🕐</div><h2>Clock Tracker</h2><p>Manager and crew-chief clock in/out vs schedule.</p><span class="badge">🔒 Private — PIN</span></a>
+  </div>
+  <div class="holidays">🎄 Merry Christmas <span>and Happy New Year!</span> 🎄<br><span style="color:var(--red)">Happy Holidays, KMG Team!</span></div>
+</main>
+<footer>
+  <div class="foot">
+    <img src="badge.jpg" alt="KMG badge">
+    <div class="who"><b>Jose Monterrosa</b><span>Area Supervisor · KMG Group</span></div>
+    <div class="slogan">GREAT PEOPLE. GREAT SERVICE. GREAT IHOP.</div>
+  </div>
+</footer>
+<div class="snow" id="snow"></div>
+<script>
+(function(){var s=document.getElementById('snow');for(var i=0;i<36;i++){var f=document.createElement('i');f.textContent='❄';f.style.left=(Math.random()*100)+'%';f.style.fontSize=(10+Math.random()*16)+'px';f.style.opacity=(.5+Math.random()*.5);f.style.animationDuration=(6+Math.random()*8)+'s';f.style.animationDelay=(-Math.random()*10)+'s';s.appendChild(f);}})();
+</script>
 </body>
 </html>
