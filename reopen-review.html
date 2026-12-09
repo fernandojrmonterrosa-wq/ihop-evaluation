@@ -830,7 +830,6 @@ function renderForms() {
     const pdfBtn = el('button', {class: 'btn', type: 'button', text: 'Send PDF'});
     pdfBtn.addEventListener('click', async () => {
       msg.className = 'msg'; msg.textContent = 'Preparing the PDF…'; pdfBtn.disabled = true;
-      try { await navigator.clipboard.writeText(f.to); } catch (e) {}
       try {
         const b64 = (window.__FORMS || {})[f.file];
         let blob;
@@ -840,21 +839,29 @@ function renderForms() {
         const file = new File([blob], name, {type: 'application/pdf'});
         const shortBody = 'Hi team,\n\nAttached is your follow-up form (' + f.label + '). Please answer every box and send it back by end of day ' + f.due + '.\n\nThank you.\n\nAtentamente y respetuosamente,\nJose Monterrosa | Area Supervisor';
         let done = false;
+        /* Share first, while the tap's user activation is still valid (clipboard awaits can void it). */
         if (navigator.canShare && navigator.canShare({files: [file]})) {
           try { await navigator.share({files: [file], title: f.subject, text: shortBody}); done = true; }
-          catch (e) { if (e && e.name === 'AbortError') { msg.textContent = 'Cancelled.'; return; } }
+          catch (e) { if (e && e.name === 'AbortError') { msg.textContent = 'Cancelled.'; pdfBtn.disabled = false; return; } }
         }
-        if (!done) {
-          const dl = window.claude && window.claude.use ? await window.claude.use('downloads') : null;
-          if (!dl) throw new Error('Sharing is not available in this view.');
-          await dl.save({filename: name, data: blob});
+        try { await navigator.clipboard.writeText(f.to); } catch (e) {}
+        if (done) {
+          msg.textContent = 'Choose Outlook. The store address (' + f.to + ') is copied: paste it in To and add Mike (mikek@kmgihop.com) in Cc.';
+        } else {
+          /* Desktop / no file-share: download the PDF and offer to open it. */
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+          msg.innerHTML = '';
+          msg.append(document.createTextNode('PDF downloaded (' + name + '). Attach it in Outlook — store address ' + f.to + ' is copied; add Mike (mikek@kmgihop.com) in Cc. '));
+          const open = el('a', {href: url, target: '_blank', rel: 'noopener', text: 'Open PDF'});
+          msg.append(open);
+          setTimeout(() => URL.revokeObjectURL(url), 120000);
           done = true;
         }
-        msg.textContent = 'Choose Outlook. The store address (' + f.to + ') is copied: paste it in To and add Mike (mikek@kmgihop.com) in Cc.';
         if (db && !sent) { try { await db.doc('reviews/' + sk).set({kind: 'form-sent', form: f.id, store: f.store, period: rep.id, via: 'pdf', at: new Date().toISOString()}); } catch (e) {} }
       } catch (e) {
         msg.className = 'msg err';
-        msg.textContent = e && e.code === 'declined' ? 'Cancelled.' : 'Could not open the share menu (' + ((e && (e.message || e.code)) || 'unknown') + ').';
+        msg.textContent = e && e.code === 'declined' ? 'Cancelled.' : 'Could not prepare the PDF (' + ((e && (e.message || e.code)) || 'unknown') + '). Use Send email instead.';
       } finally { pdfBtn.disabled = false; }
     });
     const copy = el('button', {class: 'btn ghost', type: 'button', text: 'Copy text'});
