@@ -1705,7 +1705,7 @@ window.REPORTS = [
     "date": "2026-12-09",
     "discount": "Senior 50%",
     "total": 1017.22,
-    "note": "50 checks, $1,017.22 of Senior 50% (last Wed Dec 2: $1,168.97 on 59). None self-approved; one check with a line applied then removed (343802931). Outside 4–9 PM: 343704034 at 11:45 AM ($17.75) and 343718049 at 11:47 AM ($27.30, Lorrie Detrick / Felix Ortiz, same $27.30 late-morning pattern as the long-distance senior allowed by Jose 11/19); 343778271 at 3:54 PM ($10.35) and 343778631 at 3:57 PM ($14.60), a few minutes early; 343815169 at 9:03 PM ($9.15, Heydi Parada / Jorge Venegas), just after 9.",
+    "note": "50 checks (all listed below), $1,017.22 of Senior 50% (last Wed Dec 2: $1,168.97 on 59). None self-approved; one check with a line applied then removed (343802931). Outside 4–9 PM: 343704034 at 11:45 AM ($17.75) and 343718049 at 11:47 AM ($27.30, Lorrie Detrick / Felix Ortiz, same $27.30 late-morning pattern as the long-distance senior allowed by Jose 11/19); 343778271 at 3:54 PM ($10.35) and 343778631 at 3:57 PM ($14.60), a few minutes early; 343815169 at 9:03 PM ($9.15, Heydi Parada / Jorge Venegas), just after 9. Largest: 343789520 $65.19 on 13 items and 343791511 $53.99 on 15 items (Denis Portillo, both 4–7 PM, approved by Jorge Venegas).",
     "checks": [
      {
       "check": "343704034",
@@ -1713,7 +1713,7 @@ window.REPORTS = [
       "amount": 17.75,
       "used_by": "Lorrie Detrick",
       "approved_by": "Felix Ortiz",
-      "items": "Morning senior check",
+      "items": 3,
       "removed": false
      },
      {
@@ -1722,7 +1722,430 @@ window.REPORTS = [
       "amount": 27.3,
       "used_by": "Lorrie Detrick",
       "approved_by": "Felix Ortiz",
-      "items": "Morning senior check ($27.30 pattern)",
+      "items": 4,
+      "removed": false
+     },
+     {
+      "check": "343778271",
+      "time": "15:54",
+      "amount": 10.35,
+      "used_by": "Anna Talley",
+      "approved_by": "Jorge Venegas",
+      "items": 3,
+      "removed": false
+     },
+     {
+      "check": "343778631",
+      "time": "15:57",
+      "amount": 14.6,
+      "used_by": "Heydi Parada",
+      "approved_by": "Jorge Venegas",
+      "items": 6,
+      "removed": false
+     },
+     {
+      "check": "343778728",
+      "time": "16:17",
+      "amount": 15,
+      "used_by": "Jim Aguilar",
+      "approved_by": "Jorge Venegas",
+      "items": 2,
+      "removed": false
+     },
+     {
+      "check": "343781112",
+      "time": "16:21",
+      "amount": 18.65,
+      "used_by": "Heydi Parada",
+      "approved_by": "Jorge Venegas",
+      "items": 4,
+      "removed": false
+     },
+     {
+      "check": "343784443",
+      "time": "16:30",
+      "amount": 16,
+      "used_by": "Anna Talley",
+      "approved_by": "Jorge Venegas",
+      "items": 3,
+      "removed": false
+     },
+     {
+      "check": "343785034",
+      "time": "16:39",
+      "amount": 21.1,
+      "used_by": "Heydi Parada",
+      "approved_by": "Jorge Venegas",
+      "items": 4,
+      "removed": false
+     },
+     {
+      "check": "343785059",
+      "time": "17:16",
+      "amount": 18.95,
+      "used_by": "Jim Aguilar",
+      "approved_by": "Jorge Venegas",
+      "items": 4,
+      "removed": false
+     },
+     {
+      "check": "343785228",
+      "time": "17:18",
+      "amount": 13.9,
+      "used_by": "Denis Portillo",
+      "approved_by": "Jorge Venegas",
+      "items": 2,
+      "removed": false
+     },
+     {
+      "check": "343785614",
+      "time": "17:22",
+      "amount": 18.15,
+      "used_by": "Anna Talley",
+      "approved_by": "Jorge Venegas",
+      "items": 2,
+      "removed": false
+     },
+     {
+      "check": "343786398",
+      "time": "17:19",
+      "amount": 20.65,
+      "used_by": "Heydi Parada",
+      "approved_by": "Jorge Venegas",
+      "items": 7,
+      "removed": false
+     },
+     {
+      "check": "343787627",
+      "time": "17:37",
+      "amount": 27.95,
+      "used_by": "Denis Portillo",
+      "approved_by": "Jorge Venegas",
+      "items": 4,
+      "removed": false
+     },
+     {
+      "check": "343787925",
+      "time": "17:23",
+      "amount": 9,
+      "used_by": "Anna Talley",
+      "approved_by": "Jorge Venegas",
+      "items": 1,
+      "removed": false
+     },
+     {
+      "check": "343788200",
+      "time": "17:43",
+      "amount": 34.3,
+      "used_by": "Denis Portillo",
+      "approved_by": "Jorge Venegas",
+      "items": 4,
+      "removed": false
+     },
+     {
+      "check": "343788575",
+      "time": "17:19",
+      "amount": 16.8,
+      "used_by": "Heydi Parada",
+      "approved_by": "Jorge Venegas",
+      "items": 4,
+      "removed": false
+     },
+     {
+      "check": "343789276",
+      "time": "17:19",
+      "amount": 14.7,
+      "used_by": "Heydi Parada",
+      "approved_by": "Jorge Venegas",
+      "items": 4,
+      "removed": false
+     },
+     {
+      "check": "343789430",
+      "time": "17:42",
+      "amount": 16.69,
+      "used_by": "Derek Orellana",
+      "approved_by": "Jorge Venegas",
+      "items": 2,
+      "removed": false
+     },
+     {
+      "check": "343789520",
+      "time": "17:47",
+      "amount": 65.19,
+      "used_by": "Denis Portillo",
+      "approved_by": "Jorge Venegas",
+      "items": 13,
+      "removed": false
+     },
+     {
+      "check": "343791111",
+      "time": "18:00",
+      "amount": 11.6,
+      "used_by": "Anna Talley",
+      "approved_by": "Jorge Venegas",
+      "items": 2,
+      "removed": false
+     },
+     {
+      "check": "343791221",
+      "time": "18:13",
+      "amount": 13.4,
+      "used_by": "Denis Portillo",
+      "approved_by": "Jorge Venegas",
+      "items": 2,
+      "removed": false
+     },
+     {
+      "check": "343791511",
+      "time": "18:33",
+      "amount": 53.99,
+      "used_by": "Denis Portillo",
+      "approved_by": "Jorge Venegas",
+      "items": 15,
+      "removed": false
+     },
+     {
+      "check": "343791618",
+      "time": "18:19",
+      "amount": 35.75,
+      "used_by": "Derek Orellana",
+      "approved_by": "Jorge Venegas",
+      "items": 8,
+      "removed": false
+     },
+     {
+      "check": "343793871",
+      "time": "18:20",
+      "amount": 13.65,
+      "used_by": "Anna Talley",
+      "approved_by": "Jorge Venegas",
+      "items": 2,
+      "removed": false
+     },
+     {
+      "check": "343794769",
+      "time": "18:38",
+      "amount": 16.75,
+      "used_by": "Heydi Parada",
+      "approved_by": "Jorge Venegas",
+      "items": 5,
+      "removed": false
+     },
+     {
+      "check": "343795645",
+      "time": "18:39",
+      "amount": 5.15,
+      "used_by": "Jim Aguilar",
+      "approved_by": "Jorge Venegas",
+      "items": 3,
+      "removed": false
+     },
+     {
+      "check": "343795685",
+      "time": "19:41",
+      "amount": 43.74,
+      "used_by": "Derek Orellana",
+      "approved_by": "Jorge Venegas",
+      "items": 7,
+      "removed": false
+     },
+     {
+      "check": "343795723",
+      "time": "18:49",
+      "amount": 30.7,
+      "used_by": "Heydi Parada",
+      "approved_by": "Jorge Venegas",
+      "items": 7,
+      "removed": false
+     },
+     {
+      "check": "343795807",
+      "time": "19:03",
+      "amount": 42.05,
+      "used_by": "Denis Portillo",
+      "approved_by": "Jorge Venegas",
+      "items": 8,
+      "removed": false
+     },
+     {
+      "check": "343796565",
+      "time": "18:21",
+      "amount": 15.7,
+      "used_by": "Anna Talley",
+      "approved_by": "Jorge Venegas",
+      "items": 5,
+      "removed": false
+     },
+     {
+      "check": "343796866",
+      "time": "18:59",
+      "amount": 19.93,
+      "used_by": "Jim Aguilar",
+      "approved_by": "Jorge Venegas",
+      "items": 3,
+      "removed": false
+     },
+     {
+      "check": "343798076",
+      "time": "19:14",
+      "amount": 17.74,
+      "used_by": "Denis Portillo",
+      "approved_by": "Jorge Venegas",
+      "items": 4,
+      "removed": false
+     },
+     {
+      "check": "343798434",
+      "time": "19:50",
+      "amount": 26.4,
+      "used_by": "Jim Aguilar",
+      "approved_by": "Jorge Venegas",
+      "items": 6,
+      "removed": false
+     },
+     {
+      "check": "343798702",
+      "time": "19:24",
+      "amount": 2.35,
+      "used_by": "Jim Aguilar",
+      "approved_by": "Jorge Venegas",
+      "items": 2,
+      "removed": false
+     },
+     {
+      "check": "343799432",
+      "time": "19:03",
+      "amount": 12.2,
+      "used_by": "Heydi Parada",
+      "approved_by": "Jorge Venegas",
+      "items": 2,
+      "removed": false
+     },
+     {
+      "check": "343800317",
+      "time": "19:14",
+      "amount": 18.3,
+      "used_by": "Denis Portillo",
+      "approved_by": "Jorge Venegas",
+      "items": 5,
+      "removed": false
+     },
+     {
+      "check": "343800376",
+      "time": "19:35",
+      "amount": 35.6,
+      "used_by": "Anna Talley",
+      "approved_by": "Jorge Venegas",
+      "items": 5,
+      "removed": false
+     },
+     {
+      "check": "343800737",
+      "time": "18:59",
+      "amount": 9.3,
+      "used_by": "Jim Aguilar",
+      "approved_by": "Jorge Venegas",
+      "items": 2,
+      "removed": false
+     },
+     {
+      "check": "343800977",
+      "time": "19:43",
+      "amount": 31.49,
+      "used_by": "Denis Portillo",
+      "approved_by": "Jorge Venegas",
+      "items": 8,
+      "removed": false
+     },
+     {
+      "check": "343801561",
+      "time": "19:02",
+      "amount": 19.85,
+      "used_by": "Heydi Parada",
+      "approved_by": "Jorge Venegas",
+      "items": 4,
+      "removed": false
+     },
+     {
+      "check": "343802931",
+      "time": "19:13",
+      "amount": 16.55,
+      "used_by": "Derek Orellana",
+      "approved_by": "Jorge Venegas",
+      "items": 4,
+      "removed": true
+     },
+     {
+      "check": "343804141",
+      "time": "19:47",
+      "amount": 15.4,
+      "used_by": "Anna Talley",
+      "approved_by": "Jorge Venegas",
+      "items": 4,
+      "removed": false
+     },
+     {
+      "check": "343805410",
+      "time": "19:48",
+      "amount": 7.55,
+      "used_by": "Anna Talley",
+      "approved_by": "Jorge Venegas",
+      "items": 2,
+      "removed": false
+     },
+     {
+      "check": "343805566",
+      "time": "20:18",
+      "amount": 10.95,
+      "used_by": "Denis Portillo",
+      "approved_by": "Jorge Venegas",
+      "items": 2,
+      "removed": false
+     },
+     {
+      "check": "343806491",
+      "time": "20:23",
+      "amount": 23.15,
+      "used_by": "Jim Aguilar",
+      "approved_by": "Jorge Venegas",
+      "items": 6,
+      "removed": false
+     },
+     {
+      "check": "343809186",
+      "time": "20:07",
+      "amount": 8.5,
+      "used_by": "Angie Flores",
+      "approved_by": "Jorge Venegas",
+      "items": 1,
+      "removed": false
+     },
+     {
+      "check": "343810182",
+      "time": "20:44",
+      "amount": 7.5,
+      "used_by": "Heydi Parada",
+      "approved_by": "Jorge Venegas",
+      "items": 1,
+      "removed": false
+     },
+     {
+      "check": "343811738",
+      "time": "20:45",
+      "amount": 25.6,
+      "used_by": "Heydi Parada",
+      "approved_by": "Jorge Venegas",
+      "items": 5,
+      "removed": false
+     },
+     {
+      "check": "343812543",
+      "time": "20:59",
+      "amount": 20.2,
+      "used_by": "Denis Portillo",
+      "approved_by": "Jorge Venegas",
+      "items": 3,
       "removed": false
      },
      {
@@ -1731,7 +2154,7 @@ window.REPORTS = [
       "amount": 9.15,
       "used_by": "Heydi Parada",
       "approved_by": "Jorge Venegas",
-      "items": "After 9 PM",
+      "items": 1,
       "removed": false
      }
     ]
