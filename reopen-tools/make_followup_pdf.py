@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reference generator for Reopen follow-up PDFs (matches the live forms/ format).
+"""Generator for Reopen follow-up PDFs — matches the live forms/ format exactly.
 
 Usage:
   python3 reopen-tools/make_followup_pdf.py spec.json forms/IHOP_3129_Wednesday_Dec9_Follow-up.pdf
@@ -20,25 +20,32 @@ spec.json:
       "detail_lines": ["Discount: Coupon Open", "Used by: Fernando Haro · Approved by: Fernando Haro",
                        "Items: Catering order: chicken strips, OJ/apple juice gallons, ham, sausage, fruit bowl, boxed coffee"],
       "finding": "Coupon Open $45.21 on a catering order, keyed and approved by Fernando Haro himself.",
-      "questions": ["Was this an ezCater order adjusted to the \"Caterer Total Due\"? Send the ezCater print."]
+      "questions": ["Was this an ezCater order adjusted to the \\"Caterer Total Due\\"? Send the ezCater print."]
     }
   ]
 }
 
-Each check gets four fillable text fields: c{n}_explanation, c{n}_documentation,
-c{n}_corrective, c{n}_answered_by. Keep this layout — the website and GMs rely on it.
+Live layout (do not change — GMs and the website rely on it):
+- Letter page, x margin 50pt, content width 512pt. Header on every page.
+- Each check = 2 pages. Page A: heading, when, detail lines, finding, questions,
+  then "Explanation (write as much as you need)" with a large multiline box filling
+  the rest of the page. Page B: heading + "(continued)", "Documentation (what you
+  have on file)" box (190pt), "Corrective action" box (190pt),
+  "Answered by (name, position)" single-line field (280x20).
+- Fields per check: c{n}_explanation, c{n}_documentation, c{n}_corrective, c{n}_answered_by.
+- Last check's page B adds "GM sign-off" with fields gm_gm, gm_signature, gm_date,
+  then "Atentamente y respetuosamente, / Jose Monterrosa | Area Supervisor".
 Requires: reportlab (pip install reportlab).
 """
 import json
 import sys
 
 from reportlab.lib.pagesizes import LETTER
-from reportlab.lib.units import inch
 from reportlab.pdfgen import canvas
 
-W, H = LETTER
-LEFT = 0.75 * inch
-RIGHT = W - 0.75 * inch
+W, H = LETTER  # 612 x 792
+X = 50
+WIDTH = 512
 LINE = 13
 
 
@@ -56,15 +63,27 @@ def wrap(text, font, size, width, c):
     return lines
 
 
-def draw_field(c, name, x, y_top, w, h, label):
-    c.setFont("Helvetica-Bold", 9)
-    c.drawString(x, y_top, label)
+def header(c, spec, first_page=False):
+    y = H - 50
+    c.setFont("Helvetica-Bold", 16)
+    c.drawString(X, y, f"IHOP #{spec['store']}")
+    y -= 20
+    c.setFont("Helvetica", 11)
+    c.drawString(X, y, f"{spec['day_label']} follow-up: explanation form · {spec['week_label']}")
+    y -= 16
+    if first_page:
+        c.setFont("Helvetica", 9.5)
+        c.drawString(X, y, f"Please answer every box below for each check. Due: {spec['due']}.")
+        y -= 16
+    return y
+
+
+def field(c, name, x, y, w, h, multiline=True):
     c.acroForm.textfield(
-        name=name, x=x, y=y_top - h - 4, width=w, height=h,
-        fontName="Helvetica", fontSize=9, borderWidth=0.7,
-        fieldFlags="multiline",
+        name=name, x=x, y=y, width=w, height=h,
+        fontName="Helvetica", fontSize=10, borderWidth=0.7,
+        fieldFlags="multiline" if multiline else "",
     )
-    return y_top - h - 14
 
 
 def main() -> int:
@@ -74,58 +93,69 @@ def main() -> int:
     spec = json.load(open(sys.argv[1], encoding="utf-8"))
     out = sys.argv[2]
     c = canvas.Canvas(out, pagesize=LETTER)
-    width = RIGHT - LEFT
+    checks = spec["checks"]
 
-    def new_page(first=False):
-        y = H - 0.75 * inch
-        c.setFont("Helvetica-Bold", 16)
-        c.drawString(LEFT, y, f"IHOP #{spec['store']}")
-        y -= 20
-        c.setFont("Helvetica", 11)
-        c.drawString(LEFT, y, f"{spec['day_label']} follow-up: explanation form · {spec['week_label']}")
-        y -= 16
-        c.setFont("Helvetica", 9.5)
-        c.drawString(LEFT, y, f"Please answer every box below for each check. Due: {spec['due']}.")
-        return y - 22
-
-    y = new_page(first=True)
-    for i, chk in enumerate(spec["checks"], start=1):
-        block_h = 150 + 14 * len(chk.get("questions", []))
-        if y - block_h < 0.9 * inch:
-            c.showPage()
-            y = new_page()
+    for i, chk in enumerate(checks, start=1):
+        # ---- Page A ----
+        y = header(c, spec, first_page=(i == 1))
+        y -= 8
         c.setFont("Helvetica-Bold", 11)
-        c.drawString(LEFT, y, f"{i}. {chk['kind']} · Check {chk['check']} · {chk['amount_line']} · Risk: {chk['risk']}")
+        c.drawString(X, y, f"{i}. {chk['kind']} · Check {chk['check']} · {chk['amount_line']} Risk: {chk['risk']}")
         y -= LINE + 2
         c.setFont("Helvetica", 9.5)
-        c.drawString(LEFT, y, chk["when"])
+        c.drawString(X, y, chk["when"])
         y -= LINE
         for line in chk.get("detail_lines", []):
-            for ln in wrap(line, "Helvetica", 9.5, width, c):
-                c.drawString(LEFT, y, ln)
+            for ln in wrap(line, "Helvetica", 9.5, WIDTH, c):
+                c.drawString(X, y, ln)
                 y -= LINE
-        for ln in wrap(f"Finding: {chk['finding']}", "Helvetica", 9.5, width, c):
-            c.drawString(LEFT, y, ln)
+        for ln in wrap(f"Finding: {chk['finding']}", "Helvetica", 9.5, WIDTH, c):
+            c.drawString(X, y, ln)
             y -= LINE
         if chk.get("questions"):
-            c.drawString(LEFT, y, "Questions:")
+            c.drawString(X, y, "Questions:")
             y -= LINE
             for q in chk["questions"]:
-                for ln in wrap(f"- {q}", "Helvetica", 9.5, width - 10, c):
-                    c.drawString(LEFT + 10, y, ln)
+                for ln in wrap(f"- {q}", "Helvetica", 9.5, WIDTH - 10, c):
+                    c.drawString(X + 10, y, ln)
                     y -= LINE
-        y -= 4
-        for suffix, label in [
-            ("explanation", "Explanation (what happened):"),
-            ("documentation", "Documentation attached (receipt / ID / approval):"),
-            ("corrective", "Corrective action taken:"),
-            ("answered_by", "Answered by (name / title / date):"),
-        ]:
-            h = 34 if suffix != "answered_by" else 16
-            y = draw_field(c, f"c{i}_{suffix}", LEFT, y, width, h, label)
-        y -= 10
+        y -= 6
+        c.setFont("Helvetica-Bold", 9.5)
+        c.drawString(X, y, "Explanation (write as much as you need)")
+        box_top = y - 6
+        field(c, f"c{i}_explanation", X, 40, WIDTH, box_top - 40)
+        c.showPage()
+
+        # ---- Page B ----
+        y = header(c, spec)
+        y -= 8
+        c.setFont("Helvetica-Bold", 11)
+        c.drawString(X, y, f"{i}. {chk['kind']} · Check {chk['check']} · {chk['amount_line']} (continued)")
+        y -= 26
+        c.setFont("Helvetica-Bold", 9.5)
+        c.drawString(X, y, "Documentation (what you have on file)")
+        field(c, f"c{i}_documentation", X, 478, WIDTH, 190)
+        c.drawString(X, 462, "Corrective action")
+        field(c, f"c{i}_corrective", X, 266, WIDTH, 190)
+        c.drawString(X, 250, "Answered by (name, position)")
+        field(c, f"c{i}_answered_by", X, 224, 280, 20, multiline=False)
+
+        if i == len(checks):
+            c.setFont("Helvetica-Bold", 11)
+            c.drawString(X, 205, "GM sign-off")
+            c.setFont("Helvetica", 9.5)
+            c.drawString(X, 188, "GM name")
+            c.drawString(265, 188, "Signature")
+            c.drawString(460, 188, "Date")
+            field(c, "gm_gm", 50, 160, 200, 22, multiline=False)
+            field(c, "gm_signature", 265, 160, 180, 22, multiline=False)
+            field(c, "gm_date", 460, 160, 102, 22, multiline=False)
+            c.drawString(X, 135, "Atentamente y respetuosamente,")
+            c.drawString(X, 121, "Jose Monterrosa | Area Supervisor")
+        c.showPage()
+
     c.save()
-    print(f"Wrote {out} with {len(spec['checks'])} check block(s).")
+    print(f"Wrote {out}: {len(checks)} check(s), {2 * len(checks)} pages.")
     return 0
 
 
