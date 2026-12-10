@@ -1,5 +1,5 @@
 <!DOCTYPE html><html data-theme="dark" lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>BUDGET REPORTS</title>
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>KMG budget scorecards</title>
 <meta name="claude:search" content="Weekly budget scorecards for the KMG IHOP group with tabs for the group, its two districts and each store: sales vs last year, food, labor and controllables vs budget, speed of service, beverage %, and an action plan in problem, root cause, actions, impact and accountability format. Anyone with edit access uploads the weekly budget report PDF and the page updates for everyone; Claude can rewrite an analysis. Navy and red report-card style.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
@@ -137,7 +137,7 @@ tr.m1 .tdbar span{background:#F2B91D}tr.m2 .tdbar span{background:#9AA3B6}tr.m3 
 .drop[hidden]{display:none}.drop div{border:3px dashed #fff;border-radius:18px;padding:40px 28px;color:#fff;font:800 clamp(22px,3vw,32px)/1.2 Archivo,sans-serif;text-align:center;max-width:640px}
 .drop span{display:block;font:600 16px 'Source Sans 3',sans-serif;color:#DCE5F7;margin-top:8px}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
-</style></head><body><div class="bar0"><div class="wrap"><span class="brand">BUDGET REPORTS</span><label class="vh" for="qSel">Quarter</label><select id="qSel"></select><label class="vh" for="weekSel">Week</label><select id="weekSel"></select><label class="btn" id="upBtn" tabindex="0">Upload or drop budget report PDF<input id="file" type="file" accept="application/pdf,.pdf" class="vh"></label><span class="status" id="status">Loading saved weeks…</span></div></div><div class="drop" id="drop" hidden><div>Drop the Budget Report PDF<span>It will be checked before anything is saved.</span></div></div><div class="upwrap"><div id="upPanel" class="up" hidden></div></div><nav class="tabs" aria-label="Scorecards"><div class="tw"><a href="#kmg" data-tab="kmg">KMG</a><span class="grp"><span class="gl">Jose Felix</span><a href="#jose" data-tab="jose">District</a><a href="#s496" data-tab="s496">#496</a><a href="#s580" data-tab="s580">#580</a><a href="#s2010" data-tab="s2010">#2010</a><a href="#s3129" data-tab="s3129">#3129</a><a href="#s3281" data-tab="s3281">#3281</a><a href="#s3616" data-tab="s3616">#3616</a><a href="#s3929" data-tab="s3929">#3929</a></span><span class="grp"><span class="gl">Maria Jorge</span><a href="#maria" data-tab="maria">District</a><a href="#s3278" data-tab="s3278">#3278</a><a href="#s3384" data-tab="s3384">#3384</a><a href="#s3436" data-tab="s3436">#3436</a><a href="#s3463" data-tab="s3463">#3463</a><a href="#s3535" data-tab="s3535">#3535</a><a href="#s3556" data-tab="s3556">#3556</a><a href="#s3605" data-tab="s3605">#3605</a></span></div></nav><main id="app"><div class="band"><div class="wrap"><p>Loading…</p></div></div></main><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script><script>/* BUDGET REPORTS: parser, rule-based analysis, renderer. Shared by the page and node tests. */
+</style></head><body><div class="bar0"><div class="wrap"><span class="brand">KMG budget scorecards</span><label class="vh" for="qSel">Quarter</label><select id="qSel"></select><label class="vh" for="weekSel">Week</label><select id="weekSel"></select><label class="btn" id="upBtn" tabindex="0">Upload or drop budget report PDF<input id="file" type="file" accept="application/pdf,.pdf" class="vh"></label><label class="btn ghost" id="tdUpBtn" tabindex="0">Upload Top Dog Number<input id="tdFile" type="file" accept="image/png,image/jpeg,.png,.jpg,.jpeg,.csv,.xlsx,.xls" class="vh"></label><span class="status" id="status">Loading saved weeks…</span></div></div><div class="drop" id="drop" hidden><div>Drop the Budget Report PDF<span>It will be checked before anything is saved.</span></div></div><div class="upwrap"><div id="upPanel" class="up" hidden></div><div id="tdPanel" class="up" hidden></div></div><nav class="tabs" aria-label="Scorecards"><div class="tw"><a href="#kmg" data-tab="kmg">KMG</a><span class="grp"><span class="gl">Jose Felix</span><a href="#jose" data-tab="jose">District</a><a href="#s496" data-tab="s496">#496</a><a href="#s580" data-tab="s580">#580</a><a href="#s2010" data-tab="s2010">#2010</a><a href="#s3129" data-tab="s3129">#3129</a><a href="#s3281" data-tab="s3281">#3281</a><a href="#s3616" data-tab="s3616">#3616</a><a href="#s3929" data-tab="s3929">#3929</a></span><span class="grp"><span class="gl">Maria Jorge</span><a href="#maria" data-tab="maria">District</a><a href="#s3278" data-tab="s3278">#3278</a><a href="#s3384" data-tab="s3384">#3384</a><a href="#s3436" data-tab="s3436">#3436</a><a href="#s3463" data-tab="s3463">#3463</a><a href="#s3535" data-tab="s3535">#3535</a><a href="#s3556" data-tab="s3556">#3556</a><a href="#s3605" data-tab="s3605">#3605</a></span></div></nav><main id="app"><div class="band"><div class="wrap"><p>Loading…</p></div></div></main><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script><script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script><script>/* KMG budget scorecards: parser, rule-based analysis, renderer. Shared by the page and node tests. */
 var KMG = (function () {
   const DISTRICTS = {
     JOSE: { name: 'Jose Felix', stores: ['496', '580', '2010', '3129', '3281', '3616', '3929'] },
@@ -565,7 +565,7 @@ if (typeof module !== 'undefined') module.exports = KMG;
   window.__scDb={
     doc:(path)=>({set:(v)=>fb.ref('scorecards/'+path).set(v), delete:()=>fb.ref('scorecards/'+path).remove(),
       get:async()=>{const s=await fb.ref('scorecards/'+path).once('value');return {exists:s.exists(), data:()=>s.val()};}}),
-    collection:(path)=>({onSnapshot:(cb,err)=>fb.ref('scorecards/'+path).on('value',s=>cb({docs:snapDocs(s.val())}),err),
+    collection:(path)=>({onSnapshot:(cb,err)=>{const r=fb.ref('scorecards/'+path);const h=s=>cb({docs:snapDocs(s.val())});r.on('value',h,err);return ()=>r.off('value',h);},
       get:async()=>{const s=await fb.ref('scorecards/'+path).once('value');return {docs:snapDocs(s.val())};}})
   };
   const authed=()=>{const u=auth.currentUser;return u&&(u.email==='score@kmgihop.app'||u.email==='fernandojrmonterrosa@gmail.com');};
@@ -581,7 +581,602 @@ if (typeof module !== 'undefined') module.exports = KMG;
   });
 })();
 </script>
-<script>{
+<style>/* Top Dog Number section + upload review (injected by build.py) */
+#tdnum .card{padding:14px 16px}
+table.tdn th{text-align:right}
+.tdn-tgt{display:block;font-size:11px;font-weight:600;color:var(--mute)}
+.tdn td.tdn-g{background:var(--goodbg);color:var(--good);font-weight:700}
+.tdn td.tdn-w{background:var(--warnbg);color:var(--warn);font-weight:700}
+.tdn td.tdn-b{background:var(--badbg);color:var(--bad);font-weight:700}
+.tdn td.tdn-best{box-shadow:inset 0 0 0 2px #F2B91D;font-weight:800}
+tr.tdn-dist td{background:var(--navy2);color:#fff;text-align:left;font-weight:700;font-family:Archivo,sans-serif;letter-spacing:.02em}
+#tdPanel .tdn-grid input{width:76px;padding:6px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);text-align:right;font-variant-numeric:tabular-nums;font:inherit;font-size:14px}
+#tdPanel .tdn-grid input.miss{border-color:var(--bad);background:var(--badbg)}
+#tdPanel .tdn-grid input.chk{border-color:var(--warn);background:var(--warnbg)}
+#tdPanel .tdn-grid td{padding:4px}
+#tdPanel select,#tdPanel input[type=date]{padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink);font:inherit}
+#tdPanel .tdweek{display:flex;gap:14px;flex-wrap:wrap;align-items:end;margin:10px 0}
+#tdPanel .tdweek label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mute);font-weight:600}
+</style><script>/* Top Dog Number feature for BUDGET REPORTS.
+   Injected by build.py before the app script. Self-contained: uses window.__scDb
+   (RTDB /scorecards/topdog/{iso}) and window.__scEnsureAuth (upload PIN) from the
+   Firebase shim. Renders the metrics table on the KMG view right after the Top Dog
+   standings section, and provides a separate upload flow (image OCR / CSV / Excel)
+   with an editable review grid. Nothing saves without the PIN flow. */
+(function(){
+  'use strict';
+  var TD_STORES = ['496','580','2010','3129','3278','3281','3384','3436','3463','3535','3556','3605','3616','3929'];
+  var TD_GROUPS = [
+    {name:'Jose Felix', stores:['496','580','2010','3129','3281','3616','3929']},
+    {name:'Maria Jorge', stores:['3278','3384','3436','3463','3535','3556','3605']}
+  ];
+  /* dir: 1 = higher is better, -1 = lower is better */
+  var TD_METRICS = [
+    {k:'sales',   label:'Sales',        tgt:0,   dir:1,  fmt:function(v){ return (v>0?'+':'')+v.toFixed(2)+'%'; }},
+    {k:'ngc',     label:'NGC',          tgt:2.5, dir:-1, fmt:function(v){ return v.toFixed(1); }},
+    {k:'sos',     label:'SOS',          tgt:45,  dir:-1, fmt:function(v){ return v.toFixed(2); }},
+    {k:'mystery', label:'Mystery Shop', tgt:0.9, dir:1,  fmt:function(v){ return v.toFixed(3); }},
+    {k:'fse',     label:'FSE',          tgt:0.9, dir:1,  fmt:function(v){ return v.toFixed(2); }},
+    {k:'osat',    label:'OSAT',         tgt:0.9, dir:1,  fmt:function(v){ return v.toFixed(2); }},
+    {k:'gglrv',   label:'GGL RV',       tgt:4.2, dir:1,  fmt:function(v){ return v.toFixed(2); }},
+    {k:'loyalty', label:'Loyalty',      tgt:3,   dir:1,  fmt:function(v){ return v.toFixed(1); }},
+    {k:'effi',    label:'EFFi',         tgt:100, dir:1,  fmt:function(v){ return v.toFixed(2); }},
+    {k:'bev',     label:'Bev %',        tgt:20,  dir:1,  fmt:function(v){ return v.toFixed(2); }}
+  ];
+  var TD_TARGETS = {}; TD_METRICS.forEach(function(m){ TD_TARGETS[m.k] = m.tgt; });
+  var TD_SEED_ISO = '2026-12-06';
+  /* Week 10 (WE 12/06/26) rows in TD_METRICS order; filled in by build.py */
+  var TD_SEED_ROWS = {"496": [2.28, 0.0, 50.04, 0.811, 0.95, 0.78, 4.25, 1.5, 100.47, 19.87], "580": [2.13, 2.2, 55.06, 0.846, 0.96, 0.53, 4.3, 1.3, 102.5, 19.78], "2010": [9.75, 2.2, 48.57, 0.797, 0.99, 0.71, 4.53, 1.7, 106.34, 19.52], "3129": [-1.56, 0.0, 45.96, 0.985, 1.0, 0.4, 4.69, 1.6, 97.99, 19.24], "3278": [0.33, 0.9, 50.9, 0.622, 0.9, 0.8, 4.05, 1.9, 100.34, 19.92], "3281": [0.2, 2.7, 40.52, 0.567, 0.9, 0.6, 4.4, 0.8, 101.84, 20.26], "3384": [3.13, 1.4, 44.82, 0.906, 0.93, 0.91, 4.93, 1.9, 105.47, 20.26], "3436": [0.85, 5.8, 49.66, 0.759, 0.91, 0.94, 4.88, 2.0, 98.27, 19.98], "3463": [-5.51, 0.7, 45.97, 0.859, 0.88, 0.6, 4.53, 1.3, 99.65, 19.87], "3535": [-5.96, 4.0, 53.42, 0.671, 0.87, 0.81, 4.79, 2.1, 95.01, 19.45], "3556": [8.26, 1.9, 49.04, 0.846, 0.82, 0.71, 4.82, 2.7, 100.14, 19.78], "3605": [-7.89, 0.0, 57.03, 0.734, 0.91, 0.88, 4.58, 1.1, 100.85, 19.67], "3616": [-2.85, 2.0, 48.64, 1.0, 0.99, 0.53, 3.5, 2.5, 100.72, 17.99], "3929": [0.0, 0.0, 40.27, 0.956, 0.94, 0.5, 4.18, 1.7, 88.93, 19.51]};
+  var TD_SEED = (function(){
+    var st = {};
+    TD_STORES.forEach(function(s){
+      var r = TD_SEED_ROWS[s]; if(!r) return;
+      st[s] = {}; TD_METRICS.forEach(function(m,i){ st[s][m.k] = r[i]; });
+    });
+    return {iso:TD_SEED_ISO, we:'12/06/26', targets:TD_TARGETS, seed:true, stores:st};
+  })();
+
+  function tdEsc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+  function tdWe(iso){ var p = String(iso).split('-'); return p.length===3 ? p[1]+'/'+p[2]+'/'+p[0].slice(2) : String(iso); }
+
+  /* ---------- number / cell parsing ---------- */
+  function tdNum(x){
+    if(x==null) return null;
+    if(typeof x==='number') return isFinite(x) ? x : null;
+    var s = String(x).trim().replace(/−/g,'-').replace(/%/g,'').replace(/\s/g,'');
+    if(!s) return null;
+    if(/^-?[\dOo.,]+$/.test(s)) s = s.replace(/[Oo]/g,'0'); /* OCR letter O for zero */
+    if(/^-?\d+,\d+$/.test(s) && !/^-?[1-9]\d{0,2}(,\d{3})+$/.test(s)) s = s.replace(',','.'); /* decimal comma (0,811); thousands never start with 0 */
+    else s = s.replace(/,/g,''); /* thousands separators */
+    if(/^-?\d*\.?\d+$/.test(s)) return parseFloat(s);
+    var m = s.match(/-?\d+\.?\d*/);
+    return m ? parseFloat(m[0]) : null;
+  }
+  function tdNorm(k, v){
+    if(v==null) return null;
+    if((k==='effi' || k==='bev') && v>1000) return Math.round(v)/100; /* sheet shows 10046.98% / 1987.06% -> 100.47 / 19.87 */
+    return Math.round(v*10000)/10000;
+  }
+  /* typical ranges, used for OCR decimal rescue and to flag cells worth double-checking */
+  var TD_RANGE = {sales:[-20,20], ngc:[0,10], sos:[20,80], mystery:[0,1], fse:[0,1], osat:[0,1], gglrv:[1,5], loyalty:[0,10], effi:[50,150], bev:[5,40]};
+  function tdInRange(k, v){ var r = TD_RANGE[k]; return v==null || !r || (v>=r[0] && v<=r[1]); }
+  /* OCR token cleanup: strip table-border junk, map letter/digit confusions (s->5, o->0, l->1) */
+  function tdTokClean(tok){
+    var s = String(tok==null?'':tok).replace(/^[|[\]~=<>]+/,'').replace(/[|[\]~=<>]+$/,'');
+    if(!/^[0-9sSoOlI.,%+\-]+$/.test(s)) return null;
+    if(!/\d/.test(s) && s.length<2) return null;
+    return s.replace(/[sS]/g,'5').replace(/[oO]/g,'0').replace(/[lI]/g,'1');
+  }
+  function tdTokVal(tok){ var c = tdTokClean(tok); return c==null ? null : tdNum(c); }
+  /* OCR often drops decimal points (50.04 -> 5004, 2.28% -> 228%). When the token has
+     no decimal point, rescale by powers of 10 until the value fits the metric's range. */
+  function tdRescue(k, cleanTok, v){
+    if(v==null || cleanTok==null) return v;
+    if(cleanTok.indexOf('.')>=0) return v;
+    if(/^-?\d+,\d+$/.test(cleanTok) && !/^-?[1-9]\d{0,2}(,\d{3})+$/.test(cleanTok)) return v; /* decimal comma is exact */
+    var r = TD_RANGE[k]; if(!r) return v;
+    var cands;
+    if(k==='sales' && Math.abs(v)>=100) cands = [v/100, v/10, v, v/1000];
+    else if(/^-?0\d/.test(cleanTok)) cands = [v/10, v/100, v, v/1000];
+    else cands = [v, v/10, v/100, v/1000];
+    for(var i=0;i<cands.length;i++){ if(cands[i]>=r[0] && cands[i]<=r[1]) return Math.round(cands[i]*10000)/10000; }
+    return v;
+  }
+  function tdTextVal(k, tok){ var c = tdTokClean(tok); if(c==null) return null; return tdRescue(k, c, tdNorm(k, tdNum(c))); }
+  function tdStoreOf(cell){
+    if(cell==null) return null;
+    var s = String(cell).trim().replace(/^#/,'').replace(/[Oo]/g,'0');
+    var m = s.match(/^0*(\d{3,4})$/);
+    if(!m) return null;
+    var id = String(parseInt(m[1],10));
+    return TD_STORES.indexOf(id)>=0 ? id : null;
+  }
+  var TD_HDR = [
+    ['sales',/sales/],['ngc',/ngc/],['sos',/sos/],['mystery',/mystery|shop/],
+    ['fse',/fse/],['osat',/osat/],['gglrv',/ggl|google|\brv\b/],['loyalty',/loyalty/],
+    ['effi',/eff/],['bev',/bev/]
+  ];
+  function tdHeaderMap(cells){
+    var map = {}, hits = 0;
+    (cells||[]).forEach(function(c,i){
+      var s = String(c==null?'':c).toLowerCase();
+      TD_HDR.forEach(function(h){ if(map[h[0]]==null && h[1].test(s)){ map[h[0]] = i; hits++; } });
+    });
+    return hits>=4 ? map : null;
+  }
+  /* OCR text: header words tokenize differently from data ("Mystery Shop" is two
+     tokens), so column indexes do not line up. Use the header only for column ORDER. */
+  function tdHeaderOrder(cells){
+    var order = [];
+    (cells||[]).forEach(function(c){
+      var s = String(c==null?'':c).toLowerCase();
+      for(var i=0;i<TD_HDR.length;i++){
+        if(TD_HDR[i][1].test(s)){ if(order.indexOf(TD_HDR[i][0])<0) order.push(TD_HDR[i][0]); break; }
+      }
+    });
+    return order.length===TD_METRICS.length ? order : null;
+  }
+  function tdParseRows(rows, textMode){
+    var stores = {}, header = null, order = null;
+    (rows||[]).forEach(function(cells){
+      cells = cells || [];
+      if(textMode){
+        if(!order){ var ord = tdHeaderOrder(cells); if(ord){ order = ord; return; } }
+      } else if(!header){ var hm = tdHeaderMap(cells); if(hm){ header = hm; return; } }
+      var si = -1, sid = null;
+      for(var i=0;i<cells.length;i++){ var s = tdStoreOf(cells[i]); if(s){ si = i; sid = s; break; } }
+      if(!sid) return;
+      var vals = {};
+      if(header && !textMode){
+        TD_METRICS.forEach(function(m){ var idx = header[m.k]; vals[m.k] = idx==null ? null : tdNorm(m.k, tdNum(cells[idx])); });
+      } else {
+        var toks = [];
+        for(var j=si+1;j<cells.length;j++){ if(tdTokVal(cells[j])!=null) toks.push(cells[j]); }
+        var keys = order || TD_METRICS.map(function(m){ return m.k; });
+        TD_METRICS.forEach(function(m){ vals[m.k] = null; });
+        keys.forEach(function(k,ki){ if(ki<toks.length) vals[k] = tdTextVal(k, toks[ki]); });
+      }
+      var cnt = TD_METRICS.filter(function(m){ return vals[m.k]!=null; }).length;
+      if(cnt>=4 || (cnt>0 && !stores[sid])) stores[sid] = vals;
+    });
+    return stores;
+  }
+  function tdCsvSplit(line){
+    var out = [], cur = '', q = false;
+    for(var i=0;i<line.length;i++){
+      var c = line[i];
+      if(q){ if(c==='"'){ if(line[i+1]==='"'){ cur += '"'; i++; } else q = false; } else cur += c; }
+      else if(c==='"') q = true;
+      else if(c===','){ out.push(cur); cur = ''; }
+      else cur += c;
+    }
+    out.push(cur); return out;
+  }
+  function tdCsvRows(text){
+    return String(text||'').split(/\r?\n/).filter(function(l){ return l.trim(); }).map(function(l){
+      if(l.indexOf('\t')>=0) return l.split('\t');
+      if(l.indexOf(';')>=0) return l.split(';');
+      return tdCsvSplit(l);
+    });
+  }
+  function tdTextRows(text){
+    var rows = String(text||'').split(/\r?\n/).map(function(l){ return l.split(/\s+/).filter(Boolean); });
+    var out = [];
+    function numCount(row){ return row.filter(function(c){ return tdTokVal(c)!=null && !tdStoreOf(c); }).length; }
+    function hasStore(row){ return row.some(function(c){ return tdStoreOf(c); }); }
+    for(var i=0;i<rows.length;i++){
+      var row = rows[i].slice();
+      if(hasStore(row)){
+        var j = i+1;
+        while(numCount(row)<10 && j<rows.length && !hasStore(rows[j]) && !tdHeaderMap(rows[j])){
+          row = row.concat(rows[j]); j++;
+        }
+        i = j-1;
+      }
+      out.push(row);
+    }
+    return out;
+  }
+  /* OCR screenshots of this table list the 14 stores in fixed sheet order, and OCR
+     often mangles the store numbers themselves. When exactly 14 data rows follow
+     the targets row, map rows to stores by position (cross-checked against any
+     store numbers OCR did read correctly). */
+  var TD_SHEET_ORDER = ['496','580','2010','3129','3278','3281','3384','3436','3463','3535','3556','3605','3616','3929'];
+  function tdRowNums(row){ return row.filter(function(t){ return tdTokVal(t)!=null; }); }
+  function tdIsTargetsRow(row){
+    var nums = tdRowNums(row);
+    if(nums.length<10) return false;
+    if(nums.length>10) nums = nums.slice(nums.length-10);
+    var hits = 0;
+    TD_METRICS.forEach(function(m,i){ if(tdTextVal(m.k, nums[i])===TD_TARGETS[m.k]) hits++; });
+    return hits>=7;
+  }
+  function tdParseText(text){
+    var lines = String(text||'').split(/\r?\n/).map(function(l){ return l.split(/\s+/).filter(Boolean); });
+    /* reattach orphan lines (e.g. a lone Bev % value) to the row above */
+    var merged = [];
+    lines.forEach(function(r){
+      var n = tdRowNums(r).length;
+      var prev = merged[merged.length-1];
+      if(prev && n>0 && n<=3){
+        var pn = tdRowNums(prev).length;
+        if(pn>=7 && pn<11){ merged[merged.length-1] = prev.concat(r); return; }
+      }
+      merged.push(r);
+    });
+    var cands = merged.filter(function(r){ return tdRowNums(r).length>=7; });
+    var ti = -1;
+    for(var i=0;i<cands.length;i++){ if(tdIsTargetsRow(cands[i])){ ti = i; break; } }
+    var data = ti>=0 ? cands.slice(ti+1) : cands;
+    if(data.length===15 && tdIsTargetsRow(data[0])) data = data.slice(1);
+    if(data.length===14){
+      var matches = 0, mismatches = 0;
+      for(var r=0;r<14;r++){
+        var sid = data[r].length ? tdStoreOf(data[r][0]) : null;
+        if(sid){ if(sid===TD_SHEET_ORDER[r]) matches++; else mismatches++; }
+      }
+      if(mismatches<=1){
+        var stores = {};
+        data.forEach(function(row, ri){
+          var nums = tdRowNums(row);
+          if(nums.length>10) nums = nums.slice(nums.length-10);
+          var vals = {};
+          TD_METRICS.forEach(function(m, mi){ vals[m.k] = mi<nums.length ? tdTextVal(m.k, nums[mi]) : null; });
+          stores[TD_SHEET_ORDER[ri]] = vals;
+        });
+        return stores;
+      }
+    }
+    return tdParseRows(tdTextRows(text), true);
+  }
+
+  /* ---------- file intake ---------- */
+  function tdIsFile(f){
+    if(!f) return false;
+    return /\.(png|jpe?g|csv|xlsx|xls)$/i.test(f.name||'') || /^image\//.test(f.type||'') ||
+      (f.type||'')==='text/csv' || /spreadsheet|excel/i.test(f.type||'');
+  }
+  function tdKind(f){
+    var n = (f.name||'').toLowerCase(), t = f.type||'';
+    if(/\.(png|jpe?g)$/.test(n) || /^image\//.test(t)) return 'image';
+    if(/\.csv$/.test(n) || t==='text/csv') return 'csv';
+    if(/\.(xlsx|xls)$/.test(n) || /spreadsheet|excel/i.test(t)) return 'xlsx';
+    return null;
+  }
+  function tdLoadScript(src){
+    return new Promise(function(res, rej){
+      if(document.querySelector('script[src="'+src+'"]')) return res();
+      var s = document.createElement('script');
+      s.src = src; s.onload = res;
+      s.onerror = function(){ rej(new Error('A reader library did not load. Check your connection and try again.')); };
+      document.head.appendChild(s);
+    });
+  }
+  async function tdPreprocess(f){
+    try{
+      var bmp = await createImageBitmap(f);
+      var scale = Math.min(3, 6600/bmp.width); if(scale<1) scale = 1;
+      var w = Math.round(bmp.width*scale), h = Math.round(bmp.height*scale);
+      var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+      var cx = cv.getContext('2d');
+      cx.drawImage(bmp, 0, 0, w, h);
+      var id = cx.getImageData(0, 0, w, h), d = id.data;
+      var min = 255, max = 0, i, lum;
+      for(i=0;i<d.length;i+=4){
+        lum = 0.299*d[i] + 0.587*d[i+1] + 0.114*d[i+2];
+        if(lum<min) min = lum; if(lum>max) max = lum;
+      }
+      var span = Math.max(1, max-min);
+      for(i=0;i<d.length;i+=4){
+        lum = 0.299*d[i] + 0.587*d[i+1] + 0.114*d[i+2];
+        var v = Math.round((lum-min)*255/span);
+        d[i] = d[i+1] = d[i+2] = v;
+      }
+      cx.putImageData(id, 0, 0);
+      return cv;
+    }catch(e){ return f; }
+  }
+  async function tdOcr(f, panel){
+    await tdLoadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
+    if(!window.Tesseract) throw new Error('The image reader did not load. Reload the page and try again.');
+    var img = await tdPreprocess(f);
+    var worker = await window.Tesseract.createWorker('eng', 1, {logger:function(m){
+      if(m && m.status==='recognizing text'){ var p = panel.querySelector('.tdprog'); if(p) p.textContent = 'Reading image… ' + Math.round((m.progress||0)*100) + '%'; }
+    }});
+    try{
+      await worker.setParameters({tessedit_pageseg_mode:'6', preserve_interword_spaces:'1', tessedit_char_whitelist:'0123456789.,%+- '});
+      var res = await worker.recognize(img);
+      return res.data.text;
+    } finally { await worker.terminate(); }
+  }
+  async function tdXlsxRows(f){
+    await tdLoadScript('https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js');
+    if(!window.XLSX) throw new Error('The Excel reader did not load. Reload the page and try again.');
+    var wb = window.XLSX.read(await f.arrayBuffer(), {type:'array'});
+    var first = [];
+    for(var i=0;i<wb.SheetNames.length;i++){
+      var rows = window.XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[i]], {header:1, raw:false, defval:''});
+      if(i===0) first = rows;
+      if(Object.keys(tdParseRows(rows)).length) return rows;
+    }
+    return first;
+  }
+  async function tdHandleFile(f){
+    var panel = document.getElementById('tdPanel'); if(!panel) return;
+    window.scrollTo(0,0);
+    panel.hidden = false; panel.className = 'up';
+    panel.innerHTML = '<h3>Top Dog Number</h3><p class="tdprog">Reading ' + tdEsc(f.name) + '…</p>';
+    try{
+      var kind = tdKind(f);
+      if(!kind) throw new Error('Use a screenshot (PNG/JPG), CSV, or Excel file for Top Dog Number.');
+      var stores;
+      if(kind==='csv') stores = tdParseRows(tdCsvRows(await f.text()));
+      else if(kind==='xlsx') stores = tdParseRows(await tdXlsxRows(f));
+      else stores = tdParseText(await tdOcr(f, panel));
+      var found = TD_STORES.filter(function(s){ return stores[s]; });
+      if(!found.length) throw new Error('No store rows found in ' + f.name + '. Check that the file shows the Top Dog Number table with store numbers (496, 580, 2010, …).');
+      tdReview(stores, f.name, kind==='image');
+    }catch(e){
+      panel.className = 'up badbox';
+      panel.innerHTML = '<h3>Top Dog Number</h3><p>' + tdEsc(e.message || String(e)) + '</p><div class="row"><button class="btn ghost" type="button" id="tdClose">Close</button></div>';
+      document.getElementById('tdClose').onclick = function(){ panel.hidden = true; };
+    }
+  }
+
+  /* ---------- review + save ---------- */
+  function tdMsg(t){
+    var panel = document.getElementById('tdPanel'); if(!panel) return;
+    var el = document.getElementById('tdMsg');
+    if(!el){ el = document.createElement('p'); el.id = 'tdMsg'; el.className = 't-bad'; panel.appendChild(el); }
+    el.textContent = t;
+  }
+  function tdUpdateSummary(){
+    var panel = document.getElementById('tdPanel'); if(!panel) return;
+    var miss = 0, chk = 0;
+    panel.querySelectorAll('input[data-s]').forEach(function(inp){
+      var v = tdNum(inp.value);
+      var ok = v!=null;
+      var nv = ok ? tdNorm(inp.dataset.m, v) : null;
+      var odd = ok && (!tdInRange(inp.dataset.m, nv) || (nv===0 && ['mystery','fse','osat','gglrv','loyalty'].indexOf(inp.dataset.m)>=0));
+      inp.classList.toggle('miss', !ok);
+      inp.classList.toggle('chk', odd);
+      if(!ok) miss++; else if(odd) chk++;
+    });
+    var el = document.getElementById('tdSummary');
+    if(el){
+      var parts = [];
+      if(miss) parts.push(miss + ' cell' + (miss>1?'s':'') + ' still need' + (miss>1?'':'s') + ' a number (red).');
+      if(chk) parts.push(chk + ' cell' + (chk>1?'s':'') + ' look' + (chk>1?'':'s') + ' unusual (amber) — double-check against the file.');
+      el.textContent = parts.length ? parts.join(' ') : 'All 140 cells have numbers. Ready to save.';
+    }
+    panel.className = 'up ' + (miss ? 'warnbox' : 'okbox');
+  }
+  function tdCheckExists(){
+    var note = document.getElementById('tdExists'); if(!note) return;
+    var dateV = document.getElementById('tdDate'), wk = document.getElementById('tdWeek');
+    var iso = (dateV && dateV.value) || (wk && wk.value);
+    if(!iso){ note.innerHTML = ''; return; }
+    tdFetchDb(iso).then(function(d){
+      note.innerHTML = d ? '<b>Top Dog Number for WE ' + tdEsc(tdWe(iso)) + ' is already saved.</b> Saving replaces it for everyone.' : '';
+    });
+  }
+  function tdReview(stores, fname, isImage){
+    var panel = document.getElementById('tdPanel');
+    var weekSel = document.getElementById('weekSel');
+    var curIso = weekSel ? weekSel.value : '';
+    var found = TD_STORES.filter(function(s){ return stores[s]; });
+    var missing = TD_STORES.filter(function(s){ return !stores[s]; });
+    var opts = '';
+    if(weekSel) for(var i=0;i<weekSel.options.length;i++){
+      var o = weekSel.options[i];
+      opts += '<option value="' + tdEsc(o.value) + '"' + (o.value===curIso?' selected':'') + '>' + tdEsc(o.textContent) + '</option>';
+    }
+    var head = '<tr><th style="text-align:left">Store</th>' + TD_METRICS.map(function(m){ return '<th>' + tdEsc(m.label) + '</th>'; }).join('') + '</tr>';
+    var body = TD_GROUPS.map(function(g){
+      var rows = g.stores.map(function(s){
+        var cells = TD_METRICS.map(function(m){
+          var v = stores[s] ? stores[s][m.k] : null;
+          return '<td><input data-s="' + s + '" data-m="' + m.k + '" class="' + (v==null?'miss':'') + '" inputmode="decimal" value="' + (v==null?'':v) + '"></td>';
+        }).join('');
+        return '<tr><td style="text-align:left"><b>#' + s + '</b></td>' + cells + '</tr>';
+      }).join('');
+      return '<tr class="tdn-dist"><td colspan="11">' + tdEsc(g.name) + ' district</td></tr>' + rows;
+    }).join('');
+    panel.innerHTML =
+      '<h3>Top Dog Number — check before saving</h3>' +
+      '<p>Read ' + tdEsc(fname) + ': ' + found.length + ' of 14 stores found.' +
+      (missing.length ? ' Missing: ' + missing.map(function(s){ return '#'+s; }).join(', ') + '.' : '') +
+      (isImage ? ' Screenshot read: double-check amber cells and any negative Sales values — minus signs are easy for OCR to miss.' : '') +
+      ' Fix red cells, double-check amber ones, pick the week, then Save. Saving needs the upload PIN.</p>' +
+      '<p id="tdSummary"></p>' +
+      '<div class="scroll"><table class="tdn-grid"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>' +
+      '<div class="tdweek"><label>Week<select id="tdWeek">' + opts + '</select></label>' +
+      '<label>or week-ending date<input type="date" id="tdDate"></label></div>' +
+      '<p id="tdExists"></p>' +
+      '<div class="row"><button class="btn" id="tdSave" type="button">Save Top Dog Number</button>' +
+      '<button class="btn ghost" id="tdCancel" type="button">Cancel</button></div>';
+    panel.hidden = false;
+    tdUpdateSummary();
+    tdCheckExists();
+    document.getElementById('tdSave').onclick = tdSave;
+    document.getElementById('tdCancel').onclick = function(){ panel.hidden = true; };
+  }
+  async function tdSave(){
+    var panel = document.getElementById('tdPanel');
+    var dateV = document.getElementById('tdDate').value;
+    var iso = dateV || document.getElementById('tdWeek').value;
+    if(!iso){ tdMsg('Pick the week first.'); return; }
+    var stores = {}, bad = 0;
+    panel.querySelectorAll('input[data-s]').forEach(function(inp){
+      var v = tdNum(inp.value);
+      if(v==null){ inp.classList.add('miss'); bad++; }
+      else { inp.classList.remove('miss'); if(!stores[inp.dataset.s]) stores[inp.dataset.s] = {}; stores[inp.dataset.s][inp.dataset.m] = tdNorm(inp.dataset.m, v); }
+    });
+    if(bad){ tdMsg(bad + ' cell' + (bad>1?'s':'') + ' still need' + (bad>1?'':'s') + ' a number (highlighted). Fill them before saving.'); return; }
+    var btn = document.getElementById('tdSave');
+    btn.disabled = true; btn.textContent = 'Saving…';
+    try{
+      await window.__scEnsureAuth();
+      var doc = {iso:iso, we:tdWe(iso), targets:TD_TARGETS, stores:stores, uploadedAt:new Date().toISOString()};
+      await window.__scDb.doc('topdog/'+iso).set(doc);
+      tdDbCache[iso] = doc;
+      var weekSel = document.getElementById('weekSel');
+      panel.className = 'up okbox';
+      panel.innerHTML = '<h3>Top Dog Number</h3><p>Saved for WE ' + tdEsc(doc.we) + '.' +
+        (weekSel && weekSel.value===iso ? ' The table below is updated.' : ' Pick WE ' + tdEsc(doc.we) + ' in the Week menu above to see it.') + '</p>';
+      tdSync(true);
+      setTimeout(function(){ panel.hidden = true; }, 5000);
+    }catch(e){
+      btn.disabled = false; btn.textContent = 'Save Top Dog Number';
+      tdMsg(e.message || 'Not saved.');
+    }
+  }
+
+  /* ---------- section rendering ---------- */
+  function tdCls(m, v, t){
+    if(v==null) return '';
+    var good = m.dir>0 ? v>=t : v<=t;
+    if(good) return 'tdn-g';
+    var close = t===0 ? Math.abs(v-t)<=1 : Math.abs(v-t)/Math.abs(t)<=0.10;
+    return close ? 'tdn-w' : 'tdn-b';
+  }
+  function tdBest(doc){
+    var best = {};
+    TD_METRICS.forEach(function(m){
+      var bv = null;
+      TD_STORES.forEach(function(s){
+        var v = doc.stores[s] ? doc.stores[s][m.k] : null;
+        if(v==null) return;
+        if(bv==null || (m.dir>0 ? v>bv : v<bv)) bv = v;
+      });
+      best[m.k] = bv;
+    });
+    return best;
+  }
+  function tdTableHtml(doc){
+    var targets = doc.targets || TD_TARGETS;
+    var best = tdBest(doc);
+    var head = '<tr><th style="text-align:left">Store</th>' + TD_METRICS.map(function(m){
+      var t = targets[m.k]!=null ? targets[m.k] : m.tgt;
+      return '<th>' + tdEsc(m.label) + '<span class="tdn-tgt">target ' + (m.k==='sales' ? '0%' : t) + '</span></th>';
+    }).join('') + '</tr>';
+    var body = TD_GROUPS.map(function(g){
+      var rows = g.stores.map(function(s){
+        var cells = TD_METRICS.map(function(m){
+          var v = doc.stores[s] ? doc.stores[s][m.k] : null;
+          if(v==null) return '<td>—</td>';
+          var t = targets[m.k]!=null ? targets[m.k] : m.tgt;
+          var cls = tdCls(m, v, t) + (best[m.k]!=null && v===best[m.k] ? ' tdn-best' : '');
+          return '<td class="' + cls + '">' + tdEsc(m.fmt(v)) + '</td>';
+        }).join('');
+        return '<tr><td style="text-align:left"><a href="#s' + s + '"><b>#' + s + '</b></a></td>' + cells + '</tr>';
+      }).join('');
+      return '<tr class="tdn-dist"><td colspan="11">' + tdEsc(g.name) + ' district</td></tr>' + rows;
+    }).join('');
+    return '<div class="scroll"><table class="tdn"><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>';
+  }
+  function tdBuildSection(iso, doc, state){
+    var sec = document.createElement('section');
+    sec.className = 'band'; sec.id = 'tdnum';
+    sec.dataset.iso = iso; sec.dataset.state = state;
+    var inner = '<div class="wrap"><h2>Top Dog Number</h2>';
+    if(state==='loading'){
+      inner += '<p class="sub">Loading Top Dog Number…</p>';
+    } else if(state==='nodata'){
+      inner += '<p class="sub">No Top Dog Number data for this week yet — upload it.</p>' +
+        '<div class="card"><p style="margin:0 0 10px">Drop a screenshot, CSV, or Excel file of the Top Dog Number table anywhere on this page, or use the button.</p>' +
+        '<button class="btn" type="button" id="tdUpBtn2">Upload Top Dog Number</button></div>';
+    } else {
+      inner += '<p class="sub">Week ending ' + tdEsc(doc.we || tdWe(iso)) + (doc.seed ? ' · built-in Week 10 data' : '') +
+        ' · <span class="t-good">Green</span> on target · <span class="t-warn">Amber</span> within 10% · <span class="t-bad">Red</span> off target · gold outline = best in column</p>' +
+        '<div class="card">' + tdTableHtml(doc) + '</div>';
+    }
+    sec.innerHTML = inner + '</div>';
+    return sec;
+  }
+  function tdInsert(sec){
+    var app = document.getElementById('app'); if(!app) return;
+    var old = document.getElementById('tdnum'); if(old) old.remove();
+    var td = document.getElementById('topdog');
+    if(td && td.parentNode===app){ app.insertBefore(sec, td.nextSibling); return; }
+    var hdr = app.querySelector('header');
+    if(hdr) app.insertBefore(sec, hdr.nextSibling);
+    else app.insertBefore(sec, app.firstChild);
+  }
+  var tdDbCache = {};
+  function tdFetchDb(iso){
+    if(iso in tdDbCache) return Promise.resolve(tdDbCache[iso]);
+    return window.__scDb.doc('topdog/'+iso).get().then(function(s){
+      var d = (s && s.exists) ? s.data() : null;
+      tdDbCache[iso] = d;
+      return d;
+    }).catch(function(){ return null; });
+  }
+  function tdSync(force){
+    var weekSel = document.getElementById('weekSel'); if(!weekSel) return;
+    var iso = weekSel.value;
+    var view = (location.hash||'').replace('#','') || 'kmg';
+    var existing = document.getElementById('tdnum');
+    if(view!=='kmg'){ if(existing) existing.remove(); return; }
+    if(!iso) return;
+    if(existing && existing.dataset.iso===iso && !force) return;
+    tdInsert(tdBuildSection(iso, null, 'loading'));
+    tdFetchDb(iso).then(function(doc){
+      var ws = document.getElementById('weekSel'); if(!ws || ws.value!==iso) return;
+      var cur = document.getElementById('tdnum'); if(!cur || cur.dataset.iso!==iso) return;
+      var d = doc || (iso===TD_SEED_ISO ? TD_SEED : null);
+      tdInsert(tdBuildSection(iso, d, d ? 'data' : 'nodata'));
+    });
+  }
+
+  /* ---------- wiring ---------- */
+  function tdInit(){
+    var app = document.getElementById('app');
+    if(app && window.MutationObserver) new MutationObserver(function(){ tdSync(false); }).observe(app, {childList:true});
+    var ws = document.getElementById('weekSel');
+    if(ws) ws.addEventListener('change', function(){ tdSync(false); });
+    window.addEventListener('hashchange', function(){ tdSync(false); });
+    var f = document.getElementById('tdFile');
+    if(f) f.addEventListener('change', function(ev){
+      var file = ev.target.files[0]; ev.target.value = '';
+      if(file) tdHandleFile(file);
+    });
+    var btn = document.getElementById('tdUpBtn');
+    if(btn) btn.addEventListener('keydown', function(e){
+      if(e.key==='Enter' || e.key===' '){ e.preventDefault(); if(f) f.click(); }
+    });
+    document.addEventListener('click', function(e){
+      if(e.target && e.target.id==='tdUpBtn2'){ var ff = document.getElementById('tdFile'); if(ff) ff.click(); }
+    });
+    var panel = document.getElementById('tdPanel');
+    if(panel){
+      panel.addEventListener('input', function(e){ if(e.target && e.target.dataset && e.target.dataset.s) tdUpdateSummary(); });
+      panel.addEventListener('change', function(e){ if(e.target && (e.target.id==='tdWeek' || e.target.id==='tdDate')) tdCheckExists(); });
+    }
+    /* drop overlay label follows the dragged file type */
+    var dropEl = document.getElementById('drop');
+    var dropHtml = dropEl ? dropEl.innerHTML : '';
+    window.addEventListener('dragenter', function(e){
+      if(!dropEl || !e.dataTransfer) return;
+      var items = e.dataTransfer.items || [], isTd = false, isPdf = false;
+      for(var i=0;i<items.length;i++){
+        var t = items[i].type || '';
+        if(t==='application/pdf') isPdf = true;
+        if(/^image\//.test(t) || t==='text/csv' || /spreadsheet|excel/i.test(t)) isTd = true;
+      }
+      dropEl.innerHTML = (isTd && !isPdf)
+        ? '<div>Drop the Top Dog Number file<span>Screenshot, CSV, or Excel — it will be checked before anything is saved.</span></div>'
+        : dropHtml;
+    });
+    window.addEventListener('drop', function(){ if(dropEl) dropEl.innerHTML = dropHtml; });
+    tdSync(false);
+  }
+  window.__tdIsFile = tdIsFile;
+  window.__tdHandleFile = function(f){ tdHandleFile(f); };
+  if(document.readyState==='loading') document.addEventListener('DOMContentLoaded', tdInit);
+  else tdInit();
+})();
+</script><script>{
   const $ = s => document.querySelector(s);
   const app = $('#app'), weekSel = $('#weekSel'), status = $('#status'), upPanel = $('#upPanel');
   const K = KMG;
@@ -689,7 +1284,7 @@ if (typeof module !== 'undefined') module.exports = KMG;
     if (!hasFiles(e)) return; e.preventDefault(); dragDepth = 0; drop.hidden = true;
     const fs = [...e.dataTransfer.files]; if (!fs.length) return;
     const f = fs.find(x => /\.pdf$/i.test(x.name) || x.type === 'application/pdf');
-    if (!f) { upPanel.hidden = false; upPanel.className = 'up badbox'; upPanel.innerHTML = '<p>' + K.esc(fs[0].name) + ' is not a PDF. Drop the weekly Budget Report PDF.<\/p>'; scrollTo(0, 0); return; }
+    if (!f) { const tdf = fs.find(x => window.__tdIsFile && window.__tdIsFile(x)); if (tdf) { window.__tdHandleFile(tdf); return; } upPanel.hidden = false; upPanel.className = 'up badbox'; upPanel.innerHTML = '<p>' + K.esc(fs[0].name) + ' is not a PDF. Drop the weekly Budget Report PDF.<\/p>'; scrollTo(0, 0); return; }
     if (!db) { upPanel.hidden = false; upPanel.className = 'up badbox'; upPanel.innerHTML = '<p>Sign in to claude.ai to upload.<\/p>'; return; }
     handleFile(f);
   });
