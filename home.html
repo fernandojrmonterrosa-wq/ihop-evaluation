@@ -20,7 +20,7 @@
   .twinkle-star{position:absolute;color:#ffe9a8;text-shadow:0 0 10px #ffd75e,0 0 22px #ffb52e;animation:tw 1.4s ease-in-out infinite alternate;pointer-events:none;z-index:3}
   @keyframes tw{from{opacity:.25;transform:scale(.8)}to{opacity:1;transform:scale(1.15)}}
   main{max-width:1180px;margin:auto;padding:30px 18px 12px;position:relative;z-index:2}
-  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
   @media (max-width:900px){.grid{grid-template-columns:repeat(2,1fr)}.card:last-child{grid-column:1/-1;max-width:52%;justify-self:center;width:100%}}
   @media (max-width:560px){.grid{grid-template-columns:1fr}.card:last-child{max-width:100%}}
   .card{position:relative;background:linear-gradient(180deg,#ffffff,#f4f9ff);border-radius:14px;padding:18px 14px 14px;text-decoration:none;color:var(--ink);text-align:center;border:1px solid #b9d4f2;box-shadow:0 6px 18px rgba(10,30,70,.16),inset 0 1px 0 #fff;overflow:hidden;transition:transform .18s,box-shadow .18s}
@@ -50,6 +50,7 @@
   @media (max-width:640px){.foot .slogan{margin:0}.strings{height:70px}}
 .ihopsmile{display:flex;flex-direction:column;align-items:center;margin-top:10px;line-height:1}.ihopword{font-size:30px;font-weight:900;letter-spacing:2px;color:#fff;font-family:system-ui,Arial,sans-serif}
 .ihopcard{background:linear-gradient(180deg,#0a4ea3,#073a7d);border-radius:16px;padding:24px 20px 18px;text-align:center;margin:20px auto 22px;max-width:440px;box-shadow:0 10px 26px rgba(10,30,70,.35),inset 0 1px 0 rgba(255,255,255,.25);display:flex;flex-direction:column;align-items:center}.ihopword2{font-size:52px;font-weight:900;letter-spacing:3px;color:#fff;line-height:1;font-family:system-ui,Arial,sans-serif}
+@media(max-width:1150px){.grid{grid-template-columns:repeat(3,1fr)}}
 </style>
 </head>
 <body>
