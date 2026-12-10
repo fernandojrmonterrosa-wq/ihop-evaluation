@@ -40,7 +40,11 @@ Weeks are newest-first. Week object:
   "followups": [ { "date": "2026-12-10", "text": "What was loaded/answered in this update." } ],
   "reopens":   [ { "date","store","time","check","reason","staff","approved_by","self_approved"("Yes"/"No"),"discount"(num),"tip_added"(num),"total_change"(num),"paid_with","changed_to","risk"("Low"/"Medium"/"High"),"finding","questions"[],"added"(ISO date loaded) } ],
   "discounts": [ { "date","store","time","check","amount"(num),"discount","used_by","approved_by","self_approved","items","risk","finding","questions"[],"added" } ],
-  "programs":  [ { "name","store","date","discount","total"(num),"note","checks"(count) } ]  // e.g. #0496 Senior Night
+  "voids":     [ { "date","store","time","check","amount"(num),"items","reason","voided_by","approved_by","self_approved","drawer","risk","finding","questions"[],"added" } ],
+  "programs":  [ { "name","store","date","discount","total"(num),"note","checks"(count) } ],  // e.g. #0496 Senior Night
+  "answers":   { },   // GM answers keyed by check — website/Firebase owns the live copy; mirror email answers here only as notes, never delete
+  "forms":     [ { "id","store","label","checks"(count),"high"(count),"due","file"("forms/..."),"to","cc","subject" } ],  // one entry per follow-up PDF sent/ready
+  "districts": { "Jose Monterrosa": ["0496","0580","2010","3129","3281","3616","3929"], "Maria Torres": ["3278","3384","3436","3463","3535","3556","3605"] }
 }
 ```
 
@@ -62,11 +66,12 @@ Keep existing weeks untouched except appending to the current week. New week = n
 
 One PDF per store per day-batch that has unanswered checks. Filename: `IHOP_{store}_{DayLabel}_Follow-up.pdf` (e.g. `IHOP_3129_Wednesday_Dec9_Follow-up.pdf`, `IHOP_0580_Sun-Tue_Dec6-8_Follow-up.pdf`, `IHOP_3929_Week10_URGENT_Open_Follow-ups.pdf`).
 
-Format (match the existing PDFs in `forms/`):
-- Header: `IHOP #{store}` / `{DayLabel} follow-up: explanation form · Q4 Week {n}` / `Please answer every box below for each check. Due: end of day {due date}.`
-- One block per check: `{n}. {Discount over $20 | Reopen | Void} · Check {check} · ${amount} off · Risk: {risk}` then date/time, discount/reason, used by / approved by, items, finding, questions as bullets.
-- Four fillable text fields per check, named exactly: `c{n}_explanation`, `c{n}_documentation`, `c{n}_corrective`, `c{n}_answered_by`.
-- Generate with Python (reportlab) — `reopen-tools/make_followup_pdf.py` is the reference generator; keep its layout.
+Format (match the existing PDFs in `forms/` exactly — `reopen-tools/make_followup_pdf.py` implements this):
+- Letter page, 50pt margins, header on every page: `IHOP #{store}` / `{DayLabel} follow-up: explanation form · Q4 Week {n}`; page 1 adds `Please answer every box below for each check. Due: {due}.`
+- Each check = **2 pages**. Page A: `{n}. {Discount over $20 | Reopen | Void} · Check {check} · ${amount} off Risk: {risk}`, then date/time, detail lines (discount/reason, used by / approved by, items), finding, questions, then label `Explanation (write as much as you need)` with a large multiline box filling the rest of the page. Page B: same heading + `(continued)`, `Documentation (what you have on file)` box (190pt), `Corrective action` box (190pt), `Answered by (name, position)` single-line field.
+- Four fillable fields per check, named exactly: `c{n}_explanation`, `c{n}_documentation`, `c{n}_corrective`, `c{n}_answered_by`.
+- The last check's page B adds `GM sign-off` with fields `gm_gm`, `gm_signature`, `gm_date`, then the line `Atentamente y respetuosamente, / Jose Monterrosa | Area Supervisor`.
+- Generate with `reopen-tools/make_followup_pdf.py` (reportlab). After generating, verify field names with pypdf and add a matching entry to the week's `forms` array (to: ihop{store}@kmgihop.com, cc: mikek@kmgihop.com).
 
 Due dates: normally end of day Friday of the same week for midweek batches; Fernando may set another date in the session.
 
