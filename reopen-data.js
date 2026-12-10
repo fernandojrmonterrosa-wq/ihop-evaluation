@@ -2447,6 +2447,71 @@ window.REPORTS = [
     "cc": "mikek@kmgihop.com",
     "subject": "Follow up – Wed Dec 9 – Voids, reopens and discounts over $20",
     "body": "Hi team,\n\nThe PDF form is attached. Fill it in and send it back, or reply to this email with an answer for each check below, by end of day Friday, December 11. For each one tell me: what happened, who did it, who approved it (manager's own name, not a shared login), the proof (receipt, coupon or card photo) and what changes.\n\n1. Discount over $20 · Check 343800408 · $22.00 off (Risk: Medium)\nWed Dec 9 19:50 · Discount: Senior 40%\nUsed by: Kellie Reed · Approved by: Katherine Batres\nWhat we see: Senior 40% on three dinners.\n- Is Senior 40% a valid discount at #3605? Were all three guests seniors and was age verified?\nYour answer:\n\nReminders: every manager uses their own login; write the reason on every discount, void and reopen; keep coupons stapled to the receipt.\n\nThank you.\n\nAtentamente y respetuosamente,\nJose Monterrosa | Area Supervisor"
+   },
+   {
+    "id": "2026-allopen-dec10__0580",
+    "store": "0580",
+    "label": "ALL open checks Nov 30 – Dec 9",
+    "checks": 1,
+    "high": 0,
+    "due": "Fri Dec 11",
+    "file": "forms/IHOP_0580_ALL_OPEN_Follow-ups_Dec10.pdf",
+    "to": "ihop0580@kmgihop.com",
+    "cc": "mikek@kmgihop.com",
+    "subject": "URGENT – All open follow-ups (Nov 30 – Dec 9) – due Fri Dec 11",
+    "body": "Hi team,\n\nAttached is ONE form with every check from your store that is still waiting for an answer (Nov 30 – Dec 9): 1 check, 0 already overdue. This replaces the earlier forms. Fill in every box and send it back, or reply to this email with an answer for each check, by end of day Friday, December 11.\n\nFor each check tell me: what happened, who did it, who approved it (the manager's own name, not a shared login), the proof (receipt, coupon or signed slip) and what changes.\n\n1. Void · Check 343552008 · Void $17.59 · Changed Mind (Risk: Medium)\nTue Dec 8 13:18 · Q4 Week 11 · Due Thu Dec 10\nVoided by Jonathan Aleman · approved by Kathryn Koerner\nWhat we see: Sirloin Steak Tips (with broccoli, water) voided \"Changed Mind\" – should be on the waste log.\n- Was the food made? Is it on the waste log?\nYour answer:\n\nEvery check left unanswered will be treated as a cash shortage and investigated.\n\nThank you.\n\nAtentamente y respetuosamente,\nJose Monterrosa | Area Supervisor"
+   },
+   {
+    "id": "2026-allopen-dec10__2010",
+    "store": "2010",
+    "label": "ALL open checks Nov 30 – Dec 9",
+    "checks": 2,
+    "high": 2,
+    "due": "Fri Dec 11",
+    "file": "forms/IHOP_2010_ALL_OPEN_Follow-ups_Dec10.pdf",
+    "to": "ihop2010@kmgihop.com",
+    "cc": "mikek@kmgihop.com",
+    "subject": "URGENT – All open follow-ups (Nov 30 – Dec 9) – due Fri Dec 11",
+    "body": "Hi team,\n\nAttached is ONE form with every check from your store that is still waiting for an answer (Nov 30 – Dec 9): 2 checks, 0 already overdue. This replaces the earlier forms. Fill in every box and send it back, or reply to this email with an answer for each check, by end of day Friday, December 11.\n\nFor each check tell me: what happened, who did it, who approved it (the manager's own name, not a shared login), the proof (receipt, coupon or signed slip) and what changes.\n\n1. Discount over $20 · Check 343376734 · Discount $25.97 · Mgr Meal (Risk: High)\nMon Dec 7 14:23 · Q4 Week 11 · Due Thu Dec 10\nUsed by Yesenia Cruz · approved by Diego Salazar\nWhat we see: \"Mgr Meal\" key used by server Yesenia Cruz for appetizers and wings ($25.97), approved by Diego Salazar. Second Mgr Meal on Monday.\n- Who ate this meal? Mgr Meal is for managers on shift, not servers.\n- Why two Mgr Meals on Monday ($20.65 + $25.97)?\nYour answer:\n\n2. Void · Check 343696156 · Void $6.99 · Testing (Risk: High)\nWed Dec 9 10:50 · Q4 Week 11 · Due Fri Dec 11\nVoided by Adriana Noboa · approved by Diego Salazar\nWhat we see: Pancakes voided \"Testing\" on a live check by Adriana Noboa: her second \"Testing\" void in 5 days (the $5 donation on Sat Dec 5).\n- What was being tested on a guest check? Was the food made and who paid?\n- Why is the same server using \"Testing\" again after Saturday?\nYour answer:\n\nEvery check left unanswered will be treated as a cash shortage and investigated.\n\nThank you.\n\nAtentamente y respetuosamente,\nJose Monterrosa | Area Supervisor"
+   },
+   {
+    "id": "2026-allopen-dec10__3129",
+    "store": "3129",
+    "label": "ALL open checks Nov 30 – Dec 9",
+    "checks": 17,
+    "high": 5,
+    "due": "Fri Dec 11",
+    "file": "forms/IHOP_3129_ALL_OPEN_Follow-ups_Dec10.pdf",
+    "to": "ihop3129@kmgihop.com",
+    "cc": "mikek@kmgihop.com",
+    "subject": "URGENT – All open follow-ups (Nov 30 – Dec 9) – due Fri Dec 11",
+    "body": "Hi team,\n\nAttached is ONE form with every check from your store that is still waiting for an answer (Nov 30 – Dec 9): 17 checks, 10 already overdue. This replaces the earlier forms. Fill in every box and send it back, or reply to this email with an answer for each check, by end of day Friday, December 11.\n\nFor each check tell me: what happened, who did it, who approved it (the manager's own name, not a shared login), the proof (receipt, coupon or signed slip) and what changes.\n\n1. Void · Check 341500181 · Void $13.86 · Testing (Risk: High)\nMon Nov 30 08:47 · Q4 Week 10 · OVERDUE (due Mon Dec 7, 12 PM)\nVoided by Estefani Aguillon · approved by Jorge Hernandez\nWhat we see: Eggs, turkey bacon, coffee and OJ ($13.86) voided as \"Testing\" on a live check Monday 8:47 AM, approved by Jorge Hernandez.\n- What was being tested on a guest check? Was the food made? Do not use \"Testing\" on live checks.\nYour answer:\n\n2. Discount over $20 · Check 341701140 · Discount $20.28 · PanRev Bday $17.98 + Military 20% $2.30 (Risk: Medium)\nTue Dec 1 10:23 · Q4 Week 10 · OVERDUE (due Mon Dec 7, 12 PM)\nUsed by Ambar Velasco · approved by Jorge Hernandez\nWhat we see: PanRev Bday on one entrée plus sub, and Military 20% on another item (allowed combination).\n- Was the birthday verified in the app/ID, and the military ID checked?\nYour answer:\n\n3. Void · Check 342526384 · Void $16.98 · Testing (Risk: High)\nSat Dec 5 05:39 · Q4 Week 10 · OVERDUE (due Tue Dec 8)\nVoided by Savion Belton · approved by Savion Belton\nWhat we see: Omelette and French toast ($16.98) voided \"Testing\" at 5:39 AM, voided and approved by Savion Belton himself.\n- What was being tested on a live check at 5:39 AM? Was the food made? Who paid?\nYour answer:\n\n4. Discount over $20 · Check 342661196 · Discount $50.12 · Mgr Comp (whole table) (Risk: High)\nSat Dec 5 12:24 · Q4 Week 10 · OVERDUE (due Tue Dec 8)\nUsed by Rosa Hernandez · approved by Fernando Haro\nWhat we see: Whole table ($50.12) comped as Mgr Comp on Saturday lunch, approved by Fernando Haro.\n- Who was this table and why was the whole check comped? Guest complaint? Family?\n- Who was the second manager on duty?\nYour answer:\n\n5. Discount over $20 · Check 342664714 · Discount $31.17 · Coupon 20% (Risk: Medium)\nSat Dec 5 12:31 · Q4 Week 10 · OVERDUE (due Tue Dec 8)\nUsed by Lessly Hernandez · approved by Fernando Haro\nWhat we see: Coupon 20% on a large party.\n- What coupon was used? Keep it stapled to the receipt.\nYour answer:\n\n6. Discount over $20 · Check 342737060 · Discount $63.00 · Coupon Open (Risk: High)\nSat Dec 5 13:29 · Q4 Week 10 · OVERDUE (due Tue Dec 8)\nUsed by Fernando Haro · approved by Fernando Haro\nWhat we see: Coupon Open $63.00 on two large catering pancake combos, keyed and approved by Fernando Haro himself.\n- Was this an ezCater order adjusted to the \"Caterer Total Due\"? Send the ezCater printout.\n- If not, what coupon was it?\nYour answer:\n\n7. Reopened check · Check 342785055 · Reopen · Adjust Tip / Change Payment / Adjust Tip (Risk: Medium)\nSat Dec 5 16:20 · Q4 Week 10 · OVERDUE (due Tue Dec 8)\nStaff Lizeth Cruz · approved by Savion Belton\nWhat we see: Reopened 3 times in 3 minutes (Adjust Tip, Change Payment, Adjust Tip) with no change: the $16.00 tip and VISA payment were already on the check.\n- Why was this check reopened three times when nothing changed?\nYour answer:\n\n8. Discount over $20 · Check 342797610 · Discount $20.97 · KidsEatFree x3 (Risk: Medium)\nSat Dec 5 16:46 · Q4 Week 10 · OVERDUE (due Tue Dec 8)\nUsed by Lizeth Cruz · approved by Savion Belton\nWhat we see: Three Kids Eat Free meals.\n- Were there three paid adult entrées?\nYour answer:\n\n9. Void · Check 342540076 · Void $16.39 · No Show To-Go (Risk: Medium)\nSat Dec 5 19:30 · Q4 Week 10 · OVERDUE (due Tue Dec 8)\nVoided by Savion Belton · approved by Savion Belton\nWhat we see: To-go order voided \"No Show\", self-approved by Savion Belton (second self-approved void by him Saturday).\n- Was it a phone or online order? Was the food made? Is it on the waste log?\nYour answer:\n\n10. Discount over $20 · Check 342832059 · Discount $21.37 · KidsEatFree x2 + Open Disc (Risk: Medium)\nSat Dec 5 21:00 · Q4 Week 10 · OVERDUE (due Tue Dec 8)\nUsed by Lizeth Cruz · approved by Savion Belton\nWhat we see: Two Kids Eat Free plus an Open Disc on a milkshake.\n- Why the Open Disc on the milkshake? BOGO shake coupon?\nYour answer:\n\n11. Discount over $20 · Check 343209212 · Discount $34.96 · KidsEatFree x3 + BOGO (Risk: Medium)\nSun Dec 6 18:35 · Q4 Week 10 · Due Thu Dec 10\nUsed by Jaliyah Mann · approved by Savion Belton\nWhat we see: Three Kids Eat Free plus a BOGO omelette on one check (Sunday dinner).\n- How many paid adult entrées were on the check? Three KEF need three paid adults, plus the BOGO needs its own paid entrée.\nYour answer:\n\n12. Reopened check · Check 343457793 · Reopen · Adjust Tip x3 (Risk: Medium)\nTue Dec 8 08:30 · Q4 Week 11 · Due Thu Dec 10\nStaff Estefani Aguillon / Fernando Haro · approved by Fernando Haro\nWhat we see: Reopened 3 times between 8:30 and 10:15 AM (once by Estefani, twice by Fernando Haro himself, \"Adjust Tip\") and nothing changed: no tip added, same $33.77 DISCOVER. Same pattern as 342348189 (host practicing on Fernando's code).\n- Why was this check reopened three times with no change? Who was actually on the POS each time?\n- Is anyone still training or cashing out on Fernando's login?\nYour answer:\n\n13. Discount over $20 · Check 343480488 · Discount $21.14 · BOGO (Risk: Medium)\nTue Dec 8 10:39 · Q4 Week 11 · Due Thu Dec 10\nUsed by Estefani Aguillon · approved by Fernando Haro\nWhat we see: BOGO took a Smokehouse Combo and its sides ($21.14).\n- What BOGO coupon was used, and what was the paid entrée?\nYour answer:\n\n14. Discount over $20 · Check 343593930 · Discount $20.25 · $5 Bonus Card Promotion (BOGO Senior tried and removed) (Risk: Medium)\nTue Dec 8 17:52 · Q4 Week 11 · Due Thu Dec 10\nUsed by Christopher Koerner · approved by Christopher Koerner\nWhat we see: \"$5 Bonus Card Promotion\" key took $20.25 off food; BOGO Senior was applied on a $15.29 shrimp platter and removed first. Keyed and approved by Christopher Koerner himself.\n- How many $5 bonus cards did the guest redeem? $20.25 is not a multiple of $5: send the cards or receipt.\n- Why was BOGO Senior applied and then removed?\nYour answer:\n\n15. Discount over $20 · Check 343671308 · Discount $45.21 · Coupon Open (Risk: High)\nWed Dec 9 09:37 · Q4 Week 11 · Due Fri Dec 11\nUsed by Fernando Haro · approved by Fernando Haro\nWhat we see: Coupon Open $45.21 on a catering order, keyed and approved by Fernando Haro himself.\n- Was this an ezCater order adjusted to the \"Caterer Total Due\"? Send the ezCater printout.\nYour answer:\n\n16. Discount over $20 · Check 343779829 · Discount $23.07 · PanRev Bday + Open Disc (Risk: Medium)\nWed Dec 9 16:29 · Q4 Week 11 · Due Fri Dec 11\nUsed by Estefani Aguillon · approved by Christopher Koerner\nWhat we see: Birthday burger plus a hand-keyed Open Disc $7.39 on the second burger.\n- Was the birthday verified? What was the Open Disc for?\nYour answer:\n\n17. Discount over $20 · Check 343818388 · Discount $23.98 · PunchH in Store + BOGO Senior (Risk: Medium)\nWed Dec 9 22:29 · Q4 Week 11 · Due Fri Dec 11\nUsed by Lizeth Cruz · approved by Christopher Koerner\nWhat we see: PunchH reward plus BOGO Senior on one check (PunchH stacking is allowed).\n- Was the PunchH reward redeemed in the app and the senior age verified? BOGO: the free item must be the equal or lower-priced one.\nYour answer:\n\nEvery check left unanswered will be treated as a cash shortage and investigated.\n\nThank you.\n\nAtentamente y respetuosamente,\nJose Monterrosa | Area Supervisor"
+   },
+   {
+    "id": "2026-allopen-dec10__3281",
+    "store": "3281",
+    "label": "ALL open checks Nov 30 – Dec 9",
+    "checks": 8,
+    "high": 3,
+    "due": "Fri Dec 11",
+    "file": "forms/IHOP_3281_ALL_OPEN_Follow-ups_Dec10.pdf",
+    "to": "ihop3281@kmgihop.com",
+    "cc": "mikek@kmgihop.com",
+    "subject": "URGENT – All open follow-ups (Nov 30 – Dec 9) – due Fri Dec 11",
+    "body": "Hi team,\n\nAttached is ONE form with every check from your store that is still waiting for an answer (Nov 30 – Dec 9): 8 checks, 6 already overdue. This replaces the earlier forms. Fill in every box and send it back, or reply to this email with an answer for each check, by end of day Friday, December 11.\n\nFor each check tell me: what happened, who did it, who approved it (the manager's own name, not a shared login), the proof (receipt, coupon or signed slip) and what changes.\n\n1. Void · Check 341810051 · Void $0.99 · Testing (Risk: Medium)\nTue Dec 1 16:14 · Q4 Week 10 · OVERDUE (due Mon Dec 7, 12 PM)\nVoided by Gregory Vacca · approved by Gregory Vacca\nWhat we see: BBQ Sauce $0.99 voided \"Testing\" at 4:14 PM. Tuesday 3–5 PM is when the egg-modifier glitch blocked card payments (Mike's 4:13 PM email: void the eggs and re-add as poached).\n- Was this voided to get around the egg-modifier glitch? Give the new check number where the same food was re-rung and paid.\n- Was any food remade or wasted? Do not use \"Testing\" on live checks; use the correct reason.\nYour answer:\n\n2. Void · Check 341784405 · Void $32.16 · Testing (Risk: High)\nTue Dec 1 16:45 · Q4 Week 10 · OVERDUE (due Mon Dec 7, 12 PM)\nVoided by Gregory Vacca · approved by Gregory Vacca\nWhat we see: Full table voided \"Testing\" at 4:45 PM, voided and approved by Gregory Vacca himself. Tuesday 3–5 PM is when the egg-modifier glitch blocked card payments (Mike's 4:13 PM email: void the eggs and re-add as poached).\n- Was this voided to get around the egg-modifier glitch? Give the new check number where the same food was re-rung and paid.\n- Was any food remade or wasted? Do not use \"Testing\" on live checks; use the correct reason.\nYour answer:\n\n3. Discount over $20 · Check 341816344 · Discount $20.98 · PanRev Bday (Risk: Medium)\nTue Dec 1 17:40 · Q4 Week 10 · OVERDUE (due Mon Dec 7, 12 PM)\nUsed by Ricardo Ponce · approved by Gregory Vacca\nWhat we see: One PanRev Birthday entrée plus its sub upcharge.\n- Was the birthday verified in the app/ID?\nYour answer:\n\n4. Reopened check · Check 342470215 · Reopen · Closed Out Wrong Table (Risk: Medium)\nFri Dec 4 20:08 · Q4 Week 10 · OVERDUE (due Mon Dec 7, 12 PM)\nStaff Renee Cyr · approved by Katey Lheureux\nWhat we see: Cash check reopened \"Closed Out Wrong Table\" and re-closed as VISA + cash with a $7.51 tip added.\n- Which table was the cash really for? Did the cash drawer match? Send the receipt.\nYour answer:\n\n5. Discount over $20 · Check 342958187 · Discount $23.42 · Coupon 20% (Risk: Medium)\nSun Dec 6 11:02 · Q4 Week 10 · OVERDUE (due Tue Dec 8)\nUsed by Madison Hawse · approved by Silvia Campos\nWhat we see: Coupon 20% on a large party.\n- What coupon was used? Keep it with the receipt.\nYour answer:\n\n6. Discount over $20 · Check 343003349 · Discount $25.09 · Coupon Open (Risk: High)\nSun Dec 6 12:18 · Q4 Week 10 · OVERDUE (due Tue Dec 8)\nUsed by Samantha Graham · approved by Silvia Campos\nWhat we see: Hand-keyed Coupon Open took two entrées to $0, approved by Silvia Campos.\n- What coupon or reason? Why an open amount instead of the coupon key?\nYour answer:\n\n7. Discount over $20 · Check 343611703 · Discount $21.58 · Coupon 20% (Risk: Medium)\nTue Dec 8 20:24 · Q4 Week 11 · Due Thu Dec 10\nUsed by Ricardo Ponce · approved by Katey Lheureux\nWhat we see: Coupon 20% on a large party.\n- What coupon was used? Keep it with the receipt.\nYour answer:\n\n8. Reopened check · Check 343793078 · Reopen · Closed Out Wrong Table (Risk: High)\nWed Dec 9 18:26 · Q4 Week 11 · Due Fri Dec 11\nStaff Jessica Jeffries · approved by Katey Lheureux\nWhat we see: Paid cash check ($62.51) reopened \"Closed Out Wrong Table\" and a $16.99 discount added after payment; re-closed at $43.60 cash.\n- Was the $18.91 difference given back to the guest in cash? Which discount and why after payment?\n- If it was the wrong table, which check was the cash really for? Did the drawer match?\nYour answer:\n\nEvery check left unanswered will be treated as a cash shortage and investigated.\n\nThank you.\n\nAtentamente y respetuosamente,\nJose Monterrosa | Area Supervisor"
+   },
+   {
+    "id": "2026-allopen-dec10__3929",
+    "store": "3929",
+    "label": "ALL open checks Nov 30 – Dec 9",
+    "checks": 4,
+    "high": 0,
+    "due": "Fri Dec 11",
+    "file": "forms/IHOP_3929_ALL_OPEN_Follow-ups_Dec10.pdf",
+    "to": "ihop3929@kmgihop.com",
+    "cc": "mikek@kmgihop.com",
+    "subject": "URGENT – All open follow-ups (Nov 30 – Dec 9) – due Fri Dec 11",
+    "body": "Hi team,\n\nAttached is ONE form with every check from your store that is still waiting for an answer (Nov 30 – Dec 9): 4 checks, 3 already overdue. This replaces the earlier forms. Fill in every box and send it back, or reply to this email with an answer for each check, by end of day Friday, December 11.\n\nFor each check tell me: what happened, who did it, who approved it (the manager's own name, not a shared login), the proof (receipt, coupon or signed slip) and what changes.\n\n1. Discount over $20 · Check 342367317 · Discount $22.99 · PanRev Bday $15.29 + Coupon 20% $7.70 (Risk: Medium)\nFri Dec 4 12:17 · Q4 Week 10 · OVERDUE (due Mon Dec 7, 12 PM)\nUsed by Michelle Crider · approved by Michael Ray\nWhat we see: Birthday reward plus a 20% coupon on the same check (allowed combination).\n- Was the birthday verified and the 20% coupon collected?\nYour answer:\n\n2. Discount over $20 · Check 342643124 · Discount $20.98 · KidsEatFree + BOGO (Risk: Medium)\nSat Dec 5 11:22 · Q4 Week 10 · OVERDUE (due Tue Dec 8)\nUsed by Michelle Crider · approved by Michael Ray\nWhat we see: BOGO plus Kids Eat Free on one check.\n- What BOGO coupon was used, and how many paid adult entrées were on the check?\nYour answer:\n\n3. Discount over $20 · Check 342825998 · Discount $22.02 · BOGO shakes + Coupon 20% (Risk: Medium)\nSat Dec 5 19:54 · Q4 Week 10 · OVERDUE (due Tue Dec 8)\nUsed by Brooklyn Morris · approved by Richara Gonzales\nWhat we see: BOGO milkshakes plus 20% coupon on one check.\n- What coupons were presented? Both shakes show as discounted.\nYour answer:\n\n4. Discount over $20 · Check 343263706 · Discount $55.85 · 1st Resp 50% (Risk: Medium)\nMon Dec 7 08:19 · Q4 Week 11 · Due Thu Dec 10\nUsed by Michelle Crider · approved by Cristian Garcia\nWhat we see: First Responder 50% on a whole large table ($55.85) Monday morning.\n- Was a first-responder ID shown? Does 1st Resp 50% cover the whole table or only the responder's meal?\nYour answer:\n\nEvery check left unanswered will be treated as a cash shortage and investigated.\n\nThank you.\n\nAtentamente y respetuosamente,\nJose Monterrosa | Area Supervisor"
    }
   ],
   "districts": {
@@ -2468,7 +2533,25 @@ window.REPORTS = [
     "3556",
     "3605"
    ]
-  }
+  },
+  "district_pdfs": [
+   {
+    "district": "Jose Monterrosa",
+    "file": "forms/District_Jose_Monterrosa_Open_Follow-ups_Dec10.pdf",
+    "label": "Open follow-ups, Weeks 10–11 (as of Thu Dec 10)",
+    "open": 39,
+    "high": 10,
+    "overdue": 26
+   },
+   {
+    "district": "Maria Torres",
+    "file": "forms/District_Maria_Torres_Open_Follow-ups_Dec10.pdf",
+    "label": "Open follow-ups, Weeks 10–11 (as of Thu Dec 10)",
+    "open": 21,
+    "high": 7,
+    "overdue": 0
+   }
+  ]
  },
  {
   "id": "2026-11-30_2026-12-06",
@@ -5662,7 +5745,7 @@ window.REPORTS = [
     "date": "2026-12-02",
     "discount": "Senior 50%",
     "total": 1168.97,
-    "note": "59 checks, $1,168.97 of Senior 50% (last Wed Nov 25 $668.54 on 36, Thanksgiving eve; Nov 18 $1,022.01 on 57). No lines removed, none self-approved. #0496 emailed a sheet of the bigger Senior Night receipts (Wed 10:38 PM). Two checks outside 4–9 PM: 341967773 at 1:13 PM ($27.30, Lorrie D / Felix Ortiz, receipt marked \"Maryland mom\" — same $27.30 1 PM pattern as 336433189 on Nov 11; long-distance senior, allowed by Jose 11/19), and 342029715 at 9:15 PM ($26.04, Heydi Parada / Abel Juarez, after 9 PM).",
+    "note": "59 checks (all listed below), $1,168.97 of Senior 50% (last Wed Nov 25 $668.54 on 36, Thanksgiving eve; Nov 18 $1,022.01 on 57). No lines removed, none self-approved. #0496 emailed a sheet of the bigger Senior Night receipts (Wed 10:38 PM). Two checks outside 4–9 PM: 341967773 at 1:13 PM ($27.30, Lorrie D / Felix Ortiz, receipt marked \"Maryland mom\" — same $27.30 1 PM pattern as 336433189 on Nov 11; long-distance senior, allowed by Jose 11/19), and 342029715 at 9:15 PM ($26.04, Heydi Parada / Abel Juarez, after 9 PM).",
     "checks": [
      {
       "check": "341967773",
@@ -5670,7 +5753,520 @@ window.REPORTS = [
       "amount": 27.3,
       "used_by": "Lorrie Detrick",
       "approved_by": "Felix Ortiz",
-      "items": "2 Classic Burgers, 2 Pot Roast Dinners, coffee, iced tea",
+      "items": 4,
+      "removed": false
+     },
+     {
+      "check": "342000515",
+      "time": "16:33",
+      "amount": 8.7,
+      "used_by": "Heydi Parada",
+      "approved_by": "Abel Juarez",
+      "items": 2,
+      "removed": false
+     },
+     {
+      "check": "342000834",
+      "time": "16:32",
+      "amount": 14.05,
+      "used_by": "Heydi Parada",
+      "approved_by": "Abel Juarez",
+      "items": 5,
+      "removed": false
+     },
+     {
+      "check": "342001721",
+      "time": "16:33",
+      "amount": 22.8,
+      "used_by": "Heydi Parada",
+      "approved_by": "Abel Juarez",
+      "items": 4,
+      "removed": false
+     },
+     {
+      "check": "342002387",
+      "time": "16:59",
+      "amount": 19.2,
+      "used_by": "Heydi Parada",
+      "approved_by": "Abel Juarez",
+      "items": 4,
+      "removed": false
+     },
+     {
+      "check": "342003059",
+      "time": "17:07",
+      "amount": 6.15,
+      "used_by": "Denis Portillo",
+      "approved_by": "Abel Juarez",
+      "items": 1,
+      "removed": false
+     },
+     {
+      "check": "342003180",
+      "time": "17:07",
+      "amount": 17,
+      "used_by": "Denis Portillo",
+      "approved_by": "Abel Juarez",
+      "items": 2,
+      "removed": false
+     },
+     {
+      "check": "342004611",
+      "time": "17:07",
+      "amount": 10.8,
+      "used_by": "Denis Portillo",
+      "approved_by": "Abel Juarez",
+      "items": 2,
+      "removed": false
+     },
+     {
+      "check": "342005316",
+      "time": "17:18",
+      "amount": 10.64,
+      "used_by": "Anna Talley",
+      "approved_by": "Abel Juarez",
+      "items": 3,
+      "removed": false
+     },
+     {
+      "check": "342005414",
+      "time": "17:21",
+      "amount": 22.8,
+      "used_by": "Heydi Parada",
+      "approved_by": "Abel Juarez",
+      "items": 6,
+      "removed": false
+     },
+     {
+      "check": "342006234",
+      "time": "17:35",
+      "amount": 6.8,
+      "used_by": "Heydi Parada",
+      "approved_by": "Abel Juarez",
+      "items": 1,
+      "removed": false
+     },
+     {
+      "check": "342007643",
+      "time": "17:44",
+      "amount": 29.15,
+      "used_by": "Anna Talley",
+      "approved_by": "Abel Juarez",
+      "items": 4,
+      "removed": false
+     },
+     {
+      "check": "342007684",
+      "time": "17:41",
+      "amount": 13.75,
+      "used_by": "Amy Zeledon",
+      "approved_by": "Abel Juarez",
+      "items": 2,
+      "removed": false
+     },
+     {
+      "check": "342008263",
+      "time": "17:54",
+      "amount": 39.75,
+      "used_by": "Denis Portillo",
+      "approved_by": "Abel Juarez",
+      "items": 7,
+      "removed": false
+     },
+     {
+      "check": "342008305",
+      "time": "17:45",
+      "amount": 15.05,
+      "used_by": "Heydi Parada",
+      "approved_by": "Abel Juarez",
+      "items": 3,
+      "removed": false
+     },
+     {
+      "check": "342008485",
+      "time": "17:55",
+      "amount": 36.25,
+      "used_by": "Denis Portillo",
+      "approved_by": "Abel Juarez",
+      "items": 9,
+      "removed": false
+     },
+     {
+      "check": "342009015",
+      "time": "17:53",
+      "amount": 8.5,
+      "used_by": "Derek Orellana",
+      "approved_by": "Abel Juarez",
+      "items": 1,
+      "removed": false
+     },
+     {
+      "check": "342009295",
+      "time": "17:53",
+      "amount": 12.95,
+      "used_by": "Derek Orellana",
+      "approved_by": "Abel Juarez",
+      "items": 3,
+      "removed": false
+     },
+     {
+      "check": "342009399",
+      "time": "17:56",
+      "amount": 34.1,
+      "used_by": "Denis Portillo",
+      "approved_by": "Abel Juarez",
+      "items": 9,
+      "removed": false
+     },
+     {
+      "check": "342009567",
+      "time": "17:43",
+      "amount": 12.45,
+      "used_by": "Amy Zeledon",
+      "approved_by": "Abel Juarez",
+      "items": 3,
+      "removed": false
+     },
+     {
+      "check": "342009599",
+      "time": "18:18",
+      "amount": 31.35,
+      "used_by": "Denis Portillo",
+      "approved_by": "Abel Juarez",
+      "items": 6,
+      "removed": false
+     },
+     {
+      "check": "342009608",
+      "time": "18:25",
+      "amount": 46.25,
+      "used_by": "Derek Orellana",
+      "approved_by": "Abel Juarez",
+      "items": 8,
+      "removed": false
+     },
+     {
+      "check": "342009788",
+      "time": "17:57",
+      "amount": 15.25,
+      "used_by": "Denis Portillo",
+      "approved_by": "Abel Juarez",
+      "items": 2,
+      "removed": false
+     },
+     {
+      "check": "342009861",
+      "time": "17:44",
+      "amount": 30.7,
+      "used_by": "Denis Portillo",
+      "approved_by": "Abel Juarez",
+      "items": 8,
+      "removed": false
+     },
+     {
+      "check": "342010380",
+      "time": "18:14",
+      "amount": 15.3,
+      "used_by": "Derek Orellana",
+      "approved_by": "Abel Juarez",
+      "items": 3,
+      "removed": false
+     },
+     {
+      "check": "342011837",
+      "time": "18:33",
+      "amount": 21.34,
+      "used_by": "Anna Talley",
+      "approved_by": "Abel Juarez",
+      "items": 5,
+      "removed": false
+     },
+     {
+      "check": "342011922",
+      "time": "18:12",
+      "amount": 21.9,
+      "used_by": "Heydi Parada",
+      "approved_by": "Abel Juarez",
+      "items": 5,
+      "removed": false
+     },
+     {
+      "check": "342012061",
+      "time": "18:22",
+      "amount": 34.1,
+      "used_by": "Denis Portillo",
+      "approved_by": "Abel Juarez",
+      "items": 5,
+      "removed": false
+     },
+     {
+      "check": "342012328",
+      "time": "18:17",
+      "amount": 16.45,
+      "used_by": "Amy Zeledon",
+      "approved_by": "Abel Juarez",
+      "items": 2,
+      "removed": false
+     },
+     {
+      "check": "342012359",
+      "time": "18:38",
+      "amount": 23.95,
+      "used_by": "Denis Portillo",
+      "approved_by": "Abel Juarez",
+      "items": 5,
+      "removed": false
+     },
+     {
+      "check": "342012487",
+      "time": "18:34",
+      "amount": 9.3,
+      "used_by": "Anna Talley",
+      "approved_by": "Abel Juarez",
+      "items": 2,
+      "removed": false
+     },
+     {
+      "check": "342013026",
+      "time": "18:18",
+      "amount": 14.4,
+      "used_by": "Amy Zeledon",
+      "approved_by": "Abel Juarez",
+      "items": 3,
+      "removed": false
+     },
+     {
+      "check": "342013339",
+      "time": "18:37",
+      "amount": 13.55,
+      "used_by": "Denis Portillo",
+      "approved_by": "Abel Juarez",
+      "items": 2,
+      "removed": false
+     },
+     {
+      "check": "342013541",
+      "time": "19:03",
+      "amount": 21.15,
+      "used_by": "Anna Talley",
+      "approved_by": "Abel Juarez",
+      "items": 5,
+      "removed": false
+     },
+     {
+      "check": "342013637",
+      "time": "18:22",
+      "amount": 20.2,
+      "used_by": "Heydi Parada",
+      "approved_by": "Abel Juarez",
+      "items": 6,
+      "removed": false
+     },
+     {
+      "check": "342014368",
+      "time": "18:11",
+      "amount": 14.55,
+      "used_by": "Heydi Parada",
+      "approved_by": "Abel Juarez",
+      "items": 4,
+      "removed": false
+     },
+     {
+      "check": "342014519",
+      "time": "19:18",
+      "amount": 35.55,
+      "used_by": "Denis Portillo",
+      "approved_by": "Abel Juarez",
+      "items": 7,
+      "removed": false
+     },
+     {
+      "check": "342014857",
+      "time": "19:50",
+      "amount": 56.2,
+      "used_by": "Anna Talley",
+      "approved_by": "Abel Juarez",
+      "items": 8,
+      "removed": false
+     },
+     {
+      "check": "342014896",
+      "time": "18:18",
+      "amount": 14.65,
+      "used_by": "Amy Zeledon",
+      "approved_by": "Abel Juarez",
+      "items": 2,
+      "removed": false
+     },
+     {
+      "check": "342015237",
+      "time": "18:42",
+      "amount": 10.15,
+      "used_by": "Denis Portillo",
+      "approved_by": "Abel Juarez",
+      "items": 2,
+      "removed": false
+     },
+     {
+      "check": "342015934",
+      "time": "18:52",
+      "amount": 5.95,
+      "used_by": "Derek Orellana",
+      "approved_by": "Abel Juarez",
+      "items": 3,
+      "removed": false
+     },
+     {
+      "check": "342015971",
+      "time": "18:56",
+      "amount": 13.2,
+      "used_by": "Amy Zeledon",
+      "approved_by": "Abel Juarez",
+      "items": 2,
+      "removed": false
+     },
+     {
+      "check": "342016135",
+      "time": "19:00",
+      "amount": 10,
+      "used_by": "Heydi Parada",
+      "approved_by": "Abel Juarez",
+      "items": 2,
+      "removed": false
+     },
+     {
+      "check": "342016618",
+      "time": "19:05",
+      "amount": 19.68,
+      "used_by": "Denis Portillo",
+      "approved_by": "Abel Juarez",
+      "items": 5,
+      "removed": false
+     },
+     {
+      "check": "342017345",
+      "time": "19:09",
+      "amount": 26.33,
+      "used_by": "Derek Orellana",
+      "approved_by": "Abel Juarez",
+      "items": 4,
+      "removed": false
+     },
+     {
+      "check": "342017545",
+      "time": "19:06",
+      "amount": 15.7,
+      "used_by": "Anna Talley",
+      "approved_by": "Abel Juarez",
+      "items": 2,
+      "removed": false
+     },
+     {
+      "check": "342017955",
+      "time": "19:15",
+      "amount": 15.7,
+      "used_by": "Derek Orellana",
+      "approved_by": "Abel Juarez",
+      "items": 3,
+      "removed": false
+     },
+     {
+      "check": "342018083",
+      "time": "19:14",
+      "amount": 33.44,
+      "used_by": "Derek Orellana",
+      "approved_by": "Abel Juarez",
+      "items": 5,
+      "removed": false
+     },
+     {
+      "check": "342018878",
+      "time": "19:16",
+      "amount": 22.55,
+      "used_by": "Denis Portillo",
+      "approved_by": "Abel Juarez",
+      "items": 6,
+      "removed": false
+     },
+     {
+      "check": "342020466",
+      "time": "19:43",
+      "amount": 9.8,
+      "used_by": "Denis Portillo",
+      "approved_by": "Abel Juarez",
+      "items": 2,
+      "removed": false
+     },
+     {
+      "check": "342020566",
+      "time": "19:26",
+      "amount": 12.35,
+      "used_by": "Denis Portillo",
+      "approved_by": "Abel Juarez",
+      "items": 3,
+      "removed": false
+     },
+     {
+      "check": "342021502",
+      "time": "20:23",
+      "amount": 20.85,
+      "used_by": "Denis Portillo",
+      "approved_by": "Abel Juarez",
+      "items": 6,
+      "removed": false
+     },
+     {
+      "check": "342021835",
+      "time": "19:39",
+      "amount": 17.45,
+      "used_by": "Heydi Parada",
+      "approved_by": "Abel Juarez",
+      "items": 4,
+      "removed": false
+     },
+     {
+      "check": "342022193",
+      "time": "19:24",
+      "amount": 7.4,
+      "used_by": "Amy Zeledon",
+      "approved_by": "Abel Juarez",
+      "items": 1,
+      "removed": false
+     },
+     {
+      "check": "342024019",
+      "time": "19:38",
+      "amount": 17.05,
+      "used_by": "Heydi Parada",
+      "approved_by": "Abel Juarez",
+      "items": 4,
+      "removed": false
+     },
+     {
+      "check": "342024410",
+      "time": "19:38",
+      "amount": 17.55,
+      "used_by": "Heydi Parada",
+      "approved_by": "Abel Juarez",
+      "items": 4,
+      "removed": false
+     },
+     {
+      "check": "342026501",
+      "time": "20:27",
+      "amount": 32.5,
+      "used_by": "Derek Orellana",
+      "approved_by": "Abel Juarez",
+      "items": 9,
+      "removed": false
+     },
+     {
+      "check": "342029238",
+      "time": "20:59",
+      "amount": 10.95,
+      "used_by": "Anna Talley",
+      "approved_by": "Abel Juarez",
+      "items": 3,
       "removed": false
      },
      {
@@ -5679,7 +6275,7 @@ window.REPORTS = [
       "amount": 26.04,
       "used_by": "Heydi Parada",
       "approved_by": "Abel Juarez",
-      "items": "Guest 02 total $52.01 incl. broccoli and sweet tea",
+      "items": 7,
       "removed": false
      }
     ]
@@ -6063,6 +6659,71 @@ window.REPORTS = [
     "cc": "mikek@kmgihop.com",
     "subject": "Follow up – Sun Dec 6 & Tue Dec 8 – Voids, reopens and discounts over $20",
     "body": "Hi team,\n\nThe PDF form is attached. Fill it in and send it back, or reply to this email with an answer for each check below, by end of day Thursday, December 10. For each one tell me: what happened, who did it, who approved it (manager's own name, not a shared login), the proof (receipt, coupon or signed slip photo) and what changes.\n\n1. Discount over $20 · Check 343209212 · $34.96 off (Risk: Medium)\nSun Dec 6 18:35 · Discount: KidsEatFree x3 + BOGO\nUsed by: Jaliyah Mann · Approved by: Savion Belton\nWhat we see: Three Kids Eat Free plus a BOGO omelette on one check (Sunday dinner).\n- How many paid adult entrées were on the check? Three KEF need three paid adults, plus the BOGO needs its own paid entrée.\nYour answer:\n\n2. Discount over $20 · Check 343480488 · $21.14 off (Risk: Medium)\nTue Dec 8 10:39 · Discount: BOGO\nUsed by: Estefani Aguillon · Approved by: Fernando Haro\nWhat we see: BOGO took a Smokehouse Combo and its sides ($21.14).\n- What BOGO coupon was used, and what was the paid entrée?\nYour answer:\n\n3. Reopened check · Check 343457793 · Adjust Tip x3 (Risk: Medium)\nTue Dec 8 08:30 · Reason: Adjust Tip x3\nStaff: Estefani Aguillon / Fernando Haro · Approved by: Fernando Haro\nWhat we see: Reopened 3 times between 8:30 and 10:15 AM (once by Estefani, twice by Fernando Haro himself, \"Adjust Tip\") and nothing changed: no tip added, same $33.77 DISCOVER. Same pattern as 342348189 (host practicing on Fernando's code).\n- Why was this check reopened three times with no change? Who was actually on the POS each time?\n- Is anyone still training or cashing out on Fernando's login?\nYour answer:\n\nReminders: every manager uses their own login; write the reason on every discount, void and reopen; keep coupons stapled to the receipt; do not use \"Testing\" on live checks; put no-show, changed-mind and object-in-food plates on the waste log.\n\nThank you.\n\nAtentamente y respetuosamente,\nJose Monterrosa | Area Supervisor"
+   },
+   {
+    "id": "2026-allopen-dec10__0496",
+    "store": "0496",
+    "label": "ALL open checks Nov 30 – Dec 9",
+    "checks": 6,
+    "high": 0,
+    "due": "Fri Dec 11",
+    "file": "forms/IHOP_0496_ALL_OPEN_Follow-ups_Dec10.pdf",
+    "to": "ihop0496@kmgihop.com",
+    "cc": "mikek@kmgihop.com",
+    "subject": "URGENT – All open follow-ups (Nov 30 – Dec 9) – due Fri Dec 11",
+    "body": "Hi team,\n\nAttached is ONE form with every check from your store that is still waiting for an answer (Nov 30 – Dec 9): 6 checks, 6 already overdue. This replaces the earlier forms. Fill in every box and send it back, or reply to this email with an answer for each check, by end of day Friday, December 11.\n\nFor each check tell me: what happened, who did it, who approved it (the manager's own name, not a shared login), the proof (receipt, coupon or signed slip) and what changes.\n\n1. Discount over $20 · Check 341732441 · Discount $30.58 · PanRev Bday x2 (Risk: Medium)\nTue Dec 1 11:38 · Q4 Week 10 · OVERDUE (due Mon Dec 7, 12 PM)\nUsed by Lorrie Detrick · approved by Jorge Venegas\nWhat we see: Two PanRev Birthday rewards on one check (two Chicken Fajita Omelettes).\n- Were there two birthdays at the table? Were both verified in the app/ID? Send the receipt.\nYour answer:\n\n2. Void · Check 341806122 · Void $12.78 · PX VOID (Risk: Medium)\nTue Dec 1 15:44 · Q4 Week 10 · OVERDUE (due Mon Dec 7, 12 PM)\nVoided by Anna Talley · approved by Jorge Venegas\nWhat we see: Second void of the same 55+ Rise N Shine + coffee order (PX VOID). Tuesday 3–5 PM is when the egg-modifier glitch blocked card payments (Mike's 4:13 PM email: void the eggs and re-add as poached).\n- See 341806502: same order. Was any food remade?\nYour answer:\n\n3. Void · Check 341806502 · Void $9.29 · PX VOID (Risk: Medium)\nTue Dec 1 15:46 · Q4 Week 10 · OVERDUE (due Mon Dec 7, 12 PM)\nVoided by Jorge Venegas · approved by Jorge Venegas\nWhat we see: Third void of the same 55+ Rise N Shine order in 4 minutes (PX VOID). Tuesday 3–5 PM is when the egg-modifier glitch blocked card payments (Mike's 4:13 PM email: void the eggs and re-add as poached).\n- Why was the same order voided three times (341794516, 341806122, 341806502)? Confirm the guest paid $13.99 cash on 341806766 and that the cash is in the deposit.\n- Why was it re-rung as a $MGR$ open item with no tax instead of using Mike's poached-egg fix?\nYour answer:\n\n4. Reopened check · Check 342331731 · Reopen · Closed Out Wrong Table (Risk: Medium)\nFri Dec 4 10:51 · Q4 Week 10 · OVERDUE (due Mon Dec 7, 12 PM)\nStaff Jorge Venegas · approved by Jorge Venegas\nWhat we see: Virtual brand (Pardon My Cheesesteak) $14.29 check reopened \"Closed Out Wrong Table\" by Jorge Venegas himself and left open until 2:27 AM; nothing changed.\n- Why did you reopen this virtual brand (Pardon My Cheesesteak) check? Virtual brand orders come in already paid by the delivery app.\n- Which table was it supposed to be on? What was changed?\n- Why was it left open for 15 hours (10:51 AM to 2:27 AM) with no change?\n- Send the receipt.\nYour answer:\n\n5. Discount over $20 · Check 342419574 · Discount $25.78 · Mgr Meal (Risk: Medium)\nFri Dec 4 14:41 · Q4 Week 10 · OVERDUE (due Mon Dec 7, 12 PM)\nUsed by Enmanuel Lanuza · approved by Jorge Venegas\nWhat we see: Mgr Meal on two entrées, rung by Enmanuel Lanuza and approved by Jorge Venegas.\n- Whose meals were these? Two entrées on one Mgr Meal.\nYour answer:\n\n6. Reopened check · Check 342951545 · Reopen · Closed Out Wrong Table (Risk: Medium)\nSun Dec 6 10:38 · Q4 Week 10 · OVERDUE (due Tue Dec 8)\nStaff Felix Ortiz · approved by Felix Ortiz\nWhat we see: Cash check ($40.34) reopened \"Closed Out Wrong Table\" and re-closed as DISCOVER + cash, self-approved by Felix Ortiz on a Sunday morning.\n- Which table was the cash for? Did the drawer match? Who was the second manager on Sunday morning?\nYour answer:\n\nEvery check left unanswered will be treated as a cash shortage and investigated.\n\nThank you.\n\nAtentamente y respetuosamente,\nJose Monterrosa | Area Supervisor"
+   },
+   {
+    "id": "2026-allopen-dec10__3129",
+    "store": "3129",
+    "label": "ALL open checks Nov 30 – Dec 9",
+    "checks": 17,
+    "high": 5,
+    "due": "Fri Dec 11",
+    "file": "forms/IHOP_3129_ALL_OPEN_Follow-ups_Dec10.pdf",
+    "to": "ihop3129@kmgihop.com",
+    "cc": "mikek@kmgihop.com",
+    "subject": "URGENT – All open follow-ups (Nov 30 – Dec 9) – due Fri Dec 11",
+    "body": "Hi team,\n\nAttached is ONE form with every check from your store that is still waiting for an answer (Nov 30 – Dec 9): 17 checks, 10 already overdue. This replaces the earlier forms. Fill in every box and send it back, or reply to this email with an answer for each check, by end of day Friday, December 11.\n\nFor each check tell me: what happened, who did it, who approved it (the manager's own name, not a shared login), the proof (receipt, coupon or signed slip) and what changes.\n\n1. Void · Check 341500181 · Void $13.86 · Testing (Risk: High)\nMon Nov 30 08:47 · Q4 Week 10 · OVERDUE (due Mon Dec 7, 12 PM)\nVoided by Estefani Aguillon · approved by Jorge Hernandez\nWhat we see: Eggs, turkey bacon, coffee and OJ ($13.86) voided as \"Testing\" on a live check Monday 8:47 AM, approved by Jorge Hernandez.\n- What was being tested on a guest check? Was the food made? Do not use \"Testing\" on live checks.\nYour answer:\n\n2. Discount over $20 · Check 341701140 · Discount $20.28 · PanRev Bday $17.98 + Military 20% $2.30 (Risk: Medium)\nTue Dec 1 10:23 · Q4 Week 10 · OVERDUE (due Mon Dec 7, 12 PM)\nUsed by Ambar Velasco · approved by Jorge Hernandez\nWhat we see: PanRev Bday on one entrée plus sub, and Military 20% on another item (allowed combination).\n- Was the birthday verified in the app/ID, and the military ID checked?\nYour answer:\n\n3. Void · Check 342526384 · Void $16.98 · Testing (Risk: High)\nSat Dec 5 05:39 · Q4 Week 10 · OVERDUE (due Tue Dec 8)\nVoided by Savion Belton · approved by Savion Belton\nWhat we see: Omelette and French toast ($16.98) voided \"Testing\" at 5:39 AM, voided and approved by Savion Belton himself.\n- What was being tested on a live check at 5:39 AM? Was the food made? Who paid?\nYour answer:\n\n4. Discount over $20 · Check 342661196 · Discount $50.12 · Mgr Comp (whole table) (Risk: High)\nSat Dec 5 12:24 · Q4 Week 10 · OVERDUE (due Tue Dec 8)\nUsed by Rosa Hernandez · approved by Fernando Haro\nWhat we see: Whole table ($50.12) comped as Mgr Comp on Saturday lunch, approved by Fernando Haro.\n- Who was this table and why was the whole check comped? Guest complaint? Family?\n- Who was the second manager on duty?\nYour answer:\n\n5. Discount over $20 · Check 342664714 · Discount $31.17 · Coupon 20% (Risk: Medium)\nSat Dec 5 12:31 · Q4 Week 10 · OVERDUE (due Tue Dec 8)\nUsed by Lessly Hernandez · approved by Fernando Haro\nWhat we see: Coupon 20% on a large party.\n- What coupon was used? Keep it stapled to the receipt.\nYour answer:\n\n6. Discount over $20 · Check 342737060 · Discount $63.00 · Coupon Open (Risk: High)\nSat Dec 5 13:29 · Q4 Week 10 · OVERDUE (due Tue Dec 8)\nUsed by Fernando Haro · approved by Fernando Haro\nWhat we see: Coupon Open $63.00 on two large catering pancake combos, keyed and approved by Fernando Haro himself.\n- Was this an ezCater order adjusted to the \"Caterer Total Due\"? Send the ezCater printout.\n- If not, what coupon was it?\nYour answer:\n\n7. Reopened check · Check 342785055 · Reopen · Adjust Tip / Change Payment / Adjust Tip (Risk: Medium)\nSat Dec 5 16:20 · Q4 Week 10 · OVERDUE (due Tue Dec 8)\nStaff Lizeth Cruz · approved by Savion Belton\nWhat we see: Reopened 3 times in 3 minutes (Adjust Tip, Change Payment, Adjust Tip) with no change: the $16.00 tip and VISA payment were already on the check.\n- Why was this check reopened three times when nothing changed?\nYour answer:\n\n8. Discount over $20 · Check 342797610 · Discount $20.97 · KidsEatFree x3 (Risk: Medium)\nSat Dec 5 16:46 · Q4 Week 10 · OVERDUE (due Tue Dec 8)\nUsed by Lizeth Cruz · approved by Savion Belton\nWhat we see: Three Kids Eat Free meals.\n- Were there three paid adult entrées?\nYour answer:\n\n9. Void · Check 342540076 · Void $16.39 · No Show To-Go (Risk: Medium)\nSat Dec 5 19:30 · Q4 Week 10 · OVERDUE (due Tue Dec 8)\nVoided by Savion Belton · approved by Savion Belton\nWhat we see: To-go order voided \"No Show\", self-approved by Savion Belton (second self-approved void by him Saturday).\n- Was it a phone or online order? Was the food made? Is it on the waste log?\nYour answer:\n\n10. Discount over $20 · Check 342832059 · Discount $21.37 · KidsEatFree x2 + Open Disc (Risk: Medium)\nSat Dec 5 21:00 · Q4 Week 10 · OVERDUE (due Tue Dec 8)\nUsed by Lizeth Cruz · approved by Savion Belton\nWhat we see: Two Kids Eat Free plus an Open Disc on a milkshake.\n- Why the Open Disc on the milkshake? BOGO shake coupon?\nYour answer:\n\n11. Discount over $20 · Check 343209212 · Discount $34.96 · KidsEatFree x3 + BOGO (Risk: Medium)\nSun Dec 6 18:35 · Q4 Week 10 · Due Thu Dec 10\nUsed by Jaliyah Mann · approved by Savion Belton\nWhat we see: Three Kids Eat Free plus a BOGO omelette on one check (Sunday dinner).\n- How many paid adult entrées were on the check? Three KEF need three paid adults, plus the BOGO needs its own paid entrée.\nYour answer:\n\n12. Reopened check · Check 343457793 · Reopen · Adjust Tip x3 (Risk: Medium)\nTue Dec 8 08:30 · Q4 Week 11 · Due Thu Dec 10\nStaff Estefani Aguillon / Fernando Haro · approved by Fernando Haro\nWhat we see: Reopened 3 times between 8:30 and 10:15 AM (once by Estefani, twice by Fernando Haro himself, \"Adjust Tip\") and nothing changed: no tip added, same $33.77 DISCOVER. Same pattern as 342348189 (host practicing on Fernando's code).\n- Why was this check reopened three times with no change? Who was actually on the POS each time?\n- Is anyone still training or cashing out on Fernando's login?\nYour answer:\n\n13. Discount over $20 · Check 343480488 · Discount $21.14 · BOGO (Risk: Medium)\nTue Dec 8 10:39 · Q4 Week 11 · Due Thu Dec 10\nUsed by Estefani Aguillon · approved by Fernando Haro\nWhat we see: BOGO took a Smokehouse Combo and its sides ($21.14).\n- What BOGO coupon was used, and what was the paid entrée?\nYour answer:\n\n14. Discount over $20 · Check 343593930 · Discount $20.25 · $5 Bonus Card Promotion (BOGO Senior tried and removed) (Risk: Medium)\nTue Dec 8 17:52 · Q4 Week 11 · Due Thu Dec 10\nUsed by Christopher Koerner · approved by Christopher Koerner\nWhat we see: \"$5 Bonus Card Promotion\" key took $20.25 off food; BOGO Senior was applied on a $15.29 shrimp platter and removed first. Keyed and approved by Christopher Koerner himself.\n- How many $5 bonus cards did the guest redeem? $20.25 is not a multiple of $5: send the cards or receipt.\n- Why was BOGO Senior applied and then removed?\nYour answer:\n\n15. Discount over $20 · Check 343671308 · Discount $45.21 · Coupon Open (Risk: High)\nWed Dec 9 09:37 · Q4 Week 11 · Due Fri Dec 11\nUsed by Fernando Haro · approved by Fernando Haro\nWhat we see: Coupon Open $45.21 on a catering order, keyed and approved by Fernando Haro himself.\n- Was this an ezCater order adjusted to the \"Caterer Total Due\"? Send the ezCater printout.\nYour answer:\n\n16. Discount over $20 · Check 343779829 · Discount $23.07 · PanRev Bday + Open Disc (Risk: Medium)\nWed Dec 9 16:29 · Q4 Week 11 · Due Fri Dec 11\nUsed by Estefani Aguillon · approved by Christopher Koerner\nWhat we see: Birthday burger plus a hand-keyed Open Disc $7.39 on the second burger.\n- Was the birthday verified? What was the Open Disc for?\nYour answer:\n\n17. Discount over $20 · Check 343818388 · Discount $23.98 · PunchH in Store + BOGO Senior (Risk: Medium)\nWed Dec 9 22:29 · Q4 Week 11 · Due Fri Dec 11\nUsed by Lizeth Cruz · approved by Christopher Koerner\nWhat we see: PunchH reward plus BOGO Senior on one check (PunchH stacking is allowed).\n- Was the PunchH reward redeemed in the app and the senior age verified? BOGO: the free item must be the equal or lower-priced one.\nYour answer:\n\nEvery check left unanswered will be treated as a cash shortage and investigated.\n\nThank you.\n\nAtentamente y respetuosamente,\nJose Monterrosa | Area Supervisor"
+   },
+   {
+    "id": "2026-allopen-dec10__3281",
+    "store": "3281",
+    "label": "ALL open checks Nov 30 – Dec 9",
+    "checks": 8,
+    "high": 3,
+    "due": "Fri Dec 11",
+    "file": "forms/IHOP_3281_ALL_OPEN_Follow-ups_Dec10.pdf",
+    "to": "ihop3281@kmgihop.com",
+    "cc": "mikek@kmgihop.com",
+    "subject": "URGENT – All open follow-ups (Nov 30 – Dec 9) – due Fri Dec 11",
+    "body": "Hi team,\n\nAttached is ONE form with every check from your store that is still waiting for an answer (Nov 30 – Dec 9): 8 checks, 6 already overdue. This replaces the earlier forms. Fill in every box and send it back, or reply to this email with an answer for each check, by end of day Friday, December 11.\n\nFor each check tell me: what happened, who did it, who approved it (the manager's own name, not a shared login), the proof (receipt, coupon or signed slip) and what changes.\n\n1. Void · Check 341810051 · Void $0.99 · Testing (Risk: Medium)\nTue Dec 1 16:14 · Q4 Week 10 · OVERDUE (due Mon Dec 7, 12 PM)\nVoided by Gregory Vacca · approved by Gregory Vacca\nWhat we see: BBQ Sauce $0.99 voided \"Testing\" at 4:14 PM. Tuesday 3–5 PM is when the egg-modifier glitch blocked card payments (Mike's 4:13 PM email: void the eggs and re-add as poached).\n- Was this voided to get around the egg-modifier glitch? Give the new check number where the same food was re-rung and paid.\n- Was any food remade or wasted? Do not use \"Testing\" on live checks; use the correct reason.\nYour answer:\n\n2. Void · Check 341784405 · Void $32.16 · Testing (Risk: High)\nTue Dec 1 16:45 · Q4 Week 10 · OVERDUE (due Mon Dec 7, 12 PM)\nVoided by Gregory Vacca · approved by Gregory Vacca\nWhat we see: Full table voided \"Testing\" at 4:45 PM, voided and approved by Gregory Vacca himself. Tuesday 3–5 PM is when the egg-modifier glitch blocked card payments (Mike's 4:13 PM email: void the eggs and re-add as poached).\n- Was this voided to get around the egg-modifier glitch? Give the new check number where the same food was re-rung and paid.\n- Was any food remade or wasted? Do not use \"Testing\" on live checks; use the correct reason.\nYour answer:\n\n3. Discount over $20 · Check 341816344 · Discount $20.98 · PanRev Bday (Risk: Medium)\nTue Dec 1 17:40 · Q4 Week 10 · OVERDUE (due Mon Dec 7, 12 PM)\nUsed by Ricardo Ponce · approved by Gregory Vacca\nWhat we see: One PanRev Birthday entrée plus its sub upcharge.\n- Was the birthday verified in the app/ID?\nYour answer:\n\n4. Reopened check · Check 342470215 · Reopen · Closed Out Wrong Table (Risk: Medium)\nFri Dec 4 20:08 · Q4 Week 10 · OVERDUE (due Mon Dec 7, 12 PM)\nStaff Renee Cyr · approved by Katey Lheureux\nWhat we see: Cash check reopened \"Closed Out Wrong Table\" and re-closed as VISA + cash with a $7.51 tip added.\n- Which table was the cash really for? Did the cash drawer match? Send the receipt.\nYour answer:\n\n5. Discount over $20 · Check 342958187 · Discount $23.42 · Coupon 20% (Risk: Medium)\nSun Dec 6 11:02 · Q4 Week 10 · OVERDUE (due Tue Dec 8)\nUsed by Madison Hawse · approved by Silvia Campos\nWhat we see: Coupon 20% on a large party.\n- What coupon was used? Keep it with the receipt.\nYour answer:\n\n6. Discount over $20 · Check 343003349 · Discount $25.09 · Coupon Open (Risk: High)\nSun Dec 6 12:18 · Q4 Week 10 · OVERDUE (due Tue Dec 8)\nUsed by Samantha Graham · approved by Silvia Campos\nWhat we see: Hand-keyed Coupon Open took two entrées to $0, approved by Silvia Campos.\n- What coupon or reason? Why an open amount instead of the coupon key?\nYour answer:\n\n7. Discount over $20 · Check 343611703 · Discount $21.58 · Coupon 20% (Risk: Medium)\nTue Dec 8 20:24 · Q4 Week 11 · Due Thu Dec 10\nUsed by Ricardo Ponce · approved by Katey Lheureux\nWhat we see: Coupon 20% on a large party.\n- What coupon was used? Keep it with the receipt.\nYour answer:\n\n8. Reopened check · Check 343793078 · Reopen · Closed Out Wrong Table (Risk: High)\nWed Dec 9 18:26 · Q4 Week 11 · Due Fri Dec 11\nStaff Jessica Jeffries · approved by Katey Lheureux\nWhat we see: Paid cash check ($62.51) reopened \"Closed Out Wrong Table\" and a $16.99 discount added after payment; re-closed at $43.60 cash.\n- Was the $18.91 difference given back to the guest in cash? Which discount and why after payment?\n- If it was the wrong table, which check was the cash really for? Did the drawer match?\nYour answer:\n\nEvery check left unanswered will be treated as a cash shortage and investigated.\n\nThank you.\n\nAtentamente y respetuosamente,\nJose Monterrosa | Area Supervisor"
+   },
+   {
+    "id": "2026-allopen-dec10__3616",
+    "store": "3616",
+    "label": "ALL open checks Nov 30 – Dec 9",
+    "checks": 1,
+    "high": 0,
+    "due": "Fri Dec 11",
+    "file": "forms/IHOP_3616_ALL_OPEN_Follow-ups_Dec10.pdf",
+    "to": "ihop3616@kmgihop.com",
+    "cc": "mikek@kmgihop.com",
+    "subject": "URGENT – All open follow-ups (Nov 30 – Dec 9) – due Fri Dec 11",
+    "body": "Hi team,\n\nAttached is ONE form with every check from your store that is still waiting for an answer (Nov 30 – Dec 9): 1 check, 1 already overdue. This replaces the earlier forms. Fill in every box and send it back, or reply to this email with an answer for each check, by end of day Friday, December 11.\n\nFor each check tell me: what happened, who did it, who approved it (the manager's own name, not a shared login), the proof (receipt, coupon or signed slip) and what changes.\n\n1. Discount over $20 · Check 342735525 · Discount $24.27 · PunchH in Store (Risk: Medium)\nSat Dec 5 13:56 · Q4 Week 10 · OVERDUE (due Tue Dec 8)\nUsed by Talya King · approved by Glenda Sosa\nWhat we see: PunchH loyalty reward on three items.\n- Was the reward redeemed in the app?\nYour answer:\n\nEvery check left unanswered will be treated as a cash shortage and investigated.\n\nThank you.\n\nAtentamente y respetuosamente,\nJose Monterrosa | Area Supervisor"
+   },
+   {
+    "id": "2026-allopen-dec10__3929",
+    "store": "3929",
+    "label": "ALL open checks Nov 30 – Dec 9",
+    "checks": 4,
+    "high": 0,
+    "due": "Fri Dec 11",
+    "file": "forms/IHOP_3929_ALL_OPEN_Follow-ups_Dec10.pdf",
+    "to": "ihop3929@kmgihop.com",
+    "cc": "mikek@kmgihop.com",
+    "subject": "URGENT – All open follow-ups (Nov 30 – Dec 9) – due Fri Dec 11",
+    "body": "Hi team,\n\nAttached is ONE form with every check from your store that is still waiting for an answer (Nov 30 – Dec 9): 4 checks, 3 already overdue. This replaces the earlier forms. Fill in every box and send it back, or reply to this email with an answer for each check, by end of day Friday, December 11.\n\nFor each check tell me: what happened, who did it, who approved it (the manager's own name, not a shared login), the proof (receipt, coupon or signed slip) and what changes.\n\n1. Discount over $20 · Check 342367317 · Discount $22.99 · PanRev Bday $15.29 + Coupon 20% $7.70 (Risk: Medium)\nFri Dec 4 12:17 · Q4 Week 10 · OVERDUE (due Mon Dec 7, 12 PM)\nUsed by Michelle Crider · approved by Michael Ray\nWhat we see: Birthday reward plus a 20% coupon on the same check (allowed combination).\n- Was the birthday verified and the 20% coupon collected?\nYour answer:\n\n2. Discount over $20 · Check 342643124 · Discount $20.98 · KidsEatFree + BOGO (Risk: Medium)\nSat Dec 5 11:22 · Q4 Week 10 · OVERDUE (due Tue Dec 8)\nUsed by Michelle Crider · approved by Michael Ray\nWhat we see: BOGO plus Kids Eat Free on one check.\n- What BOGO coupon was used, and how many paid adult entrées were on the check?\nYour answer:\n\n3. Discount over $20 · Check 342825998 · Discount $22.02 · BOGO shakes + Coupon 20% (Risk: Medium)\nSat Dec 5 19:54 · Q4 Week 10 · OVERDUE (due Tue Dec 8)\nUsed by Brooklyn Morris · approved by Richara Gonzales\nWhat we see: BOGO milkshakes plus 20% coupon on one check.\n- What coupons were presented? Both shakes show as discounted.\nYour answer:\n\n4. Discount over $20 · Check 343263706 · Discount $55.85 · 1st Resp 50% (Risk: Medium)\nMon Dec 7 08:19 · Q4 Week 11 · Due Thu Dec 10\nUsed by Michelle Crider · approved by Cristian Garcia\nWhat we see: First Responder 50% on a whole large table ($55.85) Monday morning.\n- Was a first-responder ID shown? Does 1st Resp 50% cover the whole table or only the responder's meal?\nYour answer:\n\nEvery check left unanswered will be treated as a cash shortage and investigated.\n\nThank you.\n\nAtentamente y respetuosamente,\nJose Monterrosa | Area Supervisor"
    }
   ]
  },
