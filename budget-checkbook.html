@@ -109,7 +109,7 @@ body.locked header,body.locked main{visibility:hidden}
 <label>Store PIN (6 digits)<input id="gatePin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6" placeholder="••••••"></label>
 <button class="big" id="gateGo">Sign in with store PIN</button>
 <p id="gateErr" role="alert"></p>
-<button class="ghost" id="gateOwner">Owner sign-in (Google)</button>
+<button class="ghost" id="gateOwner">Owner sign-in (Google)</button> <button class="ghost" id="gateSupBtn">Area Supervisor sign-in (PIN)</button><div id="supBox" hidden><label>Supervisor<select id="gateSupSel"><option value="sup1">Area Supervisor 1</option><option value="sup2">Area Supervisor 2</option></select></label><label>Supervisor PIN (6 digits)<input id="gateSupPin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6" placeholder="••••••"></label><button class="big" id="gateSupGo">Sign in as supervisor (view only)</button></div>
 </div></div>
 <header class="band top">
  <div class="grid">
@@ -286,7 +286,7 @@ function renderPlan(){const P=W,rs=(ROLE.store?STORES.filter(s=>s[0]===ROLE.stor
   if(wageWrites.length){if(ROLE.owner)await saveConfig();else for(const[wn,wv]of wageWrites)await fbDb.ref('budget/config/stores/'+wn+'/wage').set(wv)}merge();render();$('planSt').textContent='Saved '+new Date().toLocaleTimeString()}catch(err){$('planSt').textContent='Could not save: '+err.message}}}
 
 function render(){for(const n in cfg.stores)for(const b of cfg.stores[n].b||[])if(b&&b.util==null)b.util=.03;W=Math.min(NW,Math.max(1,W));$('wk').value=W;
- if(ROLE.store){if(view!=='planner'&&view!=='store-'+ROLE.store)view='store-'+ROLE.store;$('setup').style.display='none';$('storeSel').style.display='none'}
+ if(ROLE.store){if(view!=='planner'&&view!=='store-'+ROLE.store)view='store-'+ROLE.store;$('setup').style.display='none';$('storeSel').style.display='none'}  if(ROLE.supervisor)$('setup').style.display='none';
  $('wk').innerHTML=Array.from({length:NW},(_,i)=>`<option value="${i+1}" ${i+1===W?'selected':''}>${qwk(i+1)} · ${wkEnd(i+1)} (FY ${i+1})</option>`).join('');
  $('tabs').innerHTML=(ROLE.store?[['store-'+ROLE.store,'My store'],['planner','Spend planner']]:[['summary','14 stores'],['district-1',cfg.d1],['district-2',cfg.d2],['planner','Spend planner']]).map(([h,l])=>`<button aria-pressed="${view===h}" data-h="${h}">${esc(l)}</button>`).join('');
  for(const b of $('tabs').children)b.onclick=()=>{location.hash=b.dataset.h};
@@ -308,9 +308,9 @@ function normCfg(v){const c=JSON.parse(JSON.stringify(v));c.stores=c.stores||{};
   const raw=s.b||{};s.b=[0,1,2,3].map(i=>{const b=(Array.isArray(raw)?raw[i]:raw[i]??raw[String(i)])||{};return{food:.215,labor:l,china:.0011,supp:.017,linen:.0011,maint:m,bev:.2,comps:null,util:.03,...b}});
   if(s.cc==null)s.cc=0;if(s.sos==null)s.sos=45;if(!s.alc)s.alc=a;if(!s.d)s.d=d}
  if(!c.week1)c.week1='2026-01-04';if(!c.d1)c.d1='Jose District';if(!c.d2)c.d2='Maria Jorge District';return c}
-async function saveConfig(){await fbDb.ref('budget/config').set(JSON.parse(JSON.stringify(cfg)))}
+async function saveConfig(){if(ROLE.supervisor)return;await fbDb.ref('budget/config').set(JSON.parse(JSON.stringify(cfg)))}
 db={collection(name){return{
-  doc(id){return{set:o=>fbDb.ref('budget/entries/'+id).set(o)}}}}};
+  doc(id){return{set:o=>ROLE.supervisor?Promise.resolve():fbDb.ref('budget/entries/'+id).set(o)}}}}};
 function firstW(){if(first){W=lastWk()+(view==='planner'?1:0);first=false}}
 async function maybeSeed(){
  const es=await fbDb.ref('budget/entries').once('value');
@@ -319,14 +319,14 @@ async function maybeSeed(){
   await fbDb.ref('budget').update(up);$('st').textContent='Seed data loaded into Firebase (first owner sign-in).'}}
 function startData(){if(dataStarted)return;dataStarted=true;
  fbDb.ref('budget/config').on('value',s=>{const v=s.val();if(v){cfg=normCfg(v);cfgFromDb=true;render()}},e=>{$('st').textContent='Could not read setup: '+e.message});
- if(ROLE.owner){maybeSeed().catch(e=>{$('st').textContent='Seed failed: '+e.message});
+ if(ROLE.supervisor){fbDb.ref('budget/entries').on('value',s=>{LIVE=s.val()||{};merge();firstW();$('st').textContent='Signed in as Area Supervisor — view only. You can open any of the 14 stores.';render()},e=>{$('st').textContent='Could not read data: '+e.message})}else if(ROLE.owner){maybeSeed().catch(e=>{$('st').textContent='Seed failed: '+e.message});
   fbDb.ref('budget/entries').on('value',s=>{LIVE=s.val()||{};merge();firstW();$('st').textContent='Signed in as owner — all changes save to Firebase and are visible to each store manager for their store.';render()},e=>{$('st').textContent='Could not read data: '+e.message});
   fbDb.ref('budget/pinStatus').on('value',s=>{pinStatus=s.val()||{};if(ROLE.owner)renderPinAdmin()});
  }else{const n=ROLE.store;let pending=NW;
   for(let w=1;w<=NW;w++){fbDb.ref('budget/entries/'+n+'-'+w).on('value',s=>{const v=s.val();if(v)LIVE[n+'-'+w]=v;else delete LIVE[n+'-'+w];merge();if(pending>0){pending--;if(pending===0)firstW()}debounceRender()},e=>{$('st').textContent='Could not read data: '+e.message})}
   $('st').textContent='Signed in as store #'+n+' — you see and edit only your store. Changes save to Firebase.'}}
 function renderAuthBar(){const b=$('authBar');if(!ROLE.user){b.innerHTML='';return}
- const who=ROLE.owner?'Owner · '+esc(ROLE.user.email):'Store #'+ROLE.store+' · '+esc(name(ROLE.store));
+ const who=ROLE.owner?'Owner · '+esc(ROLE.user.email):ROLE.supervisor?'Area Supervisor · view only':'Store #'+ROLE.store+' · '+esc(name(ROLE.store));
  b.innerHTML=`<span>Signed in: ${who}</span>${ROLE.store?'<button id="chgPinBtn">Change PIN</button>':''}<button id="signOutBtn">Sign out</button>`;
  $('signOutBtn').onclick=()=>fbAuth.signOut();
  const cp=$('chgPinBtn');if(cp)cp.onclick=()=>{const box=$('pinBox');box.hidden=!box.hidden;
@@ -357,7 +357,7 @@ function initAuth(){
   if(!/^\d{6}$/.test(pin)){gateErr('Enter the 6-digit store PIN.');return}gateErr('Signing in…');
   try{await fbAuth.signInWithEmailAndPassword('store'+n+'@kmgihop.app',pin)}
   catch(e){gateErr(e.code==='auth/user-not-found'?'No PIN account for this store yet — ask Fernando to create it.':(e.code==='auth/wrong-password'||e.code==='auth/invalid-credential')?'Wrong PIN for this store.':'Sign-in failed: '+e.message)}};
- $('gatePin').addEventListener('keydown',e=>{if(e.key==='Enter')$('gateGo').click()});
+ $('gatePin').addEventListener('keydown',e=>{if(e.key==='Enter')$('gateGo').click()});  $('gateSupBtn').onclick=()=>{const b=$('supBox');b.hidden=!b.hidden};  $('gateSupGo').onclick=async()=>{const pin=$('gateSupPin').value.trim();if(!/^\d{6}$/.test(pin)){gateErr('Enter the 6-digit supervisor PIN.');return}gateErr('Signing in…');try{await fbAuth.signInWithEmailAndPassword($('gateSupSel').value+'@kmgihop.app',pin)}catch(e){gateErr(e.code==='auth/user-not-found'?'No PIN account for this supervisor yet — ask Fernando to create it.':(e.code==='auth/wrong-password'||e.code==='auth/invalid-credential')?'Wrong supervisor PIN.':'Sign-in failed: '+e.message)}};  $('gateSupPin').addEventListener('keydown',e=>{if(e.key==='Enter')$('gateSupGo').click()});
  $('gateOwner').onclick=async()=>{const provider=new firebase.auth.GoogleAuthProvider();
   const isMobile=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
   if(isMobile){try{await fbAuth.signInWithRedirect(provider)}catch(e){gateErr('Sign-in failed: '+e.message)}return}
@@ -366,9 +366,9 @@ function initAuth(){
   if(!u){ROLE={owner:false,store:null,user:null};dataStarted=false;$('authGate').hidden=false;document.body.classList.add('locked');renderAuthBar();return}
   const email=(u.email||'').toLowerCase();
   if(email===OWNER_EMAIL){ROLE={owner:true,store:null,user:u}}
-  else{const m=email.match(/^store(\d+)@kmgihop\.app$/);if(m&&cfg.stores[m[1]]){ROLE={owner:false,store:+m[1],user:u};if(view!=='planner')view='store-'+m[1]}else{gateErr('This Google account is not authorized for the Budget Checkbook.');fbAuth.signOut();return}}
+  else if(email==='sup1@kmgihop.app'||email==='sup2@kmgihop.app'){ROLE={owner:false,store:null,user:u,supervisor:true};if(view!=='planner'&&!view.startsWith('store-'))view='summary'}else{const m=email.match(/^store(\d+)@kmgihop\.app$/);if(m&&cfg.stores[m[1]]){ROLE={owner:false,store:+m[1],user:u};if(view!=='planner')view='store-'+m[1]}else{gateErr('This Google account is not authorized for the Budget Checkbook.');fbAuth.signOut();return}}
   $('authGate').hidden=true;document.body.classList.remove('locked');gateErr('');renderAuthBar();render();startData()})}
-merge();render();initAuth();
+merge();render();initAuth();  const _render=render;render=function(){_render();if(ROLE.supervisor){document.querySelectorAll('#main input,#main select,#main button,#setup input,#setup select,#setup button').forEach(e=>{e.disabled=true})}};
 }
 </script>
 </body>
