@@ -30,7 +30,7 @@ h1{font-size:1.6rem;font-weight:800}h2{font-size:1.1rem;font-weight:700}h3{font-
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
 (function(){
-  var ALLOWED = ["fernandojrmonterrosa@gmail.com","josem@kmgihop.com","clock@kmgihop.app"];
+  var ALLOWED = ["fernandojrmonterrosa@gmail.com","josem@kmgihop.com","clock@kmgihop.app","guest@kmgihop.app"];
   firebase.initializeApp({"apiKey": "AIzaSyDCkl_exvV_-rtb2P75AVjPxVG4Kwx1lNI", "authDomain": "ihop-stores-evalautions.web.app", "databaseURL": "https://ihop-stores-evalautions-default-rtdb.firebaseio.com", "projectId": "ihop-stores-evalautions", "storageBucket": "ihop-stores-evalautions.firebasestorage.app", "messagingSenderId": "621651767387", "appId": "1:621651767387:web:1597e798deec18b8decf7e"});
   var auth = firebase.auth();
   var btn = document.getElementById('gateBtn');
@@ -50,7 +50,7 @@ h1{font-size:1.6rem;font-weight:800}h2{font-size:1.1rem;font-weight:700}h3{font-
     var pin = (pinIn.value||'').trim();
     if(pin.length < 6){ msg.textContent = 'PIN must be at least 6 digits.'; return; }
     msg.textContent = 'Checking PIN…';
-    auth.signInWithEmailAndPassword('clock@kmgihop.app', pin).catch(function(){ msg.textContent = 'Wrong PIN. Try again.'; pinIn.value=''; pinIn.focus(); });
+    auth.signInWithEmailAndPassword('clock@kmgihop.app', pin).catch(function(){ auth.signInWithEmailAndPassword('guest@kmgihop.app', pin).catch(function(){ msg.textContent = 'Wrong PIN. Try again.'; pinIn.value=''; pinIn.focus(); }); });
   }
   pinBtn.addEventListener('click', tryPin);
   pinIn.addEventListener('keydown', function(e){ if(e.key==='Enter') tryPin(); });

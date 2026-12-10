@@ -124,7 +124,7 @@ body.locked header,body.locked main{visibility:hidden}
 <button class="ghost" id="gateOwner">Owner sign-in (Google)</button>
 <button class="ghost" id="gateSup">Area Supervisor sign-in (PIN)</button>
 <div id="supPanel" hidden>
-<label>Supervisor<select id="supWho"><option value="sup1@kmgihop.app">Area Supervisor 1</option><option value="sup2@kmgihop.app">Area Supervisor 2</option></select></label>
+<label>Supervisor<select id="supWho"><option value="sup1@kmgihop.app">Area Supervisor 1</option><option value="sup2@kmgihop.app">Area Supervisor 2</option><option value="guest@kmgihop.app">Guest — view only (48h)</option></select></label>
 <label>Supervisor PIN (6 digits)<input id="supPin" type="password" inputmode="numeric" autocomplete="current-password" maxlength="6" placeholder="••••••"></label>
 <button class="big" id="supGo">Sign in as supervisor (view only)</button>
 </div>
@@ -353,7 +353,7 @@ function startData(){if(dataStarted)return;dataStarted=true;
   for(let w=1;w<=NW;w++){fbDb.ref('budget/entries/'+n+'-'+w).on('value',s=>{const v=s.val();if(v)LIVE[n+'-'+w]=v;else delete LIVE[n+'-'+w];merge();if(pending>0){pending--;if(pending===0)firstW()}debounceRender()},e=>{$('st').textContent='Could not read data: '+e.message})}
   $('st').textContent='Signed in as store #'+n+' — you see and edit only your store. Changes save to Firebase.'}}
 function renderAuthBar(){const b=$('authBar');if(!ROLE.user){b.innerHTML='';return}
- const who=ROLE.owner?'Owner · '+esc(ROLE.user.email):(ROLE.supervisor?'Area Supervisor · view only':'Store #'+ROLE.store+' · '+esc(name(ROLE.store)));
+ const who=ROLE.owner?'Owner · '+esc(ROLE.user.email):(ROLE.supervisor?((ROLE.user.email||'').toLowerCase()==='guest@kmgihop.app'?'Guest · view only':'Area Supervisor · view only'):'Store #'+ROLE.store+' · '+esc(name(ROLE.store)));
  b.innerHTML=`<span>Signed in: ${who}</span>${ROLE.store?'<button id="chgPinBtn">Change PIN</button>':''}<button id="signOutBtn">Sign out</button>`;
  $('signOutBtn').onclick=()=>fbAuth.signOut();
  const cp=$('chgPinBtn');if(cp)cp.onclick=()=>{const box=$('pinBox');box.hidden=!box.hidden;
@@ -425,7 +425,7 @@ $('gateOwner').onclick=async()=>{const provider=new firebase.auth.GoogleAuthProv
   if(!u){ROLE={owner:false,store:null,supervisor:false,user:null};dataStarted=false;if(accessRef){accessRef.off();accessRef=null}$('payGate').hidden=true;$('authGate').hidden=false;document.body.classList.add('locked');renderAuthBar();return}
   const email=(u.email||'').toLowerCase();
   if(email===OWNER_EMAIL){ROLE={owner:true,store:null,user:u}}
-  else if(email==='sup1@kmgihop.app'||email==='sup2@kmgihop.app'){ROLE={owner:false,store:null,supervisor:true,user:u};$('payGate').hidden=true;$('authGate').hidden=true;document.body.classList.remove('locked');gateErr('');renderAuthBar();render();startData();return}
+  else if(email==='sup1@kmgihop.app'||email==='sup2@kmgihop.app'||email==='guest@kmgihop.app'){ROLE={owner:false,store:null,supervisor:true,user:u};$('payGate').hidden=true;$('authGate').hidden=true;document.body.classList.remove('locked');gateErr('');renderAuthBar();render();startData();return}
   else{const m=email.match(/^store(\d+)@kmgihop\.app$/);if(m&&cfg.stores[m[1]]){ROLE={owner:false,store:+m[1],user:u};if(view!=='planner')view='store-'+m[1];checkAccess(+m[1]);return}else{gateErr('This Google account is not authorized for the Budget Checkbook.');fbAuth.signOut();return}}
   $('authGate').hidden=true;document.body.classList.remove('locked');gateErr('');renderAuthBar();render();startData()})}
 merge();render();initAuth();

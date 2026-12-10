@@ -115,14 +115,14 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script>
 (function(){
-  var ALLOWED = ["fernandojrmonterrosa@gmail.com","eval@kmgihop.app"];
+  var ALLOWED = ["fernandojrmonterrosa@gmail.com","eval@kmgihop.app","guest@kmgihop.app"];
   if(!firebase.apps.length) firebase.initializeApp({"apiKey": "AIzaSyDCkl_exvV_-rtb2P75AVjPxVG4Kwx1lNI", "authDomain": "ihop-stores-evalautions.web.app", "databaseURL": "https://ihop-stores-evalautions-default-rtdb.firebaseio.com", "projectId": "ihop-stores-evalautions", "storageBucket": "ihop-stores-evalautions.firebasestorage.app", "messagingSenderId": "621651767387", "appId": "1:621651767387:web:1597e798deec18b8decf7e"});
   var auth = firebase.auth();
   var btn = document.getElementById('gateBtn');
   var msg = document.getElementById('gateMsg');
   function unlock(){ var o=document.getElementById('gateOverlay'); if(o) o.remove(); var s=document.getElementById('gateStyle'); if(s) s.remove(); document.documentElement.style.visibility='visible'; }
   auth.onAuthStateChanged(function(u){
-    if(u && ALLOWED.indexOf((u.email||'').toLowerCase())>=0){ unlock(); }
+    if(u && ALLOWED.indexOf((u.email||'').toLowerCase())>=0){ unlock(); if((u.email||'').toLowerCase()==='guest@kmgihop.app'){ window.__guest=true; var gl=function(){ document.querySelectorAll('input,select,textarea').forEach(function(el){ if(el.type!=='search'&&!/search/i.test(el.placeholder||'')) el.disabled=true; }); document.querySelectorAll('button').forEach(function(el){ if(/save|delete|submit|new eval|add photo|remove|create/i.test(el.textContent||'')) el.style.display='none'; }); }; gl(); setInterval(gl,700); var b=document.createElement('div'); b.textContent='Guest view — read only'; b.style.cssText='position:fixed;bottom:10px;left:10px;background:#0a4ea3;color:#fff;padding:6px 12px;border-radius:999px;font:600 12px system-ui;z-index:9999'; document.body.appendChild(b); } }
     else if(u){ msg.textContent = u.email + ' is not authorized for this page.'; auth.signOut(); }
   });
   btn.addEventListener('click', function(){
@@ -135,7 +135,7 @@
     var pin = (pinIn.value||'').trim();
     if(pin.length < 6){ msg.textContent = 'PIN must be at least 6 digits.'; return; }
     msg.textContent = 'Checking PIN…';
-    auth.signInWithEmailAndPassword('eval@kmgihop.app', pin).catch(function(){ msg.textContent = 'Wrong PIN. Try again.'; pinIn.value=''; pinIn.focus(); });
+    auth.signInWithEmailAndPassword('eval@kmgihop.app', pin).catch(function(){ auth.signInWithEmailAndPassword('guest@kmgihop.app', pin).catch(function(){ msg.textContent = 'Wrong PIN. Try again.'; pinIn.value=''; pinIn.focus(); }); });
   }
   pinBtn.addEventListener('click', tryPin);
   pinIn.addEventListener('keydown', function(e){ if(e.key==='Enter') tryPin(); });

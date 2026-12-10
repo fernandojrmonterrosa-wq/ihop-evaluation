@@ -389,13 +389,13 @@ a.btn { text-decoration: none; display: inline-block; }
 (function(){
   var CFG = {apiKey:"AIzaSyDCkl_exvV_-rtb2P75AVjPxVG4Kwx1lNI",authDomain:"ihop-stores-evalautions.firebaseapp.com",databaseURL:"https://ihop-stores-evalautions-default-rtdb.firebaseio.com",projectId:"ihop-stores-evalautions"};
   firebase.initializeApp(CFG);
-  var OWNER='fernandojrmonterrosa@gmail.com', PINMAIL='reopen@kmgihop.app';
+  var OWNER='fernandojrmonterrosa@gmail.com', PINMAIL='reopen@kmgihop.app', GUEST='guest@kmgihop.app'; var isGuest=false;
   var rtdb = firebase.database();
   var authReady = new Promise(function(resolve){
     firebase.auth().onAuthStateChanged(function(u){
       if(!u) return;
       var em=(u.email||'').toLowerCase();
-      if(em!==OWNER && em!==PINMAIL){ err('This account is not allowed.'); firebase.auth().signOut(); return; }
+      if(em!==OWNER && em!==PINMAIL && em!==GUEST){ err('This account is not allowed.'); firebase.auth().signOut(); return; } isGuest=(em===GUEST); window.__isGuest=isGuest; if(isGuest){ var gl=function(){ document.querySelectorAll('input,select,textarea').forEach(function(el){ if(el.type!=='search'&&!/search/i.test(el.placeholder||'')) el.disabled=true; }); document.querySelectorAll('button').forEach(function(el){ if(/save review|send pdf|send email|upload|delete|mark sent|not sent/i.test(el.textContent||'')) el.style.display='none'; }); }; setInterval(gl,700); var b=document.createElement('div'); b.textContent='Guest view — read only'; b.style.cssText='position:fixed;bottom:10px;left:10px;background:#0a4ea3;color:#fff;padding:6px 12px;border-radius:999px;font:600 12px system-ui;z-index:99998'; document.body.appendChild(b); }
       resolve(u);
       ov.style.display='none';
       var so=document.createElement('button');
@@ -432,7 +432,7 @@ a.btn { text-decoration: none; display: inline-block; }
       var pin=document.getElementById('rdr-pin').value.trim();
       if(!pin){ err('Enter the PIN.'); return; }
       err('');
-      firebase.auth().signInWithEmailAndPassword(PINMAIL, pin).catch(function(){ err('Wrong PIN. Try again.'); });
+      firebase.auth().signInWithEmailAndPassword(PINMAIL, pin).catch(function(){ firebase.auth().signInWithEmailAndPassword(GUEST, pin).catch(function(){ err('Wrong PIN. Try again.'); }); });
     }
     document.getElementById('rdr-pinbtn').onclick=pinGo;
     document.getElementById('rdr-pin').addEventListener('keydown',function(e){ if(e.key==='Enter') pinGo(); });
