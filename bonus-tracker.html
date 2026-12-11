@@ -7,6 +7,7 @@
 <button id="gateBtn">Sign in with Google</button><div id="gateMsg"></div></div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
 (function(){
   var ALLOWED = ["fernandojrmonterrosa@gmail.com","bonus@kmgihop.app","guest@kmgihop.app"];
@@ -361,7 +362,7 @@ button { min-height: 44px; }
       const key = 'kmg_bt_' + name;
       return {
         onSnapshot(cb) { const fire = () => cb(collSnap(key)); listeners[name] && listeners[name].push(fire); fire(); },
-        doc(id) { return { async set(obj) { const map = LS.get(key, {}); map[id] = obj; LS.set(key, map); emit(name); } }; }
+        doc(id) { return { async set(obj) { const map = LS.get(key, {}); map[id] = obj; LS.set(key, map); rtPush('bonus/' + name + '/' + id, obj); emit(name); } }; }
       };
     },
     doc(path) {
@@ -372,10 +373,43 @@ button { min-height: 44px; }
           if (path === 'config/managers') listeners.managers.push(fire);
           fire();
         },
-        async set(obj) { LS.set(key, obj); if (path === 'config/managers') emit('managers'); }
+        async set(obj) { LS.set(key, obj); rtPush('bonus/' + path, obj); if (path === 'config/managers') emit('managers'); }
       };
     }
   };
+  /* ---- RTDB sync (Budget Reports + Bonus unification) ----
+     Weeks + manager config sync to RTDB /bonus/weeks and /bonus/config/managers.
+     localStorage stays as offline cache. Guest (guest@) reads are allowed by
+     rules v8 until expiry; guest writes are denied by rules and swallowed here. */
+  let rtDb = null, rtReady = false;
+  function rtPush(path, obj) {
+    if (!rtReady || !rtDb) return;
+    try { rtDb.ref(path).set(obj).catch(e => console.warn('bonus sync write denied (read-only session?)', e && e.code)); } catch (e) {}
+  }
+  function rtInit() {
+    if (rtReady || typeof firebase === 'undefined' || !firebase.database) return;
+    rtDb = firebase.database();
+    const wRef = rtDb.ref('bonus/weeks'), cRef = rtDb.ref('bonus/config/managers');
+    wRef.once('value').then(s => {
+      const remote = s.val(), local = LS.get('kmg_bt_weeks', {});
+      if (remote && Object.keys(remote).length) {
+        LS.set('kmg_bt_weeks', Object.assign({}, local, remote)); emit('weeks');
+        Object.keys(local).forEach(id => { if (!remote[id]) rtDb.ref('bonus/weeks/' + id).set(local[id]).catch(() => {}); });
+      } else if (Object.keys(local).length) {
+        wRef.set(local).catch(e => console.warn('bonus migration write denied', e && e.code));
+      }
+      rtReady = true;
+      wRef.on('value', s2 => { const v = s2.val(); if (v) { LS.set('kmg_bt_weeks', v); emit('weeks'); } });
+    }).catch(e => console.warn('bonus weeks read failed', e && e.code));
+    cRef.once('value').then(s => {
+      const remote = s.val(), local = LS.get('kmg_bt_config_managers', null);
+      if (remote) { LS.set('kmg_bt_config_managers', remote); emit('managers'); }
+      else if (local) cRef.set(local).catch(() => {});
+      cRef.on('value', s2 => { const v = s2.val(); if (v) { LS.set('kmg_bt_config_managers', v); emit('managers'); } });
+    }).catch(() => {});
+  }
+  if (typeof firebase !== 'undefined' && firebase.auth) firebase.auth().onAuthStateChanged(u => { if (u) rtInit(); });
+
   const downloads = {
     async save({ filename, data }) {
       const blob = new Blob([data], { type: 'text/csv' });

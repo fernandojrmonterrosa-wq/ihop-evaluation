@@ -1001,6 +1001,51 @@ tr.tdn-dist td{background:var(--navy2);color:#fff;text-align:left;font-weight:70
     document.getElementById('tdSave').onclick = tdSave;
     document.getElementById('tdCancel').onclick = function(){ panel.hidden = true; };
   }
+  /* ---- Bonus Tracker dual-write (unification) ----
+     After a Top Dog save, merge NGC/SOS/FSE/Mystery/Bev into the matching
+     RTDB /bonus/weeks/{year}-Q{q}-W{ww} week (read-merge-write; other bonus
+     fields preserved). Week id comes from /scorecards/weeks/{iso}/meta when
+     the Budget week exists; otherwise it is derived from the WE date
+     (fiscal quarters start on the first Sunday of Jan/Apr/Jul/Oct). */
+  function tdBonusWeekId(iso, meta) {
+    if (meta && meta.year && meta.week) {
+      var q = parseInt(String(meta.quarter).replace(/\D/g, ''), 10);
+      return { id: meta.year + '-Q' + q + '-W' + String(meta.week).padStart(2, '0'), year: meta.year, quarter: q, week: meta.week, we: meta.we };
+    }
+    var p = String(iso).split('-').map(Number); if (p.length !== 3) return null;
+    var d = new Date(Date.UTC(p[0], p[1] - 1, p[2]));
+    var qm = Math.floor(p[1] / 3) * 3; // 0-based quarter start month
+    var qs = new Date(Date.UTC(p[0], qm, 1));
+    while (qs.getUTCDay() !== 0) qs.setUTCDate(qs.getUTCDate() + 1);
+    var wk = Math.round((d - qs) / 604800000) + 1;
+    return { id: p[0] + '-Q' + (qm / 3 + 1) + '-W' + String(wk).padStart(2, '0'), year: p[0], quarter: qm / 3 + 1, week: wk, we: tdWe(iso) };
+  }
+  async function tdBonusDualWrite(iso, doc) {
+    if (typeof firebase === 'undefined' || !firebase.database) return;
+    var meta = null;
+    try { var s = await window.__scDb.doc('weeks/' + iso).get(); if (s.exists) meta = (s.data() || {}).meta || null; } catch (e) {}
+    var w = tdBonusWeekId(iso, meta); if (!w) return;
+    var ref = firebase.database().ref('bonus/weeks/' + w.id);
+    var cur = (await ref.once('value')).val() || {};
+    var stores = Object.assign({}, cur.stores || {});
+    Object.keys(doc.stores || {}).forEach(function (st) {
+      var t = doc.stores[st]; if (!t) return;
+      var prev = stores[st] || {};
+      stores[st] = Object.assign({}, prev, {
+        ngc_act: (typeof t.ngc === 'number') ? t.ngc : (prev.ngc_act != null ? prev.ngc_act : null),
+        sos_act: (typeof t.sos === 'number') ? t.sos : (prev.sos_act != null ? prev.sos_act : null),
+        fse_act: (typeof t.fse === 'number') ? Math.round(t.fse * 100) : (prev.fse_act != null ? prev.fse_act : null),
+        oe_act: (typeof t.mystery === 'number') ? Math.round(t.mystery * 100) : (prev.oe_act != null ? prev.oe_act : null),
+        oe_src: 'Mystery Shop',
+        bev_act: (typeof t.bev === 'number') ? t.bev : (prev.bev_act != null ? prev.bev_act : null)
+      });
+    });
+    await ref.set(Object.assign({}, cur, {
+      id: w.id, year: w.year, quarter: w.quarter, week: w.week, we: w.we,
+      stores: stores, savedAt: new Date().toISOString(),
+      sources: Object.assign({}, cur.sources || {}, { topdog: 'Top Dog upload ' + iso })
+    }));
+  }
   async function tdSave(){
     var panel = document.getElementById('tdPanel');
     var dateV = document.getElementById('tdDate').value;
@@ -1019,6 +1064,7 @@ tr.tdn-dist td{background:var(--navy2);color:#fff;text-align:left;font-weight:70
       await window.__scEnsureAuth();
       var doc = {iso:iso, we:tdWe(iso), targets:TD_TARGETS, stores:stores, uploadedAt:new Date().toISOString()};
       await window.__scDb.doc('topdog/'+iso).set(doc);
+      try { await tdBonusDualWrite(iso, doc); } catch(e){ console.warn('bonus topdog dual-write failed', e); }
       tdDbCache[iso] = doc;
       var weekSel = document.getElementById('weekSel');
       panel.className = 'up okbox';
@@ -1309,6 +1355,38 @@ tr.tdn-dist td{background:var(--navy2);color:#fff;text-align:left;font-weight:70
       $('#cancelUp').onclick = () => { upPanel.hidden = true; };
     }
   }
+  /* ---- Bonus Tracker dual-write (unification) ----
+     After a Budget Report week saves to /scorecards/weeks, mirror the mapped
+     controllables into RTDB /bonus/weeks/{year}-Q{q}-W{ww} so the Bonus
+     Tracker updates from the same upload. Fields the Budget PDF does not
+     carry (ngc_act, fse_act, oe_act, oe_src) are preserved by read-merge. */
+  async function bonusDualWrite(rep, iso) {
+    if (typeof firebase === 'undefined' || !firebase.database) return;
+    const q = parseInt(String(rep.meta.quarter).replace(/\D/g, ''), 10);
+    const bid = rep.meta.year + '-Q' + q + '-W' + String(rep.meta.week).padStart(2, '0');
+    const ref = firebase.database().ref('bonus/weeks/' + bid);
+    const cur = (await ref.once('value')).val() || {};
+    const stores = Object.assign({}, cur.stores || {});
+    const num = v => (typeof v === 'number' && isFinite(v)) ? v : null;
+    K.STORES.forEach(s => {
+      const u = rep.units[s]; if (!u) return;
+      stores[s] = Object.assign({}, stores[s] || {}, {
+        food_act: num(u.food_qtd), food_bud: num(u.food_bud),
+        labor_act: num(u.labor_qtd), labor_bud: num(u.labor_bud),
+        china_act: num(u.china_qtd), china_bud: num(u.china_bud),
+        sup_act: num(u.supplies_qtd), sup_bud: num(u.supplies_bud),
+        linen_act: num(u.linen_qtd), linen_bud: num(u.linen_bud),
+        maint_act: num(u.maint_qtd), maint_bud: num(u.maint_bud),
+        bev_act: num(u.bev_qtd), sos_act: num(u.sos_qtd),
+        sales_qtd_vs_ly: num(u.sales_var_qtd_pct)
+      });
+    });
+    await ref.set(Object.assign({}, cur, {
+      id: bid, year: rep.meta.year, quarter: q, week: rep.meta.week, we: rep.meta.we,
+      stores: stores, savedAt: new Date().toISOString(),
+      sources: Object.assign({}, cur.sources || {}, { report: 'Budget Reports upload ' + iso })
+    }));
+  }
   async function saveUpload() {
     if (!pending || !db) return;
     try { await window.__scEnsureAuth(); } catch (e) { const p = document.getElementById('upPanel'); if (p) p.insertAdjacentHTML('beforeend', '<p class="t-bad">' + K.esc(e.message) + '</p>'); return; }
@@ -1323,6 +1401,7 @@ tr.tdn-dist td{background:var(--navy2);color:#fff;text-align:left;font-weight:70
         for (const d of old.docs) await db.doc('weeks/' + iso + '/analysis/' + d.id).delete();
       }
       await db.doc('weeks/' + iso).set(doc);
+      try { await bonusDualWrite(rep, iso); } catch (e) { console.warn('bonus dual-write failed', e); }
       pending = null; upPanel.className = 'up okbox'; upPanel.innerHTML = '<p>Saved. Everyone with access now sees WE ' + K.esc(rep.meta.we) + '.<\/p>';
       wantIso = iso; cur = null; setTimeout(() => { upPanel.hidden = true; }, 4000);
     } catch (e) {
