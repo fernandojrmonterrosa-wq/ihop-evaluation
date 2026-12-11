@@ -341,11 +341,12 @@ function callClaude(key, userText){
     return fetch('https://api.anthropic.com/v1/messages', {
       method:'POST',
       headers:{'Content-Type':'application/json', 'x-api-key': key, 'anthropic-version':'2023-06-01', 'anthropic-dangerous-direct-browser-access':'true'},
-      body: JSON.stringify({model: CLAUDE_MODELS[idx], max_tokens:2000, system: systemPrompt(), messages:[{role:'user', content: userText}]})
+      body: JSON.stringify({model: CLAUDE_MODELS[idx], max_tokens:4000, system: systemPrompt(), messages:[{role:'user', content: userText}]})
     }).then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error((j.error && j.error.message) || ('Claude error ' + r.status)); return j; }); })
     .then(function(j){
-      var t = j.content && j.content[0] && j.content[0].text;
-      if (!t) throw new Error('Claude returned no text.');
+      var t = '';
+      if (Array.isArray(j.content)) j.content.forEach(function(b){ if (b && b.type === 'text' && b.text) t += b.text; });
+      if (!t) throw new Error('Claude returned no text (stop_reason: ' + (j.stop_reason || 'unknown') + ').');
       return t;
     })
     .catch(function(e){
