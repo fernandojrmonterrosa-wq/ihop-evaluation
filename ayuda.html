@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ayuda — KMG Store Tools</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,'Segoe UI',Arial,sans-serif;background:#f4f9ff;color:#12233f}
+  header{background:linear-gradient(135deg,#0a2a5e,#0a4ea3);color:#fff;padding:22px 16px 18px;text-align:center;position:relative}
+  header h1{margin:0;font-size:26px;font-weight:800}
+  header p{margin:6px 0 0;font-size:14px;opacity:.92}
+  .smile{width:120px;height:10px;border-bottom:5px solid #c8102e;border-radius:50%;margin:8px auto 0}
+  .lang{position:absolute;top:12px;right:12px;display:flex;gap:6px}
+  .lang button{border:1px solid rgba(255,255,255,.6);background:transparent;color:#fff;border-radius:999px;padding:5px 12px;font-size:13px;font-weight:700;cursor:pointer}
+  .lang button.on{background:#fff;color:#0a2a5e}
+  main{max-width:680px;margin:0 auto;padding:18px 14px 60px}
+  .card{background:#fff;border:1px solid #d7e6f7;border-radius:14px;padding:18px 16px;box-shadow:0 2px 10px rgba(10,42,94,.06);margin-bottom:18px}
+  label{display:block;font-size:13px;font-weight:700;color:#0a2a5e;margin:14px 0 5px}
+  label:first-child{margin-top:0}
+  select,input[type=text],textarea{width:100%;padding:11px;border:1px solid #b9d2ee;border-radius:10px;font-size:15px;font-family:inherit;background:#fff}
+  textarea{min-height:110px;resize:vertical}
+  .count{font-size:12px;color:#7a8aa5;text-align:right;margin-top:3px}
+  .send{width:100%;margin-top:18px;padding:14px;border:0;border-radius:11px;background:#0a4ea3;color:#fff;font-size:16px;font-weight:800;cursor:pointer}
+  .send:disabled{opacity:.55}
+  .ok{display:none;background:#e8f7ee;border:1px solid #9fd8b4;color:#14532d;border-radius:11px;padding:14px;margin-top:16px;font-size:15px}
+  .err{display:none;background:#fdecec;border:1px solid #f3b3b3;color:#7a1f1f;border-radius:11px;padding:12px;margin-top:14px;font-size:14px}
+  .photoPrev{display:none;margin-top:10px;max-width:220px;border-radius:10px;border:1px solid #d7e6f7}
+  .ownerBtn{width:100%;padding:12px;border:1px solid #b9d2ee;border-radius:11px;background:#fff;color:#0a2a5e;font-size:15px;font-weight:700;cursor:pointer}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0}
+  .filters select{width:auto;flex:1;min-width:140px}
+  .ticket{border:1px solid #d7e6f7;border-radius:12px;padding:13px 14px;margin-bottom:12px;background:#fbfdff}
+  .ticket .meta{font-size:12px;color:#5b6f8f;margin-bottom:6px}
+  .badge{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:800;color:#fff;vertical-align:middle}
+  .b-nuevo{background:#c8102e}.b-visto{background:#d97706}.b-resuelto{background:#15803d}
+  .ticket .msg{white-space:pre-wrap;font-size:15px;margin:6px 0}
+  .ticket img.thumb{max-width:180px;border-radius:9px;border:1px solid #d7e6f7;cursor:zoom-in;margin-top:8px;display:block}
+  .ticket .acts{display:flex;gap:7px;flex-wrap:wrap;margin-top:11px}
+  .ticket .acts button{border:1px solid #b9d2ee;background:#fff;color:#0a2a5e;border-radius:999px;padding:6px 13px;font-size:13px;font-weight:700;cursor:pointer}
+  .ticket .acts button.del{color:#b91c1c;border-color:#f3b3b3}
+  .empty{color:#7a8aa5;text-align:center;padding:22px 0}
+  .lightbox{display:none;position:fixed;inset:0;background:rgba(4,12,28,.9);z-index:99999;align-items:center;justify-content:center;padding:16px}
+  .lightbox img{max-width:100%;max-height:92vh;border-radius:10px}
+  .foot{text-align:center;color:#7a8aa5;font-size:12px;margin-top:8px}
+  .foot a{color:#0a4ea3}
+</style>
+</head>
+<body>
+<header>
+  <div class="lang"><button id="langEs" class="on">ES</button><button id="langEn">EN</button></div>
+  <h1 id="hTitle">Ayuda — Store Tools</h1>
+  <div class="smile"></div>
+  <p id="hSub">¿Un problema con el sitio o una pregunta? Escríbelo aquí y Jose lo revisa.</p>
+</header>
+<main>
+  <section class="card">
+    <form id="helpForm">
+      <label id="lApp" for="fApp">¿En qué parte del sitio?</label>
+      <select id="fApp" required></select>
+      <label id="lTipo" for="fTipo">Tipo</label>
+      <select id="fTipo" required></select>
+      <label id="lNombre" for="fNombre">Tu nombre</label>
+      <input type="text" id="fNombre" maxlength="80" autocomplete="name">
+      <label id="lTienda" for="fTienda">Tienda</label>
+      <select id="fTienda"></select>
+      <label id="lMsg" for="fMsg">Mensaje</label>
+      <textarea id="fMsg" maxlength="1000" required></textarea>
+      <div class="count"><span id="msgCount">0</span>/1000</div>
+      <label id="lFoto" for="fFoto">Foto o captura (opcional)</label>
+      <input type="file" id="fFoto" accept="image/*">
+      <img id="photoPrev" class="photoPrev" alt="">
+      <button type="submit" class="send" id="sendBtn">Enviar</button>
+      <div class="ok" id="okBox"></div>
+      <div class="err" id="errBox"></div>
+    </form>
+  </section>
+
+  <section class="card">
+    <button class="ownerBtn" id="ownerBtn">Ver mensajes (Jose)</button>
+    <div id="inboxWrap" style="display:none">
+      <div class="filters">
+        <select id="fltStatus"></select>
+        <select id="fltApp"></select>
+      </div>
+      <div id="ticketList"></div>
+    </div>
+    <div class="err" id="ownerErr"></div>
+  </section>
+  <p class="foot"><a href="home.html">← KMG Store Tools</a></p>
+</main>
+<div class="lightbox" id="lightbox"><img id="lightImg" alt=""></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+(function(){
+  var CFG = {apiKey:"AIzaSyDCkl_exvV_-rtb2P75AVjPxVG4Kwx1lNI",authDomain:"ihop-stores-evalautions.firebaseapp.com",databaseURL:"https://ihop-stores-evalautions-default-rtdb.firebaseio.com",projectId:"ihop-stores-evalautions"};
+  firebase.initializeApp(CFG);
+  var OWNER='fernandojrmonterrosa@gmail.com';
+  var DBURL = CFG.databaseURL;
+
+  var APPS = [
+    ['home','Página principal','Home page'],['evaluations','Evaluations','Evaluations'],
+    ['checkbook','Budget Checkbook','Budget Checkbook'],['budget-reports','Budget Reports','Budget Reports'],
+    ['pulse','Manager Pulse','Manager Pulse'],['bonus','Bonus Tracker','Bonus Tracker'],
+    ['sos','SOS by Server','SOS by Server'],['86','86 Tracker','86 Tracker'],
+    ['clock','Clock Tracker','Clock Tracker'],['holiday','Holiday Tracker','Holiday Tracker'],
+    ['reviews','Manager Reviews','Manager Reviews'],['reopen','Reopen & Discount Review','Reopen & Discount Review'],
+    ['otro','Otro','Other']
+  ];
+  var TIPOS = [['problema','Problema','Problem'],['pregunta','Pregunta','Question'],['sugerencia','Sugerencia','Suggestion']];
+  var TIENDAS = ['496','0580','2010','3129','3278','3281','3384','3436','3463','3535','3556','3605','3616','3929'];
+  var T = {
+    es:{title:'Ayuda — Store Tools',sub:'¿Un problema con el sitio o una pregunta? Escríbelo aquí y Jose lo revisa.',
+      app:'¿En qué parte del sitio?',tipo:'Tipo',nombre:'Tu nombre',tienda:'Tienda',msg:'Mensaje',foto:'Foto o captura (opcional)',
+      send:'Enviar',sending:'Enviando…',oficina:'Oficina / Otra',owner:'Ver mensajes (Jose)',signout:'Salir',
+      ok:function(r){return '¡Gracias! Tu mensaje fue enviado. Referencia: <b>'+r+'</b>. Jose lo revisará pronto.';},
+      err:'No se pudo enviar. Revisa tu conexión e intenta de nuevo.',photoBig:'La foto es muy grande. Intenta con otra imagen.',
+      needMsg:'Escribe un mensaje.',all:'Todos',stN:'Nuevo',stV:'Visto',stR:'Resuelto',
+      empty:'No hay mensajes.',noAccess:'Esta cuenta no tiene acceso a los mensajes.',del:'Borrar',delConfirm:'¿Borrar este mensaje?',
+      from:'De',store:'Tienda',noName:'(sin nombre)'},
+    en:{title:'Help — Store Tools',sub:'A problem with the website or a question? Write it here and Jose will review it.',
+      app:'Which part of the site?',tipo:'Type',nombre:'Your name',tienda:'Store',msg:'Message',foto:'Photo or screenshot (optional)',
+      send:'Send',sending:'Sending…',oficina:'Office / Other',owner:'View messages (Jose)',signout:'Sign out',
+      ok:function(r){return 'Thank you! Your message was sent. Reference: <b>'+r+'</b>. Jose will review it soon.';},
+      err:'Could not send. Check your connection and try again.',photoBig:'That photo is too large. Try another image.',
+      needMsg:'Please write a message.',all:'All',stN:'New',stV:'Seen',stR:'Resolved',
+      empty:'No messages.',noAccess:'This account does not have access to the messages.',del:'Delete',delConfirm:'Delete this message?',
+      from:'From',store:'Store',noName:'(no name)'}
+  };
+  var lang='es';
+  function $(id){return document.getElementById(id);}
+  function fillSelect(sel, items, idx){ sel.innerHTML=''; items.forEach(function(it){ var o=document.createElement('option'); o.value=it[0]; o.textContent=it[idx]; sel.appendChild(o); }); }
+
+  function applyLang(){
+    var t=T[lang], idx = lang==='es'?1:2;
+    document.documentElement.lang=lang;
+    $('langEs').className = lang==='es'?'on':''; $('langEn').className = lang==='en'?'on':'';
+    $('hTitle').textContent=t.title; $('hSub').textContent=t.sub;
+    $('lApp').textContent=t.app; $('lTipo').textContent=t.tipo; $('lNombre').textContent=t.nombre;
+    $('lTienda').textContent=t.tienda; $('lMsg').textContent=t.msg; $('lFoto').textContent=t.foto;
+    $('sendBtn').textContent=t.send;
+    var curApp=$('fApp').value, curTipo=$('fTipo').value, curTienda=$('fTienda').value;
+    fillSelect($('fApp'), APPS, idx); fillSelect($('fTipo'), TIPOS, idx);
+    var ts=$('fTienda'); ts.innerHTML='';
+    TIENDAS.forEach(function(s){ var o=document.createElement('option'); o.value=s; o.textContent='#'+s; ts.appendChild(o); });
+    var oo=document.createElement('option'); oo.value='oficina'; oo.textContent=t.oficina; ts.appendChild(oo);
+    if(curApp) $('fApp').value=curApp; if(curTipo) $('fTipo').value=curTipo; if(curTienda) $('fTienda').value=curTienda;
+    if(!ownerOn) $('ownerBtn').textContent=t.owner;
+    fillFilters(); renderTickets();
+  }
+  $('langEs').onclick=function(){lang='es';applyLang();};
+  $('langEn').onclick=function(){lang='en';applyLang();};
+
+  var qp=new URLSearchParams(location.search).get('app');
+  applyLang();
+  if(qp && APPS.some(function(a){return a[0]===qp;})) $('fApp').value=qp;
+
+  $('fMsg').addEventListener('input',function(){ $('msgCount').textContent=$('fMsg').value.length; });
+
+  var photoData=null;
+  $('fFoto').addEventListener('change',function(){
+    photoData=null; $('photoPrev').style.display='none';
+    var f=$('fFoto').files[0]; if(!f) return;
+    var img=new Image(), url=URL.createObjectURL(f);
+    img.onload=function(){
+      URL.revokeObjectURL(url);
+      var max=1200, w=img.width, h=img.height;
+      if(w>max||h>max){ var s=max/Math.max(w,h); w=Math.round(w*s); h=Math.round(h*s); }
+      var c=document.createElement('canvas'); c.width=w; c.height=h;
+      c.getContext('2d').drawImage(img,0,0,w,h);
+      var out=c.toDataURL('image/jpeg',0.82);
+      if(out.length>1500000){ out=c.toDataURL('image/jpeg',0.6); }
+      if(out.length>1500000){ showErr(T[lang].photoBig); $('fFoto').value=''; return; }
+      photoData=out; $('photoPrev').src=out; $('photoPrev').style.display='block';
+    };
+    img.onerror=function(){ showErr(T[lang].photoBig); };
+    img.src=url;
+  });
+
+  function showErr(m){ var e=$('errBox'); e.textContent=m; e.style.display='block'; }
+  function hideErr(){ $('errBox').style.display='none'; }
+
+  function bumpCount(){
+    return fetch(DBURL+'/help/count.json').then(function(r){return r.json();}).then(function(v){
+      var n=(typeof v==='number'?v:0)+1;
+      return fetch(DBURL+'/help/count.json',{method:'PUT',body:JSON.stringify(n)});
+    }).catch(function(){
+      return fetch(DBURL+'/help/count.json').then(function(r){return r.json();}).then(function(v){
+        var n=(typeof v==='number'?v:0)+1;
+        return fetch(DBURL+'/help/count.json',{method:'PUT',body:JSON.stringify(n)});
+      }).catch(function(){});
+    });
+  }
+
+  $('helpForm').addEventListener('submit',function(ev){
+    ev.preventDefault(); hideErr(); $('okBox').style.display='none';
+    var msg=$('fMsg').value.trim();
+    if(!msg){ showErr(T[lang].needMsg); return; }
+    var btn=$('sendBtn'); btn.disabled=true; btn.textContent=T[lang].sending;
+    var payload={app:$('fApp').value,tipo:$('fTipo').value,nombre:$('fNombre').value.trim().slice(0,80),
+      tienda:$('fTienda').value,mensaje:msg.slice(0,1000),photo:photoData,at:{'.sv':'timestamp'},status:'nuevo',lang:lang};
+    fetch(DBURL+'/help/tickets.json',{method:'POST',body:JSON.stringify(payload)})
+      .then(function(r){ if(!r.ok) throw new Error('http '+r.status); return r.json(); })
+      .then(function(res){
+        var ref=(res&&res.name)?res.name.slice(-6):'—';
+        return bumpCount().then(function(){
+          var ok=$('okBox'); ok.innerHTML=T[lang].ok(ref); ok.style.display='block';
+          $('helpForm').reset(); photoData=null; $('photoPrev').style.display='none'; $('msgCount').textContent='0';
+          if(qp) $('fApp').value=qp;
+          btn.disabled=false; btn.textContent=T[lang].send;
+        });
+      })
+      .catch(function(){ btn.disabled=false; btn.textContent=T[lang].send; showErr(T[lang].err); });
+  });
+
+  /* ---- Owner inbox ---- */
+  var ownerOn=false, tickets=[];
+  function fillFilters(){
+    var t=T[lang], idx=lang==='es'?1:2;
+    var fs=$('fltStatus'), fa=$('fltApp'), cs=fs.value, ca=fa.value;
+    fs.innerHTML='';
+    [['',t.all+' — '+t.tipo],['nuevo',t.stN],['visto',t.stV],['resuelto',t.stR]].forEach(function(it){
+      var o=document.createElement('option'); o.value=it[0]; o.textContent=it[1]; fs.appendChild(o); });
+    fa.innerHTML='';
+    var o0=document.createElement('option'); o0.value=''; o0.textContent=t.all+' — App'; fa.appendChild(o0);
+    APPS.forEach(function(a){ var o=document.createElement('option'); o.value=a[0]; o.textContent=a[idx]; fa.appendChild(o); });
+    fs.value=cs||''; fa.value=ca||'';
+  }
+  $('fltStatus').onchange=renderTickets; $('fltApp').onchange=renderTickets;
+
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+  function appName(k){ var a=APPS.filter(function(x){return x[0]===k;})[0]; return a?a[lang==='es'?1:2]:k; }
+  function stLabel(s){ var t=T[lang]; return s==='nuevo'?t.stN:(s==='visto'?t.stV:t.stR); }
+
+  function renderTickets(){
+    var list=$('ticketList'); if(!ownerOn) return;
+    var fs=$('fltStatus').value, fa=$('fltApp').value, t=T[lang];
+    var rows=tickets.filter(function(x){ return (!fs||x.status===fs)&&(!fa||x.app===fa); });
+    if(!rows.length){ list.innerHTML='<div class="empty">'+esc(t.empty)+'</div>'; return; }
+    list.innerHTML='';
+    rows.forEach(function(x){
+      var d=document.createElement('div'); d.className='ticket';
+      var when=x.at?new Date(x.at).toLocaleString(lang==='es'?'es':'en-US'):'';
+      var h='<span class="badge b-'+esc(x.status)+'">'+esc(stLabel(x.status))+'</span> '
+        +'<span class="meta">'+esc(appName(x.app))+' · '+esc(x.tipo||'')+' · '+esc(when)+' · #'+esc(x.id.slice(-6))+'</span>'
+        +'<div class="meta">'+esc(t.from)+': '+esc(x.nombre||t.noName)+' · '+esc(t.store)+': '+esc(x.tienda||'—')+'</div>'
+        +'<div class="msg">'+esc(x.mensaje)+'</div>';
+      if(x.photo) h+='<img class="thumb" src="'+x.photo+'" alt="">';
+      h+='<div class="acts">'
+        +'<button data-a="visto">'+esc(t.stV)+'</button>'
+        +'<button data-a="resuelto">'+esc(t.stR)+'</button>'
+        +'<button data-a="nuevo">'+esc(t.stN)+'</button>'
+        +'<button data-a="del" class="del">'+esc(t.del)+'</button></div>';
+      d.innerHTML=h;
+      var img=d.querySelector('img.thumb');
+      if(img) img.onclick=function(){ $('lightImg').src=x.photo; $('lightbox').style.display='flex'; };
+      d.querySelectorAll('button').forEach(function(b){
+        b.onclick=function(){
+          var a=b.getAttribute('data-a');
+          if(a==='del'){ if(confirm(t.delConfirm)) firebase.database().ref('help/tickets/'+x.id).remove(); }
+          else firebase.database().ref('help/tickets/'+x.id+'/status').set(a);
+        };
+      });
+      list.appendChild(d);
+    });
+  }
+  $('lightbox').onclick=function(){ $('lightbox').style.display='none'; };
+
+  $('ownerBtn').onclick=function(){
+    if(ownerOn){ firebase.auth().signOut(); return; }
+    var p=new firebase.auth.GoogleAuthProvider();
+    firebase.auth().signInWithPopup(p).catch(function(e){
+      if(e&&(e.code==='auth/popup-blocked'||e.code==='auth/popup-closed-by-user'||e.code==='auth/cancelled-popup-request')) firebase.auth().signInWithRedirect(p);
+    });
+  };
+
+  firebase.auth().onAuthStateChanged(function(u){
+    var oe=$('ownerErr'); oe.style.display='none';
+    if(!u){ ownerOn=false; tickets=[]; $('inboxWrap').style.display='none'; $('ownerBtn').textContent=T[lang].owner; return; }
+    if((u.email||'').toLowerCase()!==OWNER){
+      ownerOn=false; $('inboxWrap').style.display='none';
+      oe.textContent=T[lang].noAccess; oe.style.display='block';
+      firebase.auth().signOut(); return;
+    }
+    ownerOn=true; $('ownerBtn').textContent=T[lang].signout+' ('+u.email+')';
+    $('inboxWrap').style.display='block';
+    firebase.database().ref('help/tickets').on('value',function(snap){
+      var v=snap.val()||{}; tickets=[];
+      Object.keys(v).forEach(function(k){ var x=v[k]; x.id=k; tickets.push(x); });
+      tickets.sort(function(a,b){ return (b.at||0)-(a.at||0); });
+      renderTickets();
+    });
+  });
+})();
+</script>
+</body>
+</html>
