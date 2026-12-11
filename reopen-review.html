@@ -193,6 +193,7 @@ a.btn { text-decoration: none; display: inline-block; }
         <select id="period"></select>
       </label>
       <button class="btn ghost" id="export-html" type="button" title="Download this page as one standalone HTML file (all weeks, GM answers and decisions as of now) to open anywhere or upload to a website">Download HTML</button>
+      <a class="btn ghost" id="ai-update-link" href="reopen-ai.html" style="display:none;text-decoration:none" title="Owner only: chat with AI to enter GM explanations">AI Update</a>
       <button class="btn ghost" id="export-all" type="button" title="Download every week, GM answer, decision and upload record as one JSON file">Export full backup</button>
     </div>
   </header>
@@ -395,7 +396,7 @@ a.btn { text-decoration: none; display: inline-block; }
     firebase.auth().onAuthStateChanged(function(u){
       if(!u) return;
       var em=(u.email||'').toLowerCase();
-      if(em!==OWNER && em!==PINMAIL && em!==GUEST){ err('This account is not allowed.'); firebase.auth().signOut(); return; } isGuest=(em===GUEST); window.__isGuest=isGuest; if(isGuest){ var gl=function(){ document.querySelectorAll('input,select,textarea').forEach(function(el){ if(el.type!=='search'&&!/search/i.test(el.placeholder||'')) el.disabled=true; }); document.querySelectorAll('button').forEach(function(el){ if(/save review|send pdf|send email|upload|delete|mark sent|not sent/i.test(el.textContent||'')) el.style.display='none'; }); }; setInterval(gl,700); var b=document.createElement('div'); b.textContent='Guest view — read only'; b.style.cssText='position:fixed;bottom:10px;left:10px;background:#0a4ea3;color:#fff;padding:6px 12px;border-radius:999px;font:600 12px system-ui;z-index:99998'; document.body.appendChild(b); }
+      if(em!==OWNER && em!==PINMAIL && em!==GUEST){ err('This account is not allowed.'); firebase.auth().signOut(); return; } isGuest=(em===GUEST); window.__isGuest=isGuest; if(em===OWNER){ var ail=document.getElementById('ai-update-link'); if(ail) ail.style.display=''; } if(isGuest){ var gl=function(){ document.querySelectorAll('input,select,textarea').forEach(function(el){ if(el.type!=='search'&&!/search/i.test(el.placeholder||'')) el.disabled=true; }); document.querySelectorAll('button').forEach(function(el){ if(/save review|send pdf|send email|upload|delete|mark sent|not sent/i.test(el.textContent||'')) el.style.display='none'; }); }; setInterval(gl,700); var b=document.createElement('div'); b.textContent='Guest view — read only'; b.style.cssText='position:fixed;bottom:10px;left:10px;background:#0a4ea3;color:#fff;padding:6px 12px;border-radius:999px;font:600 12px system-ui;z-index:99998'; document.body.appendChild(b); }
       resolve(u);
       ov.style.display='none';
       var so=document.createElement('button');

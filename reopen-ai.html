@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reopen AI Update — KMG Store Tools</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,Arial,sans-serif;background:#f4f6fa;color:#1c2733}
+  header{background:#0a4ea3;color:#fff;padding:16px 20px}
+  header h1{margin:0;font-size:22px}
+  header p{margin:4px 0 0;font-size:13px;opacity:.9}
+  header a{color:#fff}
+  main{max-width:900px;margin:0 auto;padding:16px}
+  .card{background:#fff;border:1px solid #dbe3ee;border-radius:14px;padding:16px;margin:14px 0;box-shadow:0 2px 8px rgba(10,42,94,.06)}
+  .card h2{margin:0 0 10px;font-size:17px;color:#0a4ea3}
+  button{background:#0a4ea3;color:#fff;border:0;border-radius:10px;padding:10px 16px;font-size:14px;font-weight:700;cursor:pointer}
+  button.secondary{background:#eef2f8;color:#0a4ea3;border:1px solid #c9d6ea}
+  button.danger{background:#d22630}
+  button:disabled{opacity:.5;cursor:default}
+  input,select,textarea{width:100%;padding:10px;border:1px solid #c9d6ea;border-radius:10px;font-size:14px;font-family:inherit;background:#fff}
+  label{display:block;font-size:12px;font-weight:700;color:#40536b;margin:10px 0 4px}
+  .row{display:flex;gap:10px;flex-wrap:wrap}
+  .row>div{flex:1 1 160px}
+  .note{font-size:12px;color:#5b6b80}
+  .warn{background:#fff4e5;border:1px solid #f0c98a;color:#7a4b00;border-radius:10px;padding:8px 10px;font-size:13px;margin:8px 0}
+  .ok{background:#e8f6ec;border:1px solid #9fd3ae;color:#14532d;border-radius:10px;padding:8px 10px;font-size:13px;margin:8px 0}
+  .err{background:#fdecec;border:1px solid #f0a3a3;color:#7a1111;border-radius:10px;padding:8px 10px;font-size:13px;margin:8px 0}
+  #chatlog{display:flex;flex-direction:column;gap:10px;max-height:420px;overflow-y:auto;padding:4px}
+  .msg{max-width:88%;padding:10px 12px;border-radius:14px;font-size:14px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
+  .msg.user{align-self:flex-end;background:#0a4ea3;color:#fff}
+  .msg.ai{align-self:flex-start;background:#eef2f8}
+  .msg.sys{align-self:center;background:#fff8e6;border:1px solid #ecd9a0;font-size:13px}
+  .proposal{border:2px solid #0a4ea3}
+  .proposal.saved{border-color:#2e9e57;background:#f4fbf6}
+  .pill{display:inline-block;background:#eef2f8;border:1px solid #c9d6ea;border-radius:999px;padding:3px 10px;font-size:12px;margin:2px}
+  #gate{position:fixed;inset:0;background:#14100d;z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px}
+  #gate .box{background:#fff;border-radius:14px;max-width:380px;width:100%;padding:26px 24px;text-align:center}
+  .hidden{display:none!important}
+</style>
+</head>
+<body>
+<div id="gate">
+  <div class="box">
+    <div style="font-size:22px;font-weight:800;color:#0a4ea3">Reopen AI Update</div>
+    <div style="color:#666;font-size:13px;margin:6px 0 18px">KMG Group · Owner only — sign in to continue</div>
+    <button id="g-google" style="width:100%">Sign in with Google</button>
+    <div id="g-msg" class="err hidden" style="margin-top:12px"></div>
+    <button id="g-out" class="secondary hidden" style="width:100%;margin-top:10px">Sign out</button>
+  </div>
+</div>
+
+<header>
+  <h1>Reopen AI Update</h1>
+  <p>Chat to update Reopen &amp; Discount data. Nothing saves without your Approve click. · <a href="reopen-review.html">Open Reopen Review</a> · <a href="home.html">Store Tools home</a></p>
+</header>
+<main>
+  <section class="card">
+    <h2>Open follow-ups</h2>
+    <div id="counts">Loading…</div>
+    <div class="note" id="counts-note"></div>
+  </section>
+
+  <section class="card">
+    <h2>AI settings</h2>
+    <div class="row">
+      <div>
+        <label for="provider">AI provider</label>
+        <select id="provider">
+          <option value="gemini">Gemini (free key)</option>
+          <option value="claude">Claude</option>
+        </select>
+      </div>
+      <div>
+        <label for="apikey">API key</label>
+        <input id="apikey" type="password" placeholder="Paste your API key" autocomplete="off">
+      </div>
+    </div>
+    <p class="note">Your key is saved on this device only (this browser). It is never sent anywhere except to the AI provider you pick.</p>
+    <div class="row">
+      <div><button id="savekey" class="secondary">Save key on this device</button></div>
+      <div><button id="removekey" class="secondary">Remove key</button></div>
+      <div><button id="testsave" class="secondary">Test save connection</button></div>
+    </div>
+    <div id="settings-msg"></div>
+  </section>
+
+  <section class="card">
+    <h2>Chat</h2>
+    <p class="note">Paste GM explanations (email text, form answers, notes) or ask a question about the open follow-ups. The AI prepares entries — you review and approve each one before anything saves.</p>
+    <div id="chatlog"></div>
+    <label for="chatinput">Your message</label>
+    <textarea id="chatinput" rows="5" placeholder="Example: Store 3129, check 343263706 — GM says the first responder showed ID and the 50% was for his meal only. Receipt on file."></textarea>
+    <div style="margin-top:10px"><button id="send">Send</button></div>
+    <div id="chat-msg"></div>
+  </section>
+
+  <section id="proposals"></section>
+</main>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+(function(){
+'use strict';
+var CFG = {apiKey:"AIzaSyDCkl_exvV_-rtb2P75AVjPxVG4Kwx1lNI",authDomain:"ihop-stores-evalautions.firebaseapp.com",databaseURL:"https://ihop-stores-evalautions-default-rtdb.firebaseio.com",projectId:"ihop-stores-evalautions"};
+firebase.initializeApp(CFG);
+var OWNER = 'fernandojrmonterrosa@gmail.com';
+var rtdb = firebase.database();
+var $ = function(id){ return document.getElementById(id); };
+
+var REPORTS = [], SNAP = {responses:{},reviews:{},inbox:{}};
+var remoteResponses = {}, remoteReviews = {};
+var answers = {}, reviews = {}, openItems = [];
+var loaded = {reports:false, responses:false, reviews:false};
+
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function msg(el, cls, text){ el.innerHTML = text ? '<div class="'+cls+'">'+esc(text)+'</div>' : ''; }
+
+/* ---------- data extraction (same method proven in local tests) ---------- */
+function extractLiteral(html, name){
+  var marker = 'window.' + name + ' = ';
+  var i = html.indexOf(marker); if (i < 0) throw new Error(name + ' not found in reopen-review.html');
+  var j = i + marker.length;
+  while (/\s/.test(html[j])) j++;
+  var open = html[j], close = open === '[' ? ']' : '}';
+  var depth = 0, inStr = false, escp = false;
+  for (var k = j; k < html.length; k++){
+    var ch = html[k];
+    if (inStr){ if (escp) escp = false; else if (ch === '\\') escp = true; else if (ch === '"') inStr = false; continue; }
+    if (ch === '"'){ inStr = true; continue; }
+    if (ch === open) depth++;
+    else if (ch === close){ depth--; if (depth === 0) return JSON.parse(html.slice(j, k+1).replace(/<\\\//g, '</')); }
+  }
+  throw new Error('Unbalanced ' + name);
+}
+function loadReports(){
+  return fetch('reopen-review.html', {cache:'no-store'}).then(function(r){
+    if (!r.ok) throw new Error('Could not load reopen-review.html (' + r.status + ')');
+    return r.text();
+  }).then(function(html){
+    REPORTS = extractLiteral(html, 'REPORTS');
+    SNAP = extractLiteral(html, 'SNAPSHOT_DB');
+    loaded.reports = true; rebuild();
+  });
+}
+
+/* ---------- follow-up logic mirrored from reopen-review.html ---------- */
+function merged(collName, remote){
+  var out = Object.assign({}, (SNAP && SNAP[collName]) || {});
+  var r = remote || {};
+  for (var k in r){ if (r[k] && r[k].__deleted) delete out[k]; else out[k] = r[k]; }
+  return out;
+}
+function explainItems(r){
+  var d = (r.discounts || []).map(function(x){ return Object.assign({}, x, {kind:'Discount over $20'}); });
+  var rp = (r.reopens || []).filter(function(x){ return x.risk !== 'Low'; }).map(function(x){ return Object.assign({}, x, {kind:'Reopened check'}); });
+  var v = (r.voids || []).filter(function(x){ return x.risk !== 'Low'; }).map(function(x){ return Object.assign({}, x, {kind:'Void'}); });
+  return d.concat(rp, v);
+}
+function rebuild(){
+  if (!loaded.reports) return;
+  answers = merged('responses', remoteResponses);
+  reviews = merged('reviews', remoteReviews);
+  // seedStaticAnswers(): REPORTS[].answers fill in only where the saved answer is missing or has no explanation
+  REPORTS.forEach(function(r){
+    var ra = r.answers || {};
+    Object.keys(ra).forEach(function(c){
+      var k = r.id + '__' + c;
+      if (!answers[k] || !answers[k].explanation) answers[k] = Object.assign({}, ra[c]);
+    });
+  });
+  openItems = [];
+  var sorted = REPORTS.slice().sort(function(a,b){ return b.id.localeCompare(a.id); });
+  sorted.forEach(function(r){
+    explainItems(r).forEach(function(x){
+      var k = r.id + '__' + x.check;
+      var rv = reviews[k];
+      if (rv && rv.status === 'Accepted') return;
+      var a = answers[k];
+      var answered = !!(a && a.explanation);
+      if (answered && !(rv && (rv.status === 'Need more info' || rv.status === 'Escalated'))) return;
+      openItems.push({
+        period: r.id, check: String(x.check), store: x.store, kind: x.kind,
+        amount: x.kind === 'Reopened check' ? null : (typeof x.amount === 'number' ? x.amount : null),
+        server: x.staff || x.used_by || x.voided_by || '',
+        date: x.date || '', risk: x.risk || '', review: (rv && rv.status) || ''
+      });
+    });
+  });
+  renderCounts(sorted[0]);
+}
+function renderCounts(latest){
+  var per = {};
+  openItems.forEach(function(o){ per[o.store] = (per[o.store] || 0) + 1; });
+  var html = '<p style="margin:0 0 6px"><b>' + openItems.length + '</b> open follow-ups' +
+    (latest ? ' · latest data: ' + esc(latest.label) : '') + '</p>';
+  Object.keys(per).sort().forEach(function(s){ html += '<span class="pill">#' + esc(s) + ': ' + per[s] + '</span>'; });
+  $('counts').innerHTML = html;
+  $('counts-note').textContent = 'Open = needs an explanation (all discounts over $20, plus reopens and voids that are not Low risk), not yet answered, or sent back as Need more info / Escalated. Accepted items are closed.';
+}
+
+/* ---------- auth gate ---------- */
+firebase.auth().onAuthStateChanged(function(u){
+  if (!u){ $('gate').classList.remove('hidden'); $('g-out').classList.add('hidden'); return; }
+  var em = (u.email || '').toLowerCase();
+  if (em !== OWNER){
+    $('gate').classList.remove('hidden');
+    msg($('g-msg'), 'err', 'Owner only. This page is for ' + OWNER + '.');
+    $('g-out').classList.remove('hidden');
+    return;
+  }
+  $('gate').classList.add('hidden');
+  start();
+});
+$('g-google').onclick = function(){
+  msg($('g-msg'), '', '');
+  var p = new firebase.auth.GoogleAuthProvider();
+  firebase.auth().signInWithPopup(p).catch(function(e){
+    if (e && (e.code === 'auth/popup-blocked' || e.code === 'auth/popup-closed-by-user' || e.code === 'auth/cancelled-popup-request')) firebase.auth().signInWithRedirect(p);
+    else msg($('g-msg'), 'err', 'Google sign-in failed. Try again.');
+  });
+};
+$('g-out').onclick = function(){ firebase.auth().signOut().then(function(){ location.reload(); }); };
+
+var started = false;
+function start(){
+  if (started) return; started = true;
+  loadReports().catch(function(e){ $('counts').innerHTML = '<div class="err">' + esc(e.message) + '</div>'; });
+  rtdb.ref('reopen/db/responses').on('value', function(s){ remoteResponses = s.val() || {}; loaded.responses = true; rebuild(); });
+  rtdb.ref('reopen/db/reviews').on('value', function(s){ remoteReviews = s.val() || {}; loaded.reviews = true; rebuild(); });
+  addMsg('sys', 'Ready. Paste GM explanations and I will prepare entries for your approval — or ask me about the open follow-ups.');
+}
+
+/* ---------- settings ---------- */
+function keyName(){ return 'kmg-ai-key-' + $('provider').value; }
+function refreshKeyField(){
+  var k = '';
+  try { k = localStorage.getItem(keyName()) || ''; } catch(e){}
+  $('apikey').value = k;
+  msg($('settings-msg'), k ? 'ok' : '', k ? 'A key for this provider is saved on this device.' : '');
+}
+$('provider').onchange = refreshKeyField;
+refreshKeyField();
+$('savekey').onclick = function(){
+  var v = $('apikey').value.trim();
+  if (!v){ msg($('settings-msg'), 'err', 'Paste a key first.'); return; }
+  try { localStorage.setItem(keyName(), v); } catch(e){}
+  msg($('settings-msg'), 'ok', 'Key saved on this device only.');
+};
+$('removekey').onclick = function(){
+  try { localStorage.removeItem(keyName()); } catch(e){}
+  $('apikey').value = '';
+  msg($('settings-msg'), 'ok', 'Key removed from this device.');
+};
+$('testsave').onclick = function(){
+  var ref = rtdb.ref('reopen/db/responses/TEST__000000000');
+  var payload = {action:'', at:new Date().toISOString(), check:'000000000', docs:'', explanation:'connection test', kind:'Void', name:'AI Update test', period:'TEST', store:'0000', source:'AI Update test save'};
+  msg($('settings-msg'), '', '');
+  ref.set(payload).then(function(){ return ref.once('value'); }).then(function(s){
+    var v = s.val();
+    if (!v || v.explanation !== 'connection test') throw new Error('Read-back did not match.');
+    return ref.remove();
+  }).then(function(){
+    msg($('settings-msg'), 'ok', 'Save connection test passed: wrote, read back, and removed the test record.');
+  }).catch(function(e){
+    msg($('settings-msg'), 'err', 'Save connection test failed: ' + (e && e.message || e));
+  });
+};
+
+/* ---------- chat ---------- */
+function addMsg(cls, text){
+  var d = document.createElement('div');
+  d.className = 'msg ' + cls; d.textContent = text;
+  $('chatlog').appendChild(d);
+  $('chatlog').scrollTop = $('chatlog').scrollHeight;
+  return d;
+}
+function systemPrompt(){
+  var today = new Date().toISOString().slice(0,10);
+  var rows = openItems.slice(0, 120).map(function(o){
+    return {period:o.period, check:o.check, store:o.store, kind:o.kind, amount:o.amount, server:o.server, date:o.date, risk:o.risk, review:o.review};
+  });
+  var per = {};
+  openItems.forEach(function(o){ per[o.store] = (per[o.store] || 0) + 1; });
+  var latest = REPORTS.slice().sort(function(a,b){ return b.id.localeCompare(a.id); })[0];
+  return [
+    'You are the Reopen data assistant for KMG IHOP (Reopen & Discount Review). Reply in the same language the user writes in.',
+    'You receive the list of OPEN follow-ups (checks that still need a GM explanation) and a counts summary. Today is ' + today + '.',
+    '',
+    'MODE 1 — the user pastes or types GM explanations: extract one entry per check.',
+    '- Match each explanation to an open follow-up by check number. If there is no check number, match by store + amount + server and set match_confidence to "low". If matched by check number, match_confidence is "high".',
+    '- explanation: a faithful, concise version of what the GM said. Do NOT invent facts. If information is missing, leave that field "" and mention what is missing in "reply".',
+    '- docs: choose exactly one of "Yes: written approval", "Yes: coupon / receipt on file", or "" — based only on what the text says.',
+    '- name: who answered, only if stated; otherwise "".',
+    '- action: any corrective action the GM states; otherwise "".',
+    '- kind: copy the kind from the matched open follow-up ("Reopened check", "Discount over $20", or "Void").',
+    '- source: "AI chat entry ' + today + '".',
+    '',
+    'MODE 2 — the user asks a question: set proposals to [] and answer in "reply" using ONLY the data provided here. If the data does not contain the answer, say so.',
+    '',
+    'Always output STRICT JSON only, no markdown fences, in exactly this shape:',
+    '{"reply":"short text for the user","proposals":[{"period":"","check":"","store":"","kind":"","name":"","explanation":"","docs":"","action":"","source":"","match_confidence":"high"}]}',
+    '',
+    'Latest report: ' + (latest ? latest.label : '(none)'),
+    'Open counts by store: ' + JSON.stringify(per) + ' (total open: ' + openItems.length + ')',
+    'Open follow-ups (first ' + rows.length + ' of ' + openItems.length + '): ' + JSON.stringify(rows)
+  ].join('\n');
+}
+function callGemini(key, userText){
+  return fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent', {
+    method:'POST',
+    headers:{'Content-Type':'application/json', 'x-goog-api-key': key},
+    body: JSON.stringify({
+      systemInstruction:{parts:[{text: systemPrompt()}]},
+      contents:[{role:'user', parts:[{text: userText}]}],
+      generationConfig:{responseMimeType:'application/json'}
+    })
+  }).then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error((j.error && j.error.message) || ('Gemini error ' + r.status)); return j; }); })
+  .then(function(j){
+    var t = j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts && j.candidates[0].content.parts[0] && j.candidates[0].content.parts[0].text;
+    if (!t) throw new Error('Gemini returned no text.');
+    return t;
+  });
+}
+function callClaude(key, userText){
+  return fetch('https://api.anthropic.com/v1/messages', {
+    method:'POST',
+    headers:{'Content-Type':'application/json', 'x-api-key': key, 'anthropic-version':'2023-06-01', 'anthropic-dangerous-direct-browser-access':'true'},
+    body: JSON.stringify({model:'claude-sonnet-4-5', max_tokens:2000, system: systemPrompt(), messages:[{role:'user', content: userText}]})
+  }).then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error((j.error && j.error.message) || ('Claude error ' + r.status)); return j; }); })
+  .then(function(j){
+    var t = j.content && j.content[0] && j.content[0].text;
+    if (!t) throw new Error('Claude returned no text.');
+    return t;
+  });
+}
+function parseAI(text){
+  var t = String(text).trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
+  var obj = JSON.parse(t);
+  if (!obj || typeof obj !== 'object') throw new Error('AI reply was not JSON.');
+  if (!Array.isArray(obj.proposals)) obj.proposals = [];
+  return obj;
+}
+$('send').onclick = function(){
+  var text = $('chatinput').value.trim();
+  if (!text){ msg($('chat-msg'), 'err', 'Write a message first.'); return; }
+  var provider = $('provider').value;
+  var key = '';
+  try { key = localStorage.getItem(keyName()) || ''; } catch(e){}
+  if (!key){ msg($('chat-msg'), 'err', 'Add your ' + (provider === 'gemini' ? 'Gemini' : 'Claude') + ' API key in AI settings above first.'); return; }
+  if (!loaded.reports){ msg($('chat-msg'), 'err', 'Data is still loading. Wait a few seconds and try again.'); return; }
+  msg($('chat-msg'), '', '');
+  addMsg('user', text);
+  $('chatinput').value = '';
+  $('send').disabled = true;
+  var thinking = addMsg('ai', 'Thinking…');
+  var call = provider === 'gemini' ? callGemini(key, text) : callClaude(key, text);
+  call.then(function(raw){
+    var obj = parseAI(raw);
+    thinking.textContent = obj.reply || '(no reply text)';
+    (obj.proposals || []).forEach(renderProposal);
+    if (obj.proposals && obj.proposals.length) addMsg('sys', obj.proposals.length + ' proposal(s) ready below. Review each one — nothing is saved until you tap Approve & Save.');
+  }).catch(function(e){
+    thinking.textContent = 'Could not get an AI answer: ' + (e && e.message || e);
+  }).then(function(){ $('send').disabled = false; });
+};
+
+/* ---------- proposals ---------- */
+var KINDS = ['Reopened check', 'Discount over $20', 'Void'];
+var DOCS = ['', 'Yes: written approval', 'Yes: coupon / receipt on file'];
+function field(labelText, inputHtml){
+  return '<div><label>' + esc(labelText) + '</label>' + inputHtml + '</div>';
+}
+function renderProposal(p){
+  p = p || {};
+  var key = (p.period || '') + '__' + (p.check || '');
+  var inOpen = openItems.some(function(o){ return o.period + '__' + o.check === key; });
+  var existing = answers[key];
+  var card = document.createElement('section');
+  card.className = 'card proposal';
+  var kindOpts = KINDS.map(function(k){ return '<option' + (k === p.kind ? ' selected' : '') + '>' + esc(k) + '</option>'; }).join('');
+  var docsVals = DOCS.slice();
+  if (p.docs && docsVals.indexOf(p.docs) < 0) docsVals.push(p.docs);
+  var docsOpts = docsVals.map(function(d){ return '<option value="' + esc(d) + '"' + (d === (p.docs || '') ? ' selected' : '') + '>' + (d ? esc(d) : '(none)') + '</option>'; }).join('');
+  var warns = '';
+  if (p.match_confidence === 'low') warns += '<div class="warn">Low-confidence match (no check number). Verify the check before saving.</div>';
+  if (!inOpen) warns += '<div class="warn">This check is not in the open follow-ups list. Verify period and check number before saving.</div>';
+  if (existing && existing.explanation) warns += '<div class="warn">This check already has an answer. Saving will overwrite it — you will be asked to confirm.</div>';
+  card.innerHTML =
+    '<h2>Proposal — check ' + esc(p.check || '?') + ' · store #' + esc(p.store || '?') + '</h2>' + warns +
+    '<div class="row">' +
+      field('Period', '<input data-f="period" value="' + esc(p.period || '') + '">') +
+      field('Check', '<input data-f="check" value="' + esc(p.check || '') + '">') +
+      field('Store', '<input data-f="store" value="' + esc(p.store || '') + '">') +
+      field('Kind', '<select data-f="kind">' + kindOpts + '</select>') +
+    '</div>' +
+    '<div class="row">' +
+      field('Answered by (name)', '<input data-f="name" value="' + esc(p.name || '') + '">') +
+      field('Documentation (docs)', '<select data-f="docs">' + docsOpts + '</select>') +
+    '</div>' +
+    field('Explanation', '<textarea data-f="explanation" rows="4">' + esc(p.explanation || '') + '</textarea>') +
+    '<div class="row">' +
+      field('Corrective action', '<input data-f="action" value="' + esc(p.action || '') + '">') +
+      field('Source', '<input data-f="source" value="' + esc(p.source || '') + '">') +
+    '</div>' +
+    '<div class="row" style="margin-top:12px">' +
+      '<div><button data-act="approve">Approve &amp; Save</button></div>' +
+      '<div><button data-act="discard" class="secondary">Discard</button></div>' +
+    '</div>' +
+    '<div data-role="pmsg"></div>';
+  $('proposals').prepend(card);
+  card.querySelector('[data-act="discard"]').onclick = function(){ card.remove(); };
+  var approveBtn = card.querySelector('[data-act="approve"]');
+  var confirming = false;
+  approveBtn.onclick = function(){
+    var get = function(f){ return card.querySelector('[data-f="' + f + '"]').value.trim(); };
+    var period = get('period'), check = get('check');
+    var pmsg = card.querySelector('[data-role="pmsg"]');
+    if (!period || !check){ msg(pmsg, 'err', 'Period and check are required.'); return; }
+    if (!get('explanation')){ msg(pmsg, 'err', 'Explanation is empty — an empty explanation does not close a follow-up.'); return; }
+    var k2 = period + '__' + check;
+    var ex2 = answers[k2];
+    if (ex2 && ex2.explanation && !confirming){
+      confirming = true;
+      approveBtn.textContent = 'Already has an answer — tap again to overwrite';
+      msg(pmsg, 'warn', 'This check already has an answer. Tap the button again to overwrite it.');
+      return;
+    }
+    var payload = {
+      action: get('action'),
+      at: new Date().toISOString(),
+      check: check,
+      docs: get('docs'),
+      explanation: get('explanation'),
+      kind: get('kind'),
+      name: get('name'),
+      period: period,
+      store: get('store'),
+      source: get('source')
+    };
+    approveBtn.disabled = true;
+    rtdb.ref('reopen/db/responses/' + k2).set(payload).then(function(){
+      card.classList.add('saved');
+      approveBtn.textContent = 'Saved ✓';
+      msg(pmsg, 'ok', 'Saved to Reopen data (' + k2 + '). Open counts updated above.');
+      addMsg('sys', 'Saved: check ' + check + ' (store #' + payload.store + ').');
+    }).catch(function(e){
+      approveBtn.disabled = false;
+      msg(pmsg, 'err', 'Save failed: ' + (e && e.message || e));
+    });
+  };
+}
+})();
+</script>
+<!-- KMG Help button -->
+<a href="ayuda.html?app=reopen" aria-label="Help" style="position:fixed;right:16px;bottom:58px;z-index:99997;background:#d22630;color:#fff;font-family:system-ui,Arial,sans-serif;text-decoration:none;border-radius:16px;padding:14px 20px;box-shadow:0 6px 18px rgba(210,38,48,.45);display:block;text-align:center;line-height:1.15"><span style="display:block;font-size:20px;font-weight:800">Need Help?</span><span style="display:block;font-size:11px;font-weight:600;opacity:.92">Report a website problem</span></a>
+</body>
+</html>
