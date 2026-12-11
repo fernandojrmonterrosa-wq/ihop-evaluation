@@ -22793,6 +22793,429 @@ document.getElementById('export-all').addEventListener('click', async () => {
   listen('inbox', inbox);
 })();
 </script>
+<style>
+/* ===== AI Update bubble (owner only) — all selectors scoped, aib- prefix ===== */
+#aib-bubble{position:fixed;left:16px;bottom:16px;z-index:99996;width:56px;height:56px;border-radius:50%;background:#0a4ea3;border:0;cursor:pointer;box-shadow:0 6px 18px rgba(10,42,94,.45);display:none;align-items:center;justify-content:center;padding:0}
+#aib-bubble:hover{background:#0d5cbd}
+#aib-bubble svg{display:block}
+#aib-panel{position:fixed;left:16px;bottom:84px;z-index:99996;width:min(92vw,380px);max-height:70vh;background:#fff;border:1px solid #dbe3ee;border-radius:16px;box-shadow:0 12px 40px rgba(10,42,94,.28);font-family:system-ui,Arial,sans-serif;color:#1c2733;display:flex;flex-direction:column;overflow:hidden}
+#aib-panel.aib-hidden{display:none!important}
+#aib-panel .aib-hidden{display:none!important}
+#aib-panel *{box-sizing:border-box}
+#aib-panel .aib-head{display:flex;align-items:center;gap:8px;background:#0a4ea3;color:#fff;padding:10px 12px;flex:0 0 auto}
+#aib-panel .aib-title{font-size:15px;font-weight:800;flex:1 1 auto}
+#aib-panel .aib-headbtn{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.35);border-radius:8px;padding:5px 10px;font-size:12px;font-weight:700;cursor:pointer;width:auto}
+#aib-panel .aib-body{overflow-y:auto;padding:12px;flex:1 1 auto}
+#aib-panel .aib-foot{border-top:1px solid #dbe3ee;padding:10px 12px;flex:0 0 auto;background:#fbfcfe}
+#aib-panel button{background:#0a4ea3;color:#fff;border:0;border-radius:10px;padding:9px 14px;font-size:13px;font-weight:700;cursor:pointer}
+#aib-panel button.aib-secondary{background:#eef2f8;color:#0a4ea3;border:1px solid #c9d6ea}
+#aib-panel button:disabled{opacity:.5;cursor:default}
+#aib-panel input,#aib-panel select,#aib-panel textarea{width:100%;padding:9px;border:1px solid #c9d6ea;border-radius:10px;font-size:13px;font-family:inherit;background:#fff;color:#1c2733}
+#aib-panel label{display:block;font-size:11px;font-weight:700;color:#40536b;margin:8px 0 4px}
+#aib-panel .aib-row{display:flex;gap:8px;flex-wrap:wrap}
+#aib-panel .aib-row>div{flex:1 1 130px}
+#aib-panel .aib-note{font-size:11px;color:#5b6b80;margin:4px 0}
+#aib-panel .aib-warn{background:#fff4e5;border:1px solid #f0c98a;color:#7a4b00;border-radius:10px;padding:8px 10px;font-size:12px;margin:8px 0}
+#aib-panel .aib-ok{background:#e8f6ec;border:1px solid #9fd3ae;color:#14532d;border-radius:10px;padding:8px 10px;font-size:12px;margin:8px 0}
+#aib-panel .aib-err{background:#fdecec;border:1px solid #f0a3a3;color:#7a1111;border-radius:10px;padding:8px 10px;font-size:12px;margin:8px 0}
+#aib-panel .aib-settings{border:1px solid #dbe3ee;border-radius:12px;padding:10px;margin:10px 0;background:#f8fafd}
+#aib-panel .aib-settings h3{margin:0 0 4px;font-size:13px;color:#0a4ea3}
+#aib-chatlog{display:flex;flex-direction:column;gap:8px;max-height:260px;overflow-y:auto;padding:4px;margin-top:6px}
+#aib-panel .aib-msg{max-width:92%;padding:9px 11px;border-radius:13px;font-size:13px;line-height:1.45;white-space:pre-wrap;word-break:break-word}
+#aib-panel .aib-user{align-self:flex-end;background:#0a4ea3;color:#fff}
+#aib-panel .aib-ai{align-self:flex-start;background:#eef2f8}
+#aib-panel .aib-sys{align-self:center;background:#fff8e6;border:1px solid #ecd9a0;font-size:12px}
+#aib-panel .aib-card{background:#fff;border:1px solid #dbe3ee;border-radius:12px;padding:12px;margin:10px 0}
+#aib-panel .aib-card h3{margin:0 0 8px;font-size:13px;color:#0a4ea3}
+#aib-panel .aib-proposal{border:2px solid #0a4ea3}
+#aib-panel .aib-proposal.aib-saved{border-color:#2e9e57;background:#f4fbf6}
+#aib-panel .aib-pill{display:inline-block;background:#eef2f8;border:1px solid #c9d6ea;border-radius:999px;padding:2px 9px;font-size:11px;margin:2px}
+</style>
+<button id="aib-bubble" type="button" title="AI Update" aria-label="AI Update" style="display:none"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M21 11.5a8.38 8.38 0 0 1-8.5 8.5 8.5 8.5 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 8.5-8.5 8.38 8.38 0 0 1 8.5 8.5z" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="8.5" cy="11.5" r="1.15" fill="#fff"/><circle cx="12.5" cy="11.5" r="1.15" fill="#fff"/><circle cx="16.5" cy="11.5" r="1.15" fill="#fff"/></svg></button>
+<div id="aib-panel" class="aib-hidden" role="dialog" aria-label="AI Update — Reopen data">
+  <div class="aib-head">
+    <div class="aib-title">AI Update — Reopen data</div>
+    <button id="aib-settings-toggle" class="aib-headbtn" type="button">Settings</button>
+    <button id="aib-close" class="aib-headbtn" type="button" aria-label="Close">✕</button>
+  </div>
+  <div class="aib-body">
+    <div id="aib-counts">Loading…</div>
+    <div class="aib-note" id="aib-counts-note"></div>
+    <div class="aib-note">Nothing saves without your Approve click.</div>
+    <div id="aib-settings" class="aib-settings aib-hidden">
+      <h3>AI settings</h3>
+      <label for="aib-provider">AI provider</label>
+      <select id="aib-provider">
+        <option value="claude" selected>Claude</option>
+        <option value="gemini">Gemini (free key)</option>
+      </select>
+      <label for="aib-apikey">API key</label>
+      <input id="aib-apikey" type="password" placeholder="Paste your API key" autocomplete="off">
+      <p class="aib-note">Your key is saved on this device only (this browser). It is never sent anywhere except to the AI provider you pick.</p>
+      <div class="aib-row">
+        <div><button id="aib-savekey" class="aib-secondary" type="button">Save key on this device</button></div>
+        <div><button id="aib-removekey" class="aib-secondary" type="button">Remove key</button></div>
+        <div><button id="aib-testsave" class="aib-secondary" type="button">Test save connection</button></div>
+      </div>
+      <div id="aib-settings-msg"></div>
+    </div>
+    <p class="aib-note">Paste GM explanations (email text, form answers, notes) or ask a question about the open follow-ups. The AI prepares entries — you review and approve each one before anything saves.</p>
+    <div id="aib-chatlog"></div>
+    <div id="aib-proposals"></div>
+  </div>
+  <div class="aib-foot">
+    <label for="aib-chatinput">Your message</label>
+    <textarea id="aib-chatinput" rows="3" placeholder="Example: Store 3129, check 343263706 — GM says the first responder showed ID and the 50% was for his meal only. Receipt on file."></textarea>
+    <div style="margin-top:8px"><button id="aib-send" type="button">Send</button></div>
+    <div id="aib-chat-msg"></div>
+  </div>
+</div>
+<script>
+(function(){
+'use strict';
+var OWNER = 'fernandojrmonterrosa@gmail.com';
+if (typeof firebase === 'undefined' || !firebase.apps || !firebase.apps.length) return;
+var rtdb = firebase.database();
+var $ = function(id){ return document.getElementById(id); };
+
+var REPORTS = [], SNAP = {responses:{},reviews:{},inbox:{}};
+var remoteResponses = {}, remoteReviews = {};
+var answers = {}, reviews = {}, openItems = [];
+var loaded = {reports:false, responses:false, reviews:false};
+
+function esc(s){ return String(s==null?'':s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function msg(el, cls, text){ el.innerHTML = text ? '<div class="aib-'+cls+'">'+esc(text)+'</div>' : ''; }
+
+/* ---------- data: REPORTS / SNAPSHOT_DB are globals already in this page ---------- */
+function loadReports(){
+  REPORTS = Array.isArray(window.REPORTS) ? window.REPORTS : [];
+  SNAP = (window.SNAPSHOT_DB && typeof window.SNAPSHOT_DB === 'object') ? window.SNAPSHOT_DB : {responses:{},reviews:{},inbox:{}};
+  loaded.reports = true;
+  rebuild();
+}
+
+/* ---------- follow-up logic mirrored from reopen-review.html ---------- */
+function merged(collName, remote){
+  var out = Object.assign({}, (SNAP && SNAP[collName]) || {});
+  var r = remote || {};
+  for (var k in r){ if (r[k] && r[k].__deleted) delete out[k]; else out[k] = r[k]; }
+  return out;
+}
+function explainItems(r){
+  var d = (r.discounts || []).map(function(x){ return Object.assign({}, x, {kind:'Discount over $20'}); });
+  var rp = (r.reopens || []).filter(function(x){ return x.risk !== 'Low'; }).map(function(x){ return Object.assign({}, x, {kind:'Reopened check'}); });
+  var v = (r.voids || []).filter(function(x){ return x.risk !== 'Low'; }).map(function(x){ return Object.assign({}, x, {kind:'Void'}); });
+  return d.concat(rp, v);
+}
+function rebuild(){
+  if (!loaded.reports) return;
+  answers = merged('responses', remoteResponses);
+  reviews = merged('reviews', remoteReviews);
+  // seedStaticAnswers(): REPORTS[].answers fill in only where the saved answer is missing or has no explanation
+  REPORTS.forEach(function(r){
+    var ra = r.answers || {};
+    Object.keys(ra).forEach(function(c){
+      var k = r.id + '__' + c;
+      if (!answers[k] || !answers[k].explanation) answers[k] = Object.assign({}, ra[c]);
+    });
+  });
+  openItems = [];
+  var sorted = REPORTS.slice().sort(function(a,b){ return b.id.localeCompare(a.id); });
+  sorted.forEach(function(r){
+    explainItems(r).forEach(function(x){
+      var k = r.id + '__' + x.check;
+      var rv = reviews[k];
+      if (rv && rv.status === 'Accepted') return;
+      var a = answers[k];
+      var answered = !!(a && a.explanation);
+      if (answered && !(rv && (rv.status === 'Need more info' || rv.status === 'Escalated'))) return;
+      openItems.push({
+        period: r.id, check: String(x.check), store: x.store, kind: x.kind,
+        amount: x.kind === 'Reopened check' ? null : (typeof x.amount === 'number' ? x.amount : null),
+        server: x.staff || x.used_by || x.voided_by || '',
+        date: x.date || '', risk: x.risk || '', review: (rv && rv.status) || ''
+      });
+    });
+  });
+  renderCounts(sorted[0]);
+}
+function renderCounts(latest){
+  var per = {};
+  openItems.forEach(function(o){ per[o.store] = (per[o.store] || 0) + 1; });
+  var html = '<p style="margin:0 0 6px"><b>' + openItems.length + '</b> open follow-ups' +
+    (latest ? ' · latest data: ' + esc(latest.label) : '') + '</p>';
+  Object.keys(per).sort().forEach(function(s){ html += '<span class="aib-pill">#' + esc(s) + ': ' + per[s] + '</span>'; });
+  $('aib-counts').innerHTML = html;
+  $('aib-counts-note').textContent = 'Open = needs an explanation (all discounts over $20, plus reopens and voids that are not Low risk), not yet answered, or sent back as Need more info / Escalated. Accepted items are closed.';
+}
+
+/* ---------- owner-only visibility (mirrors the bridge check for #ai-update-link) ---------- */
+var started = false;
+function start(){
+  if (started) return; started = true;
+  loadReports();
+  rtdb.ref('reopen/db/responses').on('value', function(s){ remoteResponses = s.val() || {}; loaded.responses = true; rebuild(); });
+  rtdb.ref('reopen/db/reviews').on('value', function(s){ remoteReviews = s.val() || {}; loaded.reviews = true; rebuild(); });
+  addMsg('aib-sys', 'Ready. Paste GM explanations and I will prepare entries for your approval — or ask me about the open follow-ups.');
+}
+firebase.auth().onAuthStateChanged(function(u){
+  var em = (u && u.email || '').toLowerCase();
+  if (em === OWNER){
+    $('aib-bubble').style.display = 'flex';
+    start();
+  } else {
+    $('aib-bubble').style.display = 'none';
+    $('aib-panel').classList.add('aib-hidden');
+  }
+});
+$('aib-bubble').onclick = function(){ $('aib-panel').classList.toggle('aib-hidden'); };
+$('aib-close').onclick = function(){ $('aib-panel').classList.add('aib-hidden'); };
+$('aib-settings-toggle').onclick = function(){ $('aib-settings').classList.toggle('aib-hidden'); };
+
+/* ---------- settings ---------- */
+function keyName(){ return 'kmg-ai-key-' + $('aib-provider').value; }
+function savedKey(){
+  try { return localStorage.getItem(keyName()) || ''; } catch(e){ return ''; }
+}
+function refreshKeyField(){
+  var k = savedKey();
+  $('aib-apikey').value = k;
+  msg($('aib-settings-msg'), k ? 'ok' : '', k ? 'A key for this provider is saved on this device.' : '');
+  if (!k) $('aib-settings').classList.remove('aib-hidden');
+}
+$('aib-provider').onchange = refreshKeyField;
+refreshKeyField();
+$('aib-savekey').onclick = function(){
+  var v = $('aib-apikey').value.trim();
+  if (!v){ msg($('aib-settings-msg'), 'err', 'Paste a key first.'); return; }
+  try { localStorage.setItem(keyName(), v); } catch(e){}
+  msg($('aib-settings-msg'), 'ok', 'Key saved on this device only.');
+};
+$('aib-removekey').onclick = function(){
+  try { localStorage.removeItem(keyName()); } catch(e){}
+  $('aib-apikey').value = '';
+  msg($('aib-settings-msg'), 'ok', 'Key removed from this device.');
+};
+$('aib-testsave').onclick = function(){
+  var ref = rtdb.ref('reopen/db/responses/TEST__000000000');
+  var payload = {action:'', at:new Date().toISOString(), check:'000000000', docs:'', explanation:'connection test', kind:'Void', name:'AI Update test', period:'TEST', store:'0000', source:'AI Update test save'};
+  msg($('aib-settings-msg'), '', '');
+  ref.set(payload).then(function(){ return ref.once('value'); }).then(function(s){
+    var v = s.val();
+    if (!v || v.explanation !== 'connection test') throw new Error('Read-back did not match.');
+    return ref.remove();
+  }).then(function(){
+    msg($('aib-settings-msg'), 'ok', 'Save connection test passed: wrote, read back, and removed the test record.');
+  }).catch(function(e){
+    msg($('aib-settings-msg'), 'err', 'Save connection test failed: ' + (e && e.message || e));
+  });
+};
+
+/* ---------- chat ---------- */
+function addMsg(cls, text){
+  var d = document.createElement('div');
+  d.className = 'aib-msg ' + cls; d.textContent = text;
+  $('aib-chatlog').appendChild(d);
+  $('aib-chatlog').scrollTop = $('aib-chatlog').scrollHeight;
+  return d;
+}
+function systemPrompt(){
+  var today = new Date().toISOString().slice(0,10);
+  var rows = openItems.slice(0, 120).map(function(o){
+    return {period:o.period, check:o.check, store:o.store, kind:o.kind, amount:o.amount, server:o.server, date:o.date, risk:o.risk, review:o.review};
+  });
+  var per = {};
+  openItems.forEach(function(o){ per[o.store] = (per[o.store] || 0) + 1; });
+  var latest = REPORTS.slice().sort(function(a,b){ return b.id.localeCompare(a.id); })[0];
+  return [
+    'You are the Reopen data assistant for KMG IHOP (Reopen & Discount Review). Reply in the same language the user writes in.',
+    'You receive the list of OPEN follow-ups (checks that still need a GM explanation) and a counts summary. Today is ' + today + '.',
+    '',
+    'MODE 1 — the user pastes or types GM explanations: extract one entry per check.',
+    '- Match each explanation to an open follow-up by check number. If there is no check number, match by store + amount + server and set match_confidence to "low". If matched by check number, match_confidence is "high".',
+    '- explanation: a faithful, concise version of what the GM said. Do NOT invent facts. If information is missing, leave that field "" and mention what is missing in "reply".',
+    '- docs: choose exactly one of "Yes: written approval", "Yes: coupon / receipt on file", or "" — based only on what the text says.',
+    '- name: who answered, only if stated; otherwise "".',
+    '- action: any corrective action the GM states; otherwise "".',
+    '- kind: copy the kind from the matched open follow-up ("Reopened check", "Discount over $20", or "Void").',
+    '- source: "AI chat entry ' + today + '".',
+    '',
+    'MODE 2 — the user asks a question: set proposals to [] and answer in "reply" using ONLY the data provided here. If the data does not contain the answer, say so.',
+    '',
+    'Always output STRICT JSON only, no markdown fences, in exactly this shape:',
+    '{"reply":"short text for the user","proposals":[{"period":"","check":"","store":"","kind":"","name":"","explanation":"","docs":"","action":"","source":"","match_confidence":"high"}]}',
+    '',
+    'Latest report: ' + (latest ? latest.label : '(none)'),
+    'Open counts by store: ' + JSON.stringify(per) + ' (total open: ' + openItems.length + ')',
+    'Open follow-ups (first ' + rows.length + ' of ' + openItems.length + '): ' + JSON.stringify(rows)
+  ].join('\n');
+}
+var GEMINI_MODELS = ['gemini-3.5-flash-lite', 'gemini-3-flash', 'gemini-2.5-flash-lite', 'gemini-2.5-flash'];
+function callGemini(key, userText){
+  var idx = 0;
+  function attempt(){
+    var model = GEMINI_MODELS[idx];
+    return fetch('https://generativelanguage.googleapis.com/v1beta/models/' + model + ':generateContent', {
+      method:'POST',
+      headers:{'Content-Type':'application/json', 'x-goog-api-key': key},
+      body: JSON.stringify({
+        systemInstruction:{parts:[{text: systemPrompt()}]},
+        contents:[{role:'user', parts:[{text: userText}]}],
+        generationConfig:{responseMimeType:'application/json'}
+      })
+    }).then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error((j.error && j.error.message) || ('Gemini error ' + r.status)); return j; }); })
+    .then(function(j){
+      var t = j.candidates && j.candidates[0] && j.candidates[0].content && j.candidates[0].content.parts && j.candidates[0].content.parts[0] && j.candidates[0].content.parts[0].text;
+      if (!t) throw new Error('Gemini returned no text.');
+      return t;
+    })
+    .catch(function(e){
+      if (idx < GEMINI_MODELS.length - 1 && /no longer available|not found|not available/i.test(String(e && e.message || e))) { idx++; return attempt(); }
+      throw e;
+    });
+  }
+  return attempt();
+}
+var CLAUDE_MODELS = ['claude-sonnet-5-5', 'claude-sonnet-5', 'claude-sonnet-4-6'];
+function callClaude(key, userText){
+  var idx = 0;
+  function attempt(){
+    return fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{'Content-Type':'application/json', 'x-api-key': key, 'anthropic-version':'2023-06-01', 'anthropic-dangerous-direct-browser-access':'true'},
+      body: JSON.stringify({model: CLAUDE_MODELS[idx], max_tokens:4000, system: systemPrompt(), messages:[{role:'user', content: userText}]})
+    }).then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error((j.error && j.error.message) || ('Claude error ' + r.status)); return j; }); })
+    .then(function(j){
+      var t = '';
+      if (Array.isArray(j.content)) j.content.forEach(function(b){ if (b && b.type === 'text' && b.text) t += b.text; });
+      if (!t) throw new Error('Claude returned no text (stop_reason: ' + (j.stop_reason || 'unknown') + ').');
+      return t;
+    })
+    .catch(function(e){
+      if (idx < CLAUDE_MODELS.length - 1 && /not found|retired|no longer/i.test(String(e && e.message || e))) { idx++; return attempt(); }
+      throw e;
+    });
+  }
+  return attempt();
+}
+function parseAI(text){
+  var t = String(text).trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
+  var obj = JSON.parse(t);
+  if (!obj || typeof obj !== 'object') throw new Error('AI reply was not JSON.');
+  if (!Array.isArray(obj.proposals)) obj.proposals = [];
+  return obj;
+}
+$('aib-send').onclick = function(){
+  var text = $('aib-chatinput').value.trim();
+  if (!text){ msg($('aib-chat-msg'), 'err', 'Write a message first.'); return; }
+  var provider = $('aib-provider').value;
+  var key = savedKey();
+  if (!key){ msg($('aib-chat-msg'), 'err', 'Add your ' + (provider === 'gemini' ? 'Gemini' : 'Claude') + ' API key in AI settings first (Settings button, top right of this panel).'); return; }
+  if (!loaded.reports){ msg($('aib-chat-msg'), 'err', 'Data is still loading. Wait a few seconds and try again.'); return; }
+  msg($('aib-chat-msg'), '', '');
+  addMsg('aib-user', text);
+  $('aib-chatinput').value = '';
+  $('aib-send').disabled = true;
+  var thinking = addMsg('aib-ai', 'Thinking…');
+  var call = provider === 'gemini' ? callGemini(key, text) : callClaude(key, text);
+  call.then(function(raw){
+    var obj = parseAI(raw);
+    thinking.textContent = obj.reply || '(no reply text)';
+    (obj.proposals || []).forEach(renderProposal);
+    if (obj.proposals && obj.proposals.length) addMsg('aib-sys', obj.proposals.length + ' proposal(s) ready below. Review each one — nothing is saved until you tap Approve & Save.');
+  }).catch(function(e){
+    thinking.textContent = 'Could not get an AI answer: ' + (e && e.message || e);
+  }).then(function(){ $('aib-send').disabled = false; });
+};
+
+/* ---------- proposals ---------- */
+var KINDS = ['Reopened check', 'Discount over $20', 'Void'];
+var DOCS = ['', 'Yes: written approval', 'Yes: coupon / receipt on file'];
+function field(labelText, inputHtml){
+  return '<div><label>' + esc(labelText) + '</label>' + inputHtml + '</div>';
+}
+function renderProposal(p){
+  p = p || {};
+  var key = (p.period || '') + '__' + (p.check || '');
+  var inOpen = openItems.some(function(o){ return o.period + '__' + o.check === key; });
+  var existing = answers[key];
+  var card = document.createElement('section');
+  card.className = 'aib-card aib-proposal';
+  var kindOpts = KINDS.map(function(k){ return '<option' + (k === p.kind ? ' selected' : '') + '>' + esc(k) + '</option>'; }).join('');
+  var docsVals = DOCS.slice();
+  if (p.docs && docsVals.indexOf(p.docs) < 0) docsVals.push(p.docs);
+  var docsOpts = docsVals.map(function(d){ return '<option value="' + esc(d) + '"' + (d === (p.docs || '') ? ' selected' : '') + '>' + (d ? esc(d) : '(none)') + '</option>'; }).join('');
+  var warns = '';
+  if (p.match_confidence === 'low') warns += '<div class="aib-warn">Low-confidence match (no check number). Verify the check before saving.</div>';
+  if (!inOpen) warns += '<div class="aib-warn">This check is not in the open follow-ups list. Verify period and check number before saving.</div>';
+  if (existing && existing.explanation) warns += '<div class="aib-warn">This check already has an answer. Saving will overwrite it — you will be asked to confirm.</div>';
+  card.innerHTML =
+    '<h3>Proposal — check ' + esc(p.check || '?') + ' · store #' + esc(p.store || '?') + '</h3>' + warns +
+    '<div class="aib-row">' +
+      field('Period', '<input data-f="period" value="' + esc(p.period || '') + '">') +
+      field('Check', '<input data-f="check" value="' + esc(p.check || '') + '">') +
+      field('Store', '<input data-f="store" value="' + esc(p.store || '') + '">') +
+      field('Kind', '<select data-f="kind">' + kindOpts + '</select>') +
+    '</div>' +
+    '<div class="aib-row">' +
+      field('Answered by (name)', '<input data-f="name" value="' + esc(p.name || '') + '">') +
+      field('Documentation (docs)', '<select data-f="docs">' + docsOpts + '</select>') +
+    '</div>' +
+    field('Explanation', '<textarea data-f="explanation" rows="4">' + esc(p.explanation || '') + '</textarea>') +
+    '<div class="aib-row">' +
+      field('Corrective action', '<input data-f="action" value="' + esc(p.action || '') + '">') +
+      field('Source', '<input data-f="source" value="' + esc(p.source || '') + '">') +
+    '</div>' +
+    '<div class="aib-row" style="margin-top:10px">' +
+      '<div><button data-act="approve" type="button">Approve &amp; Save</button></div>' +
+      '<div><button data-act="discard" class="aib-secondary" type="button">Discard</button></div>' +
+    '</div>' +
+    '<div data-role="pmsg"></div>';
+  $('aib-proposals').prepend(card);
+  card.querySelector('[data-act="discard"]').onclick = function(){ card.remove(); };
+  var approveBtn = card.querySelector('[data-act="approve"]');
+  var confirming = false;
+  approveBtn.onclick = function(){
+    var get = function(f){ return card.querySelector('[data-f="' + f + '"]').value.trim(); };
+    var period = get('period'), check = get('check');
+    var pmsg = card.querySelector('[data-role="pmsg"]');
+    if (!period || !check){ msg(pmsg, 'err', 'Period and check are required.'); return; }
+    if (!get('explanation')){ msg(pmsg, 'err', 'Explanation is empty — an empty explanation does not close a follow-up.'); return; }
+    var k2 = period + '__' + check;
+    var ex2 = answers[k2];
+    if (ex2 && ex2.explanation && !confirming){
+      confirming = true;
+      approveBtn.textContent = 'Already has an answer — tap again to overwrite';
+      msg(pmsg, 'warn', 'This check already has an answer. Tap the button again to overwrite it.');
+      return;
+    }
+    var payload = {
+      action: get('action'),
+      at: new Date().toISOString(),
+      check: check,
+      docs: get('docs'),
+      explanation: get('explanation'),
+      kind: get('kind'),
+      name: get('name'),
+      period: period,
+      store: get('store'),
+      source: get('source')
+    };
+    approveBtn.disabled = true;
+    rtdb.ref('reopen/db/responses/' + k2).set(payload).then(function(){
+      card.classList.add('aib-saved');
+      approveBtn.textContent = 'Saved ✓';
+      msg(pmsg, 'ok', 'Saved to Reopen data (' + k2 + '). Open counts updated above.');
+      addMsg('aib-sys', 'Saved: check ' + check + ' (store #' + payload.store + ').');
+    }).catch(function(e){
+      approveBtn.disabled = false;
+      msg(pmsg, 'err', 'Save failed: ' + (e && e.message || e));
+    });
+  };
+}
+})();
+</script>
+
 </body>
 </html>
 
