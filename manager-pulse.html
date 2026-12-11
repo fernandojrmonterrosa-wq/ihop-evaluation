@@ -352,6 +352,34 @@ var rtdb = firebase.database();
 var configRef = rtdb.ref("pulse/config");
 var responsesRef = rtdb.ref("pulse/responses");
 var countsRef = rtdb.ref("pulse/counts");
+window.__pulseCode = null; window.__pulseCodeStore = null;
+window.__pulseCheckCode = function(code){
+  code = String(code||"").trim().toUpperCase();
+  if(!code) return Promise.resolve({ok:false, why:"empty"});
+  return rtdb.ref("pulse/codes/"+code).once("value").then(function(s){
+    var v = s.val();
+    if(!v) return {ok:false, why:"invalid"};
+    if(v.period !== "Q4 2026") return {ok:false, why:"invalid"};
+    if(v.used) return {ok:false, why:"used"};
+    if(v.expires && Date.now() > v.expires) return {ok:false, why:"expired"};
+    return {ok:true, code:code, store:v.store};
+  }).catch(function(){ return {ok:false, why:"error"}; });
+};
+window.__pulseSubmitCoded = function(doc){
+  var code = window.__pulseCode;
+  var rid = responsesRef.push().key;
+  var upd = {};
+  upd["pulse/codes/"+code+"/used"] = true;
+  upd["pulse/codes/"+code+"/rid"] = rid;
+  upd["pulse/codes/"+code+"/usedAt"] = new Date().toISOString();
+  upd["pulse/codeUse/"+rid] = code;
+  return rtdb.ref().update(upd).then(function(){
+    return responsesRef.child(rid).set(doc).then(function(){
+      var cRef = countsRef.child(doc.period).child(doc.store);
+      return cRef.transaction(function(v){ return (v||0)+1; }).catch(function(){});
+    });
+  });
+};
 window.__pulseOwner = false;
 window.__pulseUser = null;
 window.__pulseCounts = {};
@@ -747,6 +775,22 @@ function renderSurvey(){
   var host=document.getElementById("view-survey");
   var p=activePeriod();
   var html="";
+  if(p==="Q4 2026" && !kiosk && !window.__pulseCode){
+    var qs = new URLSearchParams(location.search); var pre = (qs.get("code")||"").toUpperCase();
+    host.innerHTML = '<div class="card" style="max-width:480px;margin:24px auto;padding:22px"><h2 style="margin:0 0 8px">Employee code / Código de empleado</h2><p style="margin:0 0 14px">Enter the one-time code from your email to start the survey. / Ingresa el código de un solo uso de tu correo para comenzar la encuesta.</p><input id="pulseCodeIn" type="text" autocomplete="off" autocapitalize="characters" placeholder="XXXX-XXXX" value="'+pre.replace(/"/g,"")+'" style="width:100%;padding:12px;font-size:18px;letter-spacing:2px;text-transform:uppercase;border:1px solid #ccc;border-radius:10px"><div id="pulseCodeMsg" class="msg" style="margin-top:10px"></div><button id="pulseCodeBtn" type="button" style="margin-top:14px;width:100%;padding:13px;font-size:16px;font-weight:700;border:0;border-radius:10px;background:#0a4ea3;color:#fff;cursor:pointer">Start / Comenzar</button></div>';
+    var go=function(){
+      var v=document.getElementById("pulseCodeIn").value; var m=document.getElementById("pulseCodeMsg");
+      m.className="msg"; m.textContent="Checking… / Verificando…";
+      window.__pulseCheckCode(v).then(function(r){
+        if(r.ok){ window.__pulseCode=r.code; window.__pulseCodeStore=r.store; surveyStore=r.store; renderSurvey(); window.scrollTo({top:0}); }
+        else { m.className="msg err"; m.textContent = r.why==="used" ? "This code was already used. / Este código ya fue usado." : r.why==="expired" ? "This code expired. / Este código venció." : "Invalid code. Check your email and try again. / Código inválido. Revisa tu correo e intenta de nuevo."; }
+      });
+    };
+    document.getElementById("pulseCodeBtn").addEventListener("click", go);
+    document.getElementById("pulseCodeIn").addEventListener("keydown", function(e){ if(e.key==="Enter") go(); });
+    return;
+  }
+  if(window.__pulseCodeStore) surveyStore = window.__pulseCodeStore;
 
   if(kiosk){
     var c=collected(surveyStore,p);
@@ -898,6 +942,7 @@ function storeRail(sel, mode){
 
 function submitSurvey(){
   var msg=document.getElementById("surveyMsg");
+  if(window.__pulseCodeStore) surveyStore = window.__pulseCodeStore;
   var st=STORES.find(function(x){return x.id===surveyStore;});
   var ratings={}, complete=0, partial=false;
   for(var m=0;m<mgrCount(surveyStore);m++){
@@ -920,7 +965,8 @@ function submitSurvey(){
     responses.push(Object.assign({id:"local_"+Math.random().toString(36).slice(2)},doc));
     afterSubmit(msg, true); return;
   }
-  db.collection("responses").add(doc).then(function(){
+  var submitPromise = (doc.period==="Q4 2026" && window.__pulseCode) ? window.__pulseSubmitCoded(doc) : db.collection("responses").add(doc);
+  submitPromise.then(function(){
     afterSubmit(msg,false);
   }).catch(function(e){
     document.getElementById("submitBtn").disabled=false;
