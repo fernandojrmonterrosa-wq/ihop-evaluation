@@ -334,17 +334,26 @@ function callGemini(key, userText){
   }
   return attempt();
 }
+var CLAUDE_MODELS = ['claude-sonnet-5-5', 'claude-sonnet-5', 'claude-sonnet-4-6'];
 function callClaude(key, userText){
-  return fetch('https://api.anthropic.com/v1/messages', {
-    method:'POST',
-    headers:{'Content-Type':'application/json', 'x-api-key': key, 'anthropic-version':'2023-06-01', 'anthropic-dangerous-direct-browser-access':'true'},
-    body: JSON.stringify({model:'claude-sonnet-4-5', max_tokens:2000, system: systemPrompt(), messages:[{role:'user', content: userText}]})
-  }).then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error((j.error && j.error.message) || ('Claude error ' + r.status)); return j; }); })
-  .then(function(j){
-    var t = j.content && j.content[0] && j.content[0].text;
-    if (!t) throw new Error('Claude returned no text.');
-    return t;
-  });
+  var idx = 0;
+  function attempt(){
+    return fetch('https://api.anthropic.com/v1/messages', {
+      method:'POST',
+      headers:{'Content-Type':'application/json', 'x-api-key': key, 'anthropic-version':'2023-06-01', 'anthropic-dangerous-direct-browser-access':'true'},
+      body: JSON.stringify({model: CLAUDE_MODELS[idx], max_tokens:2000, system: systemPrompt(), messages:[{role:'user', content: userText}]})
+    }).then(function(r){ return r.json().then(function(j){ if (!r.ok) throw new Error((j.error && j.error.message) || ('Claude error ' + r.status)); return j; }); })
+    .then(function(j){
+      var t = j.content && j.content[0] && j.content[0].text;
+      if (!t) throw new Error('Claude returned no text.');
+      return t;
+    })
+    .catch(function(e){
+      if (idx < CLAUDE_MODELS.length - 1 && /not found|retired|no longer/i.test(String(e && e.message || e))) { idx++; return attempt(); }
+      throw e;
+    });
+  }
+  return attempt();
 }
 function parseAI(text){
   var t = String(text).trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
