@@ -177,6 +177,14 @@ a.btn { text-decoration: none; display: inline-block; }
       <div class="hero-tag">GREAT PEOPLE. GREAT SERVICE. <b>GREAT IHOP.</b></div>
     </div>
   </section>
+  <style>
+  .last-upd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff4c2;border:2px solid #f5b800;border-left:8px solid #e2231a;border-radius:8px;padding:10px 16px;font-weight:600;color:#17202e;font-size:1rem}
+  .last-upd .lu-dot{width:10px;height:10px;border-radius:50%;background:#e2231a;animation:luPulse 1.6s infinite}
+  .last-upd .lu-date{background:#e2231a;color:#fff;border-radius:6px;padding:2px 10px;font-weight:700;letter-spacing:.02em}
+  .last-upd .lu-sub{font-weight:500;color:#5b6577;font-size:.88rem}
+  @keyframes luPulse{0%,100%{opacity:1}50%{opacity:.25}}
+  </style>
+  <div class="last-upd" id="last-updated" role="status" hidden><span class="lu-dot" aria-hidden="true"></span><span>LAST UPDATED:</span><span class="lu-date" id="lu-date"></span><span class="lu-sub" id="lu-sub"></span></div>
   <header class="head">
     <div>
       <p class="meta" id="h-meta">Reopened checks and discounts over $20, by week</p>
@@ -364,7 +372,7 @@ a.btn { text-decoration: none; display: inline-block; }
     </div>
     <div class="panel">
       <h2>Follow-up forms to send</h2>
-      <p class="note"><b>Send PDF</b> (best on your phone): opens the share menu with the store's PDF form attached. Pick Outlook, paste the store address (it is copied for you) in To, add Mike in Cc, and send. <b>Send email</b>: opens Outlook with the store, Mike on Cc, the subject and every check with its questions written in the email (no PDF). The row is marked sent when you use either; use Undo if you didn't send it.</p>
+      <p class="note"><b>Send PDF</b> (best on your phone): opens the share menu with the store's PDF form attached. Pick Outlook <b>signed in as josem@kmgihop.com</b> (your work email — send from it, not Gmail), paste the store address (it is copied for you) in To, add Mike in Cc, and send. <b>Send email</b>: opens Outlook with the store, Mike on Cc, the subject and every check with its questions written in the email (no PDF). The row is marked sent when you use either; use Undo if you didn't send it.</p>
       <div class="tbl"><table><thead><tr><th>Store</th><th>Days</th><th class="num">Checks</th><th class="num">High</th><th>Due</th><th>Send</th><th>Status</th></tr></thead><tbody id="t-forms"></tbody></table></div>
       <p class="note" id="forms-empty" hidden>No follow-up forms for this week yet.</p>
     </div>
@@ -521,7 +529,7 @@ window.REPORTS = [
   "label": "Q4 Week 11 · Dec 7–13, 2026",
   "fiscal": "Q4 Week 11",
   "due": "End of the day after each check's date",
-  "sources": "Mon Dec 7 and Tue Dec 8 (through ~2:20 PM) pulled 12/8 from Tray HQ (custom range 12/6–12/8, lines before 5 AM to the day before). Discounts Mon $2,096.97, Tue so far $1,093.26; Voids Mon $62.87, Tue so far $43.97 (report $219.30 for 12/6–12/8 = line sum). Tuesday is partial. Maria Torres district (#3278, #3384, #3436, #3463, #3535, #3556, #3605) added 12/8 for Mon Dec 7 and Tue Dec 8 (to ~2:40 PM): Discounts $2,575.12 = line sum (Mon $1,676.15, Tue $898.97); Voids $212.57 = line sum; Reopens report totals match. Rest of Tue Dec 8 pulled 12/9 (custom range 12/8–12/9, by district): Tue discounts Jose Monterrosa $2,063.95, Maria Torres $1,745.62 (report totals $2,655.48 and $2,153.27 incl. Wed morning = line sums); Tue voids JM $57.94, MT $89.62 (reports $68.42 / $118.36 incl. Wed morning = line sums). Tuesday complete. Wed Dec 9 pulled 12/10 (custom range 12/9–12/10, by district): discounts Jose Monterrosa $3,383.73 (incl. Senior Night $1,017.22), Maria Torres $1,670.43 (report totals $3,626.57 / $1,812.46 incl. Thu morning = line sums); voids JM $71.31, MT $95.12 (reports $86.80 / $95.12 = line sums). Thu Dec 10 and Fri Dec 11 (to ~4:45 PM) pulled 12/11 from Tray HQ (Yesterday/Today, by district). Thu discounts Jose Monterrosa $2,142.45, Maria Torres $1,626.16; Thu voids JM $114.26, MT $112.35. Fri so far discounts JM $1,502.25, MT $1,452.95; voids JM $64.33, MT $33.24. All = report totals. Friday is partial.",
+  "sources": "Mon Dec 7 and Tue Dec 8 (through ~2:20 PM) pulled 12/8 from Tray HQ (custom range 12/6–12/8, lines before 5 AM to the day before). Discounts Mon $2,096.97, Tue so far $1,093.26; Voids Mon $62.87, Tue so far $43.97 (report $219.30 for 12/6–12/8 = line sum). Tuesday is partial. Maria Torres district (#3278, #3384, #3436, #3463, #3535, #3556, #3605) added 12/8 for Mon Dec 7 and Tue Dec 8 (to ~2:40 PM): Discounts $2,575.12 = line sum (Mon $1,676.15, Tue $898.97); Voids $212.57 = line sum; Reopens report totals match. Rest of Tue Dec 8 pulled 12/9 (custom range 12/8–12/9, by district): Tue discounts Jose Monterrosa $2,063.95, Maria Torres $1,745.62 (report totals $2,655.48 and $2,153.27 incl. Wed morning = line sums); Tue voids JM $57.94, MT $89.62 (reports $68.42 / $118.36 incl. Wed morning = line sums). Tuesday complete. Wed Dec 9 pulled 12/10 (custom range 12/9–12/10, by district): discounts Jose Monterrosa $3,383.73 (incl. Senior Night $1,017.22), Maria Torres $1,670.43 (report totals $3,626.57 / $1,812.46 incl. Thu morning = line sums); voids JM $71.31, MT $95.12 (reports $86.80 / $95.12 = line sums). Thu Dec 10 and Fri Dec 11 (to ~4:45 PM) pulled 12/11 from Tray HQ (Yesterday/Today, by district). Thu discounts Jose Monterrosa $2,142.45, Maria Torres $1,626.16; Thu voids JM $114.26, MT $112.35. Fri so far discounts JM $1,502.25, MT $1,452.95; voids JM $64.33, MT $33.24. All = report totals. Friday is partial. Sat Dec 12: two #3616 receipts added from photos Jose shared (344383385, 344252862) — not a Tray pull; Saturday Tray data still to come.",
   "stores": [
    "0496",
    "0580",
@@ -545,7 +553,8 @@ window.REPORTS = [
    "Tue Dec 8 (rest of day): #3436 Senior 30% $28.77 on a whole table under generic 'Dez DezClockin' login (same login self-voided onion rings). #3129 '$5 Bonus Card Promotion' $20.25 keyed and approved by Christopher Koerner. #3278 cash check re-closed as Mastercard + cash. #3281 Coupon 20% $21.58.",
    "Wed Dec 9: #3281 paid cash check lowered $18.91 after payment ($16.99 discount added, Katey approved). #3129 Coupon Open $45.21 on catering (Fernando, self). #2010 second 'Testing' void by Adriana Noboa in 5 days. #3556 two 'Wrong Entry/no pay' voids by Jesus Gonzalez late night (possible walkout). #3436 tip reopen under generic 'Opener Crew' login. #3605 Senior 40% on 3 dinners. #0496 Senior Night 50 checks $1,017.22.",
    "Thu Dec 10: #3129 Coupon Open $60.54 added after payment on an ezCater order (Fernando, self) — second catering open coupon this week. #3436 old check 336055673 reopened again with no reason/approver and cash lowered $21.18 → $10.59. #3463 two \"Testing\" voids on real items by Sulma (self). #3463 Coupon Open $24.95 whole table; #3384 Open Disc $5 + BOGO + Bday. #0580 cash check re-closed on two cards with tips. #3535 Stacie Morris voided on 3 checks herself.",
-   "Fri Dec 11 (to ~4:45 PM): #3129 Mgr Meal $42.25 on one check (Jose Hernandez); #3129 tip reopen under generic \"General Manager\" login. #2010 Diego self-approved manager meal over $20 for the second day. Voids all Low."
+   "Fri Dec 11 (to ~4:45 PM): #3129 Mgr Meal $42.25 on one check (Jose Hernandez); #3129 tip reopen under generic \"General Manager\" login. #2010 Diego self-approved manager meal over $20 for the second day. Voids all Low.",
+   "Sat Dec 12 (receipts only, not a Tray pull): #3616 344383385 table 104 Object in Food $45.03 whole check comped — approved by Jose. #3616 OLO pickup 344252862 voided $28.38 as No Show To-Go (pickup 8:05 PM, void 8:53 AM) — find out what happened."
   ],
   "callouts": [],
   "followups": [
@@ -568,6 +577,10 @@ window.REPORTS = [
    {
     "date": "2026-12-11",
     "text": "Thu Dec 10 and Fri Dec 11 (partial) loaded for both districts. Answers saved from email: #0496 (344007287, 344002887), #2010 (343889787, 343908009), #3616 (343847628), #3281 (343870725), #0580 (343781583). Need answers: #3129, #0580, #2010, #0496 (JM); #3436, #3463, #3384, #3278, #3605, #3535 (MT)."
+   },
+   {
+    "date": "2026-12-12",
+    "text": "#3616 receipts added from Jose: 344383385 Object in Food $45.03 approved (answered). Need answer: #3616 OLO 344252862 No Show To-Go void $28.38."
    }
   ],
   "reopens": [
@@ -1887,6 +1900,22 @@ window.REPORTS = [
      "Birthday verified? Why were the upgrades covered?"
     ],
     "added": "2026-12-11"
+   },
+   {
+    "date": "2026-12-12",
+    "store": "3616",
+    "time": "10:32",
+    "check": "344383385",
+    "amount": 45.03,
+    "discount": "Object in Food",
+    "used_by": "Liham P",
+    "approved_by": "Approved (Jose)",
+    "self_approved": "No",
+    "items": "Table 104 eat-in: OJ Large, 2 Side Avocado, Oreo Milkshake, 2 Cheeseburger Omelettes (N/C hash browns, fries), Chocolate Iced Coffee — whole check comped, subtotal $0.00",
+    "risk": "Low",
+    "finding": "Whole check ($45.03) comped as Object in Food. Already reviewed and approved by Jose; receipt on file.",
+    "questions": [],
+    "added": "2026-12-12"
    }
   ],
   "voids": [
@@ -3416,6 +3445,27 @@ window.REPORTS = [
     "finding": "",
     "questions": [],
     "added": "2026-12-11"
+   },
+   {
+    "date": "2026-12-12",
+    "store": "3616",
+    "time": "08:53",
+    "check": "344252862",
+    "amount": 28.38,
+    "items": "OLO Pickup web order 4861288373841228: Big Steak Omelette $16.59 (N/C Original Buttermilk 3), Fresh Berry Crepes Full $11.79, syrup caddies, silverware",
+    "reason": "No Show To-Go",
+    "voided_by": "@ Jersson (OLO guest name on check; employee not shown on receipt)",
+    "approved_by": "",
+    "self_approved": "",
+    "drawer": "",
+    "risk": "Medium",
+    "finding": "OLO pickup order voided in full as No Show To-Go. The receipt shows pickup time 08:05 PM but the void/duplicate print is Sat 8:53 AM, so the order sat overnight or the times don't match.",
+    "questions": [
+     "What happened with this OLO order? Was it prepaid online — if so, was the guest charged or refunded?",
+     "Was the food made? If yes, is it on the waste log?",
+     "Why was it voided at 8:53 AM when pickup was 8:05 PM, and who voided and approved it?"
+    ],
+    "added": "2026-12-12"
    }
   ],
   "programs": [
@@ -3880,7 +3930,21 @@ window.REPORTS = [
     ]
    }
   ],
-  "answers": {},
+  "answers": {
+   "344383385": {
+    "period": "2026-12-07_2026-12-13",
+    "check": "344383385",
+    "store": "3616",
+    "kind": "Discount over $20",
+    "explanation": "Object in Food — whole check comped. Taken care of and approved by Jose.",
+    "docs": "Receipt photo",
+    "action": "",
+    "name": "Jose Monterrosa",
+    "files": [],
+    "source": "Receipt photo shared by Jose, Sat Dec 12",
+    "at": "2026-12-12T22:26:00Z"
+   }
+  },
   "forms": [
    {
     "id": "2026-12-06_08__2010",
@@ -4271,7 +4335,9 @@ window.REPORTS = [
     "high": 7,
     "overdue": 0
    }
-  ]
+  ],
+  "updated": "2026-12-12T17:30",
+  "through": "2026-12-11T16:45"
  },
  {
   "id": "2026-11-30_2026-12-06",
@@ -23700,9 +23766,9 @@ function renderForms() {
       catch (e) { msg.className = 'msg err'; msg.textContent = 'Could not save (only Jose can mark forms sent).'; }
       finally { mark.disabled = false; }
     });
-    const send = el('a', {class: 'btn', href: outlookLink(f), target: '_blank', rel: 'noopener', text: sent ? 'Send email again' : 'Send email'});
+    const send = el('a', {class: 'btn', href: outlookLink(f), target: '_blank', rel: 'noopener', text: sent ? 'Send email again' : 'Send email', title: 'Opens Outlook on the web — be signed in as josem@kmgihop.com so it sends from your work email'});
     send.addEventListener('click', async () => { if (db && !sent) { try { await db.doc('reviews/' + sk).set({kind: 'form-sent', form: f.id, store: f.store, period: rep.id, at: new Date().toISOString()}); } catch (e) {} } });
-    const pdfBtn = el('button', {class: 'btn', type: 'button', text: 'Send PDF'});
+    const pdfBtn = el('button', {class: 'btn', type: 'button', text: 'Send PDF', title: 'Send from your work email: josem@kmgihop.com'});
     pdfBtn.addEventListener('click', async () => {
       msg.className = 'msg'; msg.textContent = 'Preparing the PDF…'; pdfBtn.disabled = true;
       try { await navigator.clipboard.writeText(f.to); } catch (e) {}
@@ -23722,7 +23788,7 @@ function renderForms() {
           await dl.save({filename: name, data: blob});
           done = true;
         }
-        msg.textContent = 'Choose Outlook. The store address (' + f.to + ') is copied: paste it in To and add Mike (mikek@kmgihop.com) in Cc.';
+        msg.textContent = 'Choose Outlook and send from your work email josem@kmgihop.com (check the From line). The store address (' + f.to + ') is copied: paste it in To and add Mike (mikek@kmgihop.com) in Cc.';
         if (db && !sent) { try { await db.doc('reviews/' + sk).set({kind: 'form-sent', form: f.id, store: f.store, period: rep.id, via: 'pdf', at: new Date().toISOString()}); } catch (e) {} }
       } catch (e) {
         msg.className = 'msg err';
@@ -23891,6 +23957,34 @@ function renderTrends() {
 function safeTrends() { try { renderTrends(); } catch (e) { const t = document.getElementById('tr-cmp'); if (t) t.replaceChildren(el('tr', {}, el('td', {colspan: '4', class: 'note', text: 'Trends could not be drawn: ' + e.message}))); } }
 function renderAll() { safeTrends(); renderOverview(); renderChips(); renderExplain(); drawReopens(); drawDiscounts(); drawVoids(); renderPrograms(); renderFollowups(); renderUploads(); }
 function renderLive() { renderUploads(); safeTrends(); renderOverview(); renderChips(); renderFollowups(); drawReopens(); drawDiscounts(); drawVoids(); if (!document.activeElement || !document.activeElement.closest('form, .review')) renderExplain(); }
+
+/* ---------- last updated banner: report.updated / report.through ("YYYY-MM-DDTHH:MM", Eastern) when set, else derived from the data ---------- */
+(function () {
+  try {
+    let upd = '', thru = '';
+    for (const r of REPORTS) {
+      if (r.updated && r.updated > upd) upd = r.updated;
+      if (r.through && r.through > thru) thru = r.through;
+      for (const f of (r.followups || [])) if (f.date > upd.slice(0, 10)) upd = f.date;
+      for (const k of ['reopens', 'discounts', 'voids']) for (const x of (r[k] || [])) {
+        if (x.added && x.added > upd.slice(0, 10)) upd = x.added;
+        if (!r.through && x.date && x.date > thru.slice(0, 10)) thru = x.date;
+      }
+    }
+    if (!upd) upd = thru;
+    if (!upd) return;
+    const fmt = (s) => {
+      const d = new Date(s.slice(0, 10) + 'T12:00:00').toLocaleDateString('en-US', {weekday: 'short', month: 'short', day: 'numeric', year: 'numeric'});
+      const m = /T(\d{2}):(\d{2})/.exec(s);
+      if (!m) return d;
+      const h = +m[1];
+      return d + ' · ' + ((h % 12) || 12) + ':' + m[2] + ' ' + (h < 12 ? 'AM' : 'PM') + ' ET';
+    };
+    document.getElementById('lu-date').textContent = fmt(upd);
+    if (thru) document.getElementById('lu-sub').textContent = '· Tray data through ' + fmt(thru);
+    document.getElementById('last-updated').hidden = false;
+  } catch (e) {}
+})();
 
 if (!rep) {
   document.getElementById('notice').hidden = false;
