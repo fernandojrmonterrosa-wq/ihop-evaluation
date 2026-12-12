@@ -177,6 +177,14 @@ a.btn { text-decoration: none; display: inline-block; }
       <div class="hero-tag">GREAT PEOPLE. GREAT SERVICE. <b>GREAT IHOP.</b></div>
     </div>
   </section>
+  <style>
+  .last-upd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff4c2;border:2px solid #f5b800;border-left:8px solid #e2231a;border-radius:8px;padding:10px 16px;font-weight:600;color:#17202e;font-size:1rem}
+  .last-upd .lu-dot{width:10px;height:10px;border-radius:50%;background:#e2231a;animation:luPulse 1.6s infinite}
+  .last-upd .lu-date{background:#e2231a;color:#fff;border-radius:6px;padding:2px 10px;font-weight:700;letter-spacing:.02em}
+  .last-upd .lu-sub{font-weight:500;color:#5b6577;font-size:.88rem}
+  @keyframes luPulse{0%,100%{opacity:1}50%{opacity:.25}}
+  </style>
+  <div class="last-upd" id="last-updated" role="status" hidden><span class="lu-dot" aria-hidden="true"></span><span>LAST UPDATED:</span><span class="lu-date" id="lu-date"></span><span class="lu-sub" id="lu-sub"></span></div>
   <header class="head">
     <div>
       <p class="meta" id="h-meta">Reopened checks and discounts over $20, by week</p>
@@ -23891,6 +23899,27 @@ function renderTrends() {
 function safeTrends() { try { renderTrends(); } catch (e) { const t = document.getElementById('tr-cmp'); if (t) t.replaceChildren(el('tr', {}, el('td', {colspan: '4', class: 'note', text: 'Trends could not be drawn: ' + e.message}))); } }
 function renderAll() { safeTrends(); renderOverview(); renderChips(); renderExplain(); drawReopens(); drawDiscounts(); drawVoids(); renderPrograms(); renderFollowups(); renderUploads(); }
 function renderLive() { renderUploads(); safeTrends(); renderOverview(); renderChips(); renderFollowups(); drawReopens(); drawDiscounts(); drawVoids(); if (!document.activeElement || !document.activeElement.closest('form, .review')) renderExplain(); }
+
+/* ---------- last updated banner (derived from the data: newest follow-up / loaded date and newest check date) ---------- */
+(function () {
+  try {
+    let upd = '', thru = '';
+    for (const r of REPORTS) {
+      if (r.updated && r.updated > upd) upd = r.updated;
+      for (const f of (r.followups || [])) if (f.date > upd) upd = f.date;
+      for (const k of ['reopens', 'discounts', 'voids']) for (const x of (r[k] || [])) {
+        if (x.added && x.added > upd) upd = x.added;
+        if (x.date && x.date > thru) thru = x.date;
+      }
+    }
+    if (!upd) upd = thru;
+    if (!upd) return;
+    const fmt = (s) => new Date(s.slice(0, 10) + 'T12:00:00').toLocaleDateString('en-US', {weekday: 'short', month: 'short', day: 'numeric', year: 'numeric'});
+    document.getElementById('lu-date').textContent = fmt(upd);
+    if (thru) document.getElementById('lu-sub').textContent = '· Tray data through ' + fmt(thru);
+    document.getElementById('last-updated').hidden = false;
+  } catch (e) {}
+})();
 
 if (!rep) {
   document.getElementById('notice').hidden = false;
