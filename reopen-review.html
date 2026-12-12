@@ -526,6 +526,8 @@ window.SNAPSHOT_DB = {"responses":{"2026-11-02_2026-11-05__315374771":{"action":
 window.REPORTS = [
  {
   "id": "2026-12-07_2026-12-13",
+  "updated": "2026-12-11T21:10",
+  "through": "2026-12-11T16:45",
   "label": "Q4 Week 11 · Dec 7–13, 2026",
   "fiscal": "Q4 Week 11",
   "due": "End of the day after each check's date",
@@ -23900,21 +23902,28 @@ function safeTrends() { try { renderTrends(); } catch (e) { const t = document.g
 function renderAll() { safeTrends(); renderOverview(); renderChips(); renderExplain(); drawReopens(); drawDiscounts(); drawVoids(); renderPrograms(); renderFollowups(); renderUploads(); }
 function renderLive() { renderUploads(); safeTrends(); renderOverview(); renderChips(); renderFollowups(); drawReopens(); drawDiscounts(); drawVoids(); if (!document.activeElement || !document.activeElement.closest('form, .review')) renderExplain(); }
 
-/* ---------- last updated banner (derived from the data: newest follow-up / loaded date and newest check date) ---------- */
+/* ---------- last updated banner: report.updated / report.through ("YYYY-MM-DDTHH:MM", Eastern) when set, else derived from the data ---------- */
 (function () {
   try {
     let upd = '', thru = '';
     for (const r of REPORTS) {
       if (r.updated && r.updated > upd) upd = r.updated;
-      for (const f of (r.followups || [])) if (f.date > upd) upd = f.date;
+      if (r.through && r.through > thru) thru = r.through;
+      for (const f of (r.followups || [])) if (f.date > upd.slice(0, 10)) upd = f.date;
       for (const k of ['reopens', 'discounts', 'voids']) for (const x of (r[k] || [])) {
-        if (x.added && x.added > upd) upd = x.added;
-        if (x.date && x.date > thru) thru = x.date;
+        if (x.added && x.added > upd.slice(0, 10)) upd = x.added;
+        if (x.date && x.date > thru.slice(0, 10)) thru = x.date;
       }
     }
     if (!upd) upd = thru;
     if (!upd) return;
-    const fmt = (s) => new Date(s.slice(0, 10) + 'T12:00:00').toLocaleDateString('en-US', {weekday: 'short', month: 'short', day: 'numeric', year: 'numeric'});
+    const fmt = (s) => {
+      const d = new Date(s.slice(0, 10) + 'T12:00:00').toLocaleDateString('en-US', {weekday: 'short', month: 'short', day: 'numeric', year: 'numeric'});
+      const m = /T(\d{2}):(\d{2})/.exec(s);
+      if (!m) return d;
+      const h = +m[1];
+      return d + ' · ' + ((h % 12) || 12) + ':' + m[2] + ' ' + (h < 12 ? 'AM' : 'PM') + ' ET';
+    };
     document.getElementById('lu-date').textContent = fmt(upd);
     if (thru) document.getElementById('lu-sub').textContent = '· Tray data through ' + fmt(thru);
     document.getElementById('last-updated').hidden = false;

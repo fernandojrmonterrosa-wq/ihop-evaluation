@@ -28,6 +28,8 @@ You MAY replace the newest week's report object (the one with the latest `id`) w
   "id": "2026-12-07_2026-12-13",
   "label": "Q4 Week 11 · Dec 7–13, 2026",
   "fiscal": "2026-Q4-W11",
+  "updated": "2026-12-11T21:10",
+  "through": "2026-12-11T16:45",
   "due": "GM explanations due ...",
   "sources": "How the data was pulled (Tray report names, dates, filters).",
   "stores": ["0496", "0580", "...all 14, 4-char strings with leading zeros"],
@@ -45,6 +47,7 @@ You MAY replace the newest week's report object (the one with the latest `id`) w
 Field rules:
 - `check` is a string (9 digits typical). `store` is a 4-char string — keep leading zeros ("0580", "0496").
 - `risk` is "Low" | "Medium" | "High", judged like the existing entries (self-approved, high amounts, repeat staff, gift cards → higher). Items with `risk !== "Low"` in discounts/reopens/voids become follow-ups that need a GM explanation.
+- `updated` = when you load the data (Eastern, "YYYY-MM-DDTHH:MM"); `through` = the last Tray time covered (e.g. a partial pull to ~4:45 PM → "T16:45"; a full day → "T23:59"). The highlighted LAST UPDATED banner on the page reads these from the newest report — set both on every update (also when replacing the newest week).
 - `answers` is always `{}` for a new week. GM answers are entered later in the app (they go to Firebase, not this file).
 - Thresholds: discounts **over $20** only; all reopens; all voids; Senior Night goes in `programs`.
 
