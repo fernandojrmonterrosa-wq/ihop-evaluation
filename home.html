@@ -66,6 +66,135 @@
   <div class="hero-fade"></div>
 </div>
 <main>
+<!-- ENGAGE PHASE1 START -->
+<style>
+  .eng-wrap{margin:0 0 18px}
+  .eng-chips{display:flex;gap:10px;flex-wrap:wrap;margin:0 0 14px}
+  .eng-chip{flex:1 1 240px;background:linear-gradient(180deg,#0d5cb6,#073a7d);color:#fff;border-radius:999px;padding:10px 18px;font-size:14px;font-weight:700;text-align:center;box-shadow:0 4px 12px rgba(10,30,70,.25);border:1px solid #0a4ea3}
+  .eng-chip b{color:var(--gold);font-size:17px}
+  .eng-chip .eng-chip-sub{display:block;font-size:11.5px;font-weight:600;color:#cfe2ff;margin-top:1px}
+  .eng-sotw{background:linear-gradient(135deg,#0a2a5e,#14418f 55%,#0a2a5e);border:2px solid var(--gold);border-radius:16px;padding:20px 22px;color:#fff;text-align:center;box-shadow:0 10px 26px rgba(10,30,70,.35);margin:0 0 14px}
+  .eng-sotw .eng-sotw-title{font-size:13px;font-weight:800;letter-spacing:2px;color:var(--gold);text-transform:uppercase;margin:0 0 4px}
+  .eng-sotw h2{margin:0 0 2px;font-size:clamp(24px,4.4vw,36px);color:#fff}
+  .eng-sotw .eng-sotw-sub{color:#cfe2ff;font-size:14.5px;margin:0 0 12px}
+  .eng-sotw .eng-sotw-week{font-size:12px;color:#9db9dd;margin:0 0 12px}
+  .eng-stats{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+  .eng-stat{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.35);border-radius:10px;padding:7px 12px;font-size:13px;font-weight:700;color:#fff}
+  .eng-stat span{display:block;font-size:11px;font-weight:600;color:#cfe2ff}
+  .eng-race{background:linear-gradient(180deg,#ffffff,#f4f9ff);border:1px solid #b9d4f2;border-radius:14px;padding:16px 18px 12px;box-shadow:0 6px 18px rgba(10,30,70,.16);margin:0 0 14px}
+  .eng-race h2{margin:0 0 2px;font-size:18px;color:var(--navy2);text-align:center}
+  .eng-race .eng-race-sub{text-align:center;color:var(--mute);font-size:12.5px;margin:0 0 12px}
+  .eng-row{display:flex;align-items:center;gap:10px;margin:0 0 6px;font-size:13px}
+  .eng-row .eng-store{flex:0 0 118px;font-weight:800;color:var(--navy2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .eng-row .eng-track{flex:1;background:#e8f3fd;border-radius:999px;height:14px;overflow:hidden}
+  .eng-row .eng-fill{height:100%;background:linear-gradient(90deg,#0d5cb6,#2a5db0);border-radius:999px;min-width:0}
+  .eng-row .eng-fill.lead{background:linear-gradient(90deg,#c41e14,#e8b33d)}
+  .eng-row .eng-num{flex:0 0 30px;text-align:right;font-weight:800;color:var(--navy2)}
+  @media (max-width:560px){.eng-row .eng-store{flex-basis:92px;font-size:12px}.eng-sotw{padding:16px 12px}}
+</style>
+<div class="eng-wrap">
+  <div class="eng-chips" id="engChips" hidden></div>
+  <section class="eng-sotw" id="engSotw" hidden aria-label="Store of the Week"></section>
+  <section class="eng-race" id="engRace" hidden aria-label="Manager Pulse Q4 Survey Race"></section>
+</div>
+<script>
+(function(){
+  'use strict';
+  var RTDB='https://ihop-stores-evalautions-default-rtdb.firebaseio.com';
+  function $(id){return document.getElementById(id);}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function getJSON(url){return fetch(url).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();});}
+
+  /* ---------- 2. COUNTDOWN CHIPS ---------- */
+  (function(){
+    var defs=[
+      {label:'Manager Pulse Q4', sub:'Survey closes', when:'Dec 31, 2026', end:new Date('2026-12-31T23:59:59-05:00')},
+      {label:'W1 / LSM Enrollment', sub:'Enrollment closes', when:'Dec 18, 2026', end:new Date('2026-12-18T23:59:59-05:00')}
+    ];
+    var now=new Date(), html='';
+    defs.forEach(function(d){
+      var days=Math.ceil((d.end-now)/86400000);
+      if(days<=0) return; /* deadline passed: hide chip */
+      html+='<div class="eng-chip">⏳ '+esc(d.label)+': <b>'+days+(days===1?' day':' days')+'</b><span class="eng-chip-sub">'+esc(d.sub)+' '+esc(d.when)+'</span></div>';
+    });
+    if(html){ $('engChips').innerHTML=html; $('engChips').hidden=false; }
+  })();
+
+  /* ---------- shared store directory (city + GM) ---------- */
+  var storeDirP=getJSON(RTDB+'/stores.json').then(function(list){
+    var dir={};
+    (list||[]).forEach(function(s){
+      var n=String(parseInt(String(s.number).trim(),10));
+      if(n && n!=='NaN') dir[n]={city:String(s.location||'').trim(), gm:String(s.gm||'').trim()};
+    });
+    return dir;
+  }).catch(function(){ return {}; });
+
+  /* ---------- 1. STORE OF THE WEEK ---------- */
+  var TD_DIR={sales:1,ngc:-1,sos:-1,mystery:1,fse:1,osat:1,gglrv:1,loyalty:1,effi:1,bev:1};
+  var TD_LABEL={sales:'Sales',ngc:'NGC',sos:'SOS',mystery:'Mystery Shop',fse:'FSE',osat:'OSAT',gglrv:'GGL RV',loyalty:'Loyalty',effi:'EFFi',bev:'Bev %'};
+  function tdFmt(k,v){
+    if(k==='sales') return (v>0?'+':'')+v.toFixed(2)+'%';
+    if(k==='mystery'||k==='fse'||k==='osat') return Math.round(v*100)+'%';
+    if(k==='ngc'||k==='loyalty') return v.toFixed(1);
+    return v.toFixed(2);
+  }
+  Promise.all([getJSON(RTDB+'/scorecards/topdog.json'), storeDirP]).then(function(res){
+    var data=res[0], dir=res[1];
+    if(!data) throw new Error('no topdog');
+    var weeks=Object.keys(data).sort(); if(!weeks.length) throw new Error('no weeks');
+    var wk=data[weeks[weeks.length-1]];
+    var targets=wk.targets||{}, stores=wk.stores||{};
+    var best=null;
+    Object.keys(stores).forEach(function(sn){
+      var m=stores[sn], good=[], total=0;
+      Object.keys(TD_DIR).forEach(function(k){
+        if(typeof m[k]!=='number'||typeof targets[k]!=='number') return;
+        total++;
+        var ok=TD_DIR[k]>0 ? m[k]>=targets[k] : m[k]<=targets[k];
+        if(ok) good.push(k);
+      });
+      var ngcMargin=(typeof m.ngc==='number'&&typeof targets.ngc==='number') ? (targets.ngc-m.ngc) : -Infinity;
+      if(!best || good.length>best.good.length || (good.length===best.good.length && ngcMargin>best.ngcMargin)){
+        best={store:sn, good:good, total:total, ngcMargin:ngcMargin, m:m};
+      }
+    });
+    if(!best || !best.good.length) throw new Error('no winner');
+    var info=dir[best.store]||{};
+    var stats=best.good.slice(0,4).map(function(k){
+      return '<div class="eng-stat"><span>'+esc(TD_LABEL[k])+'</span>'+esc(tdFmt(k,best.m[k]))+'</div>';
+    }).join('');
+    $('engSotw').innerHTML=
+      '<p class="eng-sotw-title">⭐ Store of the Week ⭐</p>'+
+      '<h2>#'+esc(best.store)+(info.city?' — '+esc(info.city):'')+'</h2>'+
+      (info.gm?'<p class="eng-sotw-sub">GM: '+esc(info.gm)+'</p>':'')+
+      '<p class="eng-sotw-week">Top Dog · Week ending '+esc(wk.we||weeks[weeks.length-1])+' · On target on '+best.good.length+' of '+best.total+' metrics</p>'+
+      '<div class="eng-stats">'+stats+'</div>';
+    $('engSotw').hidden=false;
+  }).catch(function(){ /* fail silently */ });
+
+  /* ---------- 3b. PULSE RACE ---------- */
+  var ALL_STORES=['496','580','2010','3129','3278','3281','3384','3436','3463','3535','3556','3605','3616','3929'];
+  Promise.all([getJSON(RTDB+'/pulse/counts.json'), storeDirP]).then(function(res){
+    var counts=res[0], dir=res[1];
+    var q4=counts && counts['Q4 2026'];
+    if(!q4) throw new Error('no q4');
+    var rows=ALL_STORES.map(function(sn){
+      return {store:sn, n:(typeof q4[sn]==='number'?q4[sn]:0), city:(dir[sn]||{}).city||''};
+    });
+    rows.sort(function(a,b){ return b.n-a.n || (parseInt(a.store,10)-parseInt(b.store,10)); });
+    var max=rows.length?rows[0].n:0, total=rows.reduce(function(a,r){return a+r.n;},0);
+    var html='<h2>📣 Manager Pulse Q4 — Survey Race</h2><p class="eng-race-sub">'+total+' surveys in so far · Q4 closes Dec 31 · every voice counts!</p>';
+    rows.forEach(function(r,i){
+      var w=max>0 ? Math.round(r.n/max*100) : 0;
+      html+='<div class="eng-row"><div class="eng-store">#'+esc(r.store)+(r.city?' '+esc(r.city):'')+'</div><div class="eng-track"><div class="eng-fill'+(i===0&&r.n>0?' lead':'')+'" style="width:'+w+'%"></div></div><div class="eng-num">'+r.n+'</div></div>';
+    });
+    $('engRace').innerHTML=html;
+    $('engRace').hidden=false;
+  }).catch(function(){ /* fail silently */ });
+})();
+</script>
+<!-- ENGAGE PHASE1 END -->
   <div class="grid">
     <a class="card" href="index.html"><span class="bow">🎀</span><div class="icon">📋</div><h2>Store Evaluations</h2><p>Weekly operations evaluations for all 14 stores, with photos and cloud sync.</p><span class="badge">🔒 Private — PIN</span></a>
     <a class="card" href="budget-checkbook.html"><span class="bow">🎀</span><div class="icon">🧮</div><h2>Budget Checkbook</h2><p>Weekly controllable costs vs budget. Each store signs in with its PIN.</p><span class="badge">🔒 Store PIN</span></a>
@@ -79,7 +208,7 @@
     <a class="card" href="clock.html"><span class="bow">🎀</span><div class="icon">🕐</div><h2>Clock Tracker</h2><p>Manager and crew-chief clock in/out vs schedule.</p><span class="badge">🔒 Private — PIN</span></a>
     <a class="card" href="holiday-tracker.html"><span class="bow">🎀</span><div class="icon">🦃</div><h2>Holiday Week Tracker</h2><p>Thanksgiving, Christmas and New Year’s weeks: sales, guests and labor 2026 vs 2025.</p><span class="badge open">🌐 Open to anyone</span></a>
   </div>
-  <div class="holidays"><div class="flashline"><span class="fw">🎄 <span class="fl" style="animation-delay:0.00s">M</span><span class="fl" style="animation-delay:0.09s">e</span><span class="fl" style="animation-delay:0.18s">r</span><span class="fl" style="animation-delay:0.27s">r</span><span class="fl" style="animation-delay:0.36s">y</span></span> <span class="fw"><span class="fl" style="animation-delay:0.45s">C</span><span class="fl" style="animation-delay:0.54s">h</span><span class="fl" style="animation-delay:0.63s">r</span><span class="fl" style="animation-delay:0.72s">i</span><span class="fl" style="animation-delay:0.81s">s</span><span class="fl" style="animation-delay:0.90s">t</span><span class="fl" style="animation-delay:0.99s">m</span><span class="fl" style="animation-delay:1.08s">a</span><span class="fl" style="animation-delay:1.17s">s</span> 🎄</span></div><div class="flashline"><span class="fw">✨ <span class="fl" style="animation-delay:1.26s">a</span><span class="fl" style="animation-delay:1.35s">n</span><span class="fl" style="animation-delay:1.44s">d</span></span> <span class="fw"><span class="fl" style="animation-delay:1.53s">H</span><span class="fl" style="animation-delay:1.62s">a</span><span class="fl" style="animation-delay:1.71s">p</span><span class="fl" style="animation-delay:1.80s">p</span><span class="fl" style="animation-delay:1.89s">y</span></span> <span class="fw"><span class="fl" style="animation-delay:1.98s">N</span><span class="fl" style="animation-delay:2.07s">e</span><span class="fl" style="animation-delay:2.16s">w</span></span> <span class="fw"><span class="fl" style="animation-delay:2.25s">Y</span><span class="fl" style="animation-delay:2.34s">e</span><span class="fl" style="animation-delay:2.43s">a</span><span class="fl" style="animation-delay:2.52s">r</span><span class="fl" style="animation-delay:2.61s">!</span> ✨</span></div><div class="holidaysub">Happy Holidays, KMG Team!</div></div>
+  <div class="holidays"><div class="flashline"><span class="fw">🎄 <span class="fl" style="animation-delay:0.00s">M</span><span class="fl" style="animation-delay:0.09s">e</span><span class="fl" style="animation-delay:0.18s">r</span><span class="fl" style="animation-delay:0.27s">r</span><span class="fl" style="animation-delay:0.36s">y</span></span> <span class="fw"><span class="fl" style="animation-delay:0.45s">C</span><span class="fl" style="animation-delay:0.54s">h</span><span class="fl" style="animation-delay:0.63s">r</span><span class="fl" style="animation-delay:0.72s">i</span><span class="fl" style="animation-delay:0.81s">s</span><span class="fl" style="animation-delay:0.90s">t</span><span class="fl" style="animation-delay:0.99s">m</span><span class="fl" style="animation-delay:1.08s">a</span><span class="fl" style="animation-delay:1.17s">s</span> 🎄</span></div><div class="flashline"><span class="fw">✨ <span class="fl" style="animation-delay:1.26s">a</span><span class="fl" style="animation-delay:1.35s">n</span><span class="fl" style="animation-delay:1.44s">d</span></span> <span class="fw"><span class="fl" style="animation-delay:1.53s">H</span><span class="fl" style="animation-delay:1.62s">a</span><span class="fl" style="animation-delay:1.71s">p</span><span class="fl" style="animation-delay:1.80s">p</span><span class="fl" style="animation-delay:1.89s">y</span></span> <span class="fw"><span class="fl" style="animation-delay:1.98s">N</span><span class="fl" style="animation-delay:2.07s">e</span><span class="fl" style="animation-delay:2.16s">w</span></span> <span class="fw"><span class="fl" style="animation-delay:2.25s">Y</span><span class="fl" style="animation-delay:2.34s">e</span><span class="fl" style="animation-delay:2.43s">a</span><span class="fl" style="animation-delay:2.52s">r</span><span class="fl" style="animation-delay:2.61s">!</span></span> ✨</span></div><div class="holidaysub">Happy Holidays, KMG Team!</div></div>
 </main>
 <div class="ihopcard" aria-label="IHOP">
   <span class="ihopword2">IHOP</span>
