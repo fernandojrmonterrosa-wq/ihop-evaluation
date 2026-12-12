@@ -177,14 +177,6 @@ a.btn { text-decoration: none; display: inline-block; }
       <div class="hero-tag">GREAT PEOPLE. GREAT SERVICE. <b>GREAT IHOP.</b></div>
     </div>
   </section>
-  <style>
-  .last-upd{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#fff4c2;border:2px solid #f5b800;border-left:8px solid #e2231a;border-radius:8px;padding:10px 16px;font-weight:600;color:#17202e;font-size:1rem}
-  .last-upd .lu-dot{width:10px;height:10px;border-radius:50%;background:#e2231a;animation:luPulse 1.6s infinite}
-  .last-upd .lu-date{background:#e2231a;color:#fff;border-radius:6px;padding:2px 10px;font-weight:700;letter-spacing:.02em}
-  .last-upd .lu-sub{font-weight:500;color:#5b6577;font-size:.88rem}
-  @keyframes luPulse{0%,100%{opacity:1}50%{opacity:.25}}
-  </style>
-  <div class="last-upd" id="last-updated" role="status" hidden><span class="lu-dot" aria-hidden="true"></span><span>LAST UPDATED:</span><span class="lu-date" id="lu-date"></span><span class="lu-sub" id="lu-sub"></span></div>
   <header class="head">
     <div>
       <p class="meta" id="h-meta">Reopened checks and discounts over $20, by week</p>
@@ -372,7 +364,7 @@ a.btn { text-decoration: none; display: inline-block; }
     </div>
     <div class="panel">
       <h2>Follow-up forms to send</h2>
-      <p class="note"><b>Send PDF</b> (best on your phone): opens the share menu with the store's PDF form attached. Pick Outlook <b>signed in as josem@kmgihop.com</b> (your work email — send from it, not Gmail), paste the store address (it is copied for you) in To, add Mike in Cc, and send. <b>Send email</b>: opens Outlook with the store, Mike on Cc, the subject and every check with its questions written in the email (no PDF). The row is marked sent when you use either; use Undo if you didn't send it.</p>
+      <p class="note"><b>Send PDF</b> (best on your phone): opens the share menu with the store's PDF form attached. Pick Outlook, paste the store address (it is copied for you) in To, add Mike in Cc, and send. <b>Send email</b>: opens Outlook with the store, Mike on Cc, the subject and every check with its questions written in the email (no PDF). The row is marked sent when you use either; use Undo if you didn't send it.</p>
       <div class="tbl"><table><thead><tr><th>Store</th><th>Days</th><th class="num">Checks</th><th class="num">High</th><th>Due</th><th>Send</th><th>Status</th></tr></thead><tbody id="t-forms"></tbody></table></div>
       <p class="note" id="forms-empty" hidden>No follow-up forms for this week yet.</p>
     </div>
@@ -526,8 +518,6 @@ window.SNAPSHOT_DB = {"responses":{"2026-11-02_2026-11-05__315374771":{"action":
 window.REPORTS = [
  {
   "id": "2026-12-07_2026-12-13",
-  "updated": "2026-12-11T21:10",
-  "through": "2026-12-11T16:45",
   "label": "Q4 Week 11 · Dec 7–13, 2026",
   "fiscal": "Q4 Week 11",
   "due": "End of the day after each check's date",
@@ -23710,9 +23700,9 @@ function renderForms() {
       catch (e) { msg.className = 'msg err'; msg.textContent = 'Could not save (only Jose can mark forms sent).'; }
       finally { mark.disabled = false; }
     });
-    const send = el('a', {class: 'btn', href: outlookLink(f), target: '_blank', rel: 'noopener', text: sent ? 'Send email again' : 'Send email', title: 'Opens Outlook on the web — be signed in as josem@kmgihop.com so it sends from your work email'});
+    const send = el('a', {class: 'btn', href: outlookLink(f), target: '_blank', rel: 'noopener', text: sent ? 'Send email again' : 'Send email'});
     send.addEventListener('click', async () => { if (db && !sent) { try { await db.doc('reviews/' + sk).set({kind: 'form-sent', form: f.id, store: f.store, period: rep.id, at: new Date().toISOString()}); } catch (e) {} } });
-    const pdfBtn = el('button', {class: 'btn', type: 'button', text: 'Send PDF', title: 'Send from your work email: josem@kmgihop.com'});
+    const pdfBtn = el('button', {class: 'btn', type: 'button', text: 'Send PDF'});
     pdfBtn.addEventListener('click', async () => {
       msg.className = 'msg'; msg.textContent = 'Preparing the PDF…'; pdfBtn.disabled = true;
       try { await navigator.clipboard.writeText(f.to); } catch (e) {}
@@ -23732,7 +23722,7 @@ function renderForms() {
           await dl.save({filename: name, data: blob});
           done = true;
         }
-        msg.textContent = 'Choose Outlook and send from your work email josem@kmgihop.com (check the From line). The store address (' + f.to + ') is copied: paste it in To and add Mike (mikek@kmgihop.com) in Cc.';
+        msg.textContent = 'Choose Outlook. The store address (' + f.to + ') is copied: paste it in To and add Mike (mikek@kmgihop.com) in Cc.';
         if (db && !sent) { try { await db.doc('reviews/' + sk).set({kind: 'form-sent', form: f.id, store: f.store, period: rep.id, via: 'pdf', at: new Date().toISOString()}); } catch (e) {} }
       } catch (e) {
         msg.className = 'msg err';
@@ -23902,34 +23892,6 @@ function safeTrends() { try { renderTrends(); } catch (e) { const t = document.g
 function renderAll() { safeTrends(); renderOverview(); renderChips(); renderExplain(); drawReopens(); drawDiscounts(); drawVoids(); renderPrograms(); renderFollowups(); renderUploads(); }
 function renderLive() { renderUploads(); safeTrends(); renderOverview(); renderChips(); renderFollowups(); drawReopens(); drawDiscounts(); drawVoids(); if (!document.activeElement || !document.activeElement.closest('form, .review')) renderExplain(); }
 
-/* ---------- last updated banner: report.updated / report.through ("YYYY-MM-DDTHH:MM", Eastern) when set, else derived from the data ---------- */
-(function () {
-  try {
-    let upd = '', thru = '';
-    for (const r of REPORTS) {
-      if (r.updated && r.updated > upd) upd = r.updated;
-      if (r.through && r.through > thru) thru = r.through;
-      for (const f of (r.followups || [])) if (f.date > upd.slice(0, 10)) upd = f.date;
-      for (const k of ['reopens', 'discounts', 'voids']) for (const x of (r[k] || [])) {
-        if (x.added && x.added > upd.slice(0, 10)) upd = x.added;
-        if (x.date && x.date > thru.slice(0, 10)) thru = x.date;
-      }
-    }
-    if (!upd) upd = thru;
-    if (!upd) return;
-    const fmt = (s) => {
-      const d = new Date(s.slice(0, 10) + 'T12:00:00').toLocaleDateString('en-US', {weekday: 'short', month: 'short', day: 'numeric', year: 'numeric'});
-      const m = /T(\d{2}):(\d{2})/.exec(s);
-      if (!m) return d;
-      const h = +m[1];
-      return d + ' · ' + ((h % 12) || 12) + ':' + m[2] + ' ' + (h < 12 ? 'AM' : 'PM') + ' ET';
-    };
-    document.getElementById('lu-date').textContent = fmt(upd);
-    if (thru) document.getElementById('lu-sub').textContent = '· Tray data through ' + fmt(thru);
-    document.getElementById('last-updated').hidden = false;
-  } catch (e) {}
-})();
-
 if (!rep) {
   document.getElementById('notice').hidden = false;
   document.getElementById('notice').textContent = 'No reports have been added yet.';
@@ -24077,7 +24039,7 @@ document.getElementById('export-all').addEventListener('click', async () => {
   <div class="aib-head">
     <div class="aib-title">AI Update — Reopen data</div>
     <button id="aib-settings-toggle" class="aib-headbtn" type="button">Settings</button>
-    <button id="aib-close" class="aib-headbtn" type="button" aria-label="Close">✕</button>
+    <button id="aib-close" class="aib-headbtn" type="button" aria-label="Minimize" title="Minimize" style="font-size:17px;line-height:1;padding:3px 12px">–</button>
   </div>
   <div class="aib-body">
     <div id="aib-counts">Loading…</div>
@@ -24368,6 +24330,9 @@ $('aib-send').onclick = function(){
     thinking.textContent = 'Could not get an AI answer: ' + (e && e.message || e);
   }).then(function(){ $('aib-send').disabled = false; });
 };
+$('aib-chatinput').addEventListener('keydown', function(e){
+  if (e.key === 'Enter' && !e.shiftKey){ e.preventDefault(); $('aib-send').click(); }
+});
 
 /* ---------- proposals ---------- */
 var KINDS = ['Reopened check', 'Discount over $20', 'Void'];
@@ -24462,5 +24427,5 @@ function renderProposal(p){
 
 
 <!-- KMG Help button -->
-<a href="ayuda.html?app=reopen" aria-label="Help" style="position:fixed;right:16px;bottom:58px;z-index:99997;background:#d22630;color:#fff;font-family:system-ui,Arial,sans-serif;text-decoration:none;border-radius:16px;padding:14px 20px;box-shadow:0 6px 18px rgba(210,38,48,.45);display:block;text-align:center;line-height:1.15"><span style="display:block;font-size:20px;font-weight:800">Need Help?</span><span style="display:block;font-size:11px;font-weight:600;opacity:.92">Report a website problem</span></a>
+<a href="ayuda.html?app=reopen" aria-label="Help" style="position:fixed;right:16px;bottom:58px;z-index:99997;background:#d22630;color:#fff;font-family:system-ui,Arial,sans-serif;text-decoration:none;border-radius:999px;padding:8px 14px;box-shadow:0 4px 12px rgba(210,38,48,.4);display:block;text-align:center;line-height:1.15"><span style="display:block;font-size:14px;font-weight:800">Need Help?</span><span style="display:block;font-size:11px;font-weight:600;opacity:.92">Report a website problem</span></a>
 </body></html>
