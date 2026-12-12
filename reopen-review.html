@@ -372,7 +372,7 @@ a.btn { text-decoration: none; display: inline-block; }
     </div>
     <div class="panel">
       <h2>Follow-up forms to send</h2>
-      <p class="note"><b>Send PDF</b> (best on your phone): opens the share menu with the store's PDF form attached. Pick Outlook, paste the store address (it is copied for you) in To, add Mike in Cc, and send. <b>Send email</b>: opens Outlook with the store, Mike on Cc, the subject and every check with its questions written in the email (no PDF). The row is marked sent when you use either; use Undo if you didn't send it.</p>
+      <p class="note"><b>Send PDF</b> (best on your phone): opens the share menu with the store's PDF form attached. Pick Outlook <b>signed in as josem@kmgihop.com</b> (your work email — send from it, not Gmail), paste the store address (it is copied for you) in To, add Mike in Cc, and send. <b>Send email</b>: opens Outlook with the store, Mike on Cc, the subject and every check with its questions written in the email (no PDF). The row is marked sent when you use either; use Undo if you didn't send it.</p>
       <div class="tbl"><table><thead><tr><th>Store</th><th>Days</th><th class="num">Checks</th><th class="num">High</th><th>Due</th><th>Send</th><th>Status</th></tr></thead><tbody id="t-forms"></tbody></table></div>
       <p class="note" id="forms-empty" hidden>No follow-up forms for this week yet.</p>
     </div>
@@ -23710,9 +23710,9 @@ function renderForms() {
       catch (e) { msg.className = 'msg err'; msg.textContent = 'Could not save (only Jose can mark forms sent).'; }
       finally { mark.disabled = false; }
     });
-    const send = el('a', {class: 'btn', href: outlookLink(f), target: '_blank', rel: 'noopener', text: sent ? 'Send email again' : 'Send email'});
+    const send = el('a', {class: 'btn', href: outlookLink(f), target: '_blank', rel: 'noopener', text: sent ? 'Send email again' : 'Send email', title: 'Opens Outlook on the web — be signed in as josem@kmgihop.com so it sends from your work email'});
     send.addEventListener('click', async () => { if (db && !sent) { try { await db.doc('reviews/' + sk).set({kind: 'form-sent', form: f.id, store: f.store, period: rep.id, at: new Date().toISOString()}); } catch (e) {} } });
-    const pdfBtn = el('button', {class: 'btn', type: 'button', text: 'Send PDF'});
+    const pdfBtn = el('button', {class: 'btn', type: 'button', text: 'Send PDF', title: 'Send from your work email: josem@kmgihop.com'});
     pdfBtn.addEventListener('click', async () => {
       msg.className = 'msg'; msg.textContent = 'Preparing the PDF…'; pdfBtn.disabled = true;
       try { await navigator.clipboard.writeText(f.to); } catch (e) {}
@@ -23732,7 +23732,7 @@ function renderForms() {
           await dl.save({filename: name, data: blob});
           done = true;
         }
-        msg.textContent = 'Choose Outlook. The store address (' + f.to + ') is copied: paste it in To and add Mike (mikek@kmgihop.com) in Cc.';
+        msg.textContent = 'Choose Outlook and send from your work email josem@kmgihop.com (check the From line). The store address (' + f.to + ') is copied: paste it in To and add Mike (mikek@kmgihop.com) in Cc.';
         if (db && !sent) { try { await db.doc('reviews/' + sk).set({kind: 'form-sent', form: f.id, store: f.store, period: rep.id, via: 'pdf', at: new Date().toISOString()}); } catch (e) {} }
       } catch (e) {
         msg.className = 'msg err';
