@@ -407,6 +407,24 @@ window.tgReloadUp = async () => {
     } catch (e) { window.TG_UP[k] = []; }
   }
 };
+/* ENGAGE PHASE2: keep the public /holidaySummary node fresh after every save.
+   Recomputes KMG Christmas / New Year totals (2025 baselines from TG_DATA,
+   2026 from the just-reloaded upload docs in TG_UP) and PUTs them to
+   /holidaySummary.json. Fire-and-forget: it never blocks or fails a save. */
+window.tgSyncSummary = async () => {
+  try {
+    const sumRows = (rows) => (rows || []).reduce((a, r) => a + (+r.net_sales || 0), 0);
+    const sumDocs = (docs) => (docs || []).reduce((a, d) => a + Object.keys(d).reduce((x, k) => k.endsWith('_net_sales') ? x + (+d[k] || 0) : x, 0), 0);
+    const doc = {
+      christmas2025: Math.round(sumRows(window.TG_DATA.ly_xmas)),
+      christmas2026: Math.round(sumDocs(window.TG_UP.up_xmas)),
+      newyear2025: Math.round(sumRows(window.TG_DATA.ly_ny)),
+      newyear2026: Math.round(sumDocs(window.TG_UP.up_ny)),
+      updatedAt: Date.now()
+    };
+    await fetch(window.TG_RTDB + '/holidaySummary.json', {method: 'PUT', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(doc)});
+  } catch (e) { console.warn('holidaySummary sync skipped', e); }
+};
 function _renderAll() {
   document.querySelectorAll('[data-draw]').forEach((el) => { const f = _draws[el.getAttribute('data-draw')]; if (f) { try { f(el); } catch (e) { console.warn(el.getAttribute('data-draw'), e); } } });
   if (window._onData) window._onData();
@@ -1139,7 +1157,7 @@ const saveUpload = async () => {
     }
     window.TGUP.pending = null; upActions(false);
     upSay('Saved ' + P.days.join(', ') + ' for ' + n + ' stores from ' + P.file + '. The tracker now shows ' + window.TG_WEEKS[P.week].name + ' week.');
-    await window.tgReloadUp(); if (dash.params().week !== P.week) dash.setParams({week: P.week}); else window.tgRefresh();
+    await window.tgReloadUp(); window.tgSyncSummary(); if (dash.params().week !== P.week) dash.setParams({week: P.week}); else window.tgRefresh();
   } catch (e) {
     upActions(true);
     upSay('Not saved: ' + (e && e.message ? e.message : 'the save was refused') + ' Try again in a moment.', true);
@@ -1155,8 +1173,5 @@ document.querySelectorAll('#tg-up-save').forEach((b) => b.addEventListener('clic
 document.querySelectorAll('#tg-up-cancel').forEach((b) => b.addEventListener('click', () => { window.TGUP.pending = null; upActions(false); upSay(''); }));
 
 </script>
-
-<!-- KMG Help button -->
-<a href="ayuda.html?app=holiday" aria-label="Help" style="position:fixed;right:16px;bottom:16px;z-index:99997;background:#d22630;color:#fff;font-family:system-ui,Arial,sans-serif;text-decoration:none;border-radius:999px;padding:8px 14px;box-shadow:0 4px 12px rgba(210,38,48,.4);display:block;text-align:center;line-height:1.15"><span style="display:block;font-size:14px;font-weight:800">Need Help?</span><span style="display:block;font-size:11px;font-weight:600;opacity:.92">Report a website problem</span></a>
 </body>
 </html>

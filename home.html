@@ -195,6 +195,236 @@
 })();
 </script>
 <!-- ENGAGE PHASE1 END -->
+<!-- ENGAGE PHASE2 START -->
+<style>
+  .eng2-wrap{margin:0 0 18px}
+  .eng2-card{background:linear-gradient(180deg,#ffffff,#f4f9ff);border:1px solid #b9d4f2;border-radius:14px;padding:16px 18px 14px;box-shadow:0 6px 18px rgba(10,30,70,.16);margin:0 0 14px}
+  .eng2-card h2{margin:0 0 2px;font-size:18px;color:var(--navy2);text-align:center}
+  .eng2-sub{text-align:center;color:var(--mute);font-size:12.5px;margin:0 0 12px}
+  .eng2-beat-track{background:#e8f3fd;border-radius:999px;height:22px;overflow:hidden;margin:0 0 8px}
+  .eng2-beat-fill{height:100%;background:linear-gradient(90deg,#0a7a44,#2fbf71);border-radius:999px;min-width:0;transition:width .6s}
+  .eng2-beat-txt{text-align:center;font-weight:800;color:var(--navy2);font-size:15px;margin:0}
+  .eng2-kudos-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 6px}
+  @media (max-width:900px){.eng2-kudos-grid{grid-template-columns:repeat(2,1fr)}}
+  @media (max-width:560px){.eng2-kudos-grid{grid-template-columns:1fr}}
+  .eng2-kudo{background:linear-gradient(135deg,#0a2a5e,#14418f);color:#fff;border:1px solid var(--gold);border-radius:12px;padding:10px 12px;text-align:left}
+  .eng2-kudo .eng2-kudo-head{font-weight:800;font-size:13.5px;color:var(--gold);margin:0 0 4px}
+  .eng2-kudo .eng2-kudo-msg{font-size:13.5px;line-height:1.4;margin:0 0 4px}
+  .eng2-kudo .eng2-kudo-when{font-size:11px;color:#9db9dd;margin:0}
+  .eng2-form{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;justify-content:center;margin-top:10px}
+  .eng2-field{display:flex;flex-direction:column;gap:3px;font-size:11.5px;font-weight:700;color:var(--navy2);text-align:left}
+  .eng2-field.grow{flex:1 1 220px}
+  .eng2-input{font:inherit;font-size:13.5px;font-weight:400;color:var(--ink);background:#fff;border:1px solid #b9d4f2;border-radius:10px;padding:9px 11px;max-width:100%}
+  .eng2-btn{font:inherit;font-size:14px;font-weight:800;color:#fff;background:linear-gradient(180deg,#0d5cb6,#073a7d);border:1px solid #0a4ea3;border-radius:999px;padding:10px 20px;cursor:pointer;box-shadow:0 4px 12px rgba(10,30,70,.25)}
+  .eng2-btn:hover{box-shadow:0 0 0 2px var(--gold),0 6px 16px rgba(10,30,70,.3)}
+  .eng2-btn:disabled{opacity:.55;cursor:default;box-shadow:none}
+  .eng2-note{text-align:center;font-size:13px;font-weight:700;color:#0a7a44;margin:10px 0 0;min-height:16px}
+  .eng2-note.bad{color:#a82318}
+  .eng2-poll-opts{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+  .eng2-poll-btn{font:inherit;font-size:14px;font-weight:700;color:var(--navy2);background:#e8f3fd;border:1px solid #b9d4f2;border-radius:999px;padding:10px 16px;cursor:pointer}
+  .eng2-poll-btn:hover{box-shadow:0 0 0 2px var(--gold)}
+  .eng2-photo-img{display:block;max-height:260px;max-width:100%;margin:0 auto 10px;border-radius:12px;box-shadow:0 6px 18px rgba(10,30,70,.3)}
+  .eng2-file{font-size:12.5px}
+</style>
+<div class="eng2-wrap">
+  <section class="eng2-card" id="eng2Beat" hidden aria-label="Christmas Week — Beat Last Year"></section>
+  <section class="eng2-card" id="eng2Kudos" hidden aria-label="Kudos Wall"></section>
+  <section class="eng2-card" id="eng2Poll" hidden aria-label="Question of the Week"></section>
+  <section class="eng2-card" id="eng2Photo" hidden aria-label="Photo of the Week"></section>
+</div>
+<script>
+(function(){
+  'use strict';
+  var RTDB='https://ihop-stores-evalautions-default-rtdb.firebaseio.com';
+  var STORES=['496','580','2010','3129','3278','3281','3384','3436','3463','3535','3556','3605','3616','3929'];
+  function $(id){return document.getElementById(id);}
+  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+  function getJSON(url){return fetch(url).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();});}
+  function postJSON(url,body){return fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)}).then(function(r){if(!r.ok)throw new Error(r.status);return r.json();});}
+  function money(n){return '$'+Math.round(+n||0).toLocaleString('en-US');}
+  function relTime(at){
+    var ms=Date.now()-(+at||0); if(!(ms>=0)) return '';
+    var m=Math.floor(ms/60000); if(m<1) return 'just now'; if(m<60) return m+'m ago';
+    var h=Math.floor(m/60); if(h<24) return h+'h ago';
+    var d=Math.floor(h/24); if(d<30) return d+'d ago';
+    return new Date(+at).toLocaleDateString('en-US');
+  }
+  function storeLabel(v){ v=String(v==null?'':v); return /^\d+$/.test(v) ? '#'+v : v; }
+  function storeOptions(extra){
+    var h='';
+    (extra||[]).forEach(function(x){ h+='<option value="'+esc(x)+'">'+esc(x)+'</option>'; });
+    STORES.forEach(function(s){ h+='<option value="'+s+'">Store #'+s+'</option>'; });
+    return h;
+  }
+
+  /* ---------- 4. BEAT LAST YEAR — CHRISTMAS BAR ---------- */
+  getJSON(RTDB+'/holidaySummary.json').then(function(d){
+    if(!d || !(+d.christmas2025>0)) throw new Error('no summary');
+    var ly=+d.christmas2025, ty=+d.christmas2026||0, html='';
+    html+='<h2>🎄 Christmas Week — Beat Last Year</h2>';
+    if(ty>0){
+      var pct=Math.min(100,Math.round(ty/ly*100));
+      html+='<p class="eng2-sub">KMG Christmas week sales vs last year</p>';
+      html+='<div class="eng2-beat-track"><div class="eng2-beat-fill" style="width:'+pct+'%"></div></div>';
+      html+='<p class="eng2-beat-txt">'+money(ty)+' of '+money(ly)+' — '+pct+'% there!'+(pct>=100?' 🎉 We beat last year!':'')+'</p>';
+      if(+d.newyear2026>0 && +d.newyear2025>0){
+        html+='<p class="eng2-sub" style="margin-top:8px">New Year week: '+money(d.newyear2026)+' of '+money(d.newyear2025)+' ('+Math.min(100,Math.round(+d.newyear2026/+d.newyear2025*100))+'%)</p>';
+      }
+    } else {
+      html+='<p class="eng2-beat-txt" style="margin-top:4px">Christmas Week starts Dec 21 — last year KMG did '+money(ly)+'. Let\'s beat it!</p>';
+    }
+    $('eng2Beat').innerHTML=html;
+    $('eng2Beat').hidden=false;
+  }).catch(function(){ /* fail silently */ });
+
+  /* ---------- 1. KUDOS WALL ---------- */
+  var kudosList=[];
+  function kudoCard(k){
+    return '<div class="eng2-kudo"><p class="eng2-kudo-head">🏆 '+esc(storeLabel(k.from))+' → '+esc(storeLabel(k.to))+'</p>'+
+      '<p class="eng2-kudo-msg">'+esc(k.msg)+'</p>'+
+      '<p class="eng2-kudo-when">'+esc(relTime(k.at))+'</p></div>';
+  }
+  function renderKudos(){
+    var wall = kudosList.length
+      ? '<div class="eng2-kudos-grid">'+kudosList.slice(0,6).map(kudoCard).join('')+'</div>'
+      : '<p class="eng2-sub">No kudos yet — send the first one! 🎉</p>';
+    $('eng2Kudos').innerHTML=
+      '<h2>🏆 Kudos Wall</h2><p class="eng2-sub">Great work gets noticed here. Shout out another store!</p>'+
+      wall+
+      '<div class="eng2-form">'+
+        '<label class="eng2-field">From<select class="eng2-input" id="eng2KudoFrom"><option value="">Pick…</option>'+storeOptions(['Jose Monterrosa','Mike Koerner'])+'</select></label>'+
+        '<label class="eng2-field">To<select class="eng2-input" id="eng2KudoTo"><option value="">Pick…</option>'+storeOptions(['All Stores'])+'</select></label>'+
+        '<label class="eng2-field grow">Message<input class="eng2-input" id="eng2KudoMsg" type="text" maxlength="200" placeholder="Thanks for covering our Saturday rush!"></label>'+
+        '<button class="eng2-btn" id="eng2KudoSend" type="button">Send Kudos</button>'+
+      '</div><p class="eng2-note" id="eng2KudoNote"></p>';
+    $('eng2KudoSend').addEventListener('click', sendKudo);
+  }
+  function sendKudo(){
+    var from=$('eng2KudoFrom').value, to=$('eng2KudoTo').value, msg=$('eng2KudoMsg').value.trim();
+    var note=$('eng2KudoNote');
+    if(!from || !to || msg.length<3 || msg.length>200){
+      note.textContent='Pick From and To, and write a message (3–200 characters).'; note.className='eng2-note bad'; return;
+    }
+    var btn=$('eng2KudoSend'); btn.disabled=true;
+    postJSON(RTDB+'/engage/kudos.json',{from:from,to:to,msg:msg,at:{'.sv':'timestamp'}}).then(function(){
+      kudosList.unshift({from:from,to:to,msg:msg,at:Date.now()});
+      renderKudos();
+      var n=$('eng2KudoNote'); n.textContent='Thanks! Your kudos is live. 🎉'; n.className='eng2-note';
+    }).catch(function(){
+      btn.disabled=false;
+      note.textContent='Couldn\'t send — try again in a moment.'; note.className='eng2-note bad';
+    });
+  }
+  getJSON(RTDB+'/engage/kudos.json').then(function(d){
+    kudosList = d ? Object.keys(d).map(function(k){ return d[k]; }).filter(function(k){ return k && k.msg; }) : [];
+    kudosList.sort(function(a,b){ return (+b.at||0)-(+a.at||0); });
+    renderKudos();
+    $('eng2Kudos').hidden=false;
+  }).catch(function(){ /* fail silently */ });
+
+  /* ---------- 2. QUESTION OF THE WEEK ---------- */
+  var pollCfg=null, pollCounts=[], pollTotal=0;
+  function myVote(){ try { var v=localStorage.getItem('kmg-poll-'+pollCfg.id); return v===null?null:+v; } catch(e){ return null; } }
+  function renderPoll(){
+    var el=$('eng2Poll'), v=myVote(), html='';
+    html+='<h2>❓ Question of the Week</h2><p class="eng2-sub">'+esc(pollCfg.question)+(pollCfg.closes?' · Voting closes '+esc(pollCfg.closes):'')+'</p>';
+    if(v===null){
+      html+='<div class="eng2-poll-opts">'+pollCfg.options.map(function(o,i){
+        return '<button class="eng2-poll-btn" type="button" data-eng2-vote="'+i+'">'+esc(o)+'</button>';
+      }).join('')+'</div>';
+    } else {
+      pollCfg.options.forEach(function(o,i){
+        var n=pollCounts[i]||0, pct=pollTotal>0?Math.round(n/pollTotal*100):0;
+        html+='<div class="eng-row"><div class="eng-store">'+esc(o)+(i===v?' ✓':'')+'</div><div class="eng-track"><div class="eng-fill'+(i===v?' lead':'')+'" style="width:'+pct+'%"></div></div><div class="eng-num">'+pct+'%</div></div>';
+      });
+      html+='<p class="eng2-sub" style="margin-top:6px">'+pollTotal+' vote'+(pollTotal===1?'':'s')+' so far — thanks for voting!</p>';
+    }
+    el.innerHTML=html;
+    if(v===null){
+      var btns=el.querySelectorAll('[data-eng2-vote]');
+      for(var i=0;i<btns.length;i++){ btns[i].addEventListener('click', castVote); }
+    }
+  }
+  function castVote(ev){
+    var idx=+ev.currentTarget.getAttribute('data-eng2-vote');
+    postJSON(RTDB+'/engage/poll/ballots/'+encodeURIComponent(pollCfg.id)+'.json', idx).then(function(){
+      try { localStorage.setItem('kmg-poll-'+pollCfg.id, String(idx)); } catch(e){}
+      pollCounts[idx]=(pollCounts[idx]||0)+1; pollTotal++;
+      renderPoll();
+    }).catch(function(){ /* fail silently: leave buttons active */ });
+  }
+  getJSON(RTDB+'/engage/poll/current.json').then(function(cfg){
+    if(!cfg || !cfg.id || !Array.isArray(cfg.options) || !cfg.options.length) throw new Error('no poll');
+    pollCfg=cfg;
+    return getJSON(RTDB+'/engage/poll/ballots/'+encodeURIComponent(cfg.id)+'.json').then(function(b){
+      pollCounts=cfg.options.map(function(){ return 0; }); pollTotal=0;
+      if(b){ Object.keys(b).forEach(function(k){ var i=b[k]; if(typeof i==='number' && pollCounts[i]!==undefined){ pollCounts[i]++; pollTotal++; } }); }
+      renderPoll();
+      $('eng2Poll').hidden=false;
+    });
+  }).catch(function(){ /* fail silently */ });
+
+  /* ---------- 3. PHOTO OF THE WEEK ---------- */
+  var photoData=null;
+  function renderPhoto(winner){
+    var head = winner
+      ? '<img class="eng2-photo-img" src="'+esc(winner.photo)+'" alt="Photo of the Week — Store #'+esc(winner.store)+'"><h2>📸 Photo of the Week — '+esc(storeLabel(winner.store))+'</h2>'+(winner.caption?'<p class="eng2-sub">'+esc(winner.caption)+'</p>':'')
+      : '<h2>📸 Photo of the Week</h2><p class="eng2-sub">No winner yet. Be the first to enter!</p>';
+    $('eng2Photo').innerHTML=
+      head+
+      '<div class="eng2-form">'+
+        '<label class="eng2-field">Your store<select class="eng2-input" id="eng2PhotoStore"><option value="">Pick…</option>'+storeOptions([])+'</select></label>'+
+        '<label class="eng2-field grow">Caption<input class="eng2-input" id="eng2PhotoCap" type="text" maxlength="80" placeholder="Saturday morning line, ready to roll"></label>'+
+        '<label class="eng2-field">Photo<input class="eng2-input eng2-file" id="eng2PhotoFile" type="file" accept="image/*"></label>'+
+        '<button class="eng2-btn" id="eng2PhotoSend" type="button">Submit Photo</button>'+
+      '</div><p class="eng2-note" id="eng2PhotoNote"></p>';
+    $('eng2PhotoFile').addEventListener('change', prepPhoto);
+    $('eng2PhotoSend').addEventListener('click', sendPhoto);
+  }
+  function prepPhoto(){
+    var f=$('eng2PhotoFile').files && $('eng2PhotoFile').files[0], note=$('eng2PhotoNote');
+    photoData=null;
+    if(!f) return;
+    var rd=new FileReader();
+    rd.onload=function(){
+      var img=new Image();
+      img.onload=function(){
+        var scale=Math.min(1, 1000/Math.max(img.width,img.height));
+        var cv=document.createElement('canvas');
+        cv.width=Math.round(img.width*scale); cv.height=Math.round(img.height*scale);
+        cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+        var qs=[0.82,0.7,0.55], url='';
+        for(var i=0;i<qs.length;i++){ url=cv.toDataURL('image/jpeg',qs[i]); if(url.length<=1400000) break; }
+        if(url.length>1400000){ note.textContent='That photo is too large — try a smaller one.'; note.className='eng2-note bad'; return; }
+        photoData=url;
+        note.textContent='Photo ready ✓ ('+Math.round(url.length/1024)+' KB)'; note.className='eng2-note';
+      };
+      img.onerror=function(){ note.textContent='Couldn\'t read that image — try another.'; note.className='eng2-note bad'; };
+      img.src=rd.result;
+    };
+    rd.readAsDataURL(f);
+  }
+  function sendPhoto(){
+    var store=$('eng2PhotoStore').value, cap=$('eng2PhotoCap').value.trim(), note=$('eng2PhotoNote');
+    if(!store || !cap || !photoData){
+      note.textContent='Pick your store, add a caption, and choose a photo first.'; note.className='eng2-note bad'; return;
+    }
+    var btn=$('eng2PhotoSend'); btn.disabled=true;
+    postJSON(RTDB+'/engage/photos.json',{store:store,caption:cap,photo:photoData,at:{'.sv':'timestamp'},status:'new'}).then(function(){
+      note.textContent='Photo submitted! Winners are picked every Monday. 📸'; note.className='eng2-note';
+      $('eng2PhotoCap').value=''; $('eng2PhotoFile').value=''; photoData=null; btn.disabled=false;
+    }).catch(function(){
+      btn.disabled=false;
+      note.textContent='Couldn\'t submit — try again in a moment.'; note.className='eng2-note bad';
+    });
+  }
+  getJSON(RTDB+'/engage/photoWinner.json').then(function(w){
+    renderPhoto(w && w.photo ? w : null);
+    $('eng2Photo').hidden=false;
+  }).catch(function(){ /* fail silently */ });
+})();
+</script>
+<!-- ENGAGE PHASE2 END -->
   <div class="grid">
     <a class="card" href="index.html"><span class="bow">🎀</span><div class="icon">📋</div><h2>Store Evaluations</h2><p>Weekly operations evaluations for all 14 stores, with photos and cloud sync.</p><span class="badge">🔒 Private — PIN</span></a>
     <a class="card" href="budget-checkbook.html"><span class="bow">🎀</span><div class="icon">🧮</div><h2>Budget Checkbook</h2><p>Weekly controllable costs vs budget. Each store signs in with its PIN.</p><span class="badge">🔒 Store PIN</span></a>
@@ -207,8 +437,9 @@
     <a class="card" href="86-tracker.html"><span class="bow">🎀</span><div class="icon">🚫</div><h2>86 Weekly Tracker</h2><p>Out-of-stock items by district and store vs the 3.5-per-day target.</p><span class="badge open">🌐 Open to anyone</span></a>
     <a class="card" href="clock.html"><span class="bow">🎀</span><div class="icon">🕐</div><h2>Clock Tracker</h2><p>Manager and crew-chief clock in/out vs schedule.</p><span class="badge">🔒 Private — PIN</span></a>
     <a class="card" href="holiday-tracker.html"><span class="bow">🎀</span><div class="icon">🦃</div><h2>Holiday Week Tracker</h2><p>Thanksgiving, Christmas and New Year’s weeks: sales, guests and labor 2026 vs 2025.</p><span class="badge open">🌐 Open to anyone</span></a>
+    <a class="card" href="mystery-shop.html"><span class="bow">🎀</span><div class="icon">🕵️</div><h2>Mystery Shop Scorecard</h2><p>Mystery shop scores by store: section results, missed standards and shopper comments.</p><span class="badge open">🌐 Open to anyone</span></a>
   </div>
-  <div class="holidays"><div class="flashline"><span class="fw">🎄 <span class="fl" style="animation-delay:0.00s">M</span><span class="fl" style="animation-delay:0.09s">e</span><span class="fl" style="animation-delay:0.18s">r</span><span class="fl" style="animation-delay:0.27s">r</span><span class="fl" style="animation-delay:0.36s">y</span></span> <span class="fw"><span class="fl" style="animation-delay:0.45s">C</span><span class="fl" style="animation-delay:0.54s">h</span><span class="fl" style="animation-delay:0.63s">r</span><span class="fl" style="animation-delay:0.72s">i</span><span class="fl" style="animation-delay:0.81s">s</span><span class="fl" style="animation-delay:0.90s">t</span><span class="fl" style="animation-delay:0.99s">m</span><span class="fl" style="animation-delay:1.08s">a</span><span class="fl" style="animation-delay:1.17s">s</span> 🎄</span></div><div class="flashline"><span class="fw">✨ <span class="fl" style="animation-delay:1.26s">a</span><span class="fl" style="animation-delay:1.35s">n</span><span class="fl" style="animation-delay:1.44s">d</span></span> <span class="fw"><span class="fl" style="animation-delay:1.53s">H</span><span class="fl" style="animation-delay:1.62s">a</span><span class="fl" style="animation-delay:1.71s">p</span><span class="fl" style="animation-delay:1.80s">p</span><span class="fl" style="animation-delay:1.89s">y</span></span> <span class="fw"><span class="fl" style="animation-delay:1.98s">N</span><span class="fl" style="animation-delay:2.07s">e</span><span class="fl" style="animation-delay:2.16s">w</span></span> <span class="fw"><span class="fl" style="animation-delay:2.25s">Y</span><span class="fl" style="animation-delay:2.34s">e</span><span class="fl" style="animation-delay:2.43s">a</span><span class="fl" style="animation-delay:2.52s">r</span><span class="fl" style="animation-delay:2.61s">!</span></span> ✨</span></div><div class="holidaysub">Happy Holidays, KMG Team!</div></div>
+  <div class="holidays"><div class="flashline"><span class="fw">🎄 <span class="fl" style="animation-delay:0.00s">M</span><span class="fl" style="animation-delay:0.09s">e</span><span class="fl" style="animation-delay:0.18s">r</span><span class="fl" style="animation-delay:0.27s">r</span><span class="fl" style="animation-delay:0.36s">y</span></span> <span class="fw"><span class="fl" style="animation-delay:0.45s">C</span><span class="fl" style="animation-delay:0.54s">h</span><span class="fl" style="animation-delay:0.63s">r</span><span class="fl" style="animation-delay:0.72s">i</span><span class="fl" style="animation-delay:0.81s">s</span><span class="fl" style="animation-delay:0.90s">t</span><span class="fl" style="animation-delay:0.99s">m</span><span class="fl" style="animation-delay:1.08s">a</span><span class="fl" style="animation-delay:1.17s">s</span> 🎄</span></div><div class="flashline"><span class="fw">✨ <span class="fl" style="animation-delay:1.26s">a</span><span class="fl" style="animation-delay:1.35s">n</span><span class="fl" style="animation-delay:1.44s">d</span></span> <span class="fw"><span class="fl" style="animation-delay:1.53s">H</span><span class="fl" style="animation-delay:1.62s">a</span><span class="fl" style="animation-delay:1.71s">p</span><span class="fl" style="animation-delay:1.80s">p</span><span class="fl" style="animation-delay:1.89s">y</span></span> <span class="fw"><span class="fl" style="animation-delay:1.98s">N</span><span class="fl" style="animation-delay:2.07s">e</span><span class="fl" style="animation-delay:2.16s">w</span></span> <span class="fw"><span class="fl" style="animation-delay:2.25s">Y</span><span class="fl" style="animation-delay:2.34s">e</span><span class="fl" style="animation-delay:2.43s">a</span><span class="fl" style="animation-delay:2.52s">r</span><span class="fl" style="animation-delay:2.61s">!</span> ✨</span></div><div class="holidaysub">Happy Holidays, KMG Team!</div></div>
 </main>
 <div class="ihopcard" aria-label="IHOP">
   <span class="ihopword2">IHOP</span>
