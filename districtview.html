@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DistrictView — Every store. Every number. One view.</title>
+<meta name="description" content="DistrictView is the operations suite for multi-unit restaurant operators: budgets, bonuses, loss prevention, manager surveys, mystery shops and store evaluations in one place.">
+<style>
+:root{
+  --navy:#0b2239; --navy2:#10314f; --teal:#0e9f8a; --teal-d:#0b7d6c;
+  --ink:#16283a; --muted:#5b7186; --bg:#f5f8fa; --card:#ffffff;
+  --line:#dde7ee; --gold:#f2b234; --red:#d64545; --green:#1d9d61;
+  --radius:16px; --shadow:0 10px 30px rgba(11,34,57,.10);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55}
+a{color:var(--teal-d)}
+.wrap{max-width:1140px;margin:0 auto;padding:0 20px}
+/* NAV */
+nav{position:sticky;top:0;z-index:50;background:rgba(11,34,57,.97);backdrop-filter:blur(6px)}
+.nav-in{display:flex;align-items:center;gap:26px;padding:13px 0}
+.logo{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:800;font-size:21px;letter-spacing:.2px}
+.logo .mark{width:34px;height:34px;border-radius:9px;background:linear-gradient(135deg,var(--teal),#17c3a5);display:flex;align-items:center;justify-content:center;font-size:18px}
+.logo span em{font-style:normal;color:#2fd3b6}
+.nav-links{margin-left:auto;display:flex;gap:22px;align-items:center}
+.nav-links a{color:#cfe0ee;text-decoration:none;font-size:14.5px;font-weight:600}
+.nav-links a:hover{color:#fff}
+.btn{display:inline-block;border:none;cursor:pointer;text-decoration:none;font-weight:700;border-radius:999px;padding:11px 22px;font-size:15px;transition:.15s}
+.btn-teal{background:var(--teal);color:#fff}
+.btn-teal:hover{background:var(--teal-d)}
+.btn-ghost{background:transparent;color:#fff;border:1.5px solid #4d6a84}
+.btn-ghost:hover{border-color:#fff}
+.btn-navy{background:var(--navy);color:#fff}
+.btn-navy:hover{background:var(--navy2)}
+.nav-cta{padding:9px 18px}
+/* HERO */
+.hero{background:linear-gradient(160deg,var(--navy) 0%,var(--navy2) 60%,#14507a 100%);color:#fff;padding:64px 0 56px}
+.hero h1{font-size:44px;line-height:1.12;font-weight:800;max-width:640px}
+.hero h1 em{font-style:normal;color:#2fd3b6}
+.hero p{margin:18px 0 28px;font-size:18.5px;color:#cfe0ee;max-width:560px}
+.hero-ctas{display:flex;gap:14px;flex-wrap:wrap}
+.hero-note{margin-top:16px;font-size:13.5px;color:#8fb0c9}
+.stats{display:flex;gap:14px;flex-wrap:wrap;margin-top:44px}
+.stat{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.14);border-radius:14px;padding:16px 20px;min-width:160px;flex:1}
+.stat b{display:block;font-size:26px;color:#fff}
+.stat span{font-size:13px;color:#a9c4da}
+/* SECTIONS */
+section{padding:64px 0}
+.sec-head{max-width:680px;margin-bottom:34px}
+.sec-head .kicker{color:var(--teal-d);font-weight:800;font-size:13px;letter-spacing:1.6px;text-transform:uppercase}
+.sec-head h2{font-size:31px;line-height:1.2;margin:8px 0 10px;color:var(--navy)}
+.sec-head p{color:var(--muted);font-size:16.5px}
+/* SUITES */
+.suites{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
+.suite{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow)}
+.suite h3{font-size:18px;color:var(--navy);margin-bottom:4px}
+.suite .tag{font-size:12.5px;color:var(--teal-d);font-weight:700;text-transform:uppercase;letter-spacing:.8px}
+.suite ul{list-style:none;margin-top:12px}
+.suite li{padding:7px 0;border-top:1px dashed var(--line);font-size:14.5px}
+.suite li:first-child{border-top:none}
+.suite li b{color:var(--navy)}
+.suite li span{color:var(--muted);display:block;font-size:13px}
+/* DEMO */
+.demo-sec{background:var(--navy);color:#fff}
+.demo-sec .sec-head h2{color:#fff}
+.demo-sec .sec-head p{color:#a9c4da}
+.demo-frame{background:#fff;color:var(--ink);border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.35);overflow:hidden}
+.demo-bar{display:flex;align-items:center;gap:8px;background:#eef3f7;padding:10px 16px;border-bottom:1px solid var(--line)}
+.dot{width:11px;height:11px;border-radius:50%}
+.demo-url{margin-left:10px;background:#fff;border:1px solid var(--line);border-radius:8px;padding:4px 12px;font-size:13px;color:var(--muted)}
+.sample-badge{margin-left:auto;background:var(--gold);color:#5c3d00;font-weight:800;font-size:12px;padding:4px 10px;border-radius:999px}
+.demo-body{padding:22px}
+.demo-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:760px){.demo-grid{grid-template-columns:1fr}.hero h1{font-size:33px}}
+.dcard{border:1px solid var(--line);border-radius:14px;padding:16px 18px}
+.dcard h4{font-size:13px;text-transform:uppercase;letter-spacing:1px;color:var(--muted);margin-bottom:8px}
+.dcard .big{font-size:21px;font-weight:800;color:var(--navy)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:7px 8px;text-align:right;border-bottom:1px solid var(--line)}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:12px;font-weight:700}
+.pill.g{background:#e2f5ea;color:var(--green)}
+.pill.r{background:#fdeaea;color:var(--red)}
+.pill.y{background:#fdf3d7;color:#8a6100}
+.race{margin-top:6px}
+.race-row{display:flex;align-items:center;gap:10px;margin:7px 0;font-size:13.5px}
+.race-row .nm{width:118px;font-weight:600;color:var(--navy)}
+.race-track{flex:1;background:#edf2f6;border-radius:999px;height:12px;overflow:hidden}
+.race-fill{height:100%;background:linear-gradient(90deg,var(--teal),#17c3a5);border-radius:999px}
+.race-row .ct{width:30px;text-align:right;font-weight:700}
+/* ROI */
+.roi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
+.roi{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--teal);border-radius:12px;padding:20px 22px}
+.roi b{font-size:24px;color:var(--navy);display:block}
+.roi span{color:var(--muted);font-size:14.5px}
+/* PRICING */
+.price-sec{background:#eaf2f7}
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px;align-items:stretch}
+.plan{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px;box-shadow:var(--shadow);display:flex;flex-direction:column}
+.plan.pro{border:2px solid var(--teal);position:relative}
+.plan .pop{position:absolute;top:-13px;right:22px;background:var(--teal);color:#fff;font-size:12px;font-weight:800;padding:4px 12px;border-radius:999px;letter-spacing:.6px}
+.plan h3{font-size:19px;color:var(--navy)}
+.plan .price{font-size:40px;font-weight:800;color:var(--navy);margin:10px 0 2px}
+.plan .price small{font-size:15px;color:var(--muted);font-weight:600}
+.plan .per{color:var(--muted);font-size:14px;margin-bottom:16px}
+.plan ul{list-style:none;margin-bottom:22px}
+.plan li{padding:6px 0;font-size:14.5px;padding-left:24px;position:relative}
+.plan li::before{content:"✓";position:absolute;left:0;color:var(--teal);font-weight:800}
+.plan li.off{color:#9db2c3}
+.plan li.off::before{content:"—";color:#c3d2de}
+.plan .btn{margin-top:auto;text-align:center}
+.price-note{text-align:center;color:var(--muted);margin-top:22px;font-size:14.5px}
+/* FAQ */
+.faq{max-width:760px}
+.faq details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 20px;margin-bottom:12px}
+.faq summary{font-weight:700;color:var(--navy);cursor:pointer;font-size:16px}
+.faq p{color:var(--muted);margin-top:8px;font-size:15px}
+/* FORM */
+.form-sec{background:linear-gradient(160deg,var(--navy),var(--navy2));color:#fff}
+.form-card{background:#fff;color:var(--ink);border-radius:18px;padding:30px;max-width:620px;margin:0 auto;box-shadow:0 24px 60px rgba(0,0,0,.3)}
+.form-card h2{color:var(--navy);font-size:26px;margin-bottom:6px}
+.form-card p{color:var(--muted);margin-bottom:18px}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+@media(max-width:560px){.frow{grid-template-columns:1fr}}
+label{font-size:13.5px;font-weight:700;color:var(--navy);display:block;margin-bottom:5px}
+input,select,textarea{width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:10px;font-size:15px;font-family:inherit;margin-bottom:14px}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal)}
+.form-ok{display:none;background:#e2f5ea;border:1px solid #b5e3c8;color:#14532d;border-radius:12px;padding:16px 18px;font-size:15px}
+footer{background:var(--navy);color:#8fb0c9;padding:34px 0;font-size:14px}
+.foot-in{display:flex;gap:20px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap nav-in">
+    <a class="logo" href="#top"><span class="mark">▦</span><span>District<em>View</em></span></a>
+    <div class="nav-links">
+      <a href="#suites">The Suite</a>
+      <a href="#demo">Live Demo</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#faq">FAQ</a>
+      <a class="btn btn-teal nav-cta" href="#request">Request a Demo</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero" id="top">
+  <div class="wrap">
+    <h1>Every store. Every number. <em>One view.</em></h1>
+    <p>DistrictView is the operations suite built for multi-unit restaurant operators — budgets, bonuses, loss prevention, manager surveys, mystery shops and store evaluations, all in one place. Built by an operator, for operators.</p>
+    <div class="hero-ctas">
+      <a class="btn btn-teal" href="#demo">See the Live Demo</a>
+      <a class="btn btn-ghost" href="#pricing">View Pricing</a>
+    </div>
+    <div class="hero-note">No per-user fees · No long-term contract · Set up in days, not months</div>
+    <div class="stats">
+      <div class="stat"><b>12 tools</b><span>one login, one home page</span></div>
+      <div class="stat"><b>14 stores</b><span>running on it today</span></div>
+      <div class="stat"><b>$969</b><span>in voids &amp; discounts flagged in one district, in one partial week</span></div>
+      <div class="stat"><b>696</b><span>employees surveyed with one-time codes</span></div>
+    </div>
+  </div>
+</header>
+
+<section id="suites">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">The Suite</div>
+      <h2>Four suites. One home page your managers actually open.</h2>
+      <p>Every tool lives behind one simple home page with role-based access — owners see everything, supervisors see their district, each store sees only its own numbers.</p>
+    </div>
+    <div class="suites">
+      <div class="suite">
+        <div class="tag">Money Control</div>
+        <h3>Know where the money goes</h3>
+        <ul>
+          <li><b>Budget Reports &amp; Standings</b><span>Weekly controllables vs. budget for every store, with district rankings.</span></li>
+          <li><b>Budget Checkbook</b><span>Each store tracks its own spending against budget, week by week.</span></li>
+          <li><b>Bonus Tracker</b><span>Quarterly bonus pools calculated automatically from store results.</span></li>
+          <li><b>Top Dog Standings</b><span>Sales, NGC, SOS, mystery, satisfaction and more vs. target — color-coded.</span></li>
+        </ul>
+      </div>
+      <div class="suite">
+        <div class="tag">Loss Prevention</div>
+        <h3>Catch leaks before they cost you</h3>
+        <ul>
+          <li><b>Reopen &amp; Discount Review</b><span>Every reopened check, discount and void from the POS, reviewed with manager explanations on file.</span></li>
+          <li><b>Clock Tracker</b><span>Scheduled vs. actual punches — late, early and missing clocks flagged by store.</span></li>
+          <li><b>86 Tracker</b><span>Out-of-stock items by store and day, against a daily target.</span></li>
+        </ul>
+      </div>
+      <div class="suite">
+        <div class="tag">People</div>
+        <h3>Develop managers with data</h3>
+        <ul>
+          <li><b>Manager Pulse</b><span>Anonymous employee surveys with one-time codes — each employee votes once, results by store and district.</span></li>
+          <li><b>Manager Reviews</b><span>Quarterly performance reviews and score history for every manager.</span></li>
+          <li><b>Store Evaluations</b><span>Supervisor visit evaluations with photos, portion checks and action plans.</span></li>
+        </ul>
+      </div>
+      <div class="suite">
+        <div class="tag">Guest Experience</div>
+        <h3>See your stores like a guest</h3>
+        <ul>
+          <li><b>Mystery Shop Scorecard</b><span>Every shop by store: section scores, missed standards and the shopper's own words.</span></li>
+          <li><b>Speed of Service</b><span>Dine-in service times by server, table and daypart vs. your goal.</span></li>
+          <li><b>Holiday Tracker</b><span>Holiday weeks vs. last year, day by day, store by store.</span></li>
+          <li><b>Engagement built in</b><span>Kudos Wall, Question of the Week, Photo of the Week and Store of the Week keep managers coming back.</span></li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="demo-sec" id="demo">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">Live Demo</div>
+      <h2>This is what your district looks like every morning</h2>
+      <p>A sample district dashboard with fictional data — the real product pulls this from your POS and budget reports automatically.</p>
+    </div>
+    <div class="demo-frame">
+      <div class="demo-bar">
+        <span class="dot" style="background:#e0655f"></span><span class="dot" style="background:#f2b234"></span><span class="dot" style="background:#1d9d61"></span>
+        <span class="demo-url">districtview.app/home — Sunrise Dining Group</span>
+        <span class="sample-badge">SAMPLE DATA</span>
+      </div>
+      <div class="demo-body">
+        <div class="demo-grid">
+          <div class="dcard">
+            <h4>🏆 Store of the Week</h4>
+            <div class="big">#104 — Riverside</div>
+            <p style="color:var(--muted);font-size:14px;margin-top:4px">On target in <b>9 of 10</b> metrics — Sales +3.1%, SOS 44.8 min, Mystery Shop 91%.</p>
+          </div>
+          <div class="dcard">
+            <h4>📊 Manager Pulse — Survey Race (Q4)</h4>
+            <div class="race">
+              <div class="race-row"><span class="nm">#102 Hillcrest</span><div class="race-track"><div class="race-fill" style="width:92%"></div></div><span class="ct">23</span></div>
+              <div class="race-row"><span class="nm">#107 Airport</span><div class="race-track"><div class="race-fill" style="width:68%"></div></div><span class="ct">17</span></div>
+              <div class="race-row"><span class="nm">#104 Riverside</span><div class="race-track"><div class="race-fill" style="width:52%"></div></div><span class="ct">13</span></div>
+              <div class="race-row"><span class="nm">#109 Old Town</span><div class="race-track"><div class="race-fill" style="width:8%"></div></div><span class="ct">2</span></div>
+            </div>
+          </div>
+        </div>
+        <div class="dcard" style="margin-top:16px">
+          <h4>Top Dog — Week 10 vs. Target</h4>
+          <table>
+            <tr><th>Store</th><th>Sales</th><th>NGC</th><th>SOS</th><th>Mystery</th><th>Bev %</th><th>Status</th></tr>
+            <tr><td><b>#104 Riverside</b></td><td>+3.1%</td><td>1.4</td><td>44.8</td><td>91%</td><td>21.2%</td><td><span class="pill g">On target</span></td></tr>
+            <tr><td><b>#102 Hillcrest</b></td><td>+1.2%</td><td>1.9</td><td>47.3</td><td>88%</td><td>22.0%</td><td><span class="pill g">On target</span></td></tr>
+            <tr><td><b>#107 Airport</b></td><td>−0.8%</td><td>2.6</td><td>51.0</td><td>79%</td><td>23.8%</td><td><span class="pill y">Watch</span></td></tr>
+            <tr><td><b>#109 Old Town</b></td><td>−4.6%</td><td>3.8</td><td>58.2</td><td>57%</td><td>26.1%</td><td><span class="pill r">Needs help</span></td></tr>
+          </table>
+        </div>
+        <div class="demo-grid" style="margin-top:16px">
+          <div class="dcard">
+            <h4>🙌 Kudos Wall</h4>
+            <p style="font-size:14.5px">“Shout-out to the #102 team — zero 86'd items all weekend during the rush. Great prep!”</p>
+            <p style="color:var(--muted);font-size:13px;margin-top:4px">— From District Manager to #102 Hillcrest</p>
+          </div>
+          <div class="dcard">
+            <h4>🎄 Beat Last Year — Christmas Week</h4>
+            <div class="big">$561,534 <span style="font-size:14px;color:var(--muted);font-weight:600">to beat (last year, all stores)</span></div>
+            <p style="color:var(--muted);font-size:14px;margin-top:4px">The tracker updates daily through the holiday weeks.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">Why it pays for itself</div>
+      <h2>One prevented leak covers the month</h2>
+    </div>
+    <div class="roi-grid">
+      <div class="roi"><b>$969 in one week</b><span>voids and discounts flagged for review in a single 7-store district — in a partial week. DistrictView puts every one in front of a supervisor, with the manager's explanation on file.</span></div>
+      <div class="roi"><b>Hours back every week</b><span>Bonus math, budget standings and survey counts update automatically — no more Sunday-night spreadsheets.</span></div>
+      <div class="roi"><b>Problems surface early</b><span>The store falling behind on surveys, clocks, stock-outs or mystery shops is visible on one page — before the month is gone.</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="price-sec" id="pricing">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">Pricing</div>
+      <h2>Simple per-store pricing. Every user included.</h2>
+      <p>No per-user fees, no seat counting. A 14-store group on Pro pays $1,106/month — less than one mid-level back-office platform charges for a single store.</p>
+    </div>
+    <div class="plans">
+      <div class="plan">
+        <h3>Basic</h3>
+        <div class="price">$39<small> / store / month</small></div>
+        <div class="per">For operators who want visibility first</div>
+        <ul>
+          <li>Budget Reports &amp; district standings</li>
+          <li>Top Dog scoreboard</li>
+          <li>Holiday Week Tracker</li>
+          <li>86 Out-of-Stock Tracker</li>
+          <li>Speed of Service dashboard</li>
+          <li>Store of the Week &amp; countdowns</li>
+          <li class="off">Budget Checkbook &amp; Bonus Tracker</li>
+          <li class="off">Loss prevention (Reopen &amp; Discount Review)</li>
+          <li class="off">Manager Pulse surveys &amp; Reviews</li>
+          <li class="off">Mystery Shop Scorecard &amp; Evaluations</li>
+        </ul>
+        <a class="btn btn-navy" href="#request">Start with Basic</a>
+      </div>
+      <div class="plan pro">
+        <div class="pop">MOST POPULAR</div>
+        <h3>Pro — Full Suite</h3>
+        <div class="price">$79<small> / store / month</small></div>
+        <div class="per">Everything in Basic, plus the full control suite</div>
+        <ul>
+          <li><b>Everything in Basic</b></li>
+          <li>Budget Checkbook (per-store PIN access)</li>
+          <li>Bonus Tracker — automatic quarterly pools</li>
+          <li>Reopen &amp; Discount Review (loss prevention)</li>
+          <li>Clock Tracker (schedule vs. actual)</li>
+          <li>Manager Pulse — one-time-code surveys</li>
+          <li>Manager Reviews &amp; Store Evaluations</li>
+          <li>Mystery Shop Scorecard</li>
+          <li>Kudos Wall, Question &amp; Photo of the Week</li>
+          <li>Built-in help desk for your managers</li>
+        </ul>
+        <a class="btn btn-teal" href="#request">Request a Demo</a>
+      </div>
+      <div class="plan">
+        <h3>Setup &amp; Terms</h3>
+        <div class="price" style="font-size:30px;margin-top:16px">$250–$500</div>
+        <div class="per">one-time onboarding per group</div>
+        <ul>
+          <li>Your stores, districts and users configured</li>
+          <li>Your logo and colors on the home page</li>
+          <li>Historical data loaded where available</li>
+          <li>Manager walkthrough session included</li>
+          <li>Annual billing: 2 months free</li>
+          <li>Month-to-month available — cancel anytime</li>
+          <li>Your data stays yours — export on request</li>
+        </ul>
+        <a class="btn btn-navy" href="#request">Talk to Us</a>
+      </div>
+    </div>
+    <p class="price-note">Prices in USD. Compare: Restaurant365 runs $258–$499 per store/month and MarginEdge $315–$350 — DistrictView covers the supervisor layer they don't, at a fraction of the cost.</p>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">FAQ</div>
+      <h2>Questions operators ask us</h2>
+    </div>
+    <div class="faq">
+      <details>
+        <summary>Does it work with our POS and back-office systems?</summary>
+        <p>Yes. DistrictView is built around the reports you already get — POS exports (Tray and similar) and Restaurant365-style budget reports load by simple upload, and the dashboards update from there. No rip-and-replace, no new hardware.</p>
+      </details>
+      <details>
+        <summary>Who sees what? Is our data private?</summary>
+        <p>Access is role-based: owners see the whole company, supervisors see their district, and each store signs in with its own PIN and sees only its own store. Your group's data lives in its own isolated space — never shared with other operators.</p>
+      </details>
+      <details>
+        <summary>How long does setup take?</summary>
+        <p>Most groups are live within a few days of onboarding: we configure your stores, districts, users and branding, load your current standings, and walk your managers through it in one session.</p>
+      </details>
+      <details>
+        <summary>Is there a contract or per-user pricing?</summary>
+        <p>No long-term contract and no per-user fees. You pay per store, per month, and every manager and supervisor in that store is included. Annual billing gets two months free.</p>
+      </details>
+      <details>
+        <summary>Who built DistrictView?</summary>
+        <p>An area supervisor who got tired of Sunday-night spreadsheets. DistrictView runs a real 14-store, two-district operation today — every feature exists because a working operator needed it on a Tuesday, not because a software company guessed.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="form-sec" id="request">
+  <div class="wrap">
+    <div class="form-card">
+      <h2>Request a demo</h2>
+      <p>Tell us about your group and we'll walk you through the full suite with sample data — 20 minutes, no pressure.</p>
+      <form id="demoForm">
+        <div class="frow">
+          <div><label for="f-name">Your name</label><input id="f-name" required placeholder="Jane Smith"></div>
+          <div><label for="f-company">Company / group</label><input id="f-company" required placeholder="Sunrise Dining Group"></div>
+        </div>
+        <div class="frow">
+          <div><label for="f-email">Work email</label><input id="f-email" type="email" required placeholder="you@company.com"></div>
+          <div><label for="f-stores">Number of stores</label>
+            <select id="f-stores"><option>1–5</option><option selected>6–15</option><option>16–30</option><option>31–60</option><option>60+</option></select></div>
+        </div>
+        <label for="f-msg">What do you want to see first? (optional)</label>
+        <textarea id="f-msg" rows="3" placeholder="e.g. Loss prevention and the bonus tracker"></textarea>
+        <button class="btn btn-teal" type="submit" style="width:100%">Request My Demo</button>
+      </form>
+      <div class="form-ok" id="formOk">✅ Thanks — your request is in. We'll reach out within one business day to schedule your walkthrough.</div>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap foot-in">
+    <div>© 2026 DistrictView · Every store. Every number. One view.</div>
+    <div>Built by an operator, for operators.</div>
+  </div>
+</footer>
+
+<script>
+document.getElementById('demoForm').addEventListener('submit', function(e){
+  e.preventDefault();
+  this.style.display = 'none';
+  document.getElementById('formOk').style.display = 'block';
+});
+</script>
+</body>
+</html>
