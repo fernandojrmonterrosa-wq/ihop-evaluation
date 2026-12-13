@@ -142,7 +142,10 @@
   Promise.all([getJSON(RTDB+'/scorecards/topdog.json'), storeDirP]).then(function(res){
     var data=res[0], dir=res[1];
     if(!data) throw new Error('no topdog');
-    var weeks=Object.keys(data).sort(); if(!weeks.length) throw new Error('no weeks');
+    var allWeeks=Object.keys(data).sort(); if(!allWeeks.length) throw new Error('no weeks');
+    var today=new Date(); today.setHours(0,0,0,0);
+    var weeks=allWeeks.filter(function(k){ var d=new Date(k+'T00:00:00'); if(isNaN(d)) return true; d.setDate(d.getDate()+1); return d<=today; });
+    if(!weeks.length) weeks=allWeeks;
     var wk=data[weeks[weeks.length-1]];
     var targets=wk.targets||{}, stores=wk.stores||{};
     function onTarget(m){
@@ -202,7 +205,7 @@
       '<p class="eng-sotw-week">🎲 Random rule: '+esc(rule.name)+' — '+esc(rule.desc)+' · Top Dog · Week ending '+esc(wk.we||weeks[weeks.length-1])+'</p>'+
       '<p class="eng-sotw-week">'+esc(resultLine)+'</p>'+
       '<div class="eng-stats">'+stats+'</div>'+
-      '<p class="eng-sotw-week" style="margin:12px 0 0">Next week: 🎲 a new random rule — revealed when the new Top Dog is uploaded</p>';
+      '<p class="eng-sotw-week" style="margin:12px 0 0">New Store of the Week is revealed every Monday 🎲</p>';
     $('engSotw').hidden=false;
   }).catch(function(){ /* fail silently */ });
 
