@@ -145,31 +145,61 @@
     var weeks=Object.keys(data).sort(); if(!weeks.length) throw new Error('no weeks');
     var wk=data[weeks[weeks.length-1]];
     var targets=wk.targets||{}, stores=wk.stores||{};
-    var best=null;
-    Object.keys(stores).forEach(function(sn){
-      var m=stores[sn], good=[], total=0;
+    function onTarget(m){
+      var good=[], total=0;
       Object.keys(TD_DIR).forEach(function(k){
         if(typeof m[k]!=='number'||typeof targets[k]!=='number') return;
         total++;
-        var ok=TD_DIR[k]>0 ? m[k]>=targets[k] : m[k]<=targets[k];
-        if(ok) good.push(k);
+        if(TD_DIR[k]>0 ? m[k]>=targets[k] : m[k]<=targets[k]) good.push(k);
       });
-      var ngcMargin=(typeof m.ngc==='number'&&typeof targets.ngc==='number') ? (targets.ngc-m.ngc) : -Infinity;
-      if(!best || good.length>best.good.length || (good.length===best.good.length && ngcMargin>best.ngcMargin)){
-        best={store:sn, good:good, total:total, ngcMargin:ngcMargin, m:m};
-      }
+      return {good:good, total:total};
+    }
+    function ngcMargin(m){ return (typeof m.ngc==='number'&&typeof targets.ngc==='number') ? (targets.ngc-m.ngc) : -Infinity; }
+    var RULES=[
+      {name:'On Target Week', desc:'Most metrics on target wins', focus:[]},
+      {name:'Speed Week', desc:'Lowest SOS wins', focus:['sos']},
+      {name:'Guest Week', desc:'Best Mystery Shop + OSAT average wins', focus:['mystery','osat']},
+      {name:'Money Week', desc:'Lowest NGC wins', focus:['ngc']}
+    ];
+    var ri=(weeks.length-1)%4, rule=RULES[ri], nextRule=RULES[(ri+1)%4];
+    var best=null;
+    Object.keys(stores).forEach(function(sn){
+      var m=stores[sn], ot=onTarget(m), primary=null;
+      if(ri===0){ primary=ot.good.length; }
+      else if(ri===1){ if(typeof m.sos==='number') primary=-m.sos; }
+      else if(ri===2){ if(typeof m.mystery==='number'&&typeof m.osat==='number') primary=m.mystery+m.osat; }
+      else if(ri===3){ if(typeof m.ngc==='number') primary=-m.ngc; }
+      if(primary===null) return;
+      var cand={store:sn, good:ot.good, total:ot.total, m:m, primary:primary,
+        tie1:(ri===0 ? ngcMargin(m) : ot.good.length),
+        tie2:((ri===3 && typeof m.sos==='number') ? -m.sos : ngcMargin(m))};
+      if(!best || cand.primary>best.primary ||
+         (cand.primary===best.primary && cand.tie1>best.tie1) ||
+         (cand.primary===best.primary && cand.tie1===best.tie1 && cand.tie2>best.tie2)){ best=cand; }
     });
-    if(!best || !best.good.length) throw new Error('no winner');
+    if(!best) throw new Error('no winner');
+    if(ri===0 && !best.good.length) throw new Error('no winner');
     var info=dir[best.store]||{};
-    var stats=best.good.slice(0,4).map(function(k){
+    var chipKeys=[];
+    rule.focus.forEach(function(k){ if(typeof best.m[k]==='number' && chipKeys.indexOf(k)<0) chipKeys.push(k); });
+    best.good.forEach(function(k){ if(chipKeys.length<4 && chipKeys.indexOf(k)<0) chipKeys.push(k); });
+    if(!chipKeys.length) chipKeys=Object.keys(TD_DIR).filter(function(k){ return typeof best.m[k]==='number'; }).slice(0,4);
+    var stats=chipKeys.slice(0,4).map(function(k){
       return '<div class="eng-stat"><span>'+esc(TD_LABEL[k])+'</span>'+esc(tdFmt(k,best.m[k]))+'</div>';
     }).join('');
+    var resultLine;
+    if(ri===0) resultLine='On target on '+best.good.length+' of '+best.total+' metrics';
+    else if(ri===1) resultLine='Fastest SOS: '+tdFmt('sos',best.m.sos)+' · On target on '+best.good.length+' of '+best.total+' metrics';
+    else if(ri===2) resultLine='Mystery + OSAT average: '+Math.round((best.m.mystery+best.m.osat)/2*100)+'% · On target on '+best.good.length+' of '+best.total+' metrics';
+    else resultLine='NGC: '+tdFmt('ngc',best.m.ngc)+' · On target on '+best.good.length+' of '+best.total+' metrics';
     $('engSotw').innerHTML=
       '<p class="eng-sotw-title">⭐ Store of the Week ⭐</p>'+
       '<h2>#'+esc(best.store)+(info.city?' — '+esc(info.city):'')+'</h2>'+
       (info.gm?'<p class="eng-sotw-sub">GM: '+esc(info.gm)+'</p>':'')+
-      '<p class="eng-sotw-week">Top Dog · Week ending '+esc(wk.we||weeks[weeks.length-1])+' · On target on '+best.good.length+' of '+best.total+' metrics</p>'+
-      '<div class="eng-stats">'+stats+'</div>';
+      '<p class="eng-sotw-week">🔄 '+esc(rule.name)+' — '+esc(rule.desc)+' · Top Dog · Week ending '+esc(wk.we||weeks[weeks.length-1])+'</p>'+
+      '<p class="eng-sotw-week">'+esc(resultLine)+'</p>'+
+      '<div class="eng-stats">'+stats+'</div>'+
+      '<p class="eng-sotw-week" style="margin:12px 0 0">Next week: '+esc(nextRule.name)+' — '+esc(nextRule.desc)+'</p>';
     $('engSotw').hidden=false;
   }).catch(function(){ /* fail silently */ });
 
@@ -580,8 +610,7 @@
     <a class="card" href="86-tracker.html"><span class="bow">🎀</span><div class="icon">🚫</div><h2>86 Weekly Tracker</h2><p>Out-of-stock items by district and store vs the 3.5-per-day target.</p><span class="badge open">🌐 Open to anyone</span></a>
     <a class="card" href="clock.html"><span class="bow">🎀</span><div class="icon">🕐</div><h2>Clock Tracker</h2><p>Manager and crew-chief clock in/out vs schedule.</p><span class="badge">🔒 Private — PIN</span></a>
     <a class="card" href="holiday-tracker.html"><span class="bow">🎀</span><div class="icon">🦃</div><h2>Holiday Week Tracker</h2><p>Thanksgiving, Christmas and New Year’s weeks: sales, guests and labor 2026 vs 2025.</p><span class="badge open">🌐 Open to anyone</span></a>
-    <a class="card" href="mystery-shop.html"><span class="bow">🎀</span><div class="icon">🕵️</div><h2>Mystery Shop Scorecard</h2><p>Mystery shop scores by store: section results, missed standards, monthly comparison and manager follow-ups.</p><span class="badge open">🌐 Open to anyone</span></a>
-    <a class="card" href="mystery-owner.html"><span class="bow">🎀</span><div class="icon">📊</div><h2>Mystery Shop · Owner View</h2><p>All 14 stores, both districts: scores, rankings, monthly trends and follow-up status. Read-only.</p><span class="badge open">🌐 Open to anyone</span></a>
+    <a class="card" href="mystery-shop.html"><span class="bow">🎀</span><div class="icon">🕵️</div><h2>Mystery Shop Scorecard</h2><p>Mystery shop scores by store: section results, missed standards and shopper comments.</p><span class="badge open">🌐 Open to anyone</span></a>
   </div>
   <div class="holidays"><div class="flashline"><span class="fw">🎄 <span class="fl" style="animation-delay:0.00s">M</span><span class="fl" style="animation-delay:0.09s">e</span><span class="fl" style="animation-delay:0.18s">r</span><span class="fl" style="animation-delay:0.27s">r</span><span class="fl" style="animation-delay:0.36s">y</span></span> <span class="fw"><span class="fl" style="animation-delay:0.45s">C</span><span class="fl" style="animation-delay:0.54s">h</span><span class="fl" style="animation-delay:0.63s">r</span><span class="fl" style="animation-delay:0.72s">i</span><span class="fl" style="animation-delay:0.81s">s</span><span class="fl" style="animation-delay:0.90s">t</span><span class="fl" style="animation-delay:0.99s">m</span><span class="fl" style="animation-delay:1.08s">a</span><span class="fl" style="animation-delay:1.17s">s</span> 🎄</span></div><div class="flashline"><span class="fw">✨ <span class="fl" style="animation-delay:1.26s">a</span><span class="fl" style="animation-delay:1.35s">n</span><span class="fl" style="animation-delay:1.44s">d</span></span> <span class="fw"><span class="fl" style="animation-delay:1.53s">H</span><span class="fl" style="animation-delay:1.62s">a</span><span class="fl" style="animation-delay:1.71s">p</span><span class="fl" style="animation-delay:1.80s">p</span><span class="fl" style="animation-delay:1.89s">y</span></span> <span class="fw"><span class="fl" style="animation-delay:1.98s">N</span><span class="fl" style="animation-delay:2.07s">e</span><span class="fl" style="animation-delay:2.16s">w</span></span> <span class="fw"><span class="fl" style="animation-delay:2.25s">Y</span><span class="fl" style="animation-delay:2.34s">e</span><span class="fl" style="animation-delay:2.43s">a</span><span class="fl" style="animation-delay:2.52s">r</span><span class="fl" style="animation-delay:2.61s">!</span> ✨</span></div><div class="holidaysub">Happy Holidays, KMG Team!</div></div>
 </main>
