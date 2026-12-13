@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>DistrictView — Every store. Every number. One view.</title>
 <meta name="description" content="DistrictView is the operations suite for multi-unit restaurant operators: budgets, bonuses, loss prevention, manager surveys, mystery shops and store evaluations in one place.">
+<link rel="icon" type="image/png" href="dv-logo.png">
 <style>
 :root{
   --deep:#12102e; --deep2:#1b1440; --violet:#9b6cff; --violet-d:#6d43d8;
@@ -27,9 +28,9 @@ a{color:var(--violet-d)}
   color:#fff;position:relative}
 /* NAV */
 nav{position:sticky;top:0;z-index:50;background:rgba(18,16,46,.96);backdrop-filter:blur(6px)}
-.nav-in{display:flex;align-items:center;gap:26px;padding:13px 0}
-.logo{display:flex;align-items:center;gap:10px;color:#fff;text-decoration:none;font-weight:800;font-size:21px;letter-spacing:.2px}
-.logo .mark{width:34px;height:34px;border-radius:9px;background:var(--grad);display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 4px 14px rgba(155,108,255,.55)}
+.nav-in{display:flex;align-items:center;gap:26px;padding:10px 0}
+.logo{display:flex;align-items:center;gap:13px;color:#fff;text-decoration:none;font-weight:800;font-size:27px;letter-spacing:.2px}
+.logo .mark{width:50px;height:50px;border-radius:13px;object-fit:cover;display:block;box-shadow:0 6px 18px rgba(109,67,216,.55)}
 .logo span em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .nav-links{margin-left:auto;display:flex;gap:22px;align-items:center}
 .nav-links a{color:#d5cff5;text-decoration:none;font-size:14.5px;font-weight:600}
@@ -153,7 +154,7 @@ footer{background:var(--deep);color:#a79fd6;padding:34px 0;font-size:14px}
 
 <nav>
   <div class="wrap nav-in">
-    <a class="logo" href="#top"><span class="mark">▦</span><span>District<em>View</em></span></a>
+    <a class="logo" href="#top"><img class="mark" src="dv-logo.png" alt="DistrictView logo"><span>District<em>View</em></span></a>
     <div class="nav-links">
       <a href="#suites">The Suite</a>
       <a href="#demo">Live Demo</a>
@@ -440,7 +441,7 @@ footer{background:var(--deep);color:#a79fd6;padding:34px 0;font-size:14px}
 
 <footer>
   <div class="wrap foot-in">
-    <div>© 2026 DistrictView · Every store. Every number. One view.</div>
+    <div style="display:flex;align-items:center;gap:12px"><img src="dv-logo.png" alt="DistrictView logo" style="width:44px;height:44px;border-radius:11px;object-fit:cover"><span>© 2026 DistrictView · Every store. Every number. One view.</span></div>
     <div>Built by an operator, for operators.</div>
   </div>
 </footer>
