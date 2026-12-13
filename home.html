@@ -91,6 +91,14 @@
   .eng-row .eng-fill.lead{background:linear-gradient(90deg,#c41e14,#e8b33d)}
   .eng-row .eng-num{flex:0 0 30px;text-align:right;font-weight:800;color:var(--navy2)}
   @media (max-width:560px){.eng-row .eng-store{flex-basis:92px;font-size:12px}.eng-sotw{padding:16px 12px}}
+  .eng-sotw{position:relative;border:3px solid #ffc72c;background:linear-gradient(135deg,#0a2a5e,#1a56b0 50%,#0a2a5e);box-shadow:0 0 0 5px rgba(255,199,44,.28),0 16px 34px rgba(10,30,70,.5);padding:26px 22px;overflow:hidden;animation:sotwGlow 2.6s ease-in-out infinite}
+  @keyframes sotwGlow{0%,100%{box-shadow:0 0 0 4px rgba(255,199,44,.22),0 16px 34px rgba(10,30,70,.5)}50%{box-shadow:0 0 0 9px rgba(255,199,44,.5),0 16px 38px rgba(10,30,70,.55)}}
+  .eng-sotw .eng-sotw-title{font-size:15px}
+  .eng-sotw h2{font-size:clamp(30px,5.2vw,44px);background:linear-gradient(180deg,#fff6d8,#ffc72c);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+  .eng-sotw::before{content:'🏆';position:absolute;top:10px;left:14px;font-size:30px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
+  .eng-sotw::after{content:'🏆';position:absolute;top:10px;right:14px;font-size:30px;filter:drop-shadow(0 3px 4px rgba(0,0,0,.35))}
+  @media (max-width:560px){.eng-sotw::before,.eng-sotw::after{font-size:22px;top:8px}}
+  @media (prefers-reduced-motion:reduce){.eng-sotw{animation:none}}
 </style>
 <div class="eng-wrap">
   <div class="eng-chips" id="engChips" hidden></div>
