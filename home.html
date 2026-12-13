@@ -161,7 +161,10 @@
       {name:'Guest Week', desc:'Best Mystery Shop + OSAT average wins', focus:['mystery','osat']},
       {name:'Money Week', desc:'Lowest NGC wins', focus:['ngc']}
     ];
-    var ri=(weeks.length-1)%4, rule=RULES[ri], nextRule=RULES[(ri+1)%4];
+    function hashStr(x){ var h=2166136261; for(var i=0;i<x.length;i++){ h^=x.charCodeAt(i); h=Math.imul(h,16777619); } return (h>>>0); }
+    var ruleIdxByWeek={}, prevRule=-1;
+    weeks.forEach(function(wkKey){ var r=hashStr(wkKey)%4; if(r===prevRule) r=(r+1)%4; ruleIdxByWeek[wkKey]=r; prevRule=r; });
+    var ri=ruleIdxByWeek[weeks[weeks.length-1]], rule=RULES[ri];
     var best=null;
     Object.keys(stores).forEach(function(sn){
       var m=stores[sn], ot=onTarget(m), primary=null;
@@ -196,10 +199,10 @@
       '<p class="eng-sotw-title">⭐ Store of the Week ⭐</p>'+
       '<h2>#'+esc(best.store)+(info.city?' — '+esc(info.city):'')+'</h2>'+
       (info.gm?'<p class="eng-sotw-sub">GM: '+esc(info.gm)+'</p>':'')+
-      '<p class="eng-sotw-week">🔄 '+esc(rule.name)+' — '+esc(rule.desc)+' · Top Dog · Week ending '+esc(wk.we||weeks[weeks.length-1])+'</p>'+
+      '<p class="eng-sotw-week">🎲 Random rule: '+esc(rule.name)+' — '+esc(rule.desc)+' · Top Dog · Week ending '+esc(wk.we||weeks[weeks.length-1])+'</p>'+
       '<p class="eng-sotw-week">'+esc(resultLine)+'</p>'+
       '<div class="eng-stats">'+stats+'</div>'+
-      '<p class="eng-sotw-week" style="margin:12px 0 0">Next week: '+esc(nextRule.name)+' — '+esc(nextRule.desc)+'</p>';
+      '<p class="eng-sotw-week" style="margin:12px 0 0">Next week: 🎲 a new random rule — revealed when the new Top Dog is uploaded</p>';
     $('engSotw').hidden=false;
   }).catch(function(){ /* fail silently */ });
 
