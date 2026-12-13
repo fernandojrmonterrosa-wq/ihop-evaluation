@@ -138,6 +138,8 @@ footer .s{font-size:15px;font-weight:800;color:var(--navy)}footer .s span{displa
 .chips{display:flex;gap:4px}
 .chip{width:26px;height:22px;border-radius:5px;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:800}
 .chip.V{background:var(--green-50);color:var(--green)} .chip.A{background:var(--red-50);color:var(--red)} .chip.N,.chip._{background:#eef1f4;color:var(--muted)}
+.dseg{margin-right:8px;border-color:rgba(255,255,255,.3)} .dseg button{padding:6px 12px;font-size:12px}
+body.owner-view #upTop, body.owner-view nav .t[data-v="upload"], body.owner-view #kmg-owner-auth, body.owner-view #drop, body.owner-view [data-copy]{display:none !important}
 /* ---------- blue page theme ---------- */
 body{background:linear-gradient(180deg,#0f2d63 0%,#123a7a 45%,#0d2a5c 100%) fixed;}
 nav{background:#0a1f52;border-bottom:1px solid rgba(255,255,255,.12)}
@@ -180,6 +182,7 @@ footer{color:#b9d0f2} footer .s{color:#fff} footer .s span{color:#b9d0f2}
   <button class="t" data-v="log">Shop log</button>
   <button class="t" data-v="upload">Upload</button>
   <span class="sp"></span>
+  <span class="seg dseg" id="distSeg"></span>
   <select id="period">
     <option value="all">All time</option>
     <option value="30">Last 30 days</option>
@@ -564,7 +567,18 @@ const mmss=s=> s==null?"—": `${Math.floor(s/60)}:${String(Math.round(s%60)).pa
 function toast(m,ms=2600){ const t=$("#toast"); t.textContent=m; t.classList.add("on"); clearTimeout(toast.h); toast.h=setTimeout(()=>t.classList.remove("on"),ms); }
 function banner(m){ const b=$("#banner"); b.textContent=m||""; b.classList.toggle("on",!!m); }
 function districtOf(store){ for(const d in roster) if(roster[d].includes(String(store))) return d; return "Unassigned"; }
-function allStores(){ return Object.values(roster).flat(); }
+const OWNER_VIEW=!!window.MS_OWNER_VIEW;
+let DIST="all"; try{ if(!OWNER_VIEW) DIST=localStorage.getItem("ms_dist")||"all"; }catch(_){}
+let rawShops=[], rawFollowups=[];
+function visibleDists(){ return DIST==="all"||!roster[DIST]? Object.keys(roster) : [DIST]; }
+function applyDist(){
+  if(DIST!=="all" && !roster[DIST]) DIST="all";
+  shops = DIST==="all"? rawShops : rawShops.filter(s=>districtOf(s.store)===DIST);
+  followups = DIST==="all"? rawFollowups : rawFollowups.filter(f=>districtOf(String(f.store))===DIST);
+  const box=$("#distSeg"); if(box) box.innerHTML=[["all","Both districts"]].concat(Object.keys(roster).map(d=>[d,d])).map(([k,t])=>`<button data-dist="${esc(k)}" class="${DIST===k?"on":""}">${esc(t)}</button>`).join("");
+  document.querySelectorAll("[data-dist]").forEach(b=>b.onclick=()=>{ DIST=b.dataset.dist; try{ localStorage.setItem("ms_dist",DIST); }catch(_){} missDist="all"; applyDist(); render(); });
+}
+function allStores(){ return visibleDists().flatMap(d=>roster[d]||[]); }
 function locationOf(store){ const s=shops.find(x=>x.store===store && x.location); return s? s.location : ""; }
 
 function inPeriod(s){
@@ -581,7 +595,7 @@ function storeShops(store, list){ return (list||shops).filter(s=>s.store===store
 function renderOverview(){
   const list=scoped();
   if(!shops.length){ $("#v-overview").innerHTML=emptyState(); wireEmpty(); return; }
-  const dists=Object.keys(roster);
+  const dists=visibleDists();
   const dstat=dists.map(d=>{
     const ss=list.filter(s=>districtOf(s.store)===d);
     const stores=new Set(ss.map(s=>s.store));
@@ -641,7 +655,7 @@ function renderOverview(){
     <div class="grid2">
       <div><div class="h2">STORE LEADERBOARD · LATEST SHOP</div>
         <div class="card" style="padding:6px 10px"><table><thead><tr><th></th><th>Store</th><th>Trend</th><th class="num">Latest</th><th class="num">vs prior</th><th class="num">Shop date</th></tr></thead><tbody>${lb}</tbody></table></div></div>
-      <div><div class="h2"><span>MOST-MISSED STANDARDS</span><span class="seg" id="mseg">${["all"].concat(Object.keys(roster)).map(k=>`<button data-k="${esc(k)}" class="${missDist===k?"on":""}">${k==="all"?"Both":esc(k.split(" ")[0])}</button>`).join("")}</span></div>
+      <div><div class="h2"><span>MOST-MISSED STANDARDS</span><span class="seg" id="mseg">${(DIST==="all"?["all"].concat(Object.keys(roster)):[]).map(k=>`<button data-k="${esc(k)}" class="${missDist===k?"on":""}">${k==="all"?"Both":esc(k.split(" ")[0])}</button>`).join("")}</span></div>
         <div class="card">${missList(list)}</div>
         <div class="h2">SECTION HEATMAP · AVG %</div>
         <div class="card" style="padding:6px 10px"><table class="heat"><thead><tr><th>Store</th>${SECSHORT.map(s=>`<th style="text-align:center">${s}</th>`).join("")}</tr></thead><tbody>${heat||`<tr><td colspan="6" style="color:var(--muted)">No shops in this period.</td></tr>`}</tbody></table></div>
@@ -649,7 +663,7 @@ function renderOverview(){
     </div>`;
   document.querySelectorAll("#mseg button").forEach(b=>b.onclick=()=>{missDist=b.dataset.k; renderOverview();});
 }
-function unassignedStores(){ const known=new Set(allStores()); return [...new Set(shops.map(s=>s.store))].filter(s=>!known.has(s)); }
+function unassignedStores(){ if(DIST!=="all") return []; const known=new Set(Object.values(roster).flat()); return [...new Set(shops.map(s=>s.store))].filter(s=>!known.has(s)); }
 function missList(list){
   const ss = missDist==="all"? list : list.filter(s=>districtOf(s.store)===missDist);
   if(!ss.length) return `<div style="color:var(--muted)">No shops in this period.</div>`;
@@ -670,7 +684,7 @@ function spark(hist){
 /* ---------- stores ---------- */
 function renderStores(){
   const list=scoped();
-  const html = Object.keys(roster).concat(unassignedStores().length?["Unassigned"]:[]).map(d=>{
+  const html = visibleDists().concat(unassignedStores().length?["Unassigned"]:[]).map(d=>{
     const sts = d==="Unassigned"? unassignedStores() : roster[d];
     return `<div class="h2"><span><span class="dot" style="background:${DCOLOR[d]||"#999"}"></span>${esc(d.toUpperCase())} DISTRICT</span><span>${sts.length} stores</span></div>
     <div class="storegrid">${sts.map(st=>{
@@ -746,7 +760,7 @@ function renderMonthly(){
   const months=[...new Set(shops.map(s=>mkey(s.date)).filter(Boolean))].sort().slice(-6);
   const cur=months.at(-1), prev=months.at(-2);
   const avgOf=ss=>avg(ss.map(s=>s.pct));
-  const dists=Object.keys(roster);
+  const dists=visibleDists();
   // district trend chart
   const series=dists.map(d=>({d,pts:months.map(m=>avgOf(shops.filter(s=>mkey(s.date)===m&&districtOf(s.store)===d)))})).filter(x=>x.pts.some(v=>v!=null));
   const w=880,h=190,pad=40,lo=Math.min(60,...series.flatMap(x=>x.pts.filter(v=>v!=null))),hi=100;
@@ -814,7 +828,7 @@ function renderUpload(){
       <div><b>Follow-up · #${esc(f.store)}</b> · ${esc(f.gm||"GM not listed")} · review ${fd(f.reviewDate)}
       <div style="font-size:12px;color:var(--muted);margin-top:3px">${sh?`Links to shop <b>${fd(sh.date)}</b> (${r1(sh.pct)}%, ${sh.misses.length} misses)`:`<span style="color:var(--red);font-weight:700">No shop on file for #${esc(f.store)} — upload the shop first.</span>`} · V/A/N: ${AREAS.map(([k])=>f.verify[k]||"–").join(" ")}</div></div>
       <button class="btn ghost" data-rm="${i}">Remove</button></div>`; }
-    const s=p.shop, d=districtOf(s.store), dup=shops.find(x=>x.id===s.id);
+    const s=p.shop, d=districtOf(s.store), dup=rawShops.find(x=>x.id===s.id);
     return `<div class="q"><div class="ic ${band(s.pct)}">${Math.round(s.pct)}</div>
       <div><b>#${esc(s.store)} ${esc(s.location||"")}</b> · ${fd(s.date)} · ${r1(s.pct)}% (${s.earned}/${s.possible}) · ${s.misses.length} miss${s.misses.length===1?"":"es"}
       <div style="font-size:12px;color:var(--muted);margin-top:3px">${d==="Unassigned"?`<span style="color:var(--red);font-weight:700">Store not on roster.</span> Add to <select class="mini-sel" data-asg="${i}"><option value="">choose district…</option>${Object.keys(roster).map(k=>`<option>${esc(k)}</option>`).join("")}</select>`:`${esc(d)} district`}${dup?` · <span style="color:var(--amber);font-weight:700">Already on file — saving will replace it</span>`:""}
@@ -873,7 +887,7 @@ async function saveAll(){
   toast(failed? `${n} saved, ${failed} failed.` : `${n} shop${n===1?"":"s"} saved.`);
   if(!pending.length) setView("overview"); else renderUpload();
 }
-async function saveRoster(next){ try{ await db.doc("settings/roster").set({districts:next}); roster=next; toast("Roster updated."); }catch(_){ toast("Could not update roster."); } }
+async function saveRoster(next){ try{ await db.doc("settings/roster").set({districts:next}); roster=next; applyDist(); toast("Roster updated."); }catch(_){ toast("Could not update roster."); } }
 
 
 /* ================= manager follow-ups ================= */
@@ -881,7 +895,7 @@ let followups=[], fuFilter="all";
 const AREAS=[["welcome","Welcome & ownership",n=>n>=4&&n<=17],["order","Order & table service",n=>n>=19&&n<=23],["attentive","Attentiveness & recovery",n=>n===18||(n>=24&&n<=28)],["food","Food quality & speed",n=>n>=30&&n<=42],["environment","Environment & closing",n=>n>=43&&n<=54]];
 const fuFor=shop=>followups.filter(f=>f.shopId===shop.id).sort((a,b)=>(b.reviewDate||"").localeCompare(a.reviewDate||""))[0]||null;
 function linkShop(f){ // the shop a follow-up answers: same store, shop date match, else latest shop on/before review date
-  const ss=shops.filter(s=>s.store===String(f.store)).sort(byDate);
+  const ss=rawShops.filter(s=>s.store===String(f.store)).sort(byDate);
   return (f.shopDate && ss.find(s=>s.date===f.shopDate)) || ss.find(s=>!f.reviewDate || s.date<=f.reviewDate) || null;
 }
 const nextShop=s=>shops.filter(x=>x.store===s.store && x.date>s.date).sort((a,b)=>a.date.localeCompare(b.date))[0]||null;
@@ -1089,24 +1103,27 @@ let dragN=0;
 window.addEventListener("dragenter",e=>{ if([...(e.dataTransfer?.types||[])].includes("Files")){ dragN++; $("#drop").classList.add("on"); e.preventDefault(); } });
 window.addEventListener("dragleave",()=>{ dragN=Math.max(0,dragN-1); if(!dragN) $("#drop").classList.remove("on"); });
 window.addEventListener("dragover",e=>e.preventDefault());
-window.addEventListener("drop",e=>{ e.preventDefault(); dragN=0; $("#drop").classList.remove("on"); if(e.dataTransfer?.files?.length) handleFiles(e.dataTransfer.files); });
+window.addEventListener("drop",e=>{ e.preventDefault(); dragN=0; $("#drop").classList.remove("on"); if(OWNER_VIEW) return; if(e.dataTransfer?.files?.length) handleFiles(e.dataTransfer.files); });
 
 (async function init(){
+  if(OWNER_VIEW){ document.body.classList.add("owner-view"); const e=document.querySelector(".eyebrow"); if(e) e.textContent="KMG GROUP · OWNER VIEW · ALL 14 STORES"; const t=document.querySelector(".ttl h1"); if(t) t.textContent="Mystery Shop Results"; }
+  applyDist();
   try{ if(window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc=new URL("pdf.worker.min.js",location.href).href; }catch(_){}
   render();
   const t=setTimeout(()=>banner("Saved shops can't be reached yet — showing what's loaded."),10000);
   try{ db=await claude.use("db"); }catch(_){ db=null; }
   try{ assets=await claude.use("assets"); }catch(_){ assets=null; }
   try{ const u=await claude.use("user"); if(u&&u.can){ const c=await u.can("data.write"); if(c===false) canWrite=false; } }catch(_){}
+  if(OWNER_VIEW) canWrite=false;
   if(!db){ clearTimeout(t); banner("Saved data isn't available in this view — open the page signed in to claude.ai."); return; }
   db.collection("shops").onSnapshot(snap=>{
-    shops=snap.docs.map(d=>Object.assign({id:d.id},d.data())).filter(s=>s&&s.store&&Array.isArray(s.sections));
-    shops.forEach(s=>{ s.misses=s.misses||[]; });
+    rawShops=snap.docs.map(d=>Object.assign({id:d.id},d.data())).filter(s=>s&&s.store&&Array.isArray(s.sections));
+    rawShops.forEach(s=>{ s.misses=s.misses||[]; }); applyDist();
     if(!snap.metadata.fromCache){ clearTimeout(t); banner(""); }
     if(!$("#ov").classList.contains("on")) render();
   }, err=>{ clearTimeout(t); banner("Shops could not be loaded ("+(err&&err.code||"error")+")."); });
-  db.collection("followups").onSnapshot(snap=>{ followups=snap.docs.map(d=>Object.assign({id:d.id},d.data())); if(!$("#ov").classList.contains("on")) render(); },()=>{});
-  db.doc("settings/roster").onSnapshot(snap=>{ if(snap.exists && snap.data().districts) roster=snap.data().districts; if(!$("#ov").classList.contains("on")) render(); },()=>{});
+  db.collection("followups").onSnapshot(snap=>{ rawFollowups=snap.docs.map(d=>Object.assign({id:d.id},d.data())); applyDist(); if(!$("#ov").classList.contains("on")) render(); },()=>{});
+  db.doc("settings/roster").onSnapshot(snap=>{ if(snap.exists && snap.data().districts) roster=snap.data().districts; applyDist(); if(!$("#ov").classList.contains("on")) render(); },()=>{});
 })();
 </script>
 <!-- KMG Help button -->
