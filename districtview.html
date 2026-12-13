@@ -116,6 +116,25 @@ th{color:var(--muted);font-size:12px;text-transform:uppercase;letter-spacing:.5p
 .race-track{flex:1;background:#efeafd;border-radius:999px;height:12px;overflow:hidden}
 .race-fill{height:100%;background:var(--grad);border-radius:999px}
 .race-row .ct{width:30px;text-align:right;font-weight:700}
+/* APPS */
+.apps-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:20px}
+.app-card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+.app-bar{display:flex;align-items:center;gap:7px;background:#efeafd;padding:9px 14px;border-bottom:1px solid var(--line)}
+.app-bar .dot{width:9px;height:9px}
+.app-bar span{font-size:12.5px;color:var(--muted);font-weight:600}
+.app-body{padding:16px 18px 18px}
+.app-body h3{font-size:17px;color:var(--deep)}
+.app-body .sub{font-size:13.5px;color:var(--muted);margin:2px 0 12px}
+.mini-table{font-size:12.5px}
+.mini-table th,.mini-table td{padding:5px 6px}
+.pool-track{background:#efeafd;border-radius:999px;height:16px;overflow:hidden;margin:8px 0 6px}
+.pool-fill{height:100%;background:var(--grad)}
+.check-row{display:flex;align-items:center;gap:9px;padding:7px 0;border-top:1px dashed var(--line);font-size:13px}
+.check-row:first-of-type{border-top:none}
+.check-row .ck{font-weight:700;color:var(--deep)}
+.check-row .amt{margin-left:auto;font-weight:700}
+.score-big{font-size:38px;font-weight:800;color:var(--deep);line-height:1}
+.score-big small{font-size:14px;color:var(--muted);font-weight:600}
 /* ROI */
 .roi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px}
 .roi{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--violet);border-radius:12px;padding:20px 22px}
@@ -163,6 +182,7 @@ footer{background:var(--deep);color:#a79fd6;padding:34px 0;font-size:14px}
     <a class="logo" href="#top"><img class="mark" src="dv-logo.png" alt="DistrictView logo"><span>District<em>View</em></span></a>
     <div class="nav-links">
       <a href="#suites">The Suite</a>
+      <a href="#apps">The Apps</a>
       <a href="#demo">Live Demo</a>
       <a href="#pricing">Pricing</a>
       <a href="#faq">FAQ</a>
@@ -334,6 +354,85 @@ footer{background:var(--deep);color:#a79fd6;padding:34px 0;font-size:14px}
             <div class="race-row"><span class="nm">French Toast</span><div class="race-track"><div class="race-fill" style="width:18%"></div></div><span class="ct">9%</span></div>
             <p style="color:var(--muted);font-size:13px;margin-top:6px">Every manager votes — results on the home page.</p>
           </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="apps">
+  <div class="wrap">
+    <div class="sec-head">
+      <div class="kicker">Inside the Apps</div>
+      <h2>The tools themselves — not stock photos</h2>
+      <p>Sample screens with fictional data, styled exactly like the live product your managers would open every day.</p>
+    </div>
+    <div class="apps-grid">
+      <div class="app-card">
+        <div class="app-bar"><span class="dot" style="background:#e0655f"></span><span class="dot" style="background:#f2b234"></span><span class="dot" style="background:#1d9d61"></span><span>Budget Reports</span></div>
+        <div class="app-body">
+          <h3>Budget Reports &amp; Standings</h3>
+          <p class="sub">Controllables vs. budget, every store, every week.</p>
+          <table class="mini-table">
+            <tr><th>Store</th><th>Sales</th><th>Food</th><th>Labor</th><th>Status</th></tr>
+            <tr><td><b>#104</b></td><td>$41,208</td><td>−1.2%</td><td>−0.8%</td><td><span class="pill g">Under</span></td></tr>
+            <tr><td><b>#102</b></td><td>$38,940</td><td>−0.4%</td><td>+0.3%</td><td><span class="pill g">Under</span></td></tr>
+            <tr><td><b>#109</b></td><td>$29,315</td><td>+2.9%</td><td>+1.7%</td><td><span class="pill r">Over</span></td></tr>
+          </table>
+        </div>
+      </div>
+      <div class="app-card">
+        <div class="app-bar"><span class="dot" style="background:#e0655f"></span><span class="dot" style="background:#f2b234"></span><span class="dot" style="background:#1d9d61"></span><span>Bonus Tracker</span></div>
+        <div class="app-body">
+          <h3>Bonus Tracker</h3>
+          <p class="sub">Quarterly pools calculated automatically — no spreadsheet.</p>
+          <div class="score-big">$25,050 <small>pool this quarter</small></div>
+          <div class="pool-track"><div class="pool-fill" style="width:59.6%"></div></div>
+          <p style="font-size:13.5px;color:var(--muted)"><b style="color:var(--deep)">59.6% earned</b> so far · split automatically: GM 70% · AM 18% · AM2 12%</p>
+        </div>
+      </div>
+      <div class="app-card">
+        <div class="app-bar"><span class="dot" style="background:#e0655f"></span><span class="dot" style="background:#f2b234"></span><span class="dot" style="background:#1d9d61"></span><span>Reopen &amp; Discount Review</span></div>
+        <div class="app-body">
+          <h3>Reopen &amp; Discount Review</h3>
+          <p class="sub">Every reopened check, discount and void — with the manager's explanation on file.</p>
+          <div class="check-row"><span class="ck">#3441…077</span><span>Void · Fresh Fruit</span><span class="pill y">Review</span><span class="amt">$4.19</span></div>
+          <div class="check-row"><span class="ck">#3440…459</span><span>Void · Wrong entry</span><span class="pill g">Explained</span><span class="amt">$12.89</span></div>
+          <div class="check-row"><span class="ck">#3439…112</span><span>Reopened · Tip adjust</span><span class="pill g">Explained</span><span class="amt">$37.24</span></div>
+        </div>
+      </div>
+      <div class="app-card">
+        <div class="app-bar"><span class="dot" style="background:#e0655f"></span><span class="dot" style="background:#f2b234"></span><span class="dot" style="background:#1d9d61"></span><span>Manager Pulse</span></div>
+        <div class="app-body">
+          <h3>Manager Pulse</h3>
+          <p class="sub">Anonymous employee surveys — one-time codes, one vote each.</p>
+          <div class="race-row"><span class="nm">#102 Hillcrest</span><div class="race-track"><div class="race-fill" style="width:92%"></div></div><span class="ct">23</span></div>
+          <div class="race-row"><span class="nm">#104 Riverside</span><div class="race-track"><div class="race-fill" style="width:64%"></div></div><span class="ct">16</span></div>
+          <div class="race-row"><span class="nm">#109 Old Town</span><div class="race-track"><div class="race-fill" style="width:12%"></div></div><span class="ct">3</span></div>
+          <p style="font-size:13.5px;color:var(--muted);margin-top:8px">Respect · Presence · Direction · Fairness — rated 1–5, by store.</p>
+        </div>
+      </div>
+      <div class="app-card">
+        <div class="app-bar"><span class="dot" style="background:#e0655f"></span><span class="dot" style="background:#f2b234"></span><span class="dot" style="background:#1d9d61"></span><span>Mystery Shop Scorecard</span></div>
+        <div class="app-body">
+          <h3>Mystery Shop Scorecard</h3>
+          <p class="sub">Every shop, every section, the shopper's own words.</p>
+          <div class="score-big">83.9% <small>district average</small></div>
+          <div class="race-row"><span class="nm">Greeting</span><div class="race-track"><div class="race-fill" style="width:88%"></div></div><span class="ct">88%</span></div>
+          <div class="race-row"><span class="nm">Food quality</span><div class="race-track"><div class="race-fill" style="width:91%"></div></div><span class="ct">91%</span></div>
+          <div class="race-row"><span class="nm">Service</span><div class="race-track"><div class="race-fill" style="width:75%"></div></div><span class="ct">75%</span></div>
+          <p style="font-size:13.5px;color:var(--muted);margin-top:8px">Top miss this month: <b style="color:var(--deep)">“talk while walking to the table.”</b></p>
+        </div>
+      </div>
+      <div class="app-card">
+        <div class="app-bar"><span class="dot" style="background:#e0655f"></span><span class="dot" style="background:#f2b234"></span><span class="dot" style="background:#1d9d61"></span><span>Clock Tracker</span></div>
+        <div class="app-body">
+          <h3>Clock Tracker</h3>
+          <p class="sub">Scheduled vs. actual punches — flagged automatically.</p>
+          <div class="check-row"><span class="ck">J. Alvarez</span><span>7:00 AM → 7:00 AM</span><span class="pill g">On time</span></div>
+          <div class="check-row"><span class="ck">M. Chen</span><span>8:00 AM → 8:12 AM</span><span class="pill y">12 min late</span></div>
+          <div class="check-row"><span class="ck">R. Ortiz</span><span>6:30 AM → —</span><span class="pill r">No clock-in</span></div>
+          <p style="font-size:13.5px;color:var(--muted);margin-top:8px">Plus the <b style="color:var(--deep)">86 Tracker</b>: out-of-stock items by store vs. a 3.5/day target.</p>
         </div>
       </div>
     </div>
