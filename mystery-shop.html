@@ -407,8 +407,14 @@ footer{color:#b9d0f2} footer .s{color:#fff} footer .s span{color:#b9d0f2}
     ownerBox = document.createElement('div');
     ownerBox.id = 'kmg-owner-auth';
     ownerBox.setAttribute('aria-label', 'Owner sign-in');
-    ownerBox.style.cssText = 'position:fixed;left:16px;bottom:16px;z-index:90;background:rgba(255,255,255,.94);color:#0a2a5e;font-family:system-ui,Arial,sans-serif;font-size:12px;border:1px solid #b9c9dd;border-radius:999px;padding:5px 8px;box-shadow:0 3px 10px rgba(10,42,94,.22);line-height:1.2';
-    document.body.appendChild(ownerBox);
+    var band = document.querySelector('.band-in');
+    if (band) {
+      ownerBox.style.cssText = 'background:rgba(255,255,255,.94);color:#0a2a5e;font-family:system-ui,Arial,sans-serif;font-size:12px;border:1px solid #b9c9dd;border-radius:999px;padding:5px 8px;box-shadow:0 3px 10px rgba(10,42,94,.22);line-height:1.2;margin-left:auto';
+      band.appendChild(ownerBox);
+    } else {
+      ownerBox.style.cssText = 'position:fixed;left:16px;bottom:16px;z-index:90;background:rgba(255,255,255,.94);color:#0a2a5e;font-family:system-ui,Arial,sans-serif;font-size:12px;border:1px solid #b9c9dd;border-radius:999px;padding:5px 8px;box-shadow:0 3px 10px rgba(10,42,94,.22);line-height:1.2';
+      document.body.appendChild(ownerBox);
+    }
     renderOwnerAuth();
   }
   if (document.body) mountOwnerAuth(); else document.addEventListener('DOMContentLoaded', mountOwnerAuth);
