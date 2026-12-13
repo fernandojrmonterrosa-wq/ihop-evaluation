@@ -340,7 +340,10 @@ function paintSave(m){const b=$('#save'),s=$('#savest');b.disabled=!dirty;s.clas
 const artP=(window.claude&&window.claude.use)?window.claude.use('artifact').catch(()=>null):Promise.resolve(null);
 const dlP=(window.claude&&window.claude.use)?window.claude.use('downloads').catch(()=>null):Promise.resolve(null);
 function buildDoc(){const st=JSON.stringify(S).replace(/</g,'\\u003c');const metas=HEAD;
- return'<!DOCTYPE html>\n<html lang="en"><head>\n'+metas+'\n<style id="css">'+$('#css').textContent+'</style></head><body>\n'+BODY+'\n<script type="application/json" id="state">'+st+'</scr'+'ipt>\n<script type="application/json" id="orig">'+$('#orig').textContent+'</scr'+'ipt>\n<script id="app">'+$('#app').textContent+'</scr'+'ipt>\n</body></html>'}
+ return'<!DOCTYPE html>\n<html lang="en"><head>\n'+metas+'\n<style id="css">'+$('#css').textContent+'</style></head><body>\n'+BODY+'\n<script type="application/json" id="state">'+st+'</scr'+'ipt>\n<script type="application/json" id="orig">'+$('#orig').textContent+'</scr'+'ipt>\n<script id="app">'+$('#app').textContent+'</scr'+'ipt>\n<script>/* kmg-stats v1 */
+(function(){try{var app='reviews';var d=new Date();function p(n){return (n<10?'0':'')+n;}var day=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());fetch('https://ihop-stores-evalautions-default-rtdb.firebaseio.com/stats/views/'+app+'/'+day+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({'.sv':{'increment':1}})}).catch(function(){});}catch(e){}})();
+</script>
+</body></html>'}
 const BODY=(()=>{const c=document.body.cloneNode(true);c.querySelector('#view').innerHTML='';c.querySelector('#tabs').innerHTML='';const d=c.querySelector('#dlg');d.innerHTML='';d.removeAttribute('open');const t=c.querySelector('#toast');t.className='toast';t.textContent='';return['header','main','#dlg','#toast'].map(s=>c.querySelector(s).outerHTML).join('\n')})();
 async function save(){if(!dirty)return;paintSave('Saving…');const art=await artP;
  if(!art){paintSave('Saved on this device only');dirty=0;$('#save').disabled=true;return}

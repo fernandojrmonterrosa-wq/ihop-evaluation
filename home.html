@@ -254,6 +254,7 @@
     </div>
     <div id="eng3Photos"></div>
     <div id="eng3Kudos"></div>
+    <div id="eng3Usage"></div>
   </section>
 
 </div>
@@ -480,13 +481,37 @@
       $('eng3Msg').textContent='Signed in as owner. Review submissions below.';
       loadAll();
     } else {
-      $('eng3Photos').innerHTML=''; $('eng3Kudos').innerHTML='';
+      $('eng3Photos').innerHTML=''; $('eng3Kudos').innerHTML=''; $('eng3Usage').innerHTML='';
       $('eng3Msg').textContent = u ? 'Signed in as '+u.email+' — owner access only.' :
         'Sign in with the owner Google account to review Photo of the Week submissions and moderate the Kudos Wall.';
     }
   });
   function when(at){ try{ return new Date(at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}); }catch(e){ return ''; } }
-  function loadAll(){ loadPhotos(); loadKudos(); }
+  function loadAll(){ loadPhotos(); loadKudos(); loadUsage(); }
+  var APP_LABELS={home:'Home',evaluations:'Evaluations',checkbook:'Budget Checkbook',budget:'Budget Reports',pulse:'Manager Pulse',bonus:'Bonus Tracker',clock:'Clock Tracker',holiday:'Holiday Tracker',tracker86:'86 Tracker',reviews:'Manager Reviews',reopen:'Reopen & Discount Review',ayuda:'Ayuda / Help',mystery:'Mystery Shop Scorecard'};
+  function dayKey(dt){ function p(n){return (n<10?'0':'')+n;} return dt.getFullYear()+'-'+p(dt.getMonth()+1)+'-'+p(dt.getDate()); }
+  function loadUsage(){
+    db.ref('stats/views').once('value').then(function(snap){
+      var v=snap.val()||{};
+      var apps=Object.keys(v);
+      if(!apps.length){ $('eng3Usage').innerHTML='<h3 class="eng3-h">\uD83D\uDCCA App usage</h3><p class="eng2-sub">No usage counted yet \u2014 opens start counting as soon as the updated apps are live.</p>'; return; }
+      var today=dayKey(new Date());
+      var last7={}; for(var i=0;i<7;i++){ last7[dayKey(new Date(Date.now()-i*864e5))]=1; }
+      var rows=apps.map(function(a){
+        var days=v[a]||{}; var t7=0, tot=0;
+        Object.keys(days).forEach(function(d){ var n=+days[d]||0; tot+=n; if(last7[d]) t7+=n; });
+        return {a:a, today:+days[today]||0, t7:t7, tot:tot};
+      }).sort(function(x,y){ return y.tot-x.tot; });
+      var h='<h3 class="eng3-h">\uD83D\uDCCA App usage (opens)</h3>';
+      h+='<table style="width:100%;border-collapse:collapse;font-size:.92rem"><tr><th style="text-align:left;padding:4px 6px">App</th><th style="text-align:right;padding:4px 6px">Today</th><th style="text-align:right;padding:4px 6px">Last 7 days</th><th style="text-align:right;padding:4px 6px">Total</th></tr>';
+      rows.forEach(function(r){
+        h+='<tr><td style="padding:4px 6px;border-top:1px solid var(--hatch-widget-border,#ccc)">'+(APP_LABELS[r.a]||r.a)+'</td><td style="text-align:right;padding:4px 6px;border-top:1px solid var(--hatch-widget-border,#ccc)">'+r.today+'</td><td style="text-align:right;padding:4px 6px;border-top:1px solid var(--hatch-widget-border,#ccc)">'+r.t7+'</td><td style="text-align:right;padding:4px 6px;border-top:1px solid var(--hatch-widget-border,#ccc)"><b>'+r.tot+'</b></td></tr>';
+      });
+      h+='</table><p class="eng2-sub">Counts page opens since the counter went live (Dec 13, 2026). Opens, not people.</p>';
+      $('eng3Usage').innerHTML=h;
+    }).catch(function(){ $('eng3Usage').innerHTML='<p class="eng2-sub">Could not load usage stats.</p>'; });
+  }
+
   function loadPhotos(){
     db.ref('engage/photos').once('value').then(function(snap){
       var d=snap.val()||{}; photosCache=d;
@@ -612,5 +637,8 @@
 
 <!-- KMG Help button -->
 <a href="ayuda.html?app=home" aria-label="Help" style="position:fixed;right:16px;bottom:16px;z-index:99997;background:#d22630;color:#fff;font-family:system-ui,Arial,sans-serif;text-decoration:none;border-radius:999px;padding:8px 14px;box-shadow:0 4px 12px rgba(210,38,48,.4);display:block;text-align:center;line-height:1.15"><span style="display:block;font-size:14px;font-weight:800">Need Help?</span><span style="display:block;font-size:11px;font-weight:600;opacity:.92">Report a website problem</span></a>
+<script>/* kmg-stats v1 */
+(function(){try{var app='home';var d=new Date();function p(n){return (n<10?'0':'')+n;}var day=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());fetch('https://ihop-stores-evalautions-default-rtdb.firebaseio.com/stats/views/'+app+'/'+day+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({'.sv':{'increment':1}})}).catch(function(){});}catch(e){}})();
+</script>
 </body>
 </html>
