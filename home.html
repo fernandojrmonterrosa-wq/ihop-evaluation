@@ -394,6 +394,34 @@
 
   /* ---------- 2. QUESTION OF THE WEEK ---------- */
   var pollCfg=null, pollCounts=[], pollTotal=0;
+  var POLL_BANK=[
+    {q:'Which breakfast wins at your store?', options:['Original Buttermilk Pancakes','Big Steak Omelette','Breakfast Sampler','French Toast']},
+    {q:'Best pancake topping?', options:['Blueberry','Strawberry','Chocolate chips','Just butter & syrup']},
+    {q:'Hardest shift to staff?', options:['Saturday morning','Sunday morning','Friday night','Overnight']},
+    {q:'Best seller after pancakes?', options:['Big Steak Omelette','Breakfast Sampler','French Toast','Chicken & Waffles']},
+    {q:'What do guests ask for most?', options:['Faster refills','Bigger portions','Quieter dining room','More booths']},
+    {q:'Best time-saver on the line?', options:['Prep ahead','Ticket order','Extra hands at rush','Hot holding ready']},
+    {q:'Favorite station to work?', options:['Grill','Pancake station','Expo','Dining room']},
+    {q:'Which drink sells the most?', options:['Coffee','Orange juice','Iced tea','Milkshakes']}
+  ];
+  function pIso(d){ function p(n){ return (n<10?'0':'')+n; } return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate()); }
+  function pMonday(d){ var x=new Date(d.getFullYear(),d.getMonth(),d.getDate()); x.setDate(x.getDate()-((x.getDay()+6)%7)); return x; }
+  function pHash(x){ var h=2166136261; for(var i=0;i<x.length;i++){ h^=x.charCodeAt(i); h=Math.imul(h,16777619); } return (h>>>0); }
+  function autoPoll(){
+    var mon=pMonday(new Date()), cur=pMonday(new Date(2026,11,14)), idx=0, prev=-1, guard=0;
+    while(cur<=mon && guard<600){ var r=pHash(pIso(cur))%POLL_BANK.length; if(r===prev) r=(r+1)%POLL_BANK.length; idx=r; prev=r; cur.setDate(cur.getDate()+7); guard++; }
+    var sun=new Date(mon); sun.setDate(sun.getDate()+6);
+    return { id:'auto-'+pIso(mon), question:POLL_BANK[idx].q, options:POLL_BANK[idx].options, closes:pIso(sun) };
+  }
+  function usePoll(cfg){
+    pollCfg=cfg;
+    return getJSON(RTDB+'/engage/poll/ballots/'+encodeURIComponent(cfg.id)+'.json').then(function(b){
+      pollCounts=cfg.options.map(function(){ return 0; }); pollTotal=0;
+      if(b){ Object.keys(b).forEach(function(k){ var i=b[k]; if(typeof i==='number' && pollCounts[i]!==undefined){ pollCounts[i]++; pollTotal++; } }); }
+      renderPoll();
+      $('eng2Poll').hidden=false;
+    });
+  }
   function myVote(){ try { var v=localStorage.getItem('kmg-poll-'+pollCfg.id); return v===null?null:+v; } catch(e){ return null; } }
   function renderPoll(){
     var el=$('eng2Poll'), v=myVote(), html='';
@@ -424,15 +452,10 @@
     }).catch(function(){ /* fail silently: leave buttons active */ });
   }
   getJSON(RTDB+'/engage/poll/current.json').then(function(cfg){
-    if(!cfg || !cfg.id || !Array.isArray(cfg.options) || !cfg.options.length) throw new Error('no poll');
-    pollCfg=cfg;
-    return getJSON(RTDB+'/engage/poll/ballots/'+encodeURIComponent(cfg.id)+'.json').then(function(b){
-      pollCounts=cfg.options.map(function(){ return 0; }); pollTotal=0;
-      if(b){ Object.keys(b).forEach(function(k){ var i=b[k]; if(typeof i==='number' && pollCounts[i]!==undefined){ pollCounts[i]++; pollTotal++; } }); }
-      renderPoll();
-      $('eng2Poll').hidden=false;
-    });
-  }).catch(function(){ /* fail silently */ });
+    var today=pIso(new Date());
+    if(cfg && cfg.id && Array.isArray(cfg.options) && cfg.options.length && (!cfg.closes || today<=cfg.closes)){ return usePoll(cfg); }
+    return usePoll(autoPoll());
+  }, function(){ return usePoll(autoPoll()); }).catch(function(){ /* fail silently */ });
 
   /* ---------- 3. PHOTO OF THE WEEK ---------- */
   var photoData=null;
