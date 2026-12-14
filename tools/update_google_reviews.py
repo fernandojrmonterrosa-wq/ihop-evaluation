@@ -23,7 +23,7 @@ from pathlib import Path
 
 PAGE = Path(__file__).resolve().parent.parent / "google-reviews.html"
 DATA_RE = re.compile(r"^<script>window\.__DASH_DATA__ = (.*);</script>$")
-FOOTER_RE = re.compile(r"data as of the [A-Z][a-z]{2} \d{1,2}, \d{4} STARS refresh(, exported [A-Z][a-z]{2} \d{1,2}, \d{4})?")
+FOOTER_RE = re.compile(r"(?:This file is a saved copy: )?[Dd]ata as of the [A-Z][a-z]{2} \d{1,2}, \d{4} STARS refresh(, exported [A-Z][a-z]{2} \d{1,2}, \d{4})?")
 DOC_URL = re.compile(r"^https://docs\.google\.com/document/d/[A-Za-z0-9_-]+/(export\?format=pdf|edit)$")
 REVIEW_KEYS = {"store", "stars", "site", "date", "replied", "comment"}
 RATING_KEYS = {"store", "month", "reviews", "monthly_avg", "all_time_avg", "all_time_reviews"}
@@ -88,11 +88,10 @@ def main():
     lines[idx[0]] = "<script>window.__DASH_DATA__ = " + json.dumps(data, ensure_ascii=False) + ";</script>"
     html = "\n".join(lines)
 
-    new_footer = f"data as of the {fmt(as_of)} STARS refresh"
+    new_footer = f"Data as of the {fmt(as_of)} STARS refresh"
     html, n = FOOTER_RE.subn(new_footer, html)
     if n != 1:
         fail(f"footer 'data as of' text: expected 1 match, found {n}")
-    html = html.replace("This file is a saved copy: " + new_footer, new_footer[0].upper() + new_footer[1:])
 
     PAGE.write_text(html, encoding="utf-8")
     latest = max(r["date"] for r in reviews)
