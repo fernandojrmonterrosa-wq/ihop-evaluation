@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Home Background Ideas 2 — People — KMG Store Tools</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #eef2f6; color: #1c2b3a; }
+  .page-head { background: #003a70; color: #fff; padding: 26px 20px 20px; text-align: center; }
+  .page-head h1 { font-size: 26px; letter-spacing: .5px; }
+  .page-head p { color: #bcd8f5; margin-top: 6px; font-size: 15px; }
+  .idea { max-width: 1060px; margin: 28px auto; background: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 4px 18px rgba(0,40,80,.12); }
+  .idea-label { display: flex; align-items: center; gap: 12px; padding: 14px 18px; background: #fff; border-bottom: 1px solid #e3eaf1; }
+  .idea-label .letter { background: #e31837; color: #fff; font-weight: 800; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 17px; flex: none; }
+  .idea-label h2 { font-size: 19px; color: #003a70; }
+  .idea-label p { font-size: 13.5px; color: #5a6b7c; margin-left: auto; text-align: right; max-width: 46%; }
+  .mock { padding: 18px; position: relative; }
+  .mock-head { text-align: center; font-weight: 800; color: #003a70; font-size: 17px; letter-spacing: 1px; margin-bottom: 14px; position: relative; z-index: 2; }
+  .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; position: relative; z-index: 2; }
+  .card { background: linear-gradient(160deg, #0a63b8, #00468a); border-radius: 12px; color: #fff; padding: 16px 10px 13px; text-align: center; box-shadow: 0 3px 8px rgba(0,40,80,.25); }
+  .card .nm { font-weight: 800; font-size: 14.5px; line-height: 1.25; min-height: 36px; display: flex; align-items: center; justify-content: center; }
+  .smile { width: 44px; height: 22px; border: 5px solid #ff2e44; border-top: none; border-left-color: transparent; border-right-color: transparent; border-radius: 0 0 44px 44px; margin: 7px auto 0; }
+  .card .tag { font-size: 10.5px; color: #bcd8f5; margin-top: 7px; letter-spacing: .4px; }
+  @media (max-width: 720px) { .cards { grid-template-columns: repeat(2, 1fr); } .idea-label p { display: none; } }
+
+  /* F — team hero banner */
+  .mock-f { padding: 0 0 18px; }
+  .hero { height: 150px; background-size: cover; background-position: center 30%; margin-bottom: 16px; position: relative; }
+  .hero::after { content: 'OUR TEAM AT WORK'; position: absolute; left: 18px; bottom: 12px; color: #fff; font-weight: 800; font-size: 19px; letter-spacing: 1.5px; text-shadow: 0 2px 8px rgba(0,0,0,.65); }
+  .mock-f .mock-head, .mock-f .cards { margin-left: 18px; margin-right: 18px; }
+
+  /* G — people side rails */
+  .mock-g { display: flex; padding: 0; }
+  .rail { width: 120px; flex: none; background-size: cover; background-position: center; }
+  .mock-g .center { flex: 1; padding: 18px 14px; background: #f7fafc; }
+
+  /* H — faded working background */
+  .mock-h { background-image: url('https://images.unsplash.com/photo-1519389950473-47ba0277781c?w=1400&q=70'); background-size: cover; background-position: center; }
+  .mock-h::before { content: ''; position: absolute; inset: 0; background: rgba(255,255,255,.88); }
+
+  /* I — people in every card */
+  .card-photo { padding: 0 0 13px; overflow: hidden; }
+  .card-photo .ph { height: 84px; background-size: cover; background-position: center 25%; margin-bottom: 10px; }
+  .card-photo .nm { padding: 0 8px; }
+
+  /* J — split hero */
+  .mock-j { display: flex; gap: 14px; }
+  .mock-j .photo { flex: 1.1; border-radius: 12px; background-image: url('https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=1000&q=70'); background-size: cover; background-position: center; min-height: 210px; position: relative; }
+  .mock-j .photo::after { content: 'MANAGERS & SERVERS, ONE TEAM'; position: absolute; left: 14px; bottom: 12px; color: #fff; font-weight: 800; font-size: 15px; letter-spacing: 1px; text-shadow: 0 2px 8px rgba(0,0,0,.7); }
+  .mock-j .side { flex: 2; }
+  .mock-j .cards { grid-template-columns: repeat(2, 1fr); }
+</style>
+</head>
+<body>
+<div class="page-head">
+  <h1>HOME BACKGROUND IDEAS — PEOPLE</h1>
+  <p>Five more ideas, this time with people: servers with tablets, cooks and managers at work. Pick the letter you like.</p>
+</div>
+
+<!-- F -->
+<div class="idea">
+  <div class="idea-label"><div class="letter">F</div><h2>Team Hero Banner</h2><p>One wide photo of the team working across the top. Cards stay clean below it.</p></div>
+  <div class="mock mock-f">
+    <div class="hero" style="background-image:url('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?w=1400&q=70')"></div>
+    <div class="mock-head">KMG STORE TOOLS</div>
+    <div class="cards">
+      <div class="card"><div class="nm">BUDGET REPORTS</div><div class="smile"></div><div class="tag">OPEN</div></div>
+      <div class="card"><div class="nm">SOS BY SERVER</div><div class="smile"></div><div class="tag">OPEN</div></div>
+      <div class="card"><div class="nm">86 TRACKER</div><div class="smile"></div><div class="tag">OPEN</div></div>
+      <div class="card"><div class="nm">EVALUATIONS</div><div class="smile"></div><div class="tag">PIN</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- G -->
+<div class="idea">
+  <div class="idea-label"><div class="letter">G</div><h2>People Side Rails</h2><p>A server with a tablet on the left, a manager on the right. Clean center.</p></div>
+  <div class="mock mock-g">
+    <div class="rail" style="background-image:url('https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=500&q=70')"></div>
+    <div class="center">
+      <div class="mock-head">KMG STORE TOOLS</div>
+      <div class="cards">
+        <div class="card"><div class="nm">BUDGET REPORTS</div><div class="smile"></div><div class="tag">OPEN</div></div>
+        <div class="card"><div class="nm">SOS BY SERVER</div><div class="smile"></div><div class="tag">OPEN</div></div>
+        <div class="card"><div class="nm">86 TRACKER</div><div class="smile"></div><div class="tag">OPEN</div></div>
+        <div class="card"><div class="nm">EVALUATIONS</div><div class="smile"></div><div class="tag">PIN</div></div>
+      </div>
+    </div>
+    <div class="rail" style="background-image:url('https://images.unsplash.com/photo-1560250097-0b93528c311a?w=500&q=70')"></div>
+  </div>
+</div>
+
+<!-- H -->
+<div class="idea">
+  <div class="idea-label"><div class="letter">H</div><h2>Working Background</h2><p>A faded photo of a team working with tablets behind everything. Human, but soft.</p></div>
+  <div class="mock mock-h">
+    <div class="mock-head">KMG STORE TOOLS</div>
+    <div class="cards">
+      <div class="card"><div class="nm">BUDGET REPORTS</div><div class="smile"></div><div class="tag">OPEN</div></div>
+      <div class="card"><div class="nm">SOS BY SERVER</div><div class="smile"></div><div class="tag">OPEN</div></div>
+      <div class="card"><div class="nm">86 TRACKER</div><div class="smile"></div><div class="tag">OPEN</div></div>
+      <div class="card"><div class="nm">EVALUATIONS</div><div class="smile"></div><div class="tag">PIN</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- I -->
+<div class="idea">
+  <div class="idea-label"><div class="letter">I</div><h2>People in Every Card</h2><p>Each app card gets its own person: server with tablet, manager, cook, team.</p></div>
+  <div class="mock">
+    <div class="mock-head">KMG STORE TOOLS</div>
+    <div class="cards">
+      <div class="card card-photo"><div class="ph" style="background-image:url('https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=600&q=70')"></div><div class="nm">BUDGET REPORTS</div><div class="smile"></div><div class="tag">OPEN</div></div>
+      <div class="card card-photo"><div class="ph" style="background-image:url('https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=600&q=70')"></div><div class="nm">SOS BY SERVER</div><div class="smile"></div><div class="tag">OPEN</div></div>
+      <div class="card card-photo"><div class="ph" style="background-image:url('https://images.unsplash.com/photo-1577219491135-ce391730fb2c?w=600&q=70')"></div><div class="nm">86 TRACKER</div><div class="smile"></div><div class="tag">OPEN</div></div>
+      <div class="card card-photo"><div class="ph" style="background-image:url('https://images.unsplash.com/photo-1600880292203-757bb62b4baf?w=600&q=70')"></div><div class="nm">EVALUATIONS</div><div class="smile"></div><div class="tag">PIN</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- J -->
+<div class="idea">
+  <div class="idea-label"><div class="letter">J</div><h2>Split Hero</h2><p>One big photo on the left — server with tablet — and the cards on the right.</p></div>
+  <div class="mock mock-j">
+    <div class="photo"></div>
+    <div class="side">
+      <div class="mock-head">KMG STORE TOOLS</div>
+      <div class="cards">
+        <div class="card"><div class="nm">BUDGET REPORTS</div><div class="smile"></div><div class="tag">OPEN</div></div>
+        <div class="card"><div class="nm">SOS BY SERVER</div><div class="smile"></div><div class="tag">OPEN</div></div>
+        <div class="card"><div class="nm">86 TRACKER</div><div class="smile"></div><div class="tag">OPEN</div></div>
+        <div class="card"><div class="nm">EVALUATIONS</div><div class="smile"></div><div class="tag">PIN</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
