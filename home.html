@@ -60,6 +60,14 @@
 </style>
 </head>
 <body>
+<style>
+.edge-photo{position:fixed;top:0;bottom:0;width:calc((100vw - 1180px)/2);background-size:cover;background-position:center;z-index:1;pointer-events:none}
+.edge-l{left:0;box-shadow:inset -34px 0 44px -18px rgba(215,233,250,.95)}
+.edge-r{right:0;box-shadow:inset 34px 0 44px -18px rgba(215,233,250,.95)}
+@media(max-width:1240px){.edge-photo{display:none}}
+</style>
+<div class="edge-photo edge-l" style="background-image:linear-gradient(rgba(215,233,250,.16),rgba(215,233,250,.16)),url('https://images.unsplash.com/photo-1567620832903-9fc6debc209f?w=900&q=70')" aria-hidden="true"></div>
+<div class="edge-photo edge-r" style="background-image:linear-gradient(rgba(215,233,250,.16),rgba(215,233,250,.16)),url('https://images.unsplash.com/photo-1556742049-0cfed4f6a45d?w=900&q=70')" aria-hidden="true"></div>
 <div class="hero-wrap">
   <img class="hero-img" src="hero-xmas.jpg" alt="IHOP Store Tools — Execution, Accountability, Results"><div class="hero-logo" aria-hidden="true"></div>
   <div class="strings"><svg id="stringSvg" viewBox="0 0 1200 120" preserveAspectRatio="none" aria-hidden="true"></svg></div>
