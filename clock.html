@@ -238,17 +238,19 @@ const extraMin = L => L.reduce((s, r) => s + (r.iv != null && r.iv < 0 ? -r.iv :
 function normalizeFlags(){
   (D.rows || []).forEach(r => {
     const tags0 = (r.f || "").split(" | ").filter(Boolean);
-    if (!tags0.length) return;
     const tags = tags0.filter(t => {
       if (/^EARLY IN\b/.test(t) || /^LATE OUT\b/.test(t) || /^STAYED\b/.test(t)) return false;
       if (/^LATE IN\b/.test(t) && r.iv != null && r.iv <= TOL) return false;
       if (/^EARLY OUT\b/.test(t) && r.ov != null && r.ov >= -TOL) return false;
       return true;
     });
-    if (tags.length === tags0.length) return;
+    // Loaded data was flagged at the old 15-min tolerance: add the flags the 7-min rule creates, so the rule applies to loaded data too.
+    if (r.iv != null && r.iv > TOL && !tags.some(t => /^LATE IN\b/.test(t))) tags.push("LATE IN +" + Math.round(r.iv) + "m");
+    if (r.ov != null && r.ov < -TOL && !tags.some(t => /^EARLY OUT\b/.test(t))) tags.push("EARLY OUT " + Math.round(r.ov) + "m");
+    if (tags.length === tags0.length && tags.every((t, i) => t === tags0[i])) return;
     r.f = tags.join(" | ");
     if (!tags.length) r.s = "";
-    else r.s = (r.s === "RED" && tags.some(t => !/^(LATE|EARLY|DUPLICATE|\d+ SEPARATE)/.test(t))) ? "RED" : "YELLOW";
+    else r.s = (r.s === "RED" || tags.some(t => !/^(LATE|EARLY|DUPLICATE|\d+ SEPARATE)/.test(t))) ? "RED" : "YELLOW";
   });
 }
 
