@@ -147,7 +147,14 @@
   });})();
   </script>
 </section>
-<section class="eng-race" id="engRace" hidden aria-label="Manager Pulse Q4 Survey Race"></section>
+<style>
+.eng-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:14px 0;align-items:start}
+.eng-grid>section{margin:0 !important;padding:14px 15px !important}
+@media(max-width:820px){.eng-grid{grid-template-columns:1fr}}
+</style>
+<div class="eng-grid"><section class="eng-race" id="engRace" hidden aria-label="Manager Pulse Q4 Survey Race"></section><section class="eng2-card" id="eng2Poll" hidden aria-label="Question of the Week"></section></div><section class="eng2-card" id="eng2Beat" hidden aria-label="Christmas Week — Beat Last Year"></section><div class="eng-grid"><section class="eng2-card" id="eng2Kudos" hidden aria-label="Kudos Wall"></section><section class="eng2-card" id="eng2Photo" hidden aria-label="Photo of the Week"></section></div>
+
+
 </div>
 <script>
 (function(){
@@ -328,10 +335,10 @@
   .eng3-h{font-size:15px;color:var(--navy2);margin:14px 0 2px;text-align:left}
 </style>
 <div class="eng2-wrap">
-  <section class="eng2-card" id="eng2Beat" hidden aria-label="Christmas Week — Beat Last Year"></section>
-  <section class="eng2-card" id="eng2Kudos" hidden aria-label="Kudos Wall"></section>
-  <section class="eng2-card" id="eng2Poll" hidden aria-label="Question of the Week"></section>
-  <section class="eng2-card" id="eng2Photo" hidden aria-label="Photo of the Week"></section>
+  
+  
+  
+  
   <section class="eng2-card" id="eng3Owner" aria-label="Owner tools">
     <h2>🔒 Owner Tools</h2>
     <p class="eng2-sub" id="eng3Msg">Sign in with the owner Google account to review Photo of the Week submissions and moderate the Kudos Wall.</p>
