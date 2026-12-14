@@ -76,7 +76,7 @@ select{font:inherit;background:var(--panel);color:var(--ink);border:1px solid va
     <div class="eyebrow">District · Managers + scheduled crew chiefs · R365 schedule vs Tray punches</div>
     <h1 id="ttl">District Clock In/Out Tracker</h1>
     <p id="lastUpd">🕒 Data last updated: loading…</p>
-    <p class="sub">Every manager shift, and every crew chief shift scheduled in R365, compared to the R365 schedule. Any punch edited in Tray HQ is flagged. Tolerance ±<span id="tolTxt">15</span> min. Manager overtime is not counted.</p>
+    <p class="sub">Every manager shift, and every crew chief shift scheduled in R365, compared to the R365 schedule. Any punch edited in Tray HQ is flagged. Tolerance ±<span id="tolTxt">7</span> min. Manager overtime is not counted.</p>
   </div>
   <div class="controls">
     <div class="field"><label for="dist">District</label><select id="dist"><option value="jose" selected>Jose Monterrosa (7 stores)</option><option value="maria">Maria Torres (7 stores)</option><option value="kmg">All KMG (14 stores)</option></select></div>
@@ -219,7 +219,7 @@ details.day>summary .msg{font-family:var(--f-body);font-weight:500}
     <li>Schedule = R365 Scheduler, week view by employee, roles Hourly Manager and General Manager (incl. 24hr), plus crew chiefs only when they are scheduled on a Crew Chief shift. Crew chief punches with no Crew Chief shift scheduled, and crew, are not included. The full week is loaded in advance and shown first on this page; next week is loaded every Sunday.</li>
     <li>Punches = Tray HQ Time Entries, one site at a time. A punch whose terminal is "HQ (…)" was created or edited in the back office: it is flagged with the reason that was entered.</li>
     <li>Each shift is matched to the same person's punch at the same store that starts up to 4 hours before the scheduled start. Tray splits shifts at the 3:59 AM day rollover; those pieces are joined back.</li>
-    <li>On schedule rule (Jose, 12/6): clocking in early is OK, and staying after the scheduled end (even over 1 hour) is OK. RED: punch fixed or added in HQ (system clock-in), no-show / no punch, forgot to clock out (auto clock-out at 3:59 AM, open punch over 24h, no clock-out), unscheduled shift. YELLOW: clocked in more than 15 min late, left more than 15 min early, duplicate punch under 2 min, several punches for one shift.</li>
+    <li>On schedule rule (Jose, 12/14): clocking in early and staying late NEVER count against the % — that time is tracked as extra time. Grace is ±7 min. RED: punch fixed or added in HQ (system clock-in), no-show / no punch, forgot to clock out (auto clock-out at 3:59 AM, open punch over 24h, no clock-out), unscheduled shift. YELLOW: clocked in more than 7 min late, left more than 7 min early, duplicate punch under 2 min, several punches for one shift. Clocking in more than 30 min early or staying more than 45 min late shows a “worth a check” note only — it does not affect the %.</li>
     <li>Name matches: R365 "STACIE VIA" = Tray "Stacie Morris" (#3535); R365 "Chris Koerner" = Tray "Christopher koerner" (#3129). Split shifts in R365 show no times, so only hours are compared.</li>
     <li>Updated automatically every morning for the day before. The same rows are in the KMG Daily Clock In-Out Tracker Sheet, where GMs write their follow-up.</li>
   </ul>
@@ -233,6 +233,24 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&l
 const DIST = { jose: { name: "Jose Monterrosa district", stores: ["0496","0580","2010","3129","3281","3616","3929"] }, maria: { name: "Maria Torres district", stores: ["3278","3384","3436","3463","3535","3556","3605"] } };
 const CITY = { "0496":"Leesburg","0580":"Sterling","2010":"Frederick","3129":"Ashburn","3278":"Westminster","3281":"Winchester","3384":"Frederick","3436":"Mt. Airy","3463":"Bel Air","3535":"Halethorpe","3556":"Owings Mills","3605":"Eldersburg","3616":"Sterling","3929":"Mount Jackson" };
 let D = { rows: [], hq: [], sched: [] }, selStore = null, shPick = null;
+const TOL = 7;
+const extraMin = L => L.reduce((s, r) => s + (r.iv != null && r.iv < 0 ? -r.iv : 0) + (r.ov != null && r.ov > 0 ? r.ov : 0), 0);
+function normalizeFlags(){
+  (D.rows || []).forEach(r => {
+    const tags0 = (r.f || "").split(" | ").filter(Boolean);
+    if (!tags0.length) return;
+    const tags = tags0.filter(t => {
+      if (/^EARLY IN\b/.test(t) || /^LATE OUT\b/.test(t) || /^STAYED\b/.test(t)) return false;
+      if (/^LATE IN\b/.test(t) && r.iv != null && r.iv <= TOL) return false;
+      if (/^EARLY OUT\b/.test(t) && r.ov != null && r.ov >= -TOL) return false;
+      return true;
+    });
+    if (tags.length === tags0.length) return;
+    r.f = tags.join(" | ");
+    if (!tags.length) r.s = "";
+    else r.s = (r.s === "RED" && tags.some(t => !/^(LATE|EARLY|DUPLICATE|\d+ SEPARATE)/.test(t))) ? "RED" : "YELLOW";
+  });
+}
 
 const distStores = () => $("#dist").value === "kmg" ? [...DIST.jose.stores, ...DIST.maria.stores] : DIST[$("#dist").value].stores;
 const distName = () => $("#dist").value === "kmg" ? "KMG (all 14 stores)" : DIST[$("#dist").value].name;
@@ -287,10 +305,10 @@ function render(){
   $("#kpis").innerHTML = `
    <div class="kpi"><div class="eyebrow">Shifts reviewed</div><div class="v">${a.n}</div><div class="d">${stores.filter(x => x.a.n).length} / ${stores.length} stores with data</div></div>
    <div class="kpi"><div class="eyebrow">RED shifts</div><div class="v ${a.red ? "t-bad" : "t-good"}">${a.red}</div><div class="d">${a.n ? pct(a.red / a.n) : "–"} of shifts${worst && worst.a.red ? " · most at #" + worst.s : ""}</div></div>
-   <div class="kpi"><div class="eyebrow">On schedule</div><div class="v ${a.clean !== null && a.clean >= .5 ? "t-good" : "t-bad"}">${pct(a.clean)}</div><div class="d">${a.ok} clean · ${a.yel} yellow</div></div>
+   <div class="kpi"><div class="eyebrow">On schedule</div><div class="v ${a.clean !== null && a.clean >= .5 ? "t-good" : "t-bad"}">${pct(a.clean)}</div><div class="d">${a.ok} clean · ${a.yel} yellow · ${(extraMin(L) / 60).toFixed(1)}h extra time (early in / stayed late)</div></div>
    <div class="kpi"><div class="eyebrow">Punches adjusted in HQ</div><div class="v ${H.length ? "t-bad" : "t-good"}">${H.length}</div><div class="d">manager / crew chief punches created or edited in HQ</div></div>
    <div class="kpi"><div class="eyebrow">Never clocked out</div><div class="v ${a.auto + a.open ? "t-bad" : "t-good"}">${a.auto + a.open}</div><div class="d">${a.auto} auto-closed 3:59 AM · ${a.open} open 24h+</div></div>
-   <div class="kpi"><div class="eyebrow">No-shows · unscheduled</div><div class="v ${a.ns + a.uns ? "t-bad" : "t-good"}">${a.ns} · ${a.uns}</div><div class="d">${a.late} late clock-ins over ${D.tol || 15} min</div></div>`;
+   <div class="kpi"><div class="eyebrow">No-shows · unscheduled</div><div class="v ${a.ns + a.uns ? "t-bad" : "t-good"}">${a.ns} · ${a.uns}</div><div class="d">${a.late} late clock-ins over ${TOL} min</div></div>`;
 
   const rows = stores.map((x, i) => {
     const b = x.a, w = v => b.n ? (v / b.n * 100).toFixed(1) : 0;
@@ -331,14 +349,16 @@ const ptm = (txt, yr) => { const m = String(txt || "").match(/(\d{1,2})\/(\d{1,2
 const hm = d => d ? d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" }) : "–";
 const dur = m => { m = Math.abs(Math.round(m)); return m >= 60 ? Math.floor(m / 60) + " h " + (m % 60 ? m % 60 + " min" : "") : m + " min"; };
 function explain(r, ss, se, as, ae){
-  const out = [], tol = D.tol || 15, f = r.f || "";
+  const out = [], tol = TOL, f = r.f || "";
   if (f.includes("NO-SHOW")) return [`<span class="x bad">Scheduled ${hm(ss)} – ${hm(se)} but never clocked in</span>`];
   if (f.includes("UNSCHEDULED")) out.push(`<span class="x bad">Worked with no shift on the schedule</span>`);
   if (r.iv !== null && r.iv !== undefined) out.push(r.iv > tol ? `<span class="x bad">Clocked in ${dur(r.iv)} late</span>` : r.iv < -tol ? `<span class="x good">Clocked in ${dur(r.iv)} early (OK)</span>` : `<span class="x good">On time in</span>`);
+  if (r.iv !== null && r.iv !== undefined && r.iv < -30) out.push(`<span class="x warn">In very early \u2014 worth a check (does not affect the %)</span>`);
   if (f.includes("AUTO CLOCK-OUT")) out.push(`<span class="x bad">Never clocked out · Tray closed it at 3:59 AM</span>`);
   else if (f.includes("OPEN PUNCH")) out.push(`<span class="x bad">Never clocked out · punch stayed open ${f.match(/OPEN PUNCH ([\d.]+)h/)?.[1] || ""} h</span>`);
   else if (r.ao === "Still clocked in") out.push(`<span class="x">Still on the clock at the last update (${hm(asOf())})</span>`);
   else if (r.ov !== null && r.ov !== undefined) out.push(r.ov > tol ? `<span class="x good">Stayed ${dur(r.ov)} after shift end (OK)</span>` : r.ov < -tol ? `<span class="x bad">Left ${dur(r.ov)} early</span>` : `<span class="x good">On time out</span>`);
+  if (r.ov !== null && r.ov !== undefined && r.ov > 45) out.push(`<span class="x warn">Stayed very late \u2014 worth a check (does not affect the %)</span>`);
   if (r.ao === "Still clocked in") { /* shift not finished: no hours verdict */ }
   else if (r.ah !== null && r.ah !== undefined && r.sh) { const d = r.ah - r.sh; out.push(`<span class="x ${Math.abs(d) > 1 ? (d > 0 ? "" : "bad") : ""}">Worked ${r.ah.toFixed(1)} h vs ${r.sh} h scheduled${Math.abs(d) >= 0.1 ? " (" + (d > 0 ? "+" : "−") + Math.abs(d).toFixed(1) + " h)" : ""}</span>`); }
   else if (r.ah !== null && r.ah !== undefined) out.push(`<span class="x">Worked ${r.ah.toFixed(1)} h</span>`);
@@ -367,7 +387,7 @@ function renderShifts(){
     const stores = Object.entries(groupBy(rows, r => r.st)).sort((x, y) => agg(y[1]).red - agg(x[1]).red || x[0].localeCompare(y[0]));
     const body = stores.map(([s, sr]) => `<div class="stgrp"><h4>IHOP #${s} ${esc(CITY[s])} · ${agg(sr).red} red · ${sr.length} shift${sr.length === 1 ? "" : "s"}</h4>${sr.sort((x, y) => ord[x.s] - ord[y.s] || x.n.localeCompare(y.n)).map(r => {
       const ss = ptm(r.si, yr), se = ptm(r.so, yr), as = ptm(r.ai, yr), ae0 = ptm(r.ao, yr), open = r.ao === "Still clocked in" || (!ae0 && as);
-      const tolMs = (D.tol || 15) * 60000, ae = ae0 || (as ? (open ? new Date(Math.min(+asOf(), base.getTime() + span)) : as) : null);
+      const tolMs = (TOL) * 60000, ae = ae0 || (as ? (open ? new Date(Math.min(+asOf(), base.getTime() + span)) : as) : null);
       let bars = "";
       if (ss && se) bars += `<div class="b sc" style="left:${X(ss)}%;width:${Math.max(.6, X(se) - X(ss))}%"></div>`;
       if (ss && se && as && as - ss > tolMs) bars += `<div class="b sc late-s" style="left:${X(ss)}%;width:${Math.max(.6, X(Math.min(as, se)) - X(ss))}%"></div>`;
@@ -457,9 +477,9 @@ function renderDetail(st, L){
   const today = D.thru, up = D.sched.filter(s => s.st === st && s.d > today).sort((x, y) => x.d.localeCompare(y.d) || x.n.localeCompare(y.n));
   const sv = m => m === null ? "–" : (m > 0 ? "+" : "") + Math.round(m) + " min";
   el.innerHTML = `
-  <div class="panel-h" style="margin:0"><h2>IHOP #${st} ${esc(CITY[st])} · store report</h2><span class="msg">${L.length} shifts · ${agg(L).red} RED · ${agg(L).yel} yellow · ${pct(agg(L).clean)} on schedule</span></div>
+  <div class="panel-h" style="margin:0"><h2>IHOP #${st} ${esc(CITY[st])} · store report</h2><span class="msg">${L.length} shifts · ${agg(L).red} RED · ${agg(L).yel} yellow · ${pct(agg(L).clean)} on schedule · ${(extraMin(L) / 60).toFixed(1)}h extra time (early in / stayed late)</span></div>
   <section class="panel"><div class="panel-h"><h3>By manager / crew chief</h3><span class="msg">Most RED first · avg clock-in vs schedule (+ = late)</span></div>
-   <div class="tbl-wrap"><table><thead><tr><th>Name</th><th class="l">Role</th><th>Shifts</th><th>RED</th><th>Yellow</th><th>OK</th><th>Avg clock-in</th><th>Late in</th><th>HQ edits</th><th>Never clocked out</th><th>Actual hrs</th><th>Sched hrs</th></tr></thead><tbody>${ppl.map(p => `<tr><td><strong>${esc(p.n)}</strong></td><td class="l">${esc(p.role)}</td><td>${p.b.n}</td><td class="${p.b.red ? "t-bad" : ""}"><strong>${p.b.red}</strong></td><td class="${p.b.yel ? "t-warn" : ""}">${p.b.yel}</td><td>${p.b.ok}</td><td class="${p.avgIn > (D.tol || 15) ? "t-bad" : p.avgIn < -(D.tol || 15) ? "t-warn" : ""}">${sv(p.avgIn)}</td><td>${p.b.late}</td><td class="${p.b.adj ? "t-bad" : ""}">${p.b.adj}</td><td class="${p.b.auto + p.b.open ? "t-bad" : ""}">${p.b.auto + p.b.open}</td><td>${p.hrs.toFixed(1)}</td><td>${p.sh.toFixed(1)}</td></tr>`).join("")}</tbody></table></div></section>
+   <div class="tbl-wrap"><table><thead><tr><th>Name</th><th class="l">Role</th><th>Shifts</th><th>RED</th><th>Yellow</th><th>OK</th><th>Avg clock-in</th><th>Late in</th><th>HQ edits</th><th>Never clocked out</th><th>Actual hrs</th><th>Sched hrs</th></tr></thead><tbody>${ppl.map(p => `<tr><td><strong>${esc(p.n)}</strong></td><td class="l">${esc(p.role)}</td><td>${p.b.n}</td><td class="${p.b.red ? "t-bad" : ""}"><strong>${p.b.red}</strong></td><td class="${p.b.yel ? "t-warn" : ""}">${p.b.yel}</td><td>${p.b.ok}</td><td class="${p.avgIn > (TOL) ? "t-bad" : ""}">${sv(p.avgIn)}</td><td>${p.b.late}</td><td class="${p.b.adj ? "t-bad" : ""}">${p.b.adj}</td><td class="${p.b.auto + p.b.open ? "t-bad" : ""}">${p.b.auto + p.b.open}</td><td>${p.hrs.toFixed(1)}</td><td>${p.sh.toFixed(1)}</td></tr>`).join("")}</tbody></table></div></section>
 `;
 }
 
@@ -513,9 +533,9 @@ window.loadClockData = function(){
   firebase.database().ref("clock/data").once("value").then(snap => {
     const j = snap.val();
     if (!j) throw new Error("no data");
-    D = j;
+    D = j; normalizeFlags();
     $("#lastUpd").textContent = "🕒 Data last updated: " + fmtUpd() + (D.partial ? " · " + dLbl(D.partial) + " is partial" : "");
-    const tt = document.getElementById("tolTxt"); if (tt) tt.textContent = D.tol || 15;
+    const tt = document.getElementById("tolTxt"); if (tt) tt.textContent = TOL;
     renderDates(); render();
   }).catch(e => { $("#lastUpd").textContent = "Could not load the data (" + e.message + ")."; });
 };
