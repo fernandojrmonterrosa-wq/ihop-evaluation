@@ -17,6 +17,8 @@ for s in at:
     st = 'ACTION' if (q and q < 4) or (l and l < 4) or ul else ('REPLY' if ua else 'OK')
     S.append((s, st, q, len(g), l, sum(x['stars'] <= 2 for x in g), ul, at[s]['all_time_avg']))
 S.sort(key=lambda r: ({'ACTION':0,'REPLY':1,'OK':2}[r[1]], r[2] or 9))
+JOSE = {'#496', '#580', '#2010', '#3129', '#3281', '#3616', '#3929'}
+sup = lambda s: 'Jose' if s in JOSE else 'Maria'
 B, RD, AM, GR = '#0D3B85', '#C8102E', '#B7791F', '#2F7D32'
 th = lambda cols: '<tr>' + ''.join(f'<th style="background:#0D3B85;color:#fff">{c}</th>' for c in cols) + '</tr>'
 td = lambda v, c='#000': f'<td>{v}</td>' if c == '#000' else f'<td style="color:{c}">{v}</td>'
@@ -26,14 +28,14 @@ def img(path, mime, w):
     return f'<img src="data:{mime};base64,{base64.b64encode(open(path,"rb").read()).decode()}" width="{w}">' if os.path.exists(path) else ''
 # ---- simple, directive layout (v2) ----
 o = [f'<table style="width:100%;border:none"><tr><td style="border:none"><h1 style="color:{B}">Google Reviews — GM Follow-Up</h1>' + img('smile.png', 'image/png', 60) + f'</td><td style="border:none;text-align:right">' + img('badge.jpg', 'image/jpeg', 110) + '</td></tr></table>',
-     f'<p style="color:#555">Week of {fw(LW)} – {(D.date.fromisoformat(LW) + D.timedelta(days=6)).strftime("%b %-d")} | Q4 to date: Sep 28 – {D.date.fromisoformat(latest).strftime("%b %-d, %Y")} | 7 stores | Source: STARS (Google + Yelp)</p>']
+     f'<p style="color:#555">Week of {fw(LW)} – {(D.date.fromisoformat(LW) + D.timedelta(days=6)).strftime("%b %-d")} | Q4 to date: Sep 28 – {D.date.fromisoformat(latest).strftime("%b %-d, %Y")} | {len(S)} stores | Source: STARS (Google + Yelp)</p>']
 lw = [x for x in pub if wk(x['date']) == LW]; pw = [x for x in pub if wk(x['date']) == PW]
 ul = sum(x['stars'] <= 3 and x['replied'] == 'No' for x in pub)
 o.append(T(th(['Q4 avg', f'Last week ({fw(LW)})', 'Stores needing action', 'Unanswered 1–3 star']) + '<tr>' +
   ''.join(td(f'<b style="font-size:16pt;color:{B}">{v}</b><br>{s}') for v, s in [(f'{avg(pub):.2f}', f'{len(pub)} reviews'), (f'{avg(lw):.2f}', f'{avg(lw)-avg(pw):+.2f} vs prior week'), (sum(r[1]=="ACTION" for r in S), 'see training plans'), (ul, 'Target: 0')]) + '</tr>'))
 o.append(f'<h2 style="color:{B}">Bottom line</h2><ul>' + ''.join(f'<li>{t}</li>' for t in BL) + '</ul>')
 o.append(f'<h2 style="color:{B}">Store scorecard</h2>')
-o.append(T(th(['Store', 'Status', 'Q4 avg', 'Last wk', 'Unanswered']) + ''.join('<tr>' + td(s) + td(f'<b>{st if st != "REPLY" else "OK"}</b>', RD if st == 'ACTION' else GR) + td(f'{q:.2f}', RD if q < 4 else '#000') + td(f'{l:.2f}' if l is not None else '—', RD if l is not None and l < 4 else '#000') + td(u, RD if u else '#000') + '</tr>' for s, st, q, n, l, lo, u, a in S)))
+o.append(T(th(['Store', 'Area', 'Status', 'Q4 avg', 'Last wk', 'Unanswered']) + ''.join('<tr>' + td(s) + td(sup(s)) + td(f'<b>{st if st != "REPLY" else "OK"}</b>', RD if st == 'ACTION' else GR) + td(f'{q:.2f}', RD if q < 4 else '#000') + td(f'{l:.2f}' if l is not None else '—', RD if l is not None and l < 4 else '#000') + td(u, RD if u else '#000') + '</tr>' for s, st, q, n, l, lo, u, a in S)))
 o.append('<p style="font-size:8pt">ACTION = Q4 or last-week avg under 4.0, or any unanswered 1–3 star review.</p>')
 for p in PL:
     c = RD if p['level'] == 'red' else AM

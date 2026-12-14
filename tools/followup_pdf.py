@@ -24,6 +24,8 @@ at = {}
 for m in M:
     if m['store'] not in at or m['month'] > at[m['store']]['month']: at[m['store']] = m
 
+JOSE = {'#496', '#580', '#2010', '#3129', '#3281', '#3616', '#3929'}
+sup = lambda s: 'Jose' if s in JOSE else 'Maria'
 stores = []
 for s in at:
     g = [x for x in pub if x['store'] == s]
@@ -78,7 +80,7 @@ def footer(c, doc):
 PLANS = json.load(open(os.environ.get('PLANS', 'plans.json')))
 story = []
 story += [Paragraph('Google Reviews — GM Follow-Up', H1),
-          Paragraph(f'Week of {fw(LW)} – {(D.date.fromisoformat(LW) + D.timedelta(days=6)).strftime("%b %-d")} | Q4 to date: Sep 28 – {D.date.fromisoformat(latest).strftime("%b %-d, %Y")} | 7 stores | Source: STARS (Google + Yelp)', SUB)]
+          Paragraph(f'Week of {fw(LW)} – {(D.date.fromisoformat(LW) + D.timedelta(days=6)).strftime("%b %-d")} | Q4 to date: Sep 28 – {D.date.fromisoformat(latest).strftime("%b %-d, %Y")} | {len(stores)} stores | Source: STARS (Google + Yelp)', SUB)]
 lw_g = [x for x in pub if wk(x['date']) == LW]; pw_g = [x for x in pub if wk(x['date']) == PW]
 ul_all = sum(x['stars'] <= 3 and x['replied'] == 'No' for x in pub)
 kp = [[Paragraph(t, SMW) for t in ['Q4 avg', f'Last week ({fw(LW)})', 'Stores needing action', 'Unanswered 1–3 star']],
@@ -92,15 +94,15 @@ for t in json.load(open(os.environ.get('BOTTOM_LINE', 'bottom_line.json'))):
     story.append(Paragraph(t, BUL, bulletText='•'))
 
 story.append(Paragraph('Store scorecard', H2))
-sd = [['Store', 'Status', 'Q4 avg', 'Last wk', 'Unanswered']]
+sd = [['Store', 'Area', 'Status', 'Q4 avg', 'Last wk', 'Unanswered']]
 ex = []
 for i, r in enumerate(stores, 1):
-    sd.append([r['store'], r['st'] if r['st'] != 'REPLY' else 'OK', f"{r['q']:.2f}", f"{r['l']:.2f}" if r['l'] is not None else '—', r['ul']])
-    ex += [('TEXTCOLOR', (1, i), (1, i), RED if r['st'] == 'ACTION' else GREEN), ('FONTNAME', (1, i), (1, i), 'Helvetica-Bold')]
-    if r['q'] < 4: ex.append(('TEXTCOLOR', (2, i), (2, i), RED))
-    if r['l'] is not None and r['l'] < 4: ex.append(('TEXTCOLOR', (3, i), (3, i), RED))
-    if r['ul']: ex.append(('TEXTCOLOR', (4, i), (4, i), RED))
-story.append(tbl(sd, [1.0 * inch, 1.0 * inch, 1.0 * inch, 1.0 * inch, 1.1 * inch], extra=ex))
+    sd.append([r['store'], sup(r['store']), r['st'] if r['st'] != 'REPLY' else 'OK', f"{r['q']:.2f}", f"{r['l']:.2f}" if r['l'] is not None else '—', r['ul']])
+    ex += [('TEXTCOLOR', (2, i), (2, i), RED if r['st'] == 'ACTION' else GREEN), ('FONTNAME', (2, i), (2, i), 'Helvetica-Bold')]
+    if r['q'] < 4: ex.append(('TEXTCOLOR', (3, i), (3, i), RED))
+    if r['l'] is not None and r['l'] < 4: ex.append(('TEXTCOLOR', (4, i), (4, i), RED))
+    if r['ul']: ex.append(('TEXTCOLOR', (5, i), (5, i), RED))
+story.append(tbl(sd, [0.9 * inch, 0.9 * inch, 1.0 * inch, 0.9 * inch, 0.9 * inch, 1.0 * inch], extra=ex))
 story.append(Paragraph('ACTION = Q4 or last-week avg under 4.0, or any unanswered 1–3 star review.', SM))
 
 for p in PLANS:
