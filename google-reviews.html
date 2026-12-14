@@ -461,7 +461,7 @@
     </div>
     <div class="card" id="training-tracker">
       <h2>Training action tracker</h2>
-      <p class="note">Every training action from the weekly GM follow-up, by store. Open items carry over week to week until they are marked Done. Sign in to update status and the GM's verification note; changes save for everyone.</p>
+      <p class="note">Every training action from the weekly GM follow-up, by store. Open items carry over week to week until they are marked Done. Sign in to update status and the GM's verification note. Write the note first: once an item is marked Done, its status and note are locked.</p>
       <div class="pick" id="tt-bar">
         <div class="dsel" id="tt-stores"></div>
         <label><input type="checkbox" id="tt-open" checked> Open only</label>
@@ -1257,18 +1257,20 @@
         return `<p class="tt-root"><b>Week of ${esc(a0.week)}</b> · ${esc(a0.why)}<br><b>Root problem:</b> ${esc(a0.root)}<br><b>GM verifies:</b> ${esc(a0.verify)} · <b>Done when:</b> ${esc(a0.done_when)}</p>` +
           `<div class="tw tt"><table><thead><tr><th>Train / fix</th><th>Who trains</th><th>By</th><th style="width:8rem">Status</th><th style="width:30%">GM verification note</th></tr></thead><tbody>` +
           g.map((a) => {
-            const v = status[a.id] || {}, cur = v.status || 'open', late = cur !== 'done' && due(a) < today;
+            const v = status[a.id] || {}, cur = v.status || 'open', late = cur !== 'done' && due(a) < today, edit = can && cur !== 'done';
             return `<tr class="${late ? 'late' : ''}"><td>${esc(a.task)}</td><td>${esc(a.who)}</td><td class="by">${esc(a.by)}${late ? ' (late)' : ''}</td>` +
-              `<td><select data-id="${esc(a.id)}" class="st-${cur}" ${can ? '' : 'disabled'}>` +
+              `<td><select data-id="${esc(a.id)}" class="st-${cur}" ${edit ? '' : 'disabled'} title="${cur === 'done' ? 'Locked: marked Done' : ''}">` +
               [['open', 'Open'], ['progress', 'In progress'], ['done', 'Done']].map(([k, l]) => `<option value="${k}" ${k === cur ? 'selected' : ''}>${l}</option>`).join('') +
-              `</select></td><td><input type="text" data-note="${esc(a.id)}" value="${esc(v.note || '')}" placeholder="${can ? 'What did the GM check?' : ''}" ${can ? '' : 'disabled'}>` +
-              (v.at ? `<div class="note">${esc(v.by || '')} · ${esc(new Date(v.at).toLocaleDateString())}</div>` : '') + `</td></tr>`;
+              `</select></td><td><input type="text" data-note="${esc(a.id)}" value="${esc(v.note || '')}" placeholder="${edit ? 'What did the GM check?' : ''}" ${edit ? '' : 'disabled'}>` +
+              (v.at ? `<div class="note">${cur === 'done' ? '🔒 Done · ' : ''}${esc(v.by || '')} · ${esc(new Date(v.at).toLocaleDateString())}</div>` : '') + `</td></tr>`;
           }).join('') + `</tbody></table></div>`;
       }).join('');
     }).join('') || (ACTIONS.length ? '<p class="note">All done here.</p>' : '');
   }
   function save(id, patch) {
     if (!db || !user) return;
+    if (status[id] && status[id].status === 'done') { draw(); return; }
+    if (patch.status === 'done' && !confirm('Mark this action Done? Status and note will be locked.')) { draw(); return; }
     const v = Object.assign({}, status[id] || {}, patch, { at: Date.now(), by: user.email || '' });
     status[id] = v; draw();
     db.ref(PATH + '/' + id).set(v).catch((e) => { $('tt-sum').textContent = 'Not saved: ' + (e && e.code || e) + '. Sign in with the supervisor account.'; });
