@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Home Background Ideas — KMG Store Tools</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', Arial, sans-serif; background: #eef2f6; color: #1c2b3a; }
+  .page-head { background: #003a70; color: #fff; padding: 26px 20px 20px; text-align: center; }
+  .page-head h1 { font-size: 26px; letter-spacing: .5px; }
+  .page-head p { color: #bcd8f5; margin-top: 6px; font-size: 15px; }
+  .idea { max-width: 1060px; margin: 28px auto; background: #fff; border-radius: 14px; overflow: hidden; box-shadow: 0 4px 18px rgba(0,40,80,.12); }
+  .idea-label { display: flex; align-items: center; gap: 12px; padding: 14px 18px; background: #fff; border-bottom: 1px solid #e3eaf1; }
+  .idea-label .letter { background: #e31837; color: #fff; font-weight: 800; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 17px; flex: none; }
+  .idea-label h2 { font-size: 19px; color: #003a70; }
+  .idea-label p { font-size: 13.5px; color: #5a6b7c; margin-left: auto; text-align: right; max-width: 46%; }
+  .mock { padding: 18px; position: relative; }
+  .mock-head { text-align: center; font-weight: 800; color: #003a70; font-size: 17px; letter-spacing: 1px; margin-bottom: 14px; position: relative; z-index: 2; }
+  .cards { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; position: relative; z-index: 2; }
+  .card { background: linear-gradient(160deg, #0a63b8, #00468a); border-radius: 12px; color: #fff; padding: 16px 10px 13px; text-align: center; box-shadow: 0 3px 8px rgba(0,40,80,.25); }
+  .card .nm { font-weight: 800; font-size: 14.5px; line-height: 1.25; min-height: 36px; display: flex; align-items: center; justify-content: center; }
+  .smile { width: 44px; height: 22px; border: 5px solid #ff2e44; border-top: none; border-left-color: transparent; border-right-color: transparent; border-radius: 0 0 44px 44px; margin: 7px auto 0; }
+  .card .tag { font-size: 10.5px; color: #bcd8f5; margin-top: 7px; letter-spacing: .4px; }
+  @media (max-width: 720px) { .cards { grid-template-columns: repeat(2, 1fr); } .idea-label p { display: none; } }
+
+  /* A — photo banners */
+  .mock-a { padding: 0 0 18px; }
+  .strip { height: 92px; background-size: cover; background-position: center; }
+  .strip.top { background-image: url('https://images.unsplash.com/photo-1567620832903-9fc6debc209f?w=1400&q=70'); margin-bottom: 16px; }
+  .strip.bottom { background-image: url('https://images.unsplash.com/photo-1504754524776-8f4f37790ca0?w=1400&q=70'); margin-top: 16px; }
+  .mock-a .mock-head, .mock-a .cards { margin-left: 18px; margin-right: 18px; }
+
+  /* B — faded full background */
+  .mock-b { background-image: url('https://images.unsplash.com/photo-1567620832903-9fc6debc209f?w=1400&q=70'); background-size: cover; background-position: center; }
+  .mock-b::before { content: ''; position: absolute; inset: 0; background: rgba(255,255,255,.86); }
+  .mock-b .mock-head { color: #003a70; text-shadow: 0 1px 0 #fff; }
+
+  /* C — side rails */
+  .mock-c { display: flex; gap: 0; padding: 0; }
+  .rail { width: 110px; flex: none; background-size: cover; background-position: center; }
+  .rail.l { background-image: url('https://images.unsplash.com/photo-1484723091739-30a097e8f929?w=500&q=70'); }
+  .rail.r { background-image: url('https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=500&q=70'); }
+  .mock-c .center { flex: 1; padding: 18px 14px; background: #f7fafc; }
+
+  /* D — photo in every card */
+  .card-photo { padding: 0 0 13px; overflow: hidden; }
+  .card-photo .ph { height: 74px; background-size: cover; background-position: center; margin-bottom: 10px; }
+  .card-photo .nm { padding: 0 8px; }
+
+  /* E — smile pattern */
+  .mock-e { background-color: #f4f8fc; background-image: radial-gradient(circle, rgba(227,24,55,.13) 3.2px, transparent 3.6px), radial-gradient(circle, rgba(0,94,184,.13) 3.2px, transparent 3.6px); background-size: 56px 56px; background-position: 0 0, 28px 28px; }
+</style>
+</head>
+<body>
+<div class="page-head">
+  <h1>HOME BACKGROUND IDEAS</h1>
+  <p>Five ways to bring IHOP food pictures to the Store Tools home — pick the letter you like.</p>
+</div>
+
+<!-- A -->
+<div class="idea">
+  <div class="idea-label"><div class="letter">A</div><h2>Photo Banners</h2><p>Real food photos as a strip on top and bottom. Cards stay clean in the middle.</p></div>
+  <div class="mock mock-a">
+    <div class="strip top"></div>
+    <div class="mock-head">KMG STORE TOOLS</div>
+    <div class="cards">
+      <div class="card"><div class="nm">BUDGET REPORTS</div><div class="smile"></div><div class="tag">OPEN</div></div>
+      <div class="card"><div class="nm">SOS BY SERVER</div><div class="smile"></div><div class="tag">OPEN</div></div>
+      <div class="card"><div class="nm">86 TRACKER</div><div class="smile"></div><div class="tag">OPEN</div></div>
+      <div class="card"><div class="nm">EVALUATIONS</div><div class="smile"></div><div class="tag">PIN</div></div>
+    </div>
+    <div class="strip bottom"></div>
+  </div>
+</div>
+
+<!-- B -->
+<div class="idea">
+  <div class="idea-label"><div class="letter">B</div><h2>Faded Photo Background</h2><p>One big pancake photo behind everything, faded soft so the cards still pop.</p></div>
+  <div class="mock mock-b">
+    <div class="mock-head">KMG STORE TOOLS</div>
+    <div class="cards">
+      <div class="card"><div class="nm">BUDGET REPORTS</div><div class="smile"></div><div class="tag">OPEN</div></div>
+      <div class="card"><div class="nm">SOS BY SERVER</div><div class="smile"></div><div class="tag">OPEN</div></div>
+      <div class="card"><div class="nm">86 TRACKER</div><div class="smile"></div><div class="tag">OPEN</div></div>
+      <div class="card"><div class="nm">EVALUATIONS</div><div class="smile"></div><div class="tag">PIN</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- C -->
+<div class="idea">
+  <div class="idea-label"><div class="letter">C</div><h2>Side Rails</h2><p>Photo columns on the left and right edges. The middle stays clean and fast to read.</p></div>
+  <div class="mock mock-c">
+    <div class="rail l"></div>
+    <div class="center">
+      <div class="mock-head">KMG STORE TOOLS</div>
+      <div class="cards">
+        <div class="card"><div class="nm">BUDGET REPORTS</div><div class="smile"></div><div class="tag">OPEN</div></div>
+        <div class="card"><div class="nm">SOS BY SERVER</div><div class="smile"></div><div class="tag">OPEN</div></div>
+        <div class="card"><div class="nm">86 TRACKER</div><div class="smile"></div><div class="tag">OPEN</div></div>
+        <div class="card"><div class="nm">EVALUATIONS</div><div class="smile"></div><div class="tag">PIN</div></div>
+      </div>
+    </div>
+    <div class="rail r"></div>
+  </div>
+</div>
+
+<!-- D -->
+<div class="idea">
+  <div class="idea-label"><div class="letter">D</div><h2>Photo in Every Card</h2><p>Each app card gets its own food photo on top. Most colorful — every app looks different.</p></div>
+  <div class="mock">
+    <div class="mock-head">KMG STORE TOOLS</div>
+    <div class="cards">
+      <div class="card card-photo"><div class="ph" style="background-image:url('https://images.unsplash.com/photo-1567620832903-9fc6debc209f?w=600&q=70')"></div><div class="nm">BUDGET REPORTS</div><div class="smile"></div><div class="tag">OPEN</div></div>
+      <div class="card card-photo"><div class="ph" style="background-image:url('https://images.unsplash.com/photo-1525351484163-7529414344d8?w=600&q=70')"></div><div class="nm">SOS BY SERVER</div><div class="smile"></div><div class="tag">OPEN</div></div>
+      <div class="card card-photo"><div class="ph" style="background-image:url('https://images.unsplash.com/photo-1484723091739-30a097e8f929?w=600&q=70')"></div><div class="nm">86 TRACKER</div><div class="smile"></div><div class="tag">OPEN</div></div>
+      <div class="card card-photo"><div class="ph" style="background-image:url('https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?w=600&q=70')"></div><div class="nm">EVALUATIONS</div><div class="smile"></div><div class="tag">PIN</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- E -->
+<div class="idea">
+  <div class="idea-label"><div class="letter">E</div><h2>Smile Pattern</h2><p>No photos — a soft red &amp; blue dot pattern behind the cards. Light, clean, professional.</p></div>
+  <div class="mock mock-e">
+    <div class="mock-head">KMG STORE TOOLS</div>
+    <div class="cards">
+      <div class="card"><div class="nm">BUDGET REPORTS</div><div class="smile"></div><div class="tag">OPEN</div></div>
+      <div class="card"><div class="nm">SOS BY SERVER</div><div class="smile"></div><div class="tag">OPEN</div></div>
+      <div class="card"><div class="nm">86 TRACKER</div><div class="smile"></div><div class="tag">OPEN</div></div>
+      <div class="card"><div class="nm">EVALUATIONS</div><div class="smile"></div><div class="tag">PIN</div></div>
+    </div>
+  </div>
+</div>
+
+</body>
+</html>
