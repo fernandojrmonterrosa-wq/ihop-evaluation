@@ -1233,8 +1233,8 @@
   let status = {}, user = null, db = null, store = 'all';
   const esc = (t) => String(t == null ? '' : t).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   function due(a) {
-    const y = a.week.slice(0, 4), d = new Date(a.by + ' ' + y);
-    if (!isNaN(d)) return d;
+    const m = /^(?:[A-Z][a-z]{2} )?([A-Z][a-z]{2}) (\d{1,2})$/.exec(String(a.by).trim());
+    if (m) { const d = new Date(m[1] + ' ' + m[2] + ' ' + a.week.slice(0, 4)); if (!isNaN(d)) { if (d < new Date(a.week + 'T00:00:00')) d.setFullYear(d.getFullYear() + 1); return d; } }
     const w = new Date(a.week + 'T00:00:00'); w.setDate(w.getDate() + 13); return w;
   }
   function draw() {
