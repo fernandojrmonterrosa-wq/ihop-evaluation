@@ -56,6 +56,8 @@ def main():
     ap.add_argument("--ratings", required=True)
     ap.add_argument("--report-json", help="one new PDF entry; replaces any entry with the same week")
     ap.add_argument("--as-of", required=True, help="date of the STARS pull, YYYY-MM-DD")
+    ap.add_argument("--plans", help="plans.json from the weekly follow-up; adds its training actions to the tracker")
+    ap.add_argument("--week", help="Monday (YYYY-MM-DD) of the week the plans are for; required with --plans")
     a = ap.parse_args()
 
     as_of = dt.date.fromisoformat(a.as_of)
@@ -84,7 +86,26 @@ def main():
         reports = [r for r in reports if r.get("week") != rep["week"]] + [rep]
         reports.sort(key=lambda r: r["week"])
 
-    data = {"reviews_q4": reviews, "monthly_ratings": ratings, "reports": reports}
+    actions = data.get("actions", [])
+    if a.plans:
+        if not a.week:
+            fail("--week is required with --plans")
+        dt.date.fromisoformat(a.week)
+        plans = json.loads(Path(a.plans).read_text(encoding="utf-8"))
+        new = []
+        for p in plans:
+            for k in ("store", "level", "why", "root", "do", "verify", "done_when"):
+                if k not in p:
+                    fail(f"plans: {p.get('store', '?')} missing {k}")
+            for i, row in enumerate(p["do"], 1):
+                if len(row) != 3:
+                    fail(f"plans: {p['store']} action {i} must be [task, who, by]")
+                new.append({"id": f"{a.week}_{p['store'].lstrip('#')}_{i}", "week": a.week, "store": p["store"],
+                            "level": p["level"], "why": p["why"], "root": p["root"], "task": row[0], "who": row[1],
+                            "by": row[2], "verify": p["verify"], "done_when": p["done_when"]})
+        actions = [x for x in actions if x.get("week") != a.week] + new
+
+    data = {"reviews_q4": reviews, "monthly_ratings": ratings, "reports": reports, "actions": actions}
     lines[idx[0]] = "<script>window.__DASH_DATA__ = " + json.dumps(data, ensure_ascii=False) + ";</script>"
     html = "\n".join(lines)
 
@@ -95,7 +116,7 @@ def main():
 
     PAGE.write_text(html, encoding="utf-8")
     latest = max(r["date"] for r in reviews)
-    print(f"OK: reviews {old_n} -> {len(reviews)} (latest {latest}), ratings {len(ratings)}, reports {len(reports)}, as of {as_of}")
+    print(f"OK: reviews {old_n} -> {len(reviews)} (latest {latest}), ratings {len(ratings)}, reports {len(reports)}, actions {len(actions)}, as of {as_of}")
 
 
 if __name__ == "__main__":

@@ -35,19 +35,20 @@ o.append(f'<h2 style="color:{B}">Bottom line</h2><ul>' + ''.join(f'<li>{t}</li>'
 o.append(f'<h2 style="color:{B}">Store scorecard</h2>')
 o.append(T(th(['Store', 'Status', 'Q4 avg', 'Last wk', 'Unanswered']) + ''.join('<tr>' + td(s) + td(f'<b>{st if st != "REPLY" else "OK"}</b>', RD if st == 'ACTION' else GR) + td(f'{q:.2f}', RD if q < 4 else '#000') + td(f'{l:.2f}' if l is not None else '—', RD if l is not None and l < 4 else '#000') + td(u, RD if u else '#000') + '</tr>' for s, st, q, n, l, lo, u, a in S)))
 o.append('<p style="font-size:8pt">ACTION = Q4 or last-week avg under 4.0, or any unanswered 1–3 star review.</p>')
-o.append(f'<h2 style="color:{B}">Training plan by store — fix the root problem</h2>')
 for p in PL:
     c = RD if p['level'] == 'red' else AM
+    o.append(f'<h2 style="color:{B};page-break-before:always">{html.escape(p["store"])} — training plan</h2>')
     o.append(f'<h3><span style="color:{c}">■</span> {html.escape(p["store"])} — {html.escape(p["why"])}</h3>')
     o.append(f'<p><b>Root problem:</b> {html.escape(p["root"])}</p>')
     o.append(T(th(['#', 'Train / fix', 'Who trains', 'By']) + ''.join(f'<tr>{td(i)}{td(html.escape(a[0]))}{td(html.escape(a[1]))}{td(html.escape(a[2]))}</tr>' for i, a in enumerate(p['do'], 1))))
     o.append(f'<p><b>GM verifies:</b> {html.escape(p["verify"])}<br><b>Done when:</b> {html.escape(p["done_when"])}</p>')
+    c14 = (D.date.fromisoformat(latest) - D.timedelta(days=14)).isoformat()
+    mine = sorted([x for x in R if x['store'] == p['store'] and x['stars'] <= 3 and x['date'] >= c14 and x['comment']], key=lambda x: x['date'], reverse=True)
+    if mine:
+        o.append('<h3>Complaints behind this plan — last 14 days</h3>' + T(th(['Date', 'Stars', 'Source', 'Guest said']) + ''.join('<tr>' + td(D.date.fromisoformat(x['date']).strftime('%b %-d')) + td(x['stars']) + td(x['site'] if x['site'] != 'Feedback' else 'Survey') + td(html.escape(x['comment'][:140])) + '</tr>' for x in mine)))
+    o.append('<p style="font-size:8pt">Track status and the GM verification note on the Follow-up tab: ihop-stores-evalautions.web.app/google-reviews.html</p>')
 okst = [s for s, st, *_ in S if st != 'ACTION' and s not in [p['store'] for p in PL]]
 if okst: o.append(f'<p><b>On track:</b> {", ".join(okst)}. Keep the current standards.</p>')
-cut = (D.date.fromisoformat(latest) - D.timedelta(days=14)).isoformat()
-rc = sorted([x for x in R if x['stars'] <= 3 and x['date'] >= cut and x['comment']], key=lambda x: (x['store'], x['date']))
-o.append(f'<h2 style="color:{B}">Complaints behind the plans — last 14 days</h2>')
-o.append(T(th(['Store', 'Date', 'Stars', 'Source', 'Guest said']) + ''.join('<tr>' + td(x['store']) + td(D.date.fromisoformat(x['date']).strftime('%b %-d')) + td(x['stars']) + td(x['site'] if x['site'] != 'Feedback' else 'Survey') + td(html.escape(x['comment'][:120])) + '</tr>' for x in rc)))
 o.append('<h3>Standards</h3><ul><li>Every complaint is traced to a shift and a position.</li><li>Retrain within 48 hours; the GM verifies on the floor.</li><li>Any store under 4.0 for a full week sends its training plan by Monday.</li></ul><p>Atentamente y respetuosamente,<br><b>Jose Monterrosa | Area Supervisor</b></p>')
 out = f'followup_{LW}.html'
 open(out, 'w').write('<html><body style="font-family:Arial;font-size:10pt">' + '\n'.join(o) + '</body></html>')

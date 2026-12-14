@@ -103,9 +103,13 @@ for i, r in enumerate(stores, 1):
 story.append(tbl(sd, [1.0 * inch, 1.0 * inch, 1.0 * inch, 1.0 * inch, 1.1 * inch], extra=ex))
 story.append(Paragraph('ACTION = Q4 or last-week avg under 4.0, or any unanswered 1–3 star review.', SM))
 
-story.append(PageBreak())
-story.append(Paragraph('Training plan by store — fix the root problem', H2))
 for p in PLANS:
+    story.append(PageBreak())
+    story.append(Paragraph(f'{p["store"]} — training plan', H2))
+    srow = [r for r in stores if r['store'] == p['store']]
+    if srow:
+        r = srow[0]
+        story.append(Paragraph(f"Q4 avg {r['q']:.2f} · last week {r['l']:.2f}" if r['l'] is not None else f"Q4 avg {r['q']:.2f} · no reviews last week", SM))
     col = RED if p['level'] == 'red' else AMBER
     rows = [['#', 'Train / fix', 'Who trains', 'By']] + [[str(i), Paragraph(a[0], SM), Paragraph(a[1], SM), Paragraph(a[2], SM)] for i, a in enumerate(p['do'], 1)]
     story.append(KeepTogether([
@@ -114,16 +118,17 @@ for p in PLANS:
         tbl(rows, [0.3 * inch, 4.6 * inch, 1.2 * inch, 1.1 * inch], head=col),
         Paragraph(f'<b>GM verifies:</b> {p["verify"]}', SM),
         Paragraph(f'<b>Done when:</b> {p["done_when"]}', SM), Spacer(1, 6)]))
+    cut14 = (D.date.fromisoformat(latest) - D.timedelta(days=14)).isoformat()
+    mine = sorted([x for x in R if x['store'] == p['store'] and x['stars'] <= 3 and x['date'] >= cut14 and x['comment']], key=lambda x: x['date'], reverse=True)
+    if mine:
+        story.append(Paragraph('Complaints behind this plan — last 14 days', H3))
+        story.append(tbl([['Date', 'Stars', 'Source', 'Guest said']] + [[D.date.fromisoformat(x['date']).strftime('%b %-d'), x['stars'], x['site'] if x['site'] != 'Feedback' else 'Survey', Paragraph(x['comment'][:140], SM)] for x in mine], [w * inch for w in [0.6, 0.5, 0.7, 5.4]]))
+    story.append(Paragraph('Track status and the GM verification note on the Follow-up tab: ihop-stores-evalautions.web.app/google-reviews.html', SM))
+story.append(Spacer(1, 10))
 ok = [r['store'] for r in stores if r['st'] != 'ACTION' and r['store'] not in [p['store'] for p in PLANS]]
 if ok: story.append(Paragraph(f'<b>On track:</b> {", ".join(ok)}. Keep the current standards.', B))
 
-cut = (D.date.fromisoformat(latest) - D.timedelta(days=14)).isoformat()
-recent = sorted([x for x in R if x['stars'] <= 3 and x['date'] >= cut and x['comment']], key=lambda x: (x['store'], x['date']))
-story.append(Paragraph('Complaints behind the plans — last 14 days', H2))
-ld = [['Store', 'Date', 'Stars', 'Source', 'Guest said']]
-for x in recent:
-    ld.append([x['store'], D.date.fromisoformat(x['date']).strftime('%b %-d'), x['stars'], x['site'] if x['site'] != 'Feedback' else 'Survey', Paragraph(x['comment'][:120], SM)])
-story.append(tbl(ld, [w * inch for w in [0.6, 0.6, 0.5, 0.7, 4.8]]))
+story.append(Spacer(1, 10))
 story.append(Paragraph('Standards', H3))
 for t in ['Every complaint is traced to a shift and a position.', 'Retrain within 48 hours; the GM verifies on the floor.', 'Any store under 4.0 for a full week sends its training plan by Monday.']:
     story.append(Paragraph(t, BUL, bulletText='•'))
