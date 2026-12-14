@@ -48,38 +48,69 @@
       <button id="gcPrev" type="button" aria-label="Previous slide" style="position:absolute;left:0;top:0;bottom:0;width:14%;background:transparent;border:0;cursor:pointer"></button>
       <button id="gcNext" type="button" aria-label="Next slide" style="position:absolute;right:0;top:0;bottom:0;width:14%;background:transparent;border:0;cursor:pointer"></button>
     </div>
+    <audio id="gcAudio" preload="none"></audio>
     <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:10px">
       <button class="btn btn-copy" id="gcPrevB" type="button">◀ Prev</button>
       <span id="gcCount" style="font-weight:800;color:#0b63d6">1 / 11</span>
       <button class="btn btn-copy" id="gcNextB" type="button">Next ▶</button>
-      <button class="btn" id="gcPlay" type="button" style="background:linear-gradient(180deg,#4fc3ff,#1293f5 45%,#0b63d6);color:#fff">▶ Present (auto-play)</button>
+      <button class="btn" id="gcPlay" type="button" style="background:linear-gradient(180deg,#4fc3ff,#1293f5 45%,#0b63d6);color:#fff">▶ Present with voice</button>
+      <button class="btn btn-copy" id="gcVoice" type="button">🔇 Voice: off</button>
       <button class="btn btn-copy" id="gcFull" type="button">⛶ Fullscreen</button>
     </div>
     <div id="gcThumbs" style="display:flex;gap:6px;overflow-x:auto;margin-top:10px;padding-bottom:4px"></div>
-    <p class="cap">The original #3605 deck, slide by slide — tap the sides of the slide or use the arrows. “Present” advances automatically every 6 seconds.</p>
+    <p class="cap">The original #3605 deck, slide by slide — tap the sides of the slide or use the arrows. “Present with voice” reads each slide aloud and advances when the narration ends.</p>
   </div>
 <script>
 (function(){
-  var N=11, cur=1, timer=null;
-  var img=document.getElementById('gcImg'), cnt=document.getElementById('gcCount'), play=document.getElementById('gcPlay');
+  var N=11, cur=1, presenting=false, voice=false, fallback=null;
+  var img=document.getElementById('gcImg'), cnt=document.getElementById('gcCount'),
+      play=document.getElementById('gcPlay'), vbtn=document.getElementById('gcVoice'),
+      audio=document.getElementById('gcAudio');
   function pad(n){return (n<10?'0':'')+n;}
+  function say(){
+    audio.pause();
+    if(!voice){return;}
+    audio.src='ghost-voice-'+pad(cur)+'.mp3';
+    var p=audio.play();
+    if(p&&p.catch){p.catch(function(){});}
+    if(presenting){
+      clearTimeout(fallback);
+      fallback=setTimeout(function(){ if(presenting){advance();} },45000);
+    }
+  }
   function show(n){
     cur=Math.min(N,Math.max(1,n));
     img.src='ghost-slide-'+pad(cur)+'.png';
     cnt.textContent=cur+' / '+N;
     var th=document.getElementById('gcThumbs').children;
     for(var k=0;k<th.length;k++){th[k].style.outline=(k===cur-1)?'3px solid #1293f5':'3px solid transparent';}
+    say();
   }
-  function stop(){if(timer){clearInterval(timer);timer=null;play.textContent='▶ Present (auto-play)';}}
-  function go(d){stop();show(cur+d);}
+  function setVoice(v){
+    voice=v;
+    vbtn.textContent=v?'🔊 Voice: on':'🔇 Voice: off';
+    if(!v){audio.pause();}
+  }
+  function stopPresent(){
+    presenting=false; clearTimeout(fallback); audio.pause();
+    play.textContent='▶ Present with voice';
+  }
+  function advance(){
+    if(cur>=N){ stopPresent(); return; }
+    show(cur+1);
+  }
+  audio.addEventListener('ended',function(){ if(presenting){ advance(); } });
+  function go(d){ stopPresent(); show(cur+d); }
   document.getElementById('gcNext').addEventListener('click',function(){go(1);});
   document.getElementById('gcPrev').addEventListener('click',function(){go(-1);});
   document.getElementById('gcNextB').addEventListener('click',function(){go(1);});
   document.getElementById('gcPrevB').addEventListener('click',function(){go(-1);});
+  vbtn.addEventListener('click',function(){ setVoice(!voice); if(voice){ say(); } });
   play.addEventListener('click',function(){
-    if(timer){stop();return;}
-    play.textContent='⏸ Pause';
-    timer=setInterval(function(){ if(cur>=N){stop();return;} show(cur+1); },6000);
+    if(presenting){ stopPresent(); return; }
+    presenting=true; setVoice(true);
+    play.textContent='⏸ Stop presentation';
+    show(cur);
   });
   document.getElementById('gcFull').addEventListener('click',function(){
     var st=document.getElementById('gcStage');
@@ -93,7 +124,7 @@
     var im=document.createElement('img');
     im.src='ghost-slide-'+pad(t)+'.png'; im.alt='Slide '+t;
     im.style.cssText='height:52px;width:auto;border-radius:6px;cursor:pointer;outline:3px solid transparent;flex:0 0 auto';
-    (function(n){im.addEventListener('click',function(){stop();show(n);});})(t);
+    (function(n){im.addEventListener('click',function(){stopPresent();show(n);});})(t);
     tw.appendChild(im);
   }
   show(1);
