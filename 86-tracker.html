@@ -1,418 +1,192 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>86 Weekly Tracker</title>
+<meta name="claude:search" content="Weekly out-of-stock (86) tracker for 14 family-dining restaurants in two districts. Switch between an all-stores view and one view per district to see 86s per day against target, a store ranking, root products that ran out and items still out. Blue and red header, tables and a line chart.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{
---font-anthropic-sans: system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
---font-anthropic-serif: Georgia,"Times New Roman",serif;
---color-fg:#e8edf5; --color-fg-muted:#9fb0c3; --color-panel:#12203c; --color-border-line:#22345c;
---color-ok:#4ade80; --color-bad:#f87171; --color-warn:#fbbf24;
---cds-gap-xl:26px; --cds-gap-md:14px; --cds-gap-sm:8px; --cds-gap-xs:4px;
---cds-font-size-title:30px; --cds-font-size-heading:19px; --cds-font-size-body:14px; --cds-font-size-caption:12.5px;
---cds-font-weight-medium:600; --cds-radius:10px; --cds-pad-lg:14px;
---cds-text-secondary:#9fb0c3; --cds-chart-grid:#22345c; --cds-chart-axis:#3a4f7d; --cds-chart-reference:#f87171;
---cds-chart-status-critical:#f87171; --cds-surface-popover:#12203c; --cds-border:#22345c; --cds-shadow-popover:0 4px 16px rgba(0,0,0,.5);
-}
-body{margin:0;background:#0a1428}
-.wrap{max-width:1060px;margin:0 auto;padding:22px 16px 40px}
-.topnav{max-width:1060px;margin:0 auto;padding:12px 16px 0}
-.topnav a{color:#fff;text-decoration:none;font:600 13px system-ui}
-select.dash-select{font:inherit;padding:6px 10px;border:1px solid #22345c;border-radius:8px;background:#12203c;color:#e8edf5}
+:root{color-scheme:light dark;--bg:light-dark(#f4f6fb,#0b1430);--card:light-dark(#fff,#13214a);--ink:light-dark(#0d1b3e,#eef2fb);--mut:light-dark(#5a6788,#a8b4d4);--line:light-dark(#dde3f0,#263866);--blue:#0b3a8f;--blue2:light-dark(#0b3a8f,#6f9bff);--red:#e11b3c;--redt:light-dark(#c4122f,#ff7088);--ok:light-dark(#127a46,#5fd69a);--warn:light-dark(#a35b00,#ffc062);--soft:light-dark(#eaf0fc,#1a2b5c);--h1:light-dark(#ffe1e6,#5a1424);--h2:light-dark(#ffb3c0,#8a1d34);--h3:light-dark(#ff6f87,#c0213f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+a{color:var(--blue2)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+header.brand{background:var(--blue);color:#fff;border-bottom:6px solid var(--red)}
+header.brand .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;padding-top:16px;padding-bottom:18px}
+.logo{font:800 44px/1 "Baloo 2",system-ui,sans-serif;letter-spacing:.5px;background:#fff;color:var(--blue);border-radius:14px;padding:6px 16px 2px;box-shadow:0 3px 0 var(--red)}
+.ttl h1{margin:0;font:700 30px/1.1 Inter,system-ui,sans-serif}
+.ttl p{margin:4px 0 0;color:#cfdcff;font-size:14px}
+.home{margin-left:auto;color:#fff;text-decoration:none;font-weight:600;border:1px solid #ffffff66;border-radius:999px;padding:8px 14px}
+.home:hover{background:#ffffff1a}
+nav.tabs{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+nav.tabs .wrap{display:flex;gap:6px;overflow-x:auto}
+nav.tabs a{flex:none;padding:13px 16px;text-decoration:none;color:var(--mut);font-weight:600;border-bottom:3px solid transparent}
+nav.tabs a[aria-current=page]{color:var(--ink);border-color:var(--red)}
+main{padding:22px 0 40px}
+h2{font-size:24px;line-height:1.2;margin:4px 0 6px}
+h3{font-size:18px;margin:30px 0 4px}
+.cap{color:var(--mut);font-size:13px;margin:0 0 10px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:16px 0}
+.kpi{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.kpi b{display:block;font-size:30px;line-height:1.1}
+.kpi span{color:var(--mut);font-size:13px}
+.kpi i{font-style:normal;font-size:13px;font-weight:600}
+.up{color:var(--redt)}.dn{color:var(--ok)}.flat{color:var(--mut)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+th{color:var(--mut);font-weight:600;font-size:12.5px;background:var(--soft)}
+th:first-child,td:first-child,.l{text-align:left}
+td.wrapc{white-space:normal;min-width:220px;text-align:left}
+tr.grp td{background:var(--blue);color:#fff;font-weight:700;text-align:left}
+tr.sub td{font-weight:700;background:var(--soft)}
+.h1{background:var(--h1)}.h2{background:var(--h2)}.h3{background:var(--h3);color:#fff}
+.pill{display:inline-block;padding:2px 10px;border-radius:999px;font-size:12.5px;font-weight:700}
+.p-crit{background:var(--red);color:#fff}.p-watch{background:light-dark(#fff1d6,#4a3510);color:var(--warn)}.p-ok{background:light-dark(#dff5e9,#10391f);color:var(--ok)}
+.broken{color:var(--redt);font-weight:700}
+svg text{fill:var(--mut);font-size:12px}
+.legend{display:flex;gap:16px;flex-wrap:wrap;font-size:13px;color:var(--mut);margin-top:6px}
+.legend span::before{content:"";display:inline-block;width:14px;height:4px;border-radius:2px;margin-right:6px;vertical-align:middle;background:var(--c)}
+details{margin-top:30px}summary{cursor:pointer;font-weight:600}
+footer{border-top:6px solid var(--red);background:var(--blue);color:#dfe8ff}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px 28px;padding:18px}
+footer a{color:#fff;font-weight:600}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,640px),1fr));gap:16px}
+@media(max-width:600px){.logo{font-size:34px}.ttl h1{font-size:24px}.home{margin-left:0}table{font-size:13px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
-</head><body>
-<div class="topnav"><a href="home.html">← Store Tools home</a></div>
+</head>
+<body>
+<header class="brand"><div class="wrap">
+  <div class="logo" aria-label="IHOP">IHOP</div>
+  <div class="ttl"><h1>86 Weekly Tracker</h1><p>Out-of-stock (86) report · 14 stores · Jose Monterrosa and Maria Torres districts</p></div>
+  <a class="home" href="home.html">← Store Tools home</a>
+</div></header>
+<nav class="tabs" aria-label="Views"><div class="wrap">
+  <a href="#all" data-v="all">All 14 stores</a>
+  <a href="#jose" data-v="jose">Jose Monterrosa district</a>
+  <a href="#maria" data-v="maria">Maria Torres district</a>
+</div></nav>
+<main><div class="wrap" id="view"></div>
 <div class="wrap">
-
-<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<details><summary>How to read this page and add a new week</summary>
+<p>Source: POS Out-of-Stock export, one export per district per week. Weekly rows count only 86s that started that week. Mis-taps (reset in under 6 minutes) and product recalls are excluded. Alcohol items (beer, wine, mimosas, champagne) are excluded. The first Jose Monterrosa row (Oct 1–19) is a 19-day baseline. Maria Torres tracking starts Nov 30–Dec 6. Weeks Oct 26 – Nov 8 and Nov 16 – 29 were not uploaded.</p>
+<p>Status (latest week): <b>Critical</b> = an item open over 48 hours, or 10+ 86s in the week. <b>Watch</b> = 3+ 86s, or any item still 86'd at export. <b>On standard</b> = everything else. "Longest" is the longest outage that appeared in that week's export, including ones that started earlier.</p>
+<p>Every Monday, export last week's Out of Stock Products report from the POS as a PDF for each district and send both PDFs to Claude to add the week.</p>
+</details>
+</div></main>
+<footer><div class="wrap"><a href="ayuda.html?app=86">Need help? Report a website problem</a><a href="home.html">🏠 Back to Store Tools</a></div></footer>
 <script>
 window.__T86_DATA__ = {"weeks": [{"period": "Oct 1\u201319", "start": "2026-10-01", "end": "2026-10-19", "type": "Baseline", "days": "19", "events": "134", "per_day": "7.05", "steak": "26", "after_4pm_pct": "55", "open_at_export": "13", "open_over_48h": "6", "mistaps": "6", "top_product": "Steak", "note": "", "district": "Jose Monterrosa"}, {"period": "Oct 20\u201325", "start": "2026-10-20", "end": "2026-10-25", "type": "Week", "days": "6", "events": "39", "per_day": "6.5", "steak": "9", "after_4pm_pct": "77", "open_at_export": "8", "open_over_48h": "2", "mistaps": "3", "top_product": "Shakes & floats", "note": "", "district": "Jose Monterrosa"}, {"period": "Nov 9\u201315", "start": "2026-11-09", "end": "2026-11-15", "type": "Week", "days": "7", "events": "38", "per_day": "5.43", "steak": "9", "after_4pm_pct": "50", "open_at_export": "18", "open_over_48h": "15", "mistaps": "2", "top_product": "Shakes & floats", "note": "Biscuit recall (25 86s, 5 items, 5 locations) excluded", "district": "Jose Monterrosa"}, {"period": "Nov 30\u2013Dec 6", "start": "2026-11-30", "end": "2026-12-06", "type": "Week", "days": "7", "events": "25", "per_day": "3.57", "steak": "0", "after_4pm_pct": "67", "open_at_export": "4", "open_over_48h": "1", "mistaps": "0", "top_product": "Burgers", "note": "No steak 86s. 22 of 27 on Sunday; 18 at one location (all burgers, poblano items, fish, wings)", "district": "Jose Monterrosa"}, {"period": "Nov 30\u2013Dec 6", "start": "2026-11-30", "end": "2026-12-06", "type": "Week", "days": "7", "events": "12", "per_day": "1.71", "steak": "5", "after_4pm_pct": "8", "open_at_export": "1", "open_over_48h": "1", "mistaps": "0", "top_product": "Steak", "note": "First week tracked. Broccoli (42 days) and Stuffed French Toast (17 days) outages ended this week", "district": "Maria Torres"}, {"period": "Dec 7\u201313", "start": "2026-12-07", "end": "2026-12-13", "type": "Week", "days": "7", "events": "57", "per_day": "8.14", "steak": "8", "after_4pm_pct": "84", "open_at_export": "4", "open_over_48h": "1", "mistaps": "0", "top_product": "Fountain drinks", "note": "31 of 57 were one fountain outage at one location (all sodas, teas and lemonades, Thu 5:45 PM, reset next morning): 3.7 per day without it. Steak back: 8 events at 3 locations. 20 on Sunday; 18 at one location (burgers again, steak, OJ, mac & cheese)", "district": "Jose Monterrosa"}, {"period": "Dec 7\u201313", "start": "2026-12-07", "end": "2026-12-13", "type": "Week", "days": "7", "events": "9", "per_day": "1.29", "steak": "7", "after_4pm_pct": "44", "open_at_export": "1", "open_over_48h": "1", "mistaps": "1", "top_product": "Steak", "note": "Steak at one location (7 items; sirloin out 3.5+ days). Tilapia (9.9 days) and Green Beans (228 days) outages ended this week", "district": "Maria Torres"}], "stores": [{"district": "Jose Monterrosa", "period": "Oct 1\u201319", "store": "#0496", "events": "68", "steak": "19", "open_at_export": "0", "open_over_48h": "0", "mistaps": "3", "top_product": "Steak", "longest_days": "7.5"}, {"district": "Jose Monterrosa", "period": "Oct 1\u201319", "store": "#0580", "events": "44", "steak": "7", "open_at_export": "8", "open_over_48h": "2", "mistaps": "0", "top_product": "Crepes", "longest_days": "12.4"}, {"district": "Jose Monterrosa", "period": "Oct 1\u201319", "store": "#2010", "events": "0", "steak": "0", "open_at_export": "0", "open_over_48h": "0", "mistaps": "0", "top_product": "", "longest_days": "0"}, {"district": "Jose Monterrosa", "period": "Oct 1\u201319", "store": "#3129", "events": "1", "steak": "0", "open_at_export": "0", "open_over_48h": "0", "mistaps": "2", "top_product": "Buffalo Wings", "longest_days": "6"}, {"district": "Jose Monterrosa", "period": "Oct 1\u201319", "store": "#3281", "events": "1", "steak": "0", "open_at_export": "1", "open_over_48h": "1", "mistaps": "0", "top_product": "Broccoli", "longest_days": "7"}, {"district": "Jose Monterrosa", "period": "Oct 1\u201319", "store": "#3616", "events": "1", "steak": "0", "open_at_export": "0", "open_over_48h": "0", "mistaps": "1", "top_product": "Turkey", "longest_days": "19.7"}, {"district": "Jose Monterrosa", "period": "Oct 1\u201319", "store": "#3929", "events": "19", "steak": "0", "open_at_export": "4", "open_over_48h": "3", "mistaps": "0", "top_product": "Mozza / Sampler", "longest_days": "112.7"}, {"district": "Jose Monterrosa", "period": "Oct 20\u201325", "store": "#0496", "events": "10", "steak": "4", "open_at_export": "0", "open_over_48h": "0", "mistaps": "0", "top_product": "Shakes & floats", "longest_days": "0.4"}, {"district": "Jose Monterrosa", "period": "Oct 20\u201325", "store": "#0580", "events": "18", "steak": "5", "open_at_export": "1", "open_over_48h": "1", "mistaps": "1", "top_product": "Lemonade", "longest_days": "6"}, {"district": "Jose Monterrosa", "period": "Oct 20\u201325", "store": "#2010", "events": "2", "steak": "0", "open_at_export": "1", "open_over_48h": "1", "mistaps": "0", "top_product": "Turkey", "longest_days": "6"}, {"district": "Jose Monterrosa", "period": "Oct 20\u201325", "store": "#3129", "events": "6", "steak": "0", "open_at_export": "6", "open_over_48h": "0", "mistaps": "2", "top_product": "Shakes & floats", "longest_days": "0.7"}, {"district": "Jose Monterrosa", "period": "Oct 20\u201325", "store": "#3281", "events": "0", "steak": "0", "open_at_export": "0", "open_over_48h": "0", "mistaps": "0", "top_product": "", "longest_days": "0"}, {"district": "Jose Monterrosa", "period": "Oct 20\u201325", "store": "#3616", "events": "0", "steak": "0", "open_at_export": "0", "open_over_48h": "0", "mistaps": "0", "top_product": "", "longest_days": "0"}, {"district": "Jose Monterrosa", "period": "Oct 20\u201325", "store": "#3929", "events": "3", "steak": "0", "open_at_export": "0", "open_over_48h": "0", "mistaps": "0", "top_product": "Seafood", "longest_days": "7.4"}, {"district": "Jose Monterrosa", "period": "Nov 9\u201315", "store": "#0496", "events": "8", "steak": "2", "open_at_export": "2", "open_over_48h": "2", "mistaps": "0", "top_product": "Broccoli", "longest_days": "2.1"}, {"district": "Jose Monterrosa", "period": "Nov 9\u201315", "store": "#0580", "events": "11", "steak": "7", "open_at_export": "0", "open_over_48h": "0", "mistaps": "0", "top_product": "Steak", "longest_days": "8.4"}, {"district": "Jose Monterrosa", "period": "Nov 9\u201315", "store": "#2010", "events": "0", "steak": "0", "open_at_export": "0", "open_over_48h": "0", "mistaps": "0", "top_product": "", "longest_days": "0"}, {"district": "Jose Monterrosa", "period": "Nov 9\u201315", "store": "#3129", "events": "3", "steak": "0", "open_at_export": "3", "open_over_48h": "3", "mistaps": "2", "top_product": "RWB Pancakes", "longest_days": "5.6"}, {"district": "Jose Monterrosa", "period": "Nov 9\u201315", "store": "#3281", "events": "3", "steak": "0", "open_at_export": "0", "open_over_48h": "0", "mistaps": "0", "top_product": "Other", "longest_days": "0.8"}, {"district": "Jose Monterrosa", "period": "Nov 9\u201315", "store": "#3616", "events": "0", "steak": "0", "open_at_export": "0", "open_over_48h": "0", "mistaps": "0", "top_product": "", "longest_days": "0"}, {"district": "Jose Monterrosa", "period": "Nov 9\u201315", "store": "#3929", "events": "13", "steak": "0", "open_at_export": "13", "open_over_48h": "10", "mistaps": "0", "top_product": "Shakes & floats", "longest_days": "36.1"}, {"district": "Jose Monterrosa", "period": "Nov 30\u2013Dec 6", "store": "#0496", "events": "2", "steak": "0", "open_at_export": "0", "open_over_48h": "0", "mistaps": "0", "top_product": "", "longest_days": "12.6"}, {"district": "Jose Monterrosa", "period": "Nov 30\u2013Dec 6", "store": "#0580", "events": "18", "steak": "0", "open_at_export": "0", "open_over_48h": "0", "mistaps": "0", "top_product": "Burgers", "longest_days": "50.2"}, {"district": "Jose Monterrosa", "period": "Nov 30\u2013Dec 6", "store": "#2010", "events": "0", "steak": "0", "open_at_export": "0", "open_over_48h": "0", "mistaps": "0", "top_product": "", "longest_days": "10.2"}, {"district": "Jose Monterrosa", "period": "Nov 30\u2013Dec 6", "store": "#3129", "events": "0", "steak": "0", "open_at_export": "0", "open_over_48h": "0", "mistaps": "0", "top_product": "", "longest_days": "0"}, {"district": "Jose Monterrosa", "period": "Nov 30\u2013Dec 6", "store": "#3281", "events": "1", "steak": "0", "open_at_export": "1", "open_over_48h": "0", "mistaps": "0", "top_product": "Broccoli", "longest_days": "2"}, {"district": "Jose Monterrosa", "period": "Nov 30\u2013Dec 6", "store": "#3616", "events": "2", "steak": "0", "open_at_export": "2", "open_over_48h": "0", "mistaps": "0", "top_product": "Turkey", "longest_days": "1.7"}, {"district": "Jose Monterrosa", "period": "Nov 30\u2013Dec 6", "store": "#3929", "events": "2", "steak": "0", "open_at_export": "1", "open_over_48h": "1", "mistaps": "0", "top_product": "Scrapple", "longest_days": "3.7"}, {"district": "Maria Torres", "period": "Nov 30\u2013Dec 6", "store": "#3278", "events": "4", "steak": "3", "open_at_export": "0", "open_over_48h": "0", "mistaps": "0", "top_product": "Steak", "longest_days": "4.2"}, {"district": "Maria Torres", "period": "Nov 30\u2013Dec 6", "store": "#3384", "events": "0", "steak": "0", "open_at_export": "0", "open_over_48h": "0", "mistaps": "0", "top_product": "", "longest_days": "0"}, {"district": "Maria Torres", "period": "Nov 30\u2013Dec 6", "store": "#3436", "events": "1", "steak": "0", "open_at_export": "1", "open_over_48h": "1", "mistaps": "0", "top_product": "Seafood", "longest_days": "5.2"}, {"district": "Maria Torres", "period": "Nov 30\u2013Dec 6", "store": "#3463", "events": "3", "steak": "0", "open_at_export": "0", "open_over_48h": "0", "mistaps": "0", "top_product": "Stuffed French Toast", "longest_days": "41.9"}, {"district": "Maria Torres", "period": "Nov 30\u2013Dec 6", "store": "#3535", "events": "4", "steak": "2", "open_at_export": "0", "open_over_48h": "0", "mistaps": "0", "top_product": "Steak", "longest_days": "1.9"}, {"district": "Maria Torres", "period": "Nov 30\u2013Dec 6", "store": "#3556", "events": "0", "steak": "0", "open_at_export": "0", "open_over_48h": "0", "mistaps": "0", "top_product": "", "longest_days": "7.2"}, {"district": "Maria Torres", "period": "Nov 30\u2013Dec 6", "store": "#3605", "events": "0", "steak": "0", "open_at_export": "0", "open_over_48h": "0", "mistaps": "0", "top_product": "", "longest_days": "0"}, {"district": "Jose Monterrosa", "period": "Dec 7\u201313", "store": "#0496", "events": "4", "steak": "2", "open_at_export": "2", "open_over_48h": "0", "mistaps": "0", "top_product": "Steak", "longest_days": "2.9"}, {"district": "Jose Monterrosa", "period": "Dec 7\u201313", "store": "#0580", "events": "18", "steak": "4", "open_at_export": "0", "open_over_48h": "0", "mistaps": "0", "top_product": "Burgers", "longest_days": "31.8"}, {"district": "Jose Monterrosa", "period": "Dec 7\u201313", "store": "#2010", "events": "0", "steak": "0", "open_at_export": "0", "open_over_48h": "0", "mistaps": "0", "top_product": "", "longest_days": "0"}, {"district": "Jose Monterrosa", "period": "Dec 7\u201313", "store": "#3129", "events": "1", "steak": "0", "open_at_export": "1", "open_over_48h": "0", "mistaps": "0", "top_product": "Shakes & floats", "longest_days": "1.2"}, {"district": "Jose Monterrosa", "period": "Dec 7\u201313", "store": "#3281", "events": "0", "steak": "0", "open_at_export": "0", "open_over_48h": "0", "mistaps": "0", "top_product": "", "longest_days": "5.1"}, {"district": "Jose Monterrosa", "period": "Dec 7\u201313", "store": "#3616", "events": "0", "steak": "0", "open_at_export": "0", "open_over_48h": "0", "mistaps": "0", "top_product": "", "longest_days": "3.7"}, {"district": "Jose Monterrosa", "period": "Dec 7\u201313", "store": "#3929", "events": "34", "steak": "2", "open_at_export": "1", "open_over_48h": "1", "mistaps": "0", "top_product": "Fountain drinks", "longest_days": "15"}, {"district": "Maria Torres", "period": "Dec 7\u201313", "store": "#3278", "events": "0", "steak": "0", "open_at_export": "0", "open_over_48h": "0", "mistaps": "0", "top_product": "", "longest_days": "0"}, {"district": "Maria Torres", "period": "Dec 7\u201313", "store": "#3384", "events": "0", "steak": "0", "open_at_export": "0", "open_over_48h": "0", "mistaps": "0", "top_product": "", "longest_days": "0"}, {"district": "Maria Torres", "period": "Dec 7\u201313", "store": "#3436", "events": "0", "steak": "0", "open_at_export": "0", "open_over_48h": "0", "mistaps": "1", "top_product": "", "longest_days": "227.7"}, {"district": "Maria Torres", "period": "Dec 7\u201313", "store": "#3463", "events": "7", "steak": "7", "open_at_export": "0", "open_over_48h": "0", "mistaps": "0", "top_product": "Steak", "longest_days": "3.8"}, {"district": "Maria Torres", "period": "Dec 7\u201313", "store": "#3535", "events": "2", "steak": "0", "open_at_export": "1", "open_over_48h": "1", "mistaps": "0", "top_product": "Juice", "longest_days": "3.2"}, {"district": "Maria Torres", "period": "Dec 7\u201313", "store": "#3556", "events": "0", "steak": "0", "open_at_export": "0", "open_over_48h": "0", "mistaps": "0", "top_product": "", "longest_days": "0"}, {"district": "Maria Torres", "period": "Dec 7\u201313", "store": "#3605", "events": "0", "steak": "0", "open_at_export": "0", "open_over_48h": "0", "mistaps": "0", "top_product": "", "longest_days": "0"}], "products": [{"district": "Jose Monterrosa", "period": "Oct 1\u201319", "product": "Steak", "events": "26", "still_out": "Yes"}, {"district": "Jose Monterrosa", "period": "Oct 1\u201319", "product": "Pot Roast / Meatloaf", "events": "4", "still_out": "No"}, {"district": "Jose Monterrosa", "period": "Oct 1\u201319", "product": "Broccoli", "events": "6", "still_out": "Yes"}, {"district": "Jose Monterrosa", "period": "Oct 1\u201319", "product": "Other", "events": "17", "still_out": "Yes"}, {"district": "Jose Monterrosa", "period": "Oct 1\u201319", "product": "Crepes", "events": "12", "still_out": "No"}, {"district": "Jose Monterrosa", "period": "Oct 1\u201319", "product": "Stuffed French Toast", "events": "10", "still_out": "No"}, {"district": "Jose Monterrosa", "period": "Oct 1\u201319", "product": "Lemonade", "events": "5", "still_out": "No"}, {"district": "Jose Monterrosa", "period": "Oct 1\u201319", "product": "Milk", "events": "2", "still_out": "No"}, {"district": "Jose Monterrosa", "period": "Oct 1\u201319", "product": "Shakes & floats", "events": "6", "still_out": "No"}, {"district": "Jose Monterrosa", "period": "Oct 1\u201319", "product": "Burgers", "events": "9", "still_out": "No"}, {"district": "Jose Monterrosa", "period": "Oct 1\u201319", "product": "Seafood", "events": "7", "still_out": "No"}, {"district": "Jose Monterrosa", "period": "Oct 1\u201319", "product": "Chicken pasta", "events": "5", "still_out": "No"}, {"district": "Jose Monterrosa", "period": "Oct 1\u201319", "product": "Philly steak", "events": "2", "still_out": "Yes"}, {"district": "Jose Monterrosa", "period": "Oct 1\u201319", "product": "Buffalo Wings", "events": "4", "still_out": "No"}, {"district": "Jose Monterrosa", "period": "Oct 1\u201319", "product": "Pickle Fries", "events": "2", "still_out": "Yes"}, {"district": "Jose Monterrosa", "period": "Oct 1\u201319", "product": "Turkey", "events": "1", "still_out": "No"}, {"district": "Jose Monterrosa", "period": "Oct 1\u201319", "product": "Classic Burrito", "events": "2", "still_out": "Yes"}, {"district": "Jose Monterrosa", "period": "Oct 1\u201319", "product": "Dr Pepper", "events": "3", "still_out": "Yes"}, {"district": "Jose Monterrosa", "period": "Oct 1\u201319", "product": "Mozza / Sampler", "events": "6", "still_out": "No"}, {"district": "Jose Monterrosa", "period": "Oct 1\u201319", "product": "Waffles", "events": "5", "still_out": "No"}, {"district": "Jose Monterrosa", "period": "Oct 20\u201325", "product": "Steak", "events": "9", "still_out": "No"}, {"district": "Jose Monterrosa", "period": "Oct 20\u201325", "product": "Shakes & floats", "events": "12", "still_out": "Yes"}, {"district": "Jose Monterrosa", "period": "Oct 20\u201325", "product": "Lemonade", "events": "7", "still_out": "No"}, {"district": "Jose Monterrosa", "period": "Oct 20\u201325", "product": "Philly steak", "events": "2", "still_out": "No"}, {"district": "Jose Monterrosa", "period": "Oct 20\u201325", "product": "Seafood", "events": "5", "still_out": "No"}, {"district": "Jose Monterrosa", "period": "Oct 20\u201325", "product": "Other", "events": "1", "still_out": "No"}, {"district": "Jose Monterrosa", "period": "Oct 20\u201325", "product": "Buffalo Wings", "events": "1", "still_out": "Yes"}, {"district": "Jose Monterrosa", "period": "Oct 20\u201325", "product": "Turkey", "events": "2", "still_out": "Yes"}, {"district": "Jose Monterrosa", "period": "Nov 9\u201315", "product": "Shakes & floats", "events": "10", "still_out": "Yes"}, {"district": "Jose Monterrosa", "period": "Nov 9\u201315", "product": "Steak", "events": "9", "still_out": "No"}, {"district": "Jose Monterrosa", "period": "Nov 9\u201315", "product": "Broccoli", "events": "3", "still_out": "Yes"}, {"district": "Jose Monterrosa", "period": "Nov 9\u201315", "product": "RWB Pancakes", "events": "3", "still_out": "Yes"}, {"district": "Jose Monterrosa", "period": "Nov 9\u201315", "product": "Avocado", "events": "3", "still_out": "Yes"}, {"district": "Jose Monterrosa", "period": "Nov 9\u201315", "product": "Pot Roast / Meatloaf", "events": "1", "still_out": "No"}, {"district": "Jose Monterrosa", "period": "Nov 9\u201315", "product": "Seafood", "events": "1", "still_out": "No"}, {"district": "Jose Monterrosa", "period": "Nov 9\u201315", "product": "Buffalo Wings", "events": "1", "still_out": "No"}, {"district": "Jose Monterrosa", "period": "Nov 9\u201315", "product": "Chicken pasta", "events": "1", "still_out": "No"}, {"district": "Jose Monterrosa", "period": "Nov 9\u201315", "product": "Mac & Cheese", "events": "1", "still_out": "No"}, {"district": "Jose Monterrosa", "period": "Nov 9\u201315", "product": "Other", "events": "5", "still_out": "No"}, {"district": "Jose Monterrosa", "period": "Nov 30\u2013Dec 6", "product": "Turkey", "events": "2", "still_out": "Yes"}, {"district": "Jose Monterrosa", "period": "Nov 30\u2013Dec 6", "product": "Scrapple", "events": "1", "still_out": "Yes"}, {"district": "Jose Monterrosa", "period": "Nov 30\u2013Dec 6", "product": "Other", "events": "4", "still_out": "No"}, {"district": "Jose Monterrosa", "period": "Nov 30\u2013Dec 6", "product": "Buffalo Wings", "events": "2", "still_out": "No"}, {"district": "Jose Monterrosa", "period": "Nov 30\u2013Dec 6", "product": "Spicy Poblano / Colorado", "events": "4", "still_out": "No"}, {"district": "Jose Monterrosa", "period": "Nov 30\u2013Dec 6", "product": "Burgers", "events": "9", "still_out": "No"}, {"district": "Jose Monterrosa", "period": "Nov 30\u2013Dec 6", "product": "Seafood", "events": "2", "still_out": "No"}, {"district": "Jose Monterrosa", "period": "Nov 30\u2013Dec 6", "product": "Broccoli", "events": "1", "still_out": "Yes"}, {"district": "Maria Torres", "period": "Nov 30\u2013Dec 6", "product": "Scrapple", "events": "1", "still_out": "No"}, {"district": "Maria Torres", "period": "Nov 30\u2013Dec 6", "product": "Steak", "events": "5", "still_out": "No"}, {"district": "Maria Torres", "period": "Nov 30\u2013Dec 6", "product": "Seafood", "events": "1", "still_out": "Yes"}, {"district": "Maria Torres", "period": "Nov 30\u2013Dec 6", "product": "Stuffed French Toast", "events": "3", "still_out": "No"}, {"district": "Maria Torres", "period": "Nov 30\u2013Dec 6", "product": "Smoked sausage", "events": "2", "still_out": "No"}, {"district": "Jose Monterrosa", "period": "Dec 7\u201313", "product": "Fountain drinks", "events": "31", "still_out": "No"}, {"district": "Jose Monterrosa", "period": "Dec 7\u201313", "product": "Burgers", "events": "8", "still_out": "No"}, {"district": "Jose Monterrosa", "period": "Dec 7\u201313", "product": "Steak", "events": "8", "still_out": "Yes"}, {"district": "Jose Monterrosa", "period": "Dec 7\u201313", "product": "Buffalo Wings", "events": "2", "still_out": "No"}, {"district": "Jose Monterrosa", "period": "Dec 7\u201313", "product": "Mac & Cheese", "events": "2", "still_out": "No"}, {"district": "Jose Monterrosa", "period": "Dec 7\u201313", "product": "Juice", "events": "2", "still_out": "No"}, {"district": "Jose Monterrosa", "period": "Dec 7\u201313", "product": "Seafood", "events": "1", "still_out": "No"}, {"district": "Jose Monterrosa", "period": "Dec 7\u201313", "product": "Shakes & floats", "events": "1", "still_out": "Yes"}, {"district": "Jose Monterrosa", "period": "Dec 7\u201313", "product": "Other", "events": "2", "still_out": "Yes"}, {"district": "Maria Torres", "period": "Dec 7\u201313", "product": "Steak", "events": "7", "still_out": "No"}, {"district": "Maria Torres", "period": "Dec 7\u201313", "product": "Juice", "events": "2", "still_out": "Yes"}], "open_items": [{"district": "Jose Monterrosa", "period": "Oct 1\u201319", "item": "Dr Pepper 16oz & 30oz", "locations": "1", "days_out": "13.8", "note": ""}, {"district": "Jose Monterrosa", "period": "Oct 1\u201319", "item": "Pickle Fries", "locations": "1", "days_out": "12.4", "note": ""}, {"district": "Jose Monterrosa", "period": "Oct 1\u201319", "item": "Broccoli", "locations": "3", "days_out": "7", "note": ""}, {"district": "Jose Monterrosa", "period": "Oct 1\u201319", "item": "Classic Burrito", "locations": "1", "days_out": "2", "note": ""}, {"district": "Jose Monterrosa", "period": "Oct 1\u201319", "item": "Philly Cheesesteak Stacker", "locations": "1", "days_out": "1.9", "note": ""}, {"district": "Jose Monterrosa", "period": "Oct 1\u201319", "item": "Sweet Tea", "locations": "1", "days_out": "1.3", "note": ""}, {"district": "Jose Monterrosa", "period": "Oct 1\u201319", "item": "Steak (Sirloin & T-Bone, 4 items)", "locations": "1", "days_out": "0.4", "note": ""}, {"district": "Jose Monterrosa", "period": "Oct 20\u201325", "item": "Buffalo Wings", "locations": "1", "days_out": "6", "note": ""}, {"district": "Jose Monterrosa", "period": "Oct 20\u201325", "item": "Roasted Turkey Dinner", "locations": "1", "days_out": "6", "note": ""}, {"district": "Jose Monterrosa", "period": "Oct 20\u201325", "item": "Shakes & float (6 items)", "locations": "1", "days_out": "0.7", "note": ""}, {"district": "Jose Monterrosa", "period": "Nov 9\u201315", "item": "Biscuit items (5 items)", "locations": "5", "days_out": "5.8", "note": "Recall"}, {"district": "Jose Monterrosa", "period": "Nov 9\u201315", "item": "RWB Pancakes (3 items)", "locations": "1", "days_out": "5.6", "note": ""}, {"district": "Jose Monterrosa", "period": "Nov 9\u201315", "item": "Shakes, floats & sundaes (10 items)", "locations": "1", "days_out": "2.6", "note": ""}, {"district": "Jose Monterrosa", "period": "Nov 9\u201315", "item": "Broccoli & Broccoli Hollandaise", "locations": "1", "days_out": "2.1", "note": ""}, {"district": "Jose Monterrosa", "period": "Nov 9\u201315", "item": "Avocado items (3 items)", "locations": "1", "days_out": "1.9", "note": ""}, {"district": "Jose Monterrosa", "period": "Nov 30\u2013Dec 6", "item": "Side Scrapple", "locations": "1", "days_out": "3.7", "note": ""}, {"district": "Jose Monterrosa", "period": "Nov 30\u2013Dec 6", "item": "Broccoli", "locations": "1", "days_out": "1.95", "note": ""}, {"district": "Jose Monterrosa", "period": "Nov 30\u2013Dec 6", "item": "Roasted Turkey (2 items)", "locations": "1", "days_out": "1.7", "note": ""}, {"district": "Maria Torres", "period": "Nov 30\u2013Dec 6", "item": "Tilapia Dinner", "locations": "1", "days_out": "5", "note": ""}, {"district": "Jose Monterrosa", "period": "Dec 7\u201313", "item": "TG Espresso", "locations": "1", "days_out": "3.2", "note": ""}, {"district": "Jose Monterrosa", "period": "Dec 7\u201313", "item": "T-Bone Steak (2 items)", "locations": "1", "days_out": "1.3", "note": ""}, {"district": "Jose Monterrosa", "period": "Dec 7\u201313", "item": "Milkshake - Pumpkin Spice", "locations": "1", "days_out": "1.2", "note": ""}, {"district": "Maria Torres", "period": "Dec 7\u201313", "item": "Jr Apple Juice", "locations": "1", "days_out": "3.2", "note": ""}]};
-window.dash = (() => {
-  const DATA = window.__T86_DATA__; const calcs = {}; const draws = {};
-  const api = {
-    colors: ['#3b6fd8', '#d86a3b', '#3ba55d', '#8b5cf6'],
-    data(name) {
-      if (calcs[name]) { const d = calcs[name]; return { status: 'ok', data: d.fn(...d.inputs.map((i) => api.data(i).data)) }; }
-      return DATA[name] ? { status: 'ok', data: DATA[name] } : { status: 'error', data: null };
-    },
-    calc(name, def) { calcs[name] = def; },
-    draw(name, fn) {
-      if (typeof fn === 'function') { draws[name] = fn; return; }
-      const f = draws[name]; if (!f) return;
-      document.querySelectorAll('[data-draw="' + name + '"]').forEach((el) => { try { f(el); } catch (e) { console.error(name, e); } });
-    }
-  };
-  document.addEventListener('DOMContentLoaded', () => { Object.keys(draws).forEach((n) => api.draw(n)); });
-  return api;
-})();
 </script>
-<meta name="dash-one-writer">
-<style>
-.t86{display:grid;gap:var(--cds-gap-xl);font-family:var(--font-anthropic-sans);color:var(--color-fg)}
-.t86 h1{font-family:var(--font-anthropic-serif);font-weight:400;font-size:var(--cds-font-size-title);margin:0;text-wrap:balance}
-.t86 h2{font-size:var(--cds-font-size-heading);font-weight:var(--cds-font-weight-medium);margin:0}
-.t86 p{margin:0}
-.t86 .sub{color:var(--color-fg-muted);font-size:var(--cds-font-size-caption)}
-.t86 .lead{max-width:70ch}
-.t86 .bar{display:flex;flex-wrap:wrap;gap:var(--cds-gap-sm);align-items:center}
-.t86 .bar label{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
-.t86 .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:var(--cds-gap-md)}
-.t86 .tile{background:var(--color-panel);border:1px solid var(--color-border-line);border-radius:var(--cds-radius);padding:var(--cds-pad-lg);display:grid;gap:var(--cds-gap-xs);align-content:start}
-.t86 .tile .v{font-family:var(--font-anthropic-serif);font-weight:400;font-size:2rem;line-height:1.1;font-variant-numeric:tabular-nums}
-.t86 .tile .l{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
-.t86 .chg{font-size:var(--cds-font-size-caption);font-variant-numeric:tabular-nums}
-.t86 .good{color:var(--color-ok)} .t86 .bad{color:var(--color-bad)} .t86 .flat{color:var(--color-fg-muted)}
-.t86 section{display:grid;gap:var(--cds-gap-sm)}
-.t86 .chart{position:relative;min-height:260px}
-.t86 .chart svg text{fill:var(--cds-text-secondary);font-size:var(--cds-font-size-caption)}
-.t86 .chart .grid line{stroke:var(--cds-chart-grid)} .t86 .chart .domain{stroke:var(--cds-chart-axis)}
-.t86 .legend{display:flex;gap:var(--cds-gap-md);font-size:var(--cds-font-size-caption);color:var(--color-fg-muted)}
-.t86 .legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px;vertical-align:-1px}
-.t86 .tip{position:absolute;pointer-events:none;background:var(--cds-surface-popover);border:1px solid var(--cds-border);box-shadow:var(--cds-shadow-popover);border-radius:var(--cds-radius);padding:6px 9px;font-size:var(--cds-font-size-caption);white-space:nowrap}
-.t86 .scroll{overflow-x:auto}
-.t86 table{border-collapse:collapse;width:100%;font-size:var(--cds-font-size-body)}
-.t86 th,.t86 td{text-align:left;padding:7px 10px;border-bottom:1px solid var(--color-border-line);white-space:nowrap}
-.t86 th{font-size:var(--cds-font-size-caption);color:var(--color-fg-muted);font-weight:var(--cds-font-weight-medium)}
-.t86 td.r,.t86 th.r{text-align:right;font-variant-numeric:tabular-nums}
-.t86 .heat{display:inline-block;min-width:2.2em;text-align:center;border-radius:4px;padding:1px 6px}
-.t86 .pill{display:inline-block;font-size:var(--cds-font-size-caption);padding:1px 8px;border-radius:999px;border:1px solid currentColor}
-.t86 details{font-size:var(--cds-font-size-body)} .t86 details ol{margin:8px 0 0;padding-left:20px;display:grid;gap:4px}
-[data-dash-source-state=refreshing]{opacity:.5}
-</style>
-
-<div class="t86">
-  <header id="top" style="display:grid;gap:var(--cds-gap-xs)">
-    <h1>86 Weekly Tracker</h1>
-    <p class="sub">By district and store. Source: POS Out-of-Stock export, one upload per district per week. Mis-taps (reset in under 6 minutes) and product recalls excluded from the counts. Alcohol items (beer, wine, mimosas, champagne) are excluded.</p>
-  </header>
-
-  <section id="compare">
-    <h2>Districts, latest week</h2>
-    <div class="scroll">
-      <table data-source="weeks" data-row-key="district,period">
-        <thead><tr><th data-field="district">District</th><th data-field="period">Week</th><th class="r" data-field="events">86 events</th><th class="r" data-field="per_day">Per day</th><th class="r" data-field="steak">Steak</th><th class="r" data-field="after_4pm_pct">After 4 PM %</th><th class="r" data-field="open_at_export">Open at export</th><th class="r" data-field="open_over_48h">Open &gt;48 hrs</th><th data-field="top_product">Top product</th></tr></thead>
-        <tbody data-draw="comparerows"></tbody>
-      </table>
-    </div>
-  </section>
-
-  <div class="bar">
-    <label for="district-pick">District</label>
-    <select class="dash-select" id="district-pick" aria-label="District">
-      <option value="Jose Monterrosa">Jose Monterrosa</option>
-      <option value="Maria Torres">Maria Torres</option>
-    </select>
-  </div>
-
-  <p class="lead" data-read lang="en"><span data-draw="lw-district">—</span> district, latest week (<span data-draw="lw-period" data-source="latest" data-field="period">—</span>): <b data-draw="lw-perday" data-source="latest" data-field="per_day">—</b> 86s per day, <span data-draw="lw-dir">—</span>. Target is 3.5 per day.</p>
-
-  <div class="tiles" id="kpis">
-    <div class="tile"><span class="l">86s per day</span><span class="v" data-draw="k-perday" data-source="latest" data-field="per_day">—</span><span class="chg" data-draw="c-perday">—</span></div>
-    <div class="tile"><span class="l">Steak 86s per day</span><span class="v" data-draw="k-steak" data-source="latest" data-field="steak_per_day">—</span><span class="chg" data-draw="c-steak">—</span></div>
-    <div class="tile"><span class="l">Share of 86s after 4 PM</span><span class="v" data-draw="k-after4" data-source="latest" data-field="after_4pm_pct">—</span><span class="chg" data-draw="c-after4">—</span></div>
-    <div class="tile"><span class="l">Items still 86'd at export</span><span class="v" data-draw="k-open" data-source="latest" data-field="open_at_export">—</span><span class="chg" data-draw="c-open">—</span></div>
-    <div class="tile"><span class="l">Items open over 48 hrs (goal 0)</span><span class="v" data-draw="k-48" data-source="latest" data-field="open_over_48h">—</span><span class="chg" data-draw="c-48">—</span></div>
-  </div>
-
-  <section id="trend">
-    <h2>86s per day, by week and district</h2>
-    <p class="sub">Per day, so periods of different length compare fairly. Dashed line is the 3.5 per day target. Weeks Oct 26 – Nov 8 and Nov 16 – 29 were not uploaded.</p>
-    <div class="legend"><span><i data-draw="leg0"></i>Jose Monterrosa</span><span><i data-draw="leg1"></i>Maria Torres</span></div>
-    <div class="chart" data-draw="trend" data-source="weeks"></div>
-  </section>
-
-
-  <section id="stores">
-    <h2>By store</h2>
-    <p class="sub">Selected district. Events per period; latest-export columns on the right. Darker cell = more events.</p>
-    <div class="scroll" data-draw="storetable" data-source="stores"></div>
-  </section>
-
-  <section id="products">
-    <h2>Root products, 86 events by period</h2>
-    <p class="sub">Selected district. One product running out takes several menu items down. Darker cell = more events. ● = still 86'd at export.</p>
-    <div class="scroll" data-draw="matrix" data-source="products"></div>
-  </section>
-
-  <section id="open">
-    <h2>Items still 86'd at each export</h2>
-    <p class="sub">Selected district. Anything over 2 days breaks the 48-hour rule, unless it is a recall.</p>
-    <div class="scroll">
-      <table data-source="open_items" data-row-key="district,period,item">
-        <thead><tr><th data-field="period">Period</th><th data-field="item">Item</th><th class="r" data-field="locations">Locations</th><th class="r" data-field="days_out">Days out</th><th>48-hr rule</th></tr></thead>
-        <tbody data-draw="openrows"></tbody>
-      </table>
-    </div>
-  </section>
-
-  <section id="history">
-    <h2>Week-by-week scorecard</h2>
-    <p class="sub">Selected district.</p>
-    <div class="scroll">
-      <table data-source="weeks" data-row-key="district,period">
-        <thead><tr><th data-field="period">Period</th><th data-field="type">Type</th><th class="r" data-field="days">Days</th><th class="r" data-field="events">86 events</th><th class="r" data-field="per_day">Per day</th><th class="r" data-field="steak">Steak</th><th class="r" data-field="after_4pm_pct">After 4 PM %</th><th class="r" data-field="open_at_export">Open at export</th><th class="r" data-field="open_over_48h">Open &gt;48 hrs</th><th class="r" data-field="mistaps">Mis-taps</th><th data-field="top_product">Top product</th><th data-field="note">Notes</th></tr></thead>
-        <tbody data-draw="weekrows"></tbody>
-      </table>
-    </div>
-  </section>
-
-  <details id="howto">
-    <summary>How to add a new week</summary>
-    <ol>
-      <li>Every Monday, export last week's Out of Stock Products report from the POS as a PDF for each district (Jose Monterrosa and Maria Torres).</li>
-      <li>Send both PDFs to Muse and ask to add the new week to the 86 Weekly Tracker.</li>
-      <li>The tracker is updated here with each district's row, stores, root products and open items.</li>
-    </ol>
-    <p class="sub" style="margin-top:8px">The first Jose Monterrosa row (Oct 1–19) is a 19-day baseline and counts outages that began before Oct 1 but ended inside the period. Weekly rows count only 86s that started that week. Maria Torres tracking starts Nov 30–Dec 6.</p>
-  </details>
-</div>
-
 <script>
-window.T86 = { TARGET: 3.5, DISTRICTS: ['Jose Monterrosa', 'Maria Torres'], district: 'Jose Monterrosa' };
-window.T86.fmt1 = (v) => (Math.round(v * 10 + 1e-9) / 10).toFixed(1);
-window.T86.order = (rows) => rows.slice().sort((a, b) => String(a.start).localeCompare(String(b.start)));
-window.T86.where = (d) => 'district=' + encodeURIComponent(d);
+{
+const D=window.__T86_DATA__, TARGET=3.5;
+const DIST={jose:'Jose Monterrosa',maria:'Maria Torres'};
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const n=v=>+v||0, f1=v=>(Math.round(v*10+1e-9)/10).toFixed(1);
+const periods=[...new Map(D.weeks.map(w=>[w.period,w])).values()].sort((a,b)=>a.start<b.start?-1:1);
+const wk=(d)=>D.weeks.filter(w=>w.district===d).sort((a,b)=>a.start<b.start?-1:1);
+const latestP=periods[periods.length-1].period;
+const both=periods.filter(p=>Object.values(DIST).every(d=>D.weeks.some(w=>w.district===d&&w.period===p.period)));
+const pd=p=>n(p.days)||7;
+function status(s){if(!s)return'';const e=n(s.events);
+ if(n(s.open_over_48h)>0||e>=10)return'<span class="pill p-crit">Critical</span>';
+ if(e>=3||n(s.open_at_export)>0)return'<span class="pill p-watch">Watch</span>';
+ return'<span class="pill p-ok">On standard</span>';}
+const heat=(v,max)=>{v=n(v);if(!v||!max)return'';const r=v/max;return r>.66?'h3':r>.33?'h2':'h1'};
+function delta(cur,prev,lbl,unit=''){if(prev==null)return'<i class="flat">First week tracked</i>';const d=cur-prev;
+ const cls=Math.abs(d)<1e-9?'flat':d>0?'up':'dn';if(cls==='flat')return `<i class="flat">No change vs ${esc(lbl)}</i>`;return `<i class="${cls}">${d>0?'+':d<0?'−':''}${unit==='pts'?Math.abs(Math.round(d)):f1(Math.abs(d))}${unit==='pts'?' pts':''} vs ${esc(lbl)}</i>`;}
+function kpis(cur,prev,lbl){
+ const c={pd:cur.ev/cur.days,st:cur.st/cur.days,a4:cur.a4,op:cur.op,o48:cur.o48};
+ const p=prev?{pd:prev.ev/prev.days,st:prev.st/prev.days,a4:prev.a4,op:prev.op,o48:prev.o48}:null;
+ const t=[[f1(c.pd),'86s per day (target '+TARGET+' per district)',delta(c.pd,p&&p.pd,lbl)],[f1(c.st),'Steak 86s per day',delta(c.st,p&&p.st,lbl)],[Math.round(c.a4)+'%','Share of 86s after 4 PM',delta(c.a4,p&&p.a4,lbl,'pts')],[c.op,"Items still 86'd at export",delta(c.op,p&&p.op,lbl)],[c.o48,'Items open over 48 hrs (goal 0)',delta(c.o48,p&&p.o48,lbl)]];
+ return '<div class="kpis">'+t.map(([b,s,i])=>`<div class="kpi"><span>${s}</span><b>${b}</b>${i}</div>`).join('')+'</div>';}
+const agg=rows=>{const ev=rows.reduce((a,w)=>a+n(w.events),0);return{ev,days:pd(rows[0]),st:rows.reduce((a,w)=>a+n(w.steak),0),op:rows.reduce((a,w)=>a+n(w.open_at_export),0),o48:rows.reduce((a,w)=>a+n(w.open_over_48h),0),a4:ev?rows.reduce((a,w)=>a+n(w.after_4pm_pct)*n(w.events),0)/ev:0}};
+function chart(series){
+ return `<div class="card"><svg class="ch" width="100%" height="260" role="img" aria-label="86s per day by week"></svg><div class="legend">${series.map(s=>`<span style="--c:${s.c}">${esc(s.name)}</span>`).join('')}<span style="--c:var(--red)">Target ${TARGET} per day per district</span></div></div>`;}
+function drawCharts(series){
+ document.querySelectorAll('svg.ch').forEach(svg=>{const draw=()=>{
+  const W=svg.clientWidth||600,H=260,L=36,R=16,T=16,B=34;const xs=periods.map(p=>p.period);
+  const max=Math.max(8,...series.flatMap(s=>s.pts.map(p=>p.v)))*1.1;
+  const x=i=>L+(xs.length<2?0:i*(W-L-R)/(xs.length-1)),y=v=>T+(H-T-B)*(1-v/max);
+  let g='';for(let v=0;v<=max;v+=2)g+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="${L-8}" y="${y(v)+4}" text-anchor="end">${v}</text>`;
+  g+=`<line x1="${L}" x2="${W-R}" y1="${y(TARGET)}" y2="${y(TARGET)}" stroke="var(--red)" stroke-dasharray="6 5" stroke-width="2"/>`;
+  xs.forEach((p,i)=>g+=`<text x="${x(i)}" y="${H-10}" text-anchor="${i===0?'start':i===xs.length-1?'end':'middle'}">${esc(p)}</text>`);
+  series.forEach(s=>{const pts=s.pts.map(p=>[x(xs.indexOf(p.p)),y(p.v),p.v]);
+   g+=`<polyline fill="none" stroke="${s.c}" stroke-width="3" ${s.dash?'stroke-dasharray="4 4"':''} points="${pts.map(p=>p[0]+','+p[1]).join(' ')}"/>`;
+   pts.forEach(p=>g+=`<circle cx="${p[0]}" cy="${p[1]}" r="4.5" fill="${s.c}"/><text x="${p[0]}" y="${p[1]-9}" text-anchor="middle" style="fill:var(--ink);font-weight:600">${f1(p[2])}</text>`);});
+  svg.innerHTML=g;};draw();const ro=new ResizeObserver(draw);ro.observe(svg);});}
+const COL={'Jose Monterrosa':'var(--blue2)','Maria Torres':'#e8890c'};
+const distSeries=d=>({name:d,c:COL[d],pts:wk(d).map(w=>({p:w.period,v:n(w.events)/pd(w)}))});
 
-dash.calc('latest', {
-  title: 'Latest week vs the one before, by district',
-  description: 'Each district\'s latest period and the one before it, with steak 86s per day.',
-  inputs: ['weeks'],
-  fn: (weeks) => {
-    const out = [];
-    [...new Set(weeks.map((r) => r.district))].forEach((dist) => {
-      const w = weeks.filter((r) => r.district === dist).sort((a, b) => String(a.start).localeCompare(String(b.start)));
-      if (!w.length) return;
-      const L = w[w.length - 1], P = w.length > 1 ? w[w.length - 2] : null;
-      const spd = (r) => r ? Math.round((+r.steak / +r.days) * 100) / 100 : null;
-      out.push({
-        district: dist, period: L.period, per_day: +L.per_day, steak_per_day: spd(L), after_4pm_pct: +L.after_4pm_pct,
-        open_at_export: +L.open_at_export, open_over_48h: +L.open_over_48h,
-        prev_period: P ? P.period : null, prev_per_day: P ? +P.per_day : null, prev_steak_per_day: spd(P),
-        prev_after_4pm_pct: P ? +P.after_4pm_pct : null, prev_open_at_export: P ? +P.open_at_export : null,
-        prev_open_over_48h: P ? +P.open_over_48h : null
-      });
-    });
-    return out;
-  }
-});
+function viewAll(){
+ const lp=both[both.length-1],pp=both[both.length-2];
+ const L=agg(D.weeks.filter(w=>w.period===lp.period)),P=pp?agg(D.weeks.filter(w=>w.period===pp.period)):null;
+ const latestStores=D.stores.filter(s=>s.period===lp.period);
+ const atStd=latestStores.filter(s=>status(s).includes('p-ok')).length;
+ let h=`<h2>All 14 stores, week of ${esc(lp.period)}: ${L.ev} 86s, ${f1(L.ev/L.days)} per day</h2>
+ <p class="cap">${atStd} of ${latestStores.length} stores on standard. Combined target is ${f1(TARGET*2)} per day (${TARGET} per district).${pp?' Compared with '+esc(pp.period)+', the first week both districts were tracked.':''}</p>`;
+ h+=kpis(L,P,pp&&pp.period).replace('(target '+TARGET+' per district)','(14 stores)');
+ h+=`<h3>Districts side by side</h3><p class="cap">Latest week. Per day, so periods of different length compare fairly.</p><div class="card scroll"><table><thead><tr><th>District</th><th>Week</th><th>86s</th><th>Per day</th><th>vs target</th><th>Steak</th><th>After 4 PM</th><th>Still 86'd</th><th>Over 48 hrs</th><th class="l">Top product</th></tr></thead><tbody>`+
+ Object.values(DIST).map(d=>{const w=wk(d).pop();const r=n(w.events)/pd(w);return `<tr><td>${esc(d)}</td><td>${esc(w.period)}</td><td>${n(w.events)}</td><td><b>${f1(r)}</b></td><td class="${r>TARGET?'up':'dn'}">${r>TARGET?'+':'−'}${f1(Math.abs(r-TARGET))}</td><td>${n(w.steak)}</td><td>${n(w.after_4pm_pct)}%</td><td>${n(w.open_at_export)}</td><td class="${n(w.open_over_48h)?'broken':''}">${n(w.open_over_48h)}</td><td class="l">${esc(w.top_product)}</td></tr>`}).join('')+`</tbody></table></div>`;
+ h+=`<h3>86s per day, by week</h3><p class="cap">Dashed line is each district's ${TARGET} per day target. Weeks Oct 26 – Nov 8 and Nov 16 – 29 were not uploaded.</p>`+chart([distSeries(DIST.jose),distSeries(DIST.maria)]);
+ const prevP=pp&&pp.period;
+ h+=`<h3>All 14 stores, ranked within each district</h3><p class="cap">86s per week. Darker cell = more 86s. Status is based on the latest week only.</p><div class="card scroll"><table><thead><tr><th>Store</th><th>${esc(prevP||'')}</th><th>${esc(lp.period)}</th><th>Change</th><th>Steak</th><th>Still 86'd</th><th>Over 48 hrs</th><th>Longest (days)</th><th class="l">Top product</th><th class="l">Status</th></tr></thead><tbody>`;
+ const max=Math.max(...D.stores.filter(s=>s.period===lp.period||s.period===prevP).map(s=>n(s.events)));
+ Object.values(DIST).forEach(d=>{const rows=latestStores.filter(s=>s.district===d).sort((a,b)=>n(b.events)-n(a.events)||n(b.open_at_export)-n(a.open_at_export));
+  h+=`<tr class="grp"><td colspan="10">${esc(d)} district</td></tr>`;
+  rows.forEach(s=>{const pv=D.stores.find(x=>x.period===prevP&&x.store===s.store);const c=n(s.events)-(pv?n(pv.events):0);
+   h+=`<tr><td><b>${esc(s.store)}</b></td><td class="${heat(pv&&pv.events,max)}">${pv?n(pv.events):'—'}</td><td class="${heat(s.events,max)}"><b>${n(s.events)}</b></td><td class="${c>0?'up':c<0?'dn':'flat'}">${pv?(c>0?'+':c<0?'−':'')+Math.abs(c):'—'}</td><td>${n(s.steak)}</td><td>${n(s.open_at_export)}</td><td class="${n(s.open_over_48h)?'broken':''}">${n(s.open_over_48h)}</td><td>${n(s.longest_days)?f1(n(s.longest_days)):'—'}</td><td class="l">${esc(s.top_product)}</td><td class="l">${status(s)}</td></tr>`;});
+  const t=rows.reduce((a,s)=>a+n(s.events),0),tp=D.stores.filter(x=>x.period===prevP&&x.district===d).reduce((a,s)=>a+n(s.events),0);
+  h+=`<tr class="sub"><td>District total</td><td>${tp}</td><td>${t}</td><td class="${t-tp>0?'up':t-tp<0?'dn':'flat'}">${t-tp>0?'+':t-tp<0?'−':''}${Math.abs(t-tp)}</td><td>${rows.reduce((a,s)=>a+n(s.steak),0)}</td><td>${rows.reduce((a,s)=>a+n(s.open_at_export),0)}</td><td>${rows.reduce((a,s)=>a+n(s.open_over_48h),0)}</td><td></td><td></td><td></td></tr>`;});
+ h+=`</tbody></table></div>`;
+ const oi=D.open_items.filter(o=>o.period===lp.period);
+ h+=`<h3>Items still 86'd at the latest export</h3><p class="cap">Anything over 2 days breaks the 48-hour rule, unless it is a recall.</p><div class="card scroll"><table><thead><tr><th>Item</th><th class="l">District</th><th>Locations</th><th>Days out</th><th class="l">48-hr rule</th></tr></thead><tbody>`+
+  (oi.length?oi.sort((a,b)=>n(b.days_out)-n(a.days_out)).map(o=>`<tr><td>${esc(o.item)}</td><td class="l">${esc(o.district)}</td><td>${n(o.locations)}</td><td>${f1(n(o.days_out))}</td><td class="l">${rule(o)}</td></tr>`).join(''):'<tr><td colspan="5">None</td></tr>')+`</tbody></table></div>`;
+ return h;}
+const rule=o=>o.note==='Recall'?'Recall':n(o.days_out)>2?'<span class="broken">Broken</span>':'Within 48 hrs';
 
-(() => {
-  const NAMES = ['lw-district', 'lw-period', 'lw-perday', 'lw-dir', 'k-perday', 'k-steak', 'k-after4', 'k-open', 'k-48',
-    'c-perday', 'c-steak', 'c-after4', 'c-open', 'c-48', 'matrix', 'openrows', 'weekrows', 'storetable'];
-  document.querySelectorAll('#district-pick').forEach((sel) => {
-    sel.value = window.T86.district;
-    sel.addEventListener('change', () => { window.T86.district = sel.value; NAMES.forEach((n) => dash.draw(n)); });
-  });
-})();
+function viewDist(d){
+ const W=wk(d),cur=W[W.length-1],prev=W[W.length-2];
+ const A=w=>({ev:n(w.events),days:pd(w),st:n(w.steak),a4:n(w.after_4pm_pct),op:n(w.open_at_export),o48:n(w.open_over_48h)});
+ const r=n(cur.events)/pd(cur);
+ let h=`<h2>${esc(d)} district, week of ${esc(cur.period)}: ${f1(r)} 86s per day, ${r>TARGET?f1(r-TARGET)+' above':f1(TARGET-r)+' under'} the ${TARGET} target</h2><p class="cap">${prev?'Previous week tracked: '+esc(prev.period)+', '+f1(n(prev.events)/pd(prev))+' per day.':'First week tracked for this district.'}${cur.note?' '+esc(cur.note)+'.':''}</p>`;
+ h+=kpis(A(cur),prev&&A(prev),prev&&prev.period);
+ h+=`<h3>86s per day, by week</h3><p class="cap">Dashed line is the ${TARGET} per day target.</p>`+chart([distSeries(d)]);
+ const ps=W.map(w=>w.period),S=D.stores.filter(s=>s.district===d),max=Math.max(1,...S.map(s=>n(s.events)));
+ const stores=[...new Set(S.map(s=>s.store))];const last=s=>S.find(x=>x.store===s&&x.period===cur.period);
+ stores.sort((a,b)=>n((last(b)||{}).events)-n((last(a)||{}).events));
+ h+=`<h3>By store</h3><p class="cap">86s per period; latest-export columns on the right. Darker cell = more 86s.</p><div class="card scroll"><table><thead><tr><th>Store</th>${ps.map(p=>`<th>${esc(p)}</th>`).join('')}<th>Steak</th><th>Still 86'd</th><th>Over 48 hrs</th><th>Longest (days)</th><th class="l">Top product</th><th class="l">Status</th></tr></thead><tbody>`+
+ stores.map(st=>{const l=last(st)||{};return `<tr><td><b>${esc(st)}</b></td>${ps.map(p=>{const x=S.find(s=>s.store===st&&s.period===p);return `<td class="${heat(x&&x.events,max)}">${x?n(x.events):'—'}</td>`}).join('')}<td>${n(l.steak)}</td><td>${n(l.open_at_export)}</td><td class="${n(l.open_over_48h)?'broken':''}">${n(l.open_over_48h)}</td><td>${n(l.longest_days)?f1(n(l.longest_days)):'—'}</td><td class="l">${esc(l.top_product)}</td><td class="l">${status(last(st))}</td></tr>`}).join('')+`</tbody></table></div>`;
+ const P=D.products.filter(p=>p.district===d),prods=[...new Set(P.map(p=>p.product))];
+ const pv=(pr,p)=>P.find(x=>x.product===pr&&x.period===p);const pmax=Math.max(1,...P.map(p=>n(p.events)));
+ prods.sort((a,b)=>{if(a==='Other')return 1;if(b==='Other')return -1;for(let i=ps.length-1;i>=0;i--){const x=n((pv(b,ps[i])||{}).events)-n((pv(a,ps[i])||{}).events);if(x)return x}return a<b?-1:1});
+ h+=`<h3>Root products, 86s by period</h3><p class="cap">One product running out takes several menu items down. ● = still 86'd at export.</p><div class="card scroll"><table><thead><tr><th>Root product</th>${ps.map(p=>`<th>${esc(p)}</th>`).join('')}</tr></thead><tbody>`+
+ prods.map(pr=>`<tr><td>${esc(pr)}</td>${ps.map(p=>{const x=pv(pr,p);return `<td class="${heat(x&&x.events,pmax)}">${x?n(x.events)+(x.still_out==='Yes'?' ●':''):'·'}</td>`}).join('')}</tr>`).join('')+`</tbody></table></div>`;
+ const O=D.open_items.filter(o=>o.district===d).sort((a,b)=>a.period===b.period?n(b.days_out)-n(a.days_out):ps.indexOf(b.period)-ps.indexOf(a.period));
+ h+=`<div class="grid2"><div><h3>Items still 86'd at each export</h3><p class="cap">Over 2 days breaks the 48-hour rule, unless it is a recall.</p><div class="card scroll"><table><thead><tr><th>Period</th><th class="l">Item</th><th>Locations</th><th>Days out</th><th class="l">48-hr rule</th></tr></thead><tbody>`+
+ (O.length?O.map(o=>`<tr><td>${esc(o.period)}</td><td class="l">${esc(o.item)}</td><td>${n(o.locations)}</td><td>${f1(n(o.days_out))}</td><td class="l">${rule(o)}</td></tr>`).join(''):'<tr><td colspan="5">None</td></tr>')+`</tbody></table></div></div>`;
+ h+=`<div><h3>Week-by-week scorecard</h3><p class="cap">Newest first.</p><div class="card scroll"><table><thead><tr><th>Period</th><th>Days</th><th>86s</th><th>Per day</th><th>Steak</th><th>After 4 PM</th><th>Open</th><th>&gt;48 hrs</th><th>Mis-taps</th><th class="l">Top product</th></tr></thead><tbody>`+
+ [...W].reverse().map(w=>`<tr><td>${esc(w.period)}${w.type==='Baseline'?' (baseline)':''}</td><td>${pd(w)}</td><td>${n(w.events)}</td><td><b>${f1(n(w.events)/pd(w))}</b></td><td>${n(w.steak)}</td><td>${n(w.after_4pm_pct)}%</td><td>${n(w.open_at_export)}</td><td>${n(w.open_over_48h)}</td><td>${n(w.mistaps)}</td><td class="l">${esc(w.top_product)}</td></tr>`).join('')+`</tbody></table></div></div></div>`;
+ const notes=[...W].reverse().filter(w=>w.note);
+ if(notes.length)h+=`<h3>Notes</h3><div class="card">${notes.map(w=>`<p><b>${esc(w.period)}:</b> ${esc(w.note)}</p>`).join('')}</div>`;
+ return h;}
+
+function route(){const v=(location.hash||'#all').slice(1);const key=DIST[v]?v:'all';
+ document.querySelectorAll('nav.tabs a').forEach(a=>a.toggleAttribute('aria-current',a.dataset.v===key)&&a.setAttribute('aria-current','page'));
+ const el=document.getElementById('view');el.innerHTML=key==='all'?viewAll():viewDist(DIST[key]);
+ drawCharts(key==='all'?[distSeries(DIST.jose),distSeries(DIST.maria)]:[distSeries(DIST[key])]);}
+addEventListener('hashchange',route);route();
+}
 </script>
-
 <script>
-(() => {
-  const L = () => { const d = dash.data('latest'); return d.status === 'ok' && d.data ? d.data.find((r) => r.district === window.T86.district) || null : null; };
-  const txt = (name, f, marked) => dash.draw(name, (el) => { const r = L(); if (marked) el.dataset.where = window.T86.where(window.T86.district); el.textContent = r ? f(r) : '—'; });
-  const f1 = window.T86.fmt1;
-  dash.draw('lw-district', (el) => { el.textContent = window.T86.district; });
-  txt('lw-period', (r) => r.period, true);
-  txt('lw-perday', (r) => f1(r.per_day), true);
-  txt('lw-dir', (r) => r.prev_per_day == null ? 'the first week tracked for this district' : (r.per_day < r.prev_per_day ? 'down from ' : r.per_day > r.prev_per_day ? 'up from ' : 'flat with ') + f1(r.prev_per_day) + ' in ' + r.prev_period);
-  txt('k-perday', (r) => f1(r.per_day), true);
-  txt('k-steak', (r) => f1(r.steak_per_day), true);
-  txt('k-after4', (r) => r.after_4pm_pct + '%', true);
-  txt('k-open', (r) => String(r.open_at_export), true);
-  txt('k-48', (r) => String(r.open_over_48h), true);
-  const chg = (name, cur, prev, unit, fmt) => dash.draw(name, (el) => {
-    const r = L(); el.className = 'chg';
-    if (!r || r[prev] == null) { el.textContent = r ? 'First week tracked' : '—'; el.classList.add('flat'); return; }
-    const d = r[cur] - r[prev];
-    el.textContent = (d > 0 ? '+' : d < 0 ? '−' : '±') + fmt(Math.abs(d)) + unit + ' vs ' + r.prev_period;
-    el.classList.add(d < 0 ? 'good' : d > 0 ? 'bad' : 'flat');
-  });
-  const n1 = (v) => f1(v), n0 = (v) => String(Math.round(v));
-  chg('c-perday', 'per_day', 'prev_per_day', '', n1);
-  chg('c-steak', 'steak_per_day', 'prev_steak_per_day', '', n1);
-  chg('c-after4', 'after_4pm_pct', 'prev_after_4pm_pct', ' pts', n0);
-  chg('c-open', 'open_at_export', 'prev_open_at_export', '', n0);
-  chg('c-48', 'open_over_48h', 'prev_open_over_48h', '', n0);
-  dash.draw('leg0', (el) => { el.style.background = dash.colors[0]; });
-  dash.draw('leg1', (el) => { el.style.background = dash.colors[1]; });
-})();
-</script>
-
-<script>
-dash.draw('comparerows', (tb) => {
-  const d = dash.data('weeks');
-  if (d.status !== 'ok') { tb.replaceChildren(); return; }
-  const rows = window.T86.DISTRICTS.map((dist) => window.T86.order(d.data.filter((r) => r.district === dist)).pop()).filter(Boolean);
-  const cols = ['district', 'period', 'events', 'per_day', 'steak', 'after_4pm_pct', 'open_at_export', 'open_over_48h', 'top_product'];
-  tb.replaceChildren(...rows.map((r) => {
-    const tr = document.createElement('tr');
-    cols.forEach((c, i) => {
-      const td = document.createElement('td'); if (i > 1 && c !== 'top_product') td.className = 'r';
-      td.textContent = c === 'per_day' ? window.T86.fmt1(+r[c]) : (r[c] ?? '—');
-      if (c === 'per_day') td.classList.add(+r[c] > window.T86.TARGET ? 'bad' : 'good');
-      tr.appendChild(td);
-    });
-    return tr;
-  }));
-});
-
-dash.draw('trend', (el) => {
-  const d = dash.data('weeks');
-  if (d.status !== 'ok') { el.replaceChildren(); el.textContent = d.status === 'error' ? 'Failed to load' : '—'; return; }
-  const rows = window.T86.order(d.data), T = window.T86.TARGET, DS = window.T86.DISTRICTS;
-  const periods = [...new Set(rows.map((r) => r.period))];
-  el.replaceChildren();
-  const W = Math.max(280, el.clientWidth), H = 260, m = { t: 22, r: 12, b: 28, l: 34 };
-  const x = d3.scaleBand().domain(periods).range([m.l, W - m.r]).padding(0.28);
-  const xi = d3.scaleBand().domain(DS).range([0, x.bandwidth()]).padding(0.08);
-  const ymax = Math.max(T, d3.max(rows, (r) => +r.per_day) || 0) * 1.15;
-  const y = d3.scaleLinear().domain([0, ymax]).nice().range([H - m.b, m.t]);
-  const svg = d3.select(el).append('svg').attr('width', '100%').attr('viewBox', `0 0 ${W} ${H}`).attr('role', 'img')
-    .attr('aria-label', '86s per day by week and district: ' + rows.map((r) => r.district + ' ' + r.period + ' ' + r.per_day).join(', ') + '. Target 3.5.');
-  svg.append('g').attr('class', 'grid').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(-(W - m.l - m.r)).tickFormat(d3.format('d'))).call((g) => g.select('.domain').remove()).selectAll('text').attr('x', -6);
-  svg.append('g').attr('transform', `translate(0,${H - m.b})`).call(d3.axisBottom(x).tickSize(0)).selectAll('text').attr('dy', '1.1em');
-  const tip = d3.select(el).append('div').attr('class', 'tip').style('opacity', 0);
-  const bx = (r) => x(r.period) + xi(r.district);
-  svg.selectAll('rect.b').data(rows).join('rect').attr('class', 'b')
-    .attr('x', bx).attr('width', xi.bandwidth())
-    .attr('y', (r) => y(+r.per_day)).attr('height', (r) => y(0) - y(+r.per_day)).attr('rx', 3)
-    .style('fill', (r) => dash.colors[Math.max(0, DS.indexOf(r.district))])
-    .on('pointerenter pointermove', (ev, r) => {
-      const [px, py] = d3.pointer(ev, el);
-      tip.style('opacity', 1).style('left', Math.min(px + 12, el.clientWidth - 230) + 'px').style('top', (py - 10) + 'px')
-        .text(`${r.district}, ${r.period}: ${window.T86.fmt1(+r.per_day)} per day (${r.events} in ${r.days} days)`);
-    }).on('pointerleave', () => tip.style('opacity', 0));
-  svg.selectAll('text.lbl').data(rows).join('text').attr('class', 'lbl').attr('text-anchor', 'middle')
-    .attr('x', (r) => bx(r) + xi.bandwidth() / 2).attr('y', (r) => y(+r.per_day) - 6).style('fill', 'var(--color-fg)')
-    .text((r) => window.T86.fmt1(+r.per_day));
-  svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(T)).attr('y2', y(T))
-    .style('stroke', 'var(--cds-chart-reference)').style('stroke-dasharray', '5 4').style('stroke-width', 1.5);
-  svg.append('text').attr('x', W - m.r).attr('y', y(T) - 5).attr('text-anchor', 'end').text('Target 3.5');
-});
-</script>
-
-<script>
-dash.draw('matrix', (el) => {
-  const p = dash.data('products'), w = dash.data('weeks');
-  if (p.status !== 'ok' || w.status !== 'ok') { el.replaceChildren(); el.textContent = (p.status === 'error' || w.status === 'error') ? 'Failed to load' : '—'; return; }
-  const D = window.T86.district;
-  const pd = p.data.filter((r) => r.district === D);
-  const periods = window.T86.order(w.data.filter((r) => r.district === D)).map((r) => r.period);
-  const by = new Map();
-  pd.forEach((r) => { if (!by.has(r.product)) by.set(r.product, {}); by.get(r.product)[r.period] = r; });
-  const last = periods[periods.length - 1];
-  const prods = [...by.keys()].sort((a, b) => {
-    if (a === 'Other') return 1; if (b === 'Other') return -1;
-    return ((+(by.get(b)[last]?.events) || 0) - (+(by.get(a)[last]?.events) || 0)) || a.localeCompare(b);
-  });
-  const mx = d3.max(pd, (r) => +r.events) || 1;
-  const tbl = document.createElement('table');
-  const hr = tbl.createTHead().insertRow();
-  const th0 = document.createElement('th'); th0.textContent = 'Root product'; hr.appendChild(th0);
-  periods.forEach((pp) => { const th = document.createElement('th'); th.className = 'r'; th.textContent = pp; hr.appendChild(th); });
-  const tb = tbl.createTBody();
-  prods.forEach((pr) => {
-    const tr = tb.insertRow(); const c0 = tr.insertCell(); c0.textContent = pr;
-    periods.forEach((pp) => {
-      const r = by.get(pr)[pp]; const td = tr.insertCell(); td.className = 'r';
-      const s = document.createElement('span'); s.className = 'heat';
-      if (r) {
-        const v = +r.events; s.textContent = v + (r.still_out === 'Yes' ? ' ●' : '');
-        s.dataset.source = 'products'; s.dataset.field = 'events';
-        s.dataset.where = window.T86.where(D) + '&period=' + encodeURIComponent(pp) + '&product=' + encodeURIComponent(pr);
-        s.style.background = `color-mix(in srgb, var(--cds-chart-status-critical) ${Math.round(12 + 70 * v / mx)}%, transparent)`;
-      } else { s.textContent = '·'; s.style.color = 'var(--color-fg-muted)'; }
-      td.appendChild(s);
-    });
-  });
-  el.replaceChildren(tbl);
-});
-</script>
-
-<script>
-dash.draw('openrows', (tb) => {
-  const d = dash.data('open_items'), w = dash.data('weeks');
-  if (d.status !== 'ok' || w.status !== 'ok') { tb.replaceChildren(); return; }
-  const D = window.T86.district;
-  const ord = new Map(window.T86.order(w.data.filter((r) => r.district === D)).map((r, i) => [r.period, i]));
-  const rows = d.data.filter((r) => r.district === D).sort((a, b) => (ord.get(b.period) ?? 0) - (ord.get(a.period) ?? 0) || (+b.days_out) - (+a.days_out));
-  tb.replaceChildren(...rows.map((r) => {
-    const tr = document.createElement('tr');
-    tr.dataset.key = [r.district, r.period, r.item].map(encodeURIComponent).join(',');
-    const cells = [r.period, r.item, String(r.locations), window.T86.fmt1(+r.days_out)];
-    cells.forEach((v, i) => { const td = document.createElement('td'); if (i > 1) td.className = 'r'; td.textContent = v; tr.appendChild(td); });
-    const td = document.createElement('td'); const s = document.createElement('span'); s.className = 'pill';
-    const recall = r.note === 'Recall'; const broke = !recall && +r.days_out > 2;
-    s.textContent = recall ? 'Recall' : broke ? 'Broken' : 'Within 48 hrs';
-    s.style.color = broke ? 'var(--color-bad)' : recall ? 'var(--color-warn)' : 'var(--color-fg-muted)';
-    td.appendChild(s); tr.appendChild(td); return tr;
-  }));
-});
-
-dash.draw('weekrows', (tb) => {
-  const d = dash.data('weeks');
-  if (d.status !== 'ok') { tb.replaceChildren(); return; }
-  const D = window.T86.district;
-  const cols = ['period', 'type', 'days', 'events', 'per_day', 'steak', 'after_4pm_pct', 'open_at_export', 'open_over_48h', 'mistaps', 'top_product', 'note'];
-  tb.replaceChildren(...window.T86.order(d.data.filter((r) => r.district === D)).reverse().map((r) => {
-    const tr = document.createElement('tr');
-    tr.dataset.key = [r.district, r.period].map(encodeURIComponent).join(',');
-    cols.forEach((c, i) => {
-      const td = document.createElement('td'); if (i > 1 && c !== 'top_product' && c !== 'note') td.className = 'r';
-      td.textContent = c === 'note' ? (r[c] ?? '') : c === 'per_day' ? window.T86.fmt1(+r[c]) : (r[c] ?? '—');
-      if (c === 'note') td.style.whiteSpace = 'normal';
-      tr.appendChild(td);
-    });
-    return tr;
-  }));
-});
-</script>
-
-<script>
-dash.draw('storetable', (el) => {
-  const s = dash.data('stores'), w = dash.data('weeks');
-  if (s.status !== 'ok' || w.status !== 'ok') { el.replaceChildren(); el.textContent = '—'; return; }
-  const D = window.T86.district;
-  const sd = s.data.filter((r) => r.district === D);
-  const periods = window.T86.order(w.data.filter((r) => r.district === D)).map((r) => r.period);
-  const last = periods[periods.length - 1];
-  const by = new Map();
-  sd.forEach((r) => { const k = r.store; if (!by.has(k)) by.set(k, {}); by.get(k)[r.period] = r; });
-  const stores = [...by.keys()].sort((a, b) => ((+(by.get(b)[last]?.events) || 0) - (+(by.get(a)[last]?.events) || 0)) || String(a).localeCompare(String(b)));
-  const mx = d3.max(sd, (r) => +r.events) || 1;
-  const num = (r, ...ks) => { for (const k of ks) { if (r && r[k] != null && r[k] !== '') return +r[k]; } return 0; };
-  const tbl = document.createElement('table');
-  const hr = tbl.createTHead().insertRow();
-  ['Store', ...periods, 'Steak', "Still 86'd", 'Over 48 hrs', 'Longest (days)', 'Top product', 'Status'].forEach((h, i) => {
-    const th = document.createElement('th'); if (i > 0 && h !== 'Top product' && h !== 'Status') th.className = 'r'; th.textContent = h; hr.appendChild(th);
-  });
-  const tb = tbl.createTBody();
-  stores.forEach((st) => {
-    const tr = tb.insertRow(); const c0 = tr.insertCell(); c0.textContent = st;
-    periods.forEach((pp) => {
-      const r = by.get(st)[pp]; const td = tr.insertCell(); td.className = 'r';
-      const sp = document.createElement('span'); sp.className = 'heat';
-      if (r) { const v = +r.events; sp.textContent = v; sp.style.background = `color-mix(in srgb, var(--cds-chart-status-critical) ${Math.round(12 + 70 * v / mx)}%, transparent)`; }
-      else { sp.textContent = '·'; sp.style.color = 'var(--color-fg-muted)'; }
-      td.appendChild(sp);
-    });
-    const L = by.get(st)[last] || {};
-    const steak = num(L, 'steak'), open = num(L, 'open_at_export', 'still_out', 'open'), o48 = num(L, 'open_over_48h', 'over_48h'), longest = num(L, 'longest_days', 'longest_outage', 'longest');
-    [steak, open, o48, longest ? window.T86.fmt1(longest) : '—'].forEach((v) => { const td = tr.insertCell(); td.className = 'r'; td.textContent = v; });
-    const tp = tr.insertCell(); tp.textContent = L.top_product ?? '—';
-    const status = (o48 > 0 || longest > 7) ? 'Critical' : (open > 0 || longest > 3) ? 'Watch' : 'On standard';
-    const st2 = tr.insertCell(); const pill = document.createElement('span'); pill.className = 'pill'; pill.textContent = status;
-    pill.style.color = status === 'Critical' ? 'var(--color-bad)' : status === 'Watch' ? 'var(--color-warn)' : 'var(--color-ok)';
-    st2.appendChild(pill);
-  });
-  el.replaceChildren(tbl);
-});
-</script>
-
-</div>
-<!-- KMG Help button -->
-<a href="ayuda.html?app=86" aria-label="Help" style="position:fixed;right:16px;bottom:16px;z-index:99997;background:#d22630;color:#fff;font-family:system-ui,Arial,sans-serif;text-decoration:none;border-radius:999px;padding:8px 14px;box-shadow:0 4px 12px rgba(210,38,48,.4);display:block;text-align:center;line-height:1.15"><span style="display:block;font-size:14px;font-weight:800">Need Help?</span><span style="display:block;font-size:11px;font-weight:600;opacity:.92">Report a website problem</span></a>
-<script>/* kmg-stats v1 */
+/* kmg-stats v1 */
 (function(){try{var app='tracker86';var d=new Date();function p(n){return (n<10?'0':'')+n;}var day=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());fetch('https://ihop-stores-evalautions-default-rtdb.firebaseio.com/stats/views/'+app+'/'+day+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({'.sv':{'increment':1}})}).catch(function(){});}catch(e){}})();
 </script>
-<a id="kmg-home-btn" href="home.html" aria-label="Back to home" style="position:fixed;left:16px;bottom:16px;z-index:99996;background:linear-gradient(180deg,#4fc3ff,#1293f5 45%,#0b63d6);color:#fff;font-family:system-ui,Arial,sans-serif;text-decoration:none;border-radius:999px;padding:8px 14px;box-shadow:0 0 14px rgba(56,182,255,.85),0 6px 16px rgba(10,42,94,.45),inset 0 1px 0 rgba(255,255,255,.65);display:block;text-align:center;line-height:1.15"><span style="display:block;font-size:14px;font-weight:800">🏠 Home</span><span style="display:block;font-size:11px;font-weight:600;opacity:.92">Back to Store Tools</span></a>
-</body></html>
+</body>
+</html>
