@@ -76,7 +76,7 @@ select{font:inherit;background:var(--panel);color:var(--ink);border:1px solid va
     <div class="eyebrow">District · Managers + scheduled crew chiefs · R365 schedule vs Tray punches</div>
     <h1 id="ttl">District Clock In/Out Tracker</h1>
     <p id="lastUpd">🕒 Data last updated: loading…</p>
-    <p class="sub">Every manager shift, and every crew chief shift scheduled in R365, compared to the R365 schedule. Any punch edited in Tray HQ is flagged. Tolerance ±<span id="tolTxt">7</span> min. Manager overtime is not counted.</p>
+    <p class="sub">Every manager shift, and every crew chief shift scheduled in R365, compared to the R365 schedule. Any punch edited in Tray HQ is flagged. Tolerance ±<span id="tolTxt">15</span> min. Manager overtime is not counted.</p>
   </div>
   <div class="controls">
     <div class="field"><label for="dist">District</label><select id="dist"><option value="jose" selected>Jose Monterrosa (7 stores)</option><option value="maria">Maria Torres (7 stores)</option><option value="kmg">All KMG (14 stores)</option></select></div>
@@ -219,7 +219,7 @@ details.day>summary .msg{font-family:var(--f-body);font-weight:500}
     <li>Schedule = R365 Scheduler, week view by employee, roles Hourly Manager and General Manager (incl. 24hr), plus crew chiefs only when they are scheduled on a Crew Chief shift. Crew chief punches with no Crew Chief shift scheduled, and crew, are not included. The full week is loaded in advance and shown first on this page; next week is loaded every Sunday.</li>
     <li>Punches = Tray HQ Time Entries, one site at a time. A punch whose terminal is "HQ (…)" was created or edited in the back office: it is flagged with the reason that was entered.</li>
     <li>Each shift is matched to the same person's punch at the same store that starts up to 4 hours before the scheduled start. Tray splits shifts at the 3:59 AM day rollover; those pieces are joined back.</li>
-    <li>On schedule rule (Jose, 12/14): clocking in early and staying late NEVER count against the % — that time is tracked as extra time. Grace is ±7 min. RED: punch fixed or added in HQ (system clock-in), no-show / no punch, forgot to clock out (auto clock-out at 3:59 AM, open punch over 24h, no clock-out), unscheduled shift. YELLOW: clocked in more than 7 min late, left more than 7 min early, duplicate punch under 2 min, several punches for one shift. Clocking in more than 30 min early or staying more than 45 min late shows a “worth a check” note only — it does not affect the %.</li>
+    <li>On schedule rule (Jose, 12/15): clocking in early and staying late NEVER count against the % — that time is tracked as extra time. Grace is ±15 min. RED: punch fixed or added in HQ (system clock-in), no-show / no punch, forgot to clock out (auto clock-out at 3:59 AM, open punch over 24h, no clock-out), unscheduled shift. YELLOW: clocked in more than 15 min late, left more than 15 min early, duplicate punch under 2 min, several punches for one shift. Clocking in more than 30 min early or staying more than 45 min late shows a “worth a check” note only — it does not affect the %.</li>
     <li>Name matches: R365 "STACIE VIA" = Tray "Stacie Morris" (#3535); R365 "Chris Koerner" = Tray "Christopher koerner" (#3129). Split shifts in R365 show no times, so only hours are compared.</li>
     <li>Updated automatically every morning for the day before. The same rows are in the KMG Daily Clock In-Out Tracker Sheet, where GMs write their follow-up.</li>
   </ul>
@@ -233,7 +233,7 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&l
 const DIST = { jose: { name: "Jose Monterrosa district", stores: ["0496","0580","2010","3129","3281","3616","3929"] }, maria: { name: "Maria Torres district", stores: ["3278","3384","3436","3463","3535","3556","3605"] } };
 const CITY = { "0496":"Leesburg","0580":"Sterling","2010":"Frederick","3129":"Ashburn","3278":"Westminster","3281":"Winchester","3384":"Frederick","3436":"Mt. Airy","3463":"Bel Air","3535":"Halethorpe","3556":"Owings Mills","3605":"Eldersburg","3616":"Sterling","3929":"Mount Jackson" };
 let D = { rows: [], hq: [], sched: [] }, selStore = null, shPick = null;
-const TOL = 7;
+const TOL = 15;
 const extraMin = L => L.reduce((s, r) => s + (r.iv != null && r.iv < 0 ? -r.iv : 0) + (r.ov != null && r.ov > 0 ? r.ov : 0), 0);
 function normalizeFlags(){
   (D.rows || []).forEach(r => {
@@ -244,7 +244,7 @@ function normalizeFlags(){
       if (/^EARLY OUT\b/.test(t) && r.ov != null && r.ov >= -TOL) return false;
       return true;
     });
-    // Loaded data was flagged at the old 15-min tolerance: add the flags the 7-min rule creates, so the rule applies to loaded data too.
+    // Loaded data was flagged at the old tolerance: add the flags the 15-min rule creates, so the rule applies to loaded data too.
     if (r.iv != null && r.iv > TOL && !tags.some(t => /^LATE IN\b/.test(t))) tags.push("LATE IN +" + Math.round(r.iv) + "m");
     if (r.ov != null && r.ov < -TOL && !tags.some(t => /^EARLY OUT\b/.test(t))) tags.push("EARLY OUT " + Math.round(r.ov) + "m");
     if (tags.length === tags0.length && tags.every((t, i) => t === tags0[i])) return;
