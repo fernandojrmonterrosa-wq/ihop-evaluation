@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Executive Summary — Reopens, Discounts &amp; Voids | KMG Store Tools</title>
+<style>
+  :root{--navy:#0A1F4D;--navy2:#12306e;--red:#DA291C;--ink:#16233c;--mut:#5a6b87;--line:#d7e1f0;--bg:#eef4fb;--gold:#b8860b}
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,'Segoe UI',Arial,sans-serif;background:var(--bg);color:var(--ink)}
+  .wrap{max-width:1240px;margin:0 auto;padding:0 18px}
+  header.exec{background:linear-gradient(180deg,#0A1F4D,#12306e);color:#fff;padding:22px 0 18px}
+  .wm{font-size:34px;font-weight:900;letter-spacing:2px;line-height:1}
+  .wm svg{vertical-align:-2px;margin-left:6px}
+  .eyebrow{font-size:11.5px;letter-spacing:2.5px;color:#9db9e8;margin:8px 0 2px;font-weight:700}
+  header.exec h1{margin:0;font-size:29px;letter-spacing:.5px}
+  .tag{color:#c9d9f5;font-size:13px;margin:5px 0 0;letter-spacing:1.5px;font-weight:600}
+  .pic-banner{height:120px;width:calc(100% - 36px);max-width:1204px;margin:14px auto 4px;border-radius:14px;background:url('https://images.pexels.com/photos/357573/pexels-photo-357573.jpeg?auto=compress&cs=tinysrgb&w=1600') center/cover;box-shadow:0 4px 14px rgba(10,30,70,.18)}
+  @media(max-width:600px){.pic-banner{height:80px}}
+  .bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0 4px}
+  .bar label{font-weight:700;font-size:13.5px;color:var(--navy)}
+  select{font:inherit;font-size:14px;padding:8px 10px;border:1px solid #b9cbe8;border-radius:9px;background:#fff}
+  button.print{margin-left:auto;font:inherit;font-size:13.5px;font-weight:700;padding:9px 16px;border:0;border-radius:9px;background:var(--navy);color:#fff;cursor:pointer}
+  .through{font-size:12.5px;color:var(--mut);margin:4px 0 10px}
+  .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin:12px 0}
+  @media(max-width:900px){.kpis{grid-template-columns:repeat(2,1fr)}}
+  .kpi{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;box-shadow:0 2px 8px rgba(10,30,70,.06)}
+  .kpi .n{font-size:26px;font-weight:900;color:var(--navy)}
+  .kpi .l{font-size:12px;font-weight:700;letter-spacing:1px;color:var(--mut);text-transform:uppercase;margin-top:2px}
+  .kpi .s{font-size:12.5px;color:var(--mut);margin-top:3px}
+  .kpi.red .n{color:var(--red)}
+  .dist{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:14px 0;box-shadow:0 2px 8px rgba(10,30,70,.06)}
+  .dist h2{margin:0 0 2px;font-size:19px;color:var(--navy)}
+  .dist .sub{font-size:13px;color:var(--mut);margin:0 0 10px}
+  .sharebar{display:flex;height:14px;border-radius:7px;overflow:hidden;margin:8px 0 12px;background:#e6eefb}
+  .sharebar i{display:block;height:100%}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th,td{padding:7px 8px;text-align:right;border-bottom:1px solid #e7eefb;white-space:nowrap}
+  th:first-child,td:first-child{text-align:left}
+  thead th{font-size:11.5px;letter-spacing:.6px;text-transform:uppercase;color:var(--mut);border-bottom:2px solid var(--line)}
+  tbody tr:hover{background:#f4f8ff}
+  td.store{font-weight:800;color:var(--navy)}
+  .hot{color:var(--red);font-weight:800}
+  .flags{font-weight:700}
+  .concerns{background:#fff;border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin:14px 0;box-shadow:0 2px 8px rgba(10,30,70,.06)}
+  .concerns h2{margin:0 0 10px;font-size:19px;color:var(--navy)}
+  .concern{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #e7eefb;font-size:13.5px;align-items:baseline}
+  .concern:last-child{border-bottom:0}
+  .chip{flex:0 0 auto;font-size:11px;font-weight:800;letter-spacing:.5px;padding:3px 8px;border-radius:999px;color:#fff;background:var(--red)}
+  .chip.med{background:#e8a13a}
+  .concern .amt{margin-left:auto;font-weight:900;color:var(--navy);white-space:nowrap}
+  .concern .f{color:var(--mut)}
+  footer{color:var(--mut);font-size:12.5px;text-align:center;padding:18px 0 90px}
+  .err{background:#fff3f3;border:1px solid #f0c4c4;color:#8c1f1f;border-radius:12px;padding:14px 16px;margin:16px 0;font-size:14px}
+  @media print{.pic-banner,button.print,select{display:none}body{background:#fff}.kpi,.dist,.concerns{box-shadow:none}}
+</style>
+</head>
+<body>
+<header class="exec">
+  <div class="wrap">
+    <div class="wm">IHOP<svg viewBox="0 0 54 14" width="46" height="12" aria-hidden="true"><path d="M3 3 Q27 17 51 3" fill="none" stroke="#DA291C" stroke-width="5" stroke-linecap="round"/></svg></div>
+    <p class="eyebrow">KMG GROUP · EXECUTIVE SUMMARY</p>
+    <h1>REOPENS · DISCOUNTS · VOIDS</h1>
+    <p class="tag">EXECUTION · ACCOUNTABILITY · RESULTS</p>
+  </div>
+</header>
+<div class="pic-banner" role="img" aria-label="Pancakes"></div>
+<main class="wrap">
+  <div class="bar">
+    <label for="wk">Week</label>
+    <select id="wk" aria-label="Week"></select>
+    <button class="print" type="button" onclick="window.print()">🖨 Print / PDF</button>
+  </div>
+  <p class="through" id="through"></p>
+  <div id="out"><p>Loading the latest Reopen &amp; Discount Review data…</p></div>
+  <footer>Source: Reopen &amp; Discount Review (Tray check-level data). Discounts list = discounts over $20. Percentages = each store's share of its district. Prepared for Jose Monterrosa · Area Supervisor · KMG Group</footer>
+</main>
+<script>
+(function(){
+  var FALLBACK = {'Jose Monterrosa':['0496','0580','2010','3129','3281','3616','3929'],'Maria Torres':['3278','3384','3436','3463','3535','3556','3605']};
+  var NAMES = {'0496':'Leesburg','0580':'Sterling','2010':'Frederick MD','3129':'Ashburn','3281':'Winchester','3616':'Sterling VA','3929':'Mt Jackson','3278':'Westminster MD','3384':'Frederick MD','3436':'Mount Airy MD','3463':'Bel Air MD','3535':'Halethorpe MD','3556':'Owings Mills MD','3605':'Eldersburg MD'};
+  function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
+  function money(n){return '$'+Number(n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});}
+  function num(v){var n=parseFloat(v);return isNaN(n)?0:n;}
+  function agg(items, amtKey){
+    var d={};
+    (items||[]).forEach(function(it){
+      var s=String(it.store||'').padStart(4,'0');
+      if(!d[s]) d[s]={n:0,amt:0,flags:0};
+      d[s].n++; d[s].amt+=num(it[amtKey]);
+      if(it.risk && it.risk!=='Low') d[s].flags++;
+    });
+    return d;
+  }
+  function tot(stores, A){
+    var n=0,a=0,f=0;
+    stores.forEach(function(s){ if(A[s]){ n+=A[s].n; a+=A[s].amt; f+=A[s].flags; } });
+    return {n:n,amt:a,flags:f};
+  }
+  function render(rep, extra){
+    var districts = rep.districts || FALLBACK;
+    var R=agg(rep.reopens,'total_change'), D=agg(rep.discounts,'amount'), V=agg(rep.voids,'amount');
+    var allStores=[]; Object.keys(districts).forEach(function(k){ allStores=allStores.concat(districts[k]); });
+    var cR=tot(allStores,R), cD=tot(allStores,D), cV=tot(allStores,V);
+    var events=cR.n+cD.n+cV.n, dollars=cD.amt+cV.amt;
+    var senior=(rep.programs||[]).reduce(function(a,p){return a+num(p.total);},0);
+    var html='';
+    html+='<div class="kpis">'
+      +'<div class="kpi"><div class="n">'+events+'</div><div class="l">Flagged events</div><div class="s">All 14 stores</div></div>'
+      +'<div class="kpi"><div class="n">'+cR.n+'</div><div class="l">Reopened checks</div><div class="s">Net change '+money(cR.amt)+'</div></div>'
+      +'<div class="kpi red"><div class="n">'+cD.n+'</div><div class="l">Discounts over $20</div><div class="s">'+money(cD.amt)+'</div></div>'
+      +'<div class="kpi red"><div class="n">'+cV.n+'</div><div class="l">Voids</div><div class="s">'+money(cV.amt)+'</div></div>'
+      +'<div class="kpi"><div class="n">'+money(dollars)+'</div><div class="l">Discounts + voids</div><div class="s">'+(senior?'Senior Night '+money(senior):'—')+'</div></div>'
+      +'</div>';
+    Object.keys(districts).forEach(function(dname){
+      var stores=districts[dname];
+      var dR=tot(stores,R), dD=tot(stores,D), dV=tot(stores,V);
+      var dEv=dR.n+dD.n+dV.n, dDol=dD.amt+dV.amt;
+      var shareEv = events? (100*dEv/events):0, shareDol = dollars? (100*dDol/dollars):0;
+      html+='<section class="dist"><h2>'+esc(dname)+' District</h2>'
+        +'<p class="sub">'+dEv+' events · '+shareEv.toFixed(1)+'% of company events · '+money(dDol)+' discounts + voids · '+shareDol.toFixed(1)+'% of company dollars</p>'
+        +'<div class="sharebar"><i style="width:'+shareEv.toFixed(1)+'%;background:#12306e"></i></div>'
+        +'<table><thead><tr><th>Store</th><th>Reopens</th><th>Disc &gt;$20</th><th>Disc $</th><th>Voids</th><th>Void $</th><th>Flags</th><th>% Events</th><th>% $</th></tr></thead><tbody>';
+      var rows=stores.map(function(s){
+        var r=R[s]||{n:0,amt:0,flags:0}, d=D[s]||{n:0,amt:0,flags:0}, v=V[s]||{n:0,amt:0,flags:0};
+        var ev=r.n+d.n+v.n, dol=d.amt+v.amt, fl=r.flags+d.flags+v.flags;
+        return {s:s,r:r,d:d,v:v,ev:ev,dol:dol,fl:fl,
+          pev: dEv? 100*ev/dEv:0, pdol: dDol? 100*dol/dDol:0};
+      }).sort(function(a,b){return b.ev-a.ev;});
+      rows.forEach(function(x){
+        html+='<tr><td class="store">#'+x.s+' '+esc(NAMES[x.s]||'')+'</td><td>'+x.r.n+'</td><td>'+x.d.n+'</td><td>'+money(x.d.amt)+'</td><td>'+x.v.n+'</td><td>'+money(x.v.amt)+'</td><td class="flags'+(x.fl>=5?' hot':'')+'">'+x.fl+'</td><td class="'+(x.pev>=20?'hot':'')+'">'+x.pev.toFixed(1)+'%</td><td class="'+(x.pdol>=20?'hot':'')+'">'+x.pdol.toFixed(1)+'%</td></tr>';
+      });
+      html+='</tbody></table></section>';
+    });
+    if(extra) html+=extra;
+    var concerns=[];
+    (rep.discounts||[]).forEach(function(it){ if(it.risk && it.risk!=='Low') concerns.push({cat:'DISCOUNT',store:it.store,amt:num(it.amount),risk:it.risk,f:it.finding||it.discount||''}); });
+    (rep.voids||[]).forEach(function(it){ if(it.risk && it.risk!=='Low') concerns.push({cat:'VOID',store:it.store,amt:num(it.amount),risk:it.risk,f:it.finding||it.reason||''}); });
+    (rep.reopens||[]).forEach(function(it){ if(it.risk && it.risk!=='Low') concerns.push({cat:'REOPEN',store:it.store,amt:Math.abs(num(it.total_change)),risk:it.risk,f:it.finding||it.reason||''}); });
+    concerns.sort(function(a,b){
+      var rank=function(r){return r==='High'?0:1;};
+      return rank(a.risk)-rank(b.risk) || b.amt-a.amt;
+    });
+    concerns=concerns.slice(0,8);
+    if(concerns.length){
+      html+='<section class="concerns"><h2>Top concerns this week</h2>';
+      concerns.forEach(function(c){
+        html+='<div class="concern"><span class="chip'+(c.risk==='High'?'':' med')+'">'+c.cat+' · '+esc(c.risk).toUpperCase()+'</span><span><b>#'+esc(String(c.store).padStart(4,'0'))+'</b> <span class="f">'+esc(c.f)+'</span></span><span class="amt">'+money(c.amt)+'</span></div>';
+      });
+      html+='</section>';
+    }
+    document.getElementById('out').innerHTML=html;
+    var th=[];
+    if(rep.through) th.push('Data through '+esc(String(rep.through).replace('T',' ')));
+    if(rep.updated) th.push('Updated '+esc(String(rep.updated).replace('T',' ')));
+    if(rep.label) th.push(esc(rep.label));
+    document.getElementById('through').textContent=th.join(' · ');
+  }
+  function trendHtml(reps){
+    var rows='', tEv=0,tR=0,tDn=0,tD=0,tVn=0,tV=0;
+    reps.slice().sort(function(a,b){return String(a.id).localeCompare(String(b.id));}).forEach(function(r){
+      var R=agg(r.reopens,'total_change'), D=agg(r.discounts,'amount'), V=agg(r.voids,'amount');
+      var all={}; [R,D,V].forEach(function(A){ Object.keys(A).forEach(function(s){ all[s]=1; }); });
+      var keys=Object.keys(all);
+      var tr=tot(keys,R), td=tot(keys,D), tv=tot(keys,V);
+      var ev=tr.n+td.n+tv.n;
+      tEv+=ev; tR+=tr.n; tDn+=td.n; tD+=td.amt; tVn+=tv.n; tV+=tv.amt;
+      rows+='<tr><td class="store">'+esc(r.label||r.id)+'</td><td>'+ev+'</td><td>'+tr.n+'</td><td>'+td.n+'</td><td>'+money(td.amt)+'</td><td>'+tv.n+'</td><td>'+money(tv.amt)+'</td><td><b>'+money(td.amt+tv.amt)+'</b></td></tr>';
+    });
+    rows+='<tr style="border-top:2px solid var(--line)"><td class="store">TOTAL</td><td><b>'+tEv+'</b></td><td><b>'+tR+'</b></td><td><b>'+tDn+'</b></td><td><b>'+money(tD)+'</b></td><td><b>'+tVn+'</b></td><td><b>'+money(tV)+'</b></td><td><b>'+money(tD+tV)+'</b></td></tr>';
+    return '<section class="dist"><h2>Week by week</h2><p class="sub">Coverage: Weeks 6–10 track the Jose Monterrosa district only — Maria Torres district tracking begins Week 11. Week 6 covers Nov 2–5 and did not track voids.</p>'
+      +'<table><thead><tr><th>Week</th><th>Events</th><th>Reopens</th><th>Disc</th><th>Disc $</th><th>Voids</th><th>Void $</th><th>Disc + Void $</th></tr></thead><tbody>'+rows+'</tbody></table></section>';
+  }
+  function renderCombined(reps){
+    var merged={label:'Q4 Weeks 6–11 combined · Nov 2 – Dec 13, 2026', districts:(reps[0]&&reps[0].districts)||FALLBACK, reopens:[], discounts:[], voids:[], programs:[]};
+    reps.forEach(function(r){
+      merged.reopens=merged.reopens.concat(r.reopens||[]);
+      merged.discounts=merged.discounts.concat(r.discounts||[]);
+      merged.voids=merged.voids.concat(r.voids||[]);
+      merged.programs=merged.programs.concat(r.programs||[]);
+    });
+    render(merged, trendHtml(reps));
+  }
+  fetch('reopen-review.html').then(function(r){return r.text();}).then(function(txt){
+    var m=txt.match(/window\.REPORTS\s*=\s*(\[[\s\S]*?\]);/);
+    if(!m) throw new Error('REPORTS not found');
+    var reps=JSON.parse(m[1]);
+    reps.sort(function(a,b){return String(b.id).localeCompare(String(a.id));});
+    var sel=document.getElementById('wk');
+    var allOpt=document.createElement('option'); allOpt.value='all'; allOpt.textContent='★ All weeks — 6-week summary'; sel.appendChild(allOpt);
+    reps.forEach(function(r,i){
+      var o=document.createElement('option'); o.value=i; o.textContent=r.label||r.id; sel.appendChild(o);
+    });
+    function show(){
+      if(sel.value==='all'){ renderCombined(reps); } else { render(reps[Number(sel.value)]); }
+    }
+    sel.addEventListener('change',show);
+    sel.value='all';
+    show();
+  }).catch(function(e){
+    document.getElementById('out').innerHTML='<div class="err">Could not load the Reopen data ('+esc(e.message)+'). Open this page from the KMG Store Tools site and refresh.</div>';
+  });
+})();
+</script>
+<a href="ayuda.html?app=executive" aria-label="Help" style="position:fixed;right:16px;bottom:16px;z-index:99997;background:#d22630;color:#fff;font-family:system-ui,Arial,sans-serif;text-decoration:none;border-radius:999px;padding:8px 14px;box-shadow:0 4px 12px rgba(210,38,48,.4);display:block;text-align:center;line-height:1.15"><span style="display:block;font-size:14px;font-weight:800">Need Help?</span><span style="display:block;font-size:11px;font-weight:600;opacity:.92">Report a website problem</span></a>
+<a id="kmg-home-btn" href="home.html" aria-label="Back to home" style="position:fixed;left:16px;bottom:16px;z-index:99996;background:linear-gradient(180deg,#4fc3ff,#1293f5 45%,#0b63d6);color:#fff;font-family:system-ui,Arial,sans-serif;text-decoration:none;border-radius:999px;padding:8px 14px;box-shadow:0 0 14px rgba(56,182,255,.85),0 6px 16px rgba(10,42,94,.45),inset 0 1px 0 rgba(255,255,255,.65);display:block;text-align:center;line-height:1.15"><span style="display:block;font-size:14px;font-weight:800">🏠 Home</span><span style="display:block;font-size:11px;font-weight:600;opacity:.92">Back to Store Tools</span></a>
+<script>/* kmg-stats v1 */
+(function(){try{var app='executive';var d=new Date();function p(n){return (n<10?'0':'')+n;}var day=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());fetch('https://ihop-stores-evalautions-default-rtdb.firebaseio.com/stats/views/'+app+'/'+day+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({'.sv':{'increment':1}})}).catch(function(){});}catch(e){}})();
+</script>
+</body>
+</html>
