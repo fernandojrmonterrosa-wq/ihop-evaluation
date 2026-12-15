@@ -97,7 +97,7 @@
     stores.forEach(function(s){ if(A[s]){ n+=A[s].n; a+=A[s].amt; f+=A[s].flags; } });
     return {n:n,amt:a,flags:f};
   }
-  function render(rep){
+  function render(rep, extra){
     var districts = rep.districts || FALLBACK;
     var R=agg(rep.reopens,'total_change'), D=agg(rep.discounts,'amount'), V=agg(rep.voids,'amount');
     var allStores=[]; Object.keys(districts).forEach(function(k){ allStores=allStores.concat(districts[k]); });
@@ -132,6 +132,7 @@
       });
       html+='</tbody></table></section>';
     });
+    if(extra) html+=extra;
     var concerns=[];
     (rep.discounts||[]).forEach(function(it){ if(it.risk && it.risk!=='Low') concerns.push({cat:'DISCOUNT',store:it.store,amt:num(it.amount),risk:it.risk,f:it.finding||it.discount||''}); });
     (rep.voids||[]).forEach(function(it){ if(it.risk && it.risk!=='Low') concerns.push({cat:'VOID',store:it.store,amt:num(it.amount),risk:it.risk,f:it.finding||it.reason||''}); });
@@ -155,17 +156,47 @@
     if(rep.label) th.push(esc(rep.label));
     document.getElementById('through').textContent=th.join(' · ');
   }
+  function trendHtml(reps){
+    var rows='', tEv=0,tR=0,tDn=0,tD=0,tVn=0,tV=0;
+    reps.slice().sort(function(a,b){return String(a.id).localeCompare(String(b.id));}).forEach(function(r){
+      var R=agg(r.reopens,'total_change'), D=agg(r.discounts,'amount'), V=agg(r.voids,'amount');
+      var all={}; [R,D,V].forEach(function(A){ Object.keys(A).forEach(function(s){ all[s]=1; }); });
+      var keys=Object.keys(all);
+      var tr=tot(keys,R), td=tot(keys,D), tv=tot(keys,V);
+      var ev=tr.n+td.n+tv.n;
+      tEv+=ev; tR+=tr.n; tDn+=td.n; tD+=td.amt; tVn+=tv.n; tV+=tv.amt;
+      rows+='<tr><td class="store">'+esc(r.label||r.id)+'</td><td>'+ev+'</td><td>'+tr.n+'</td><td>'+td.n+'</td><td>'+money(td.amt)+'</td><td>'+tv.n+'</td><td>'+money(tv.amt)+'</td><td><b>'+money(td.amt+tv.amt)+'</b></td></tr>';
+    });
+    rows+='<tr style="border-top:2px solid var(--line)"><td class="store">TOTAL</td><td><b>'+tEv+'</b></td><td><b>'+tR+'</b></td><td><b>'+tDn+'</b></td><td><b>'+money(tD)+'</b></td><td><b>'+tVn+'</b></td><td><b>'+money(tV)+'</b></td><td><b>'+money(tD+tV)+'</b></td></tr>';
+    return '<section class="dist"><h2>Week by week</h2><p class="sub">Coverage: Weeks 6–10 track the Jose Monterrosa district only — Maria Torres district tracking begins Week 11. Week 6 covers Nov 2–5 and did not track voids.</p>'
+      +'<table><thead><tr><th>Week</th><th>Events</th><th>Reopens</th><th>Disc</th><th>Disc $</th><th>Voids</th><th>Void $</th><th>Disc + Void $</th></tr></thead><tbody>'+rows+'</tbody></table></section>';
+  }
+  function renderCombined(reps){
+    var merged={label:'Q4 Weeks 6–11 combined · Nov 2 – Dec 13, 2026', districts:(reps[0]&&reps[0].districts)||FALLBACK, reopens:[], discounts:[], voids:[], programs:[]};
+    reps.forEach(function(r){
+      merged.reopens=merged.reopens.concat(r.reopens||[]);
+      merged.discounts=merged.discounts.concat(r.discounts||[]);
+      merged.voids=merged.voids.concat(r.voids||[]);
+      merged.programs=merged.programs.concat(r.programs||[]);
+    });
+    render(merged, trendHtml(reps));
+  }
   fetch('reopen-review.html').then(function(r){return r.text();}).then(function(txt){
     var m=txt.match(/window\.REPORTS\s*=\s*(\[[\s\S]*?\]);/);
     if(!m) throw new Error('REPORTS not found');
     var reps=JSON.parse(m[1]);
     reps.sort(function(a,b){return String(b.id).localeCompare(String(a.id));});
     var sel=document.getElementById('wk');
+    var allOpt=document.createElement('option'); allOpt.value='all'; allOpt.textContent='★ All weeks — 6-week summary'; sel.appendChild(allOpt);
     reps.forEach(function(r,i){
       var o=document.createElement('option'); o.value=i; o.textContent=r.label||r.id; sel.appendChild(o);
     });
-    sel.addEventListener('change',function(){ render(reps[Number(sel.value)]); });
-    render(reps[0]);
+    function show(){
+      if(sel.value==='all'){ renderCombined(reps); } else { render(reps[Number(sel.value)]); }
+    }
+    sel.addEventListener('change',show);
+    sel.value='all';
+    show();
   }).catch(function(e){
     document.getElementById('out').innerHTML='<div class="err">Could not load the Reopen data ('+esc(e.message)+'). Open this page from the KMG Store Tools site and refresh.</div>';
   });
