@@ -652,17 +652,21 @@ tr.tdn-dist td{background:var(--navy2);color:#fff;text-align:left;font-weight:70
     if(/^-?[\dOo.,]+$/.test(s)) s = s.replace(/[Oo]/g,'0'); /* OCR letter O for zero */
     if(/^-?\d+,\d+$/.test(s) && !/^-?[1-9]\d{0,2}(,\d{3})+$/.test(s)) s = s.replace(',','.'); /* decimal comma (0,811); thousands never start with 0 */
     else s = s.replace(/,/g,''); /* thousands separators */
+    if(/^-?[\d.]+$/.test(s) && (s.match(/\./g)||[]).length>1){
+      var neg = s.charAt(0)==='-'; var parts = s.replace('-','').split('.');
+      var frac = parts.pop(); s = (neg?'-':'') + parts.join('') + '.' + frac;
+    }
     if(/^-?\d*\.?\d+$/.test(s)) return parseFloat(s);
     var m = s.match(/-?\d+\.?\d*/);
     return m ? parseFloat(m[0]) : null;
   }
   function tdNorm(k, v){
     if(v==null) return null;
-    if((k==='effi' || k==='bev') && v>1000) return Math.round(v)/100; /* sheet shows 10046.98% / 1987.06% -> 100.47 / 19.87 */
+    if(k==='effi' || k==='bev'){ while(v>1000) v = v/100; return Math.round(v*100)/100; } /* sheet shows 10046.98% / 1987.06% -> 100.47 / 19.87; loop also rescues a dropped decimal (1017790 -> 101.78) */
     return Math.round(v*10000)/10000;
   }
   /* typical ranges, used for OCR decimal rescue and to flag cells worth double-checking */
-  var TD_RANGE = {sales:[-20,20], ngc:[0,10], sos:[20,80], mystery:[0,1], fse:[0,1], osat:[0,1], gglrv:[1,5], loyalty:[0,10], effi:[50,150], bev:[5,40]};
+  var TD_RANGE = {sales:[-20,20], ngc:[0,10], sos:[20,80], mystery:[0,1], fse:[0,1], osat:[0,1], gglrv:[1,5], loyalty:[0,10], effi:[75,120], bev:[12,28]};
   function tdInRange(k, v){ var r = TD_RANGE[k]; return v==null || !r || (v>=r[0] && v<=r[1]); }
   /* OCR token cleanup: strip table-border junk, map letter/digit confusions (s->5, o->0, l->1) */
   function tdTokClean(tok){
@@ -823,6 +827,13 @@ tr.tdn-dist td{background:var(--navy2);color:#fff;text-align:left;font-weight:70
         var stores = {};
         data.forEach(function(row, ri){
           var nums = tdRowNums(row);
+          if(nums.length && tdStoreOf(nums[0])) nums = nums.slice(1);
+          while(nums.length>10){
+            var lone = -1;
+            for(var q=0;q<nums.length;q++){ if(/^[+-]?\d$/.test(nums[q])){ lone = q; break; } }
+            if(lone<0) break;
+            nums.splice(lone,1);
+          }
           if(nums.length>10) nums = nums.slice(nums.length-10);
           var vals = {};
           TD_METRICS.forEach(function(m, mi){ vals[m.k] = mi<nums.length ? tdTextVal(m.k, nums[mi]) : null; });
@@ -863,21 +874,43 @@ tr.tdn-dist td{background:var(--navy2);color:#fff;text-align:left;font-weight:70
       var w = Math.round(bmp.width*scale), h = Math.round(bmp.height*scale);
       var cv = document.createElement('canvas'); cv.width = w; cv.height = h;
       var cx = cv.getContext('2d');
+      cx.imageSmoothingQuality = 'high';
       cx.drawImage(bmp, 0, 0, w, h);
       var id = cx.getImageData(0, 0, w, h), d = id.data;
-      var min = 255, max = 0, i, lum;
-      for(i=0;i<d.length;i+=4){
-        lum = 0.299*d[i] + 0.587*d[i+1] + 0.114*d[i+2];
-        if(lum<min) min = lum; if(lum>max) max = lum;
+      var dark = new Uint8Array(w*h), rowDark = new Float64Array(h), colDark = new Float64Array(w);
+      for(var y=0;y<h;y++){
+        var base = y*w;
+        for(var x=0;x<w;x++){
+          var i = (base+x)*4;
+          var lum = 0.299*d[i] + 0.587*d[i+1] + 0.114*d[i+2];
+          if(lum<160){ dark[base+x] = 1; rowDark[y]++; colDark[x]++; }
+        }
       }
-      var span = Math.max(1, max-min);
-      for(i=0;i<d.length;i+=4){
-        lum = 0.299*d[i] + 0.587*d[i+1] + 0.114*d[i+2];
-        var v = Math.round((lum-min)*255/span);
-        d[i] = d[i+1] = d[i+2] = v;
+      /* Table gridlines wreck OCR (dropped decimals, whole rows lost), so erase
+         any row/column that is mostly dark: a border line spans the table,
+         a text row/column never does. Thresholds sit between the two and
+         adapt to how much of the screenshot the table fills. */
+      var rowMax = 0, colMax = 0, r, c;
+      for(r=0;r<h;r++) rowMax = Math.max(rowMax, rowDark[r]/w);
+      for(c=0;c<w;c++) colMax = Math.max(colMax, colDark[c]/h);
+      var rowTh = rowMax>0.8 ? Math.max(0.65, rowMax*0.75) : 2;
+      var colTh = colMax>0.6 ? Math.max(0.55, colMax*0.82) : 2;
+      var pad = 40;
+      var out = document.createElement('canvas'); out.width = w+pad*2; out.height = h+pad*2;
+      var ox = out.getContext('2d');
+      ox.fillStyle = '#fff'; ox.fillRect(0, 0, out.width, out.height);
+      var oid = ox.getImageData(0, 0, out.width, out.height), od = oid.data;
+      for(var yy=0;yy<h;yy++){
+        if(rowDark[yy]/w>rowTh) continue;
+        var b2 = yy*w;
+        for(var xx=0;xx<w;xx++){
+          if(!dark[b2+xx] || colDark[xx]/h>colTh) continue;
+          var oi = ((yy+pad)*out.width + (xx+pad))*4;
+          od[oi] = od[oi+1] = od[oi+2] = 0; od[oi+3] = 255;
+        }
       }
-      cx.putImageData(id, 0, 0);
-      return cv;
+      ox.putImageData(oid, 0, 0);
+      return out;
     }catch(e){ return f; }
   }
   async function tdOcr(f, panel){
