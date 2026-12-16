@@ -207,8 +207,8 @@
     if(k==='ngc'||k==='loyalty') return v.toFixed(1);
     return v.toFixed(2);
   }
-  Promise.all([getJSON(RTDB+'/scorecards/topdog.json'), storeDirP]).then(function(res){
-    var data=res[0], dir=res[1];
+  Promise.all([getJSON(RTDB+'/scorecards/topdog.json'), storeDirP, getJSON(RTDB+'/scorecards/sotwRules.json').catch(function(){ return null; })]).then(function(res){
+    var data=res[0], dir=res[1], sotwRules=res[2]||{};
     if(!data) throw new Error('no topdog');
     var allWeeks=Object.keys(data).sort(); if(!allWeeks.length) throw new Error('no weeks');
     var today=new Date(); today.setHours(0,0,0,0);
@@ -234,7 +234,7 @@
     ];
     function hashStr(x){ var h=2166136261; for(var i=0;i<x.length;i++){ h^=x.charCodeAt(i); h=Math.imul(h,16777619); } return (h>>>0); }
     var ruleIdxByWeek={}, prevRule=-1;
-    weeks.forEach(function(wkKey){ var r=hashStr(wkKey)%4; if(r===prevRule) r=(r+1)%4; ruleIdxByWeek[wkKey]=r; prevRule=r; });
+    weeks.forEach(function(wkKey){ var ov=sotwRules[wkKey]; var hasOv=(typeof ov==='number'&&ov>=0&&ov<=3); var r=hasOv?ov:hashStr(wkKey)%4; if(!hasOv&&r===prevRule) r=(r+1)%4; ruleIdxByWeek[wkKey]=r; prevRule=r; });
     var ri=ruleIdxByWeek[weeks[weeks.length-1]], rule=RULES[ri];
     var best=null;
     Object.keys(stores).forEach(function(sn){
