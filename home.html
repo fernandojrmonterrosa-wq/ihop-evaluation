@@ -587,7 +587,7 @@
   });
   function when(at){ try{ return new Date(at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}); }catch(e){ return ''; } }
   function loadAll(){ loadPhotos(); loadKudos(); loadUsage(); }
-  var APP_LABELS={home:'Home',evaluations:'Evaluations',checkbook:'Budget Checkbook',budget:'Budget Reports',pulse:'Manager Pulse',bonus:'Bonus Tracker',clock:'Clock Tracker',holiday:'Holiday Tracker',tracker86:'86 Tracker',reviews:'Manager Reviews',reopen:'Reopen & Discount Review',ayuda:'Ayuda / Help',mystery:'Mystery Shop Scorecard',greviews:'Google Reviews',ghost:'Ghost Checks'};
+  var APP_LABELS={home:'Home',evaluations:'Evaluations',checkbook:'Budget Checkbook',budget:'Budget Reports',pulse:'Manager Pulse',bonus:'Bonus Tracker',clock:'Clock Tracker',holiday:'Holiday Tracker',tracker86:'86 Tracker',parlevels:'Par Levels',reviews:'Manager Reviews',reopen:'Reopen & Discount Review',ayuda:'Ayuda / Help',mystery:'Mystery Shop Scorecard',greviews:'Google Reviews',ghost:'Ghost Checks'};
   function dayKey(dt){ function p(n){return (n<10?'0':'')+n;} return dt.getFullYear()+'-'+p(dt.getMonth()+1)+'-'+p(dt.getDate()); }
   function loadUsage(){
     db.ref('stats/views').once('value').then(function(snap){
