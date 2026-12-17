@@ -59,6 +59,7 @@ footer{color:var(--mut);font-size:13px;padding:18px 0 90px}
 <div class="wrap">
 <header class="band">
   <div class="tabs" id="tabs"></div>
+  <div class="tabs"><button type="button" id="bud" aria-pressed="false">Q4 food budget · 14 stores</button></div>
   <h1 id="ttl">Par level</h1>
   <p class="sub" id="sub"></p>
   <div class="stats" id="figs"></div>
@@ -86,6 +87,7 @@ footer{color:var(--mut);font-size:13px;padding:18px 0 90px}
 </table></div>
 
 <footer>Par levels are calculated from actual receiving (R365 / PFG) for the usage period above. Prices are the current PFG order guide prices when the item is on the guide.</footer>
+<section id="budv" hidden><iframe id="budf" title="Q4 weekly sales vs 21.50% food budget" style="display:block;width:100%;border:0;height:2600px;border-radius:14px;margin-top:14px"></iframe></section>
 </div>
 
 <a href="ayuda.html?app=par-levels" aria-label="Help" style="position:fixed;right:16px;bottom:16px;z-index:99997;background:#d22630;color:#fff;font-family:system-ui,Arial,sans-serif;text-decoration:none;border-radius:999px;padding:8px 14px;box-shadow:0 4px 12px rgba(210,38,48,.4);display:block;text-align:center;line-height:1.15"><span style="display:block;font-size:14px;font-weight:800">Need Help?</span><span style="display:block;font-size:11px;font-weight:600;opacity:.92">Report a website problem</span></a>
@@ -167,6 +169,13 @@ $('pdfm').addEventListener('click',()=>{const msg=$('msg');
   didDrawPage:()=>{doc.setFontSize(7.5);doc.setTextColor(120);doc.text(`${s.id} ${s.name} · monthly sheet · page ${doc.internal.getNumberOfPages()} · write the order date above each column`,30,doc.internal.pageSize.height-14)}});
  const name=`Monthly par sheet ${s.id} ${fecha.replace(/\//g,'-')}.pdf`;doc.save(name);msg.textContent='PDF saved: '+name});
 all();
+</script>
+<script>
+{const b=document.getElementById('bud'),v=document.getElementById('budv'),f=document.getElementById('budf');
+const show=on=>{b.setAttribute('aria-pressed',on);v.hidden=!on;for(const e of document.querySelectorAll('#ttl,#sub,#figs,.wrap>.panel,.wrap>.scroll,.wrap>footer'))e.style.display=on?'none':'';if(on){if(!f.src)f.src='food-budget.html';document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-pressed','false'))}else tabs()};
+b.addEventListener('click',()=>show(true));
+document.getElementById('tabs').addEventListener('click',()=>{if(!v.hidden)show(false)},true);
+addEventListener('message',e=>{if(e.source===f.contentWindow&&e.data&&+e.data.budH>0)f.style.height=Math.ceil(+e.data.budH+20)+'px'});}
 </script>
 </body>
 </html>
