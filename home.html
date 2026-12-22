@@ -359,25 +359,50 @@
     return h;
   }
 
-  /* ---------- 4. BEAT LAST YEAR — CHRISTMAS BAR ---------- */
-  getJSON(RTDB+'/holidaySummary.json').then(function(d){
-    if(!d || !(+d.christmas2025>0)) throw new Error('no summary');
-    var ly=+d.christmas2025, ty=+d.christmas2026||0, html='';
-    html+='<h2>🎄 Christmas Week — Beat Last Year</h2>';
-    if(ty>0){
-      var pct=Math.min(100,Math.round(ty/ly*100));
-      html+='<p class="eng2-sub">KMG Christmas week sales vs last year</p>';
+  /* ---------- 4. BEAT LAST YEAR — CHRISTMAS DAY CARDS ---------- */
+  var BLY_DAYS=[['Mon','Dec 21',67350.11],['Tue','Dec 22',77172.17],['Wed','Dec 23',87189.95],['Thu','Dec 24',164.04],['Fri','Dec 25',96288.56],['Sat','Dec 26',112854.11],['Sun','Dec 27',120514.68]];
+  var BLY_LY_TOTAL=561534;
+  function blyRender(up, sum){
+    var ty={}, tyTot=0, s3929Tot=0, loaded={};
+    if(up){ Object.keys(up).forEach(function(k){ var d=up[k]||{}; BLY_DAYS.forEach(function(dd){ var v=+d[dd[0]+'_net_sales']||0; if(!(v>0)) return; if(String(d.store)==='3929'){ s3929Tot+=v; } else { ty[dd[0]]=(ty[dd[0]]||0)+v; loaded[dd[0]]=true; } }); }); }
+    BLY_DAYS.forEach(function(dd){ tyTot+=ty[dd[0]]||0; });
+    if(!(tyTot>0) && sum && +sum.christmas2026>0){ tyTot=+sum.christmas2026; }
+    var html='<h2>🎄 Christmas Week — Beat Last Year</h2>';
+    if(tyTot>0){
+      var pct=Math.min(100,Math.round(tyTot/BLY_LY_TOTAL*100));
+      html+='<p class="eng2-sub">13 stores vs last year, day by day (#3929 is new — tracked below)</p>';
       html+='<div class="eng2-beat-track"><div class="eng2-beat-fill" style="width:'+pct+'%"></div></div>';
-      html+='<p class="eng2-beat-txt">'+money(ty)+' of '+money(ly)+' — '+pct+'% there!'+(pct>=100?' 🎉 We beat last year!':'')+'</p>';
-      if(+d.newyear2026>0 && +d.newyear2025>0){
-        html+='<p class="eng2-sub" style="margin-top:8px">New Year week: '+money(d.newyear2026)+' of '+money(d.newyear2025)+' ('+Math.min(100,Math.round(+d.newyear2026/+d.newyear2025*100))+'%)</p>';
+      html+='<p class="eng2-beat-txt">'+money(tyTot)+' of '+money(BLY_LY_TOTAL)+' — '+pct+'% there!'+(pct>=100?' 🎉 We beat last year!':'')+'</p>';
+      html+='<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:6px;margin-top:10px">';
+      BLY_DAYS.forEach(function(dd){
+        var v=ty[dd[0]]||0, lyv=dd[2], has=!!loaded[dd[0]];
+        var dHtml;
+        if(!has){ dHtml='<div style="opacity:.55">pending</div>'; }
+        else if(lyv<1000){ dHtml='<div style="font-weight:600;color:#2e9e5b">+'+money(v-lyv)+' vs LY</div>'; }
+        else { var df=(v-lyv)/lyv*100; dHtml='<div style="font-weight:600;color:'+(df>=0?'#2e9e5b':'#d64545')+'">'+(df>=0?'+':'')+df.toFixed(1)+'%</div>'; }
+        html+='<div style="border:1.5px solid '+(has?'#2e9e5b':'rgba(127,127,127,.35)')+';border-radius:10px;padding:7px 8px;font-size:12px">'
+          +'<div style="opacity:.65;letter-spacing:.04em">'+dd[0].toUpperCase()+' \u00B7 '+dd[1]+(dd[0]==='Fri'?' 🎅':'')+'</div>'
+          +'<div style="font-size:16px;font-weight:700;margin:2px 0">'+(has?money(v):'\u2014')+'</div>'
+          +'<div style="opacity:.65">LY '+money(lyv)+'</div>'+dHtml+'</div>';
+      });
+      html+='<div style="border:1.5px dashed rgba(127,127,127,.5);border-radius:10px;padding:7px 8px;font-size:12px">'
+        +'<div style="opacity:.65;letter-spacing:.04em">#3929 \u00B7 NEW</div>'
+        +'<div style="font-size:16px;font-weight:700;margin:2px 0">'+(s3929Tot>0?money(s3929Tot):'\u2014')+'</div>'
+        +'<div style="opacity:.65">Mt Jackson</div><div style="opacity:.55">no LY</div></div>';
+      html+='</div>';
+      if(sum && +sum.newyear2026>0 && +sum.newyear2025>0){
+        html+='<p class="eng2-sub" style="margin-top:8px">New Year week: '+money(sum.newyear2026)+' of '+money(sum.newyear2025)+' ('+Math.min(100,Math.round(+sum.newyear2026/+sum.newyear2025*100))+'%)</p>';
       }
     } else {
-      html+='<p class="eng2-beat-txt" style="margin-top:4px">Christmas Week starts Dec 21 — last year KMG did '+money(ly)+'. Let\'s beat it!</p>';
+      html+='<p class="eng2-beat-txt" style="margin-top:4px">Christmas Week starts Dec 21 — last year KMG did '+money(BLY_LY_TOTAL)+'. Let\'s beat it!</p>';
     }
     $('eng2Beat').innerHTML=html;
     $('eng2Beat').hidden=false;
-  }).catch(function(){ /* fail silently */ });
+  }
+  Promise.all([
+    getJSON(RTDB+'/holiday/up/christmas.json').catch(function(){return null;}),
+    getJSON(RTDB+'/holidaySummary.json').catch(function(){return null;})
+  ]).then(function(r){ blyRender(r[0], r[1]); }).catch(function(){ /* fail silently */ });
 
   /* ---------- 1. KUDOS WALL ---------- */
   var kudosList=[];
