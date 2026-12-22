@@ -92,7 +92,7 @@ addEventListener('hashchange',()=>{show();scrollTo(0,0)});show();
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
 <script>
-// Server names are never stored in this file. They load from the database only for the signed-in owner.
+// Server names are not stored in this file. They load from the database; only the owner can change them.
 (()=>{
 const box=document.getElementById('private');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -102,12 +102,11 @@ const who=()=>' <button class="chip" id="pv-out">Sign out</button>';
 const table=x=>{const rows=(data.stores['s'+x.id]||[]).map(r=>({...r,p:r.b/r.s,low:r.s<250})).sort((a,b)=>a.low-b.low||b.p-a.p);
  return '<div class="box"><h3><a href="#s-'+x.id+'" style="color:inherit">Store #'+x.id+'</a> · '+pct(x.p)+'</h3><div class="scroll"><table><thead><tr><th class="t">Server</th><th>Dine-in sales</th><th>Beverage</th><th>Bev %</th></tr></thead><tbody>'+rows.map(r=>'<tr class="'+(r.low?'low':'')+'"><td class="t">'+esc(r.n)+'</td><td>'+$(r.s)+'</td><td>'+$(r.b)+'</td><td>'+(r.low?'<span class="p n">'+pct(r.p)+'</span>':pill(r.p))+'</td></tr>').join('')+'</tbody></table></div></div>'};
 function draw(){
- if(!user){box.innerHTML=bar('Server names are private. <button class="chip" id="pv-in">Sign in with Google</button> '+esc(msg))}
- else if(msg){box.innerHTML=bar(esc(msg)+who())}
+ if(msg){box.innerHTML=bar(esc(msg)+(user?who():''))}
  else if(data===null){box.innerHTML=bar('Loading…')}
- else if(!data){box.innerHTML=bar('No server data loaded yet. Choose the server data file: <input type="file" id="pv-file" accept=".json">'+who())}
+ else if(!data){box.innerHTML=bar(user?'No server data loaded yet. Choose the server data file: <input type="file" id="pv-file" accept=".json">'+who():'The server list is not available yet. <button class="chip" id="pv-in">Owner sign-in</button>')}
  else{const h=location.hash.slice(1),x=stores.find(s=>'s-'+s.id===h),d=x?x.d:KEY[h],list=x?[x]:(d?stores.filter(s=>s.d===d):stores);
-  box.innerHTML='<h2>Every server by store</h2><p>Week ending Dec 20, 2026. Grey rows are under $250 in sales.'+who()+'</p><div class="two">'+list.map(table).join('')+'</div>'}
+  box.innerHTML='<h2>Every server by store</h2><p>Week ending Dec 20, 2026. Grey rows are under $250 in sales.'+(user?who():'')+'</p><div class="two">'+list.map(table).join('')+'</div>'}
  const i=document.getElementById('pv-in'),o=document.getElementById('pv-out'),f=document.getElementById('pv-file');
  if(i)i.onclick=()=>firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>{msg='Sign-in failed: '+e.message;draw()});
  if(o)o.onclick=()=>firebase.auth().signOut();
@@ -115,8 +114,8 @@ function draw(){
 }
 if(!window.firebase){box.innerHTML=bar('Sign-in could not load. Check your connection and refresh.');return}
 if(!firebase.apps.length)firebase.initializeApp({apiKey:'AIzaSyDCkl_exvV_-rtb2P75AVjPxVG4Kwx1lNI',authDomain:'ihop-stores-evalautions.web.app',databaseURL:'https://ihop-stores-evalautions-default-rtdb.firebaseio.com',projectId:'ihop-stores-evalautions'});
-firebase.auth().onAuthStateChanged(u=>{user=u;data=null;msg='';draw();
- if(u)firebase.database().ref('bevServers').once('value').then(s=>{data=s.val()||false;draw()}).catch(()=>{msg=u.email+' does not have access to server names.';draw()})});
+const load=()=>firebase.database().ref('bevServers').once('value').then(s=>{data=s.val()||false;draw()}).catch(()=>{data=false;draw()});
+firebase.auth().onAuthStateChanged(u=>{user=u;msg='';draw();load()});
 addEventListener('hashchange',draw);
 })();
 </script>
