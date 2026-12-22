@@ -87,5 +87,7 @@ const show=()=>{const h=location.hash.slice(1),x=stores.find(s=>'s-'+s.id===h),d
  document.getElementById('main').innerHTML=x?store(x):group(list)};
 addEventListener('hashchange',()=>{show();scrollTo(0,0)});show();
 </script>
+<a id="kmg-home-btn" href="home.html" aria-label="Back to home" style="position:fixed;left:16px;bottom:16px;z-index:99996;background:linear-gradient(180deg,#4fc3ff,#1293f5 45%,#0b63d6);color:#fff;font-family:system-ui,Arial,sans-serif;text-decoration:none;border-radius:999px;padding:8px 14px;box-shadow:0 0 14px rgba(56,182,255,.85),0 6px 16px rgba(10,42,94,.45),inset 0 1px 0 rgba(255,255,255,.65);display:block;text-align:center;line-height:1.15"><span style="display:block;font-size:14px;font-weight:800">🏠 Home</span><span style="display:block;font-size:11px;font-weight:600;opacity:.92">Back to Store Tools</span></a>
+<a href="ayuda.html?app=beverage-tracker" aria-label="Help" style="position:fixed;right:16px;bottom:16px;z-index:99997;background:#d22630;color:#fff;font-family:system-ui,Arial,sans-serif;text-decoration:none;border-radius:999px;padding:8px 14px;box-shadow:0 4px 12px rgba(210,38,48,.4);display:block;text-align:center;line-height:1.15"><span style="display:block;font-size:14px;font-weight:800">Need Help?</span><span style="display:block;font-size:11px;font-weight:600;opacity:.92">Report a website problem</span></a>
 </body>
 </html>
