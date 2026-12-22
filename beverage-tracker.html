@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Dine-In Beverage Mix by Store</title>
+<meta name="claude:search" content="Dine-in beverage sales percentage by store for 14 stores in two districts, week of December 14 to 20, 2026.">
+<style>
+:root{color-scheme:dark;--navy:#004B93;--red:#E4002B;--yel:#FFC72C;--bg:#0B1F3A;--panel:#12305A;--line:rgba(255,255,255,.12);--fg:#F3F6FB;--mut:rgba(243,246,251,.68)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.45 "Segoe UI",system-ui,Arial,sans-serif}
+.wrap{max-width:1160px;margin:0 auto;padding:16px}
+header{background:var(--navy);border-radius:12px;border-bottom:6px solid var(--red);padding:20px 24px;display:flex;flex-wrap:wrap;align-items:center;gap:16px 24px}
+.badge{width:96px;height:96px;border-radius:50%;background:#fff;flex:none;object-fit:contain;padding:4px}
+.hd{flex:1 1 18rem;min-width:0}
+.kick{color:var(--yel);font-weight:700;letter-spacing:.08em;font-size:12px;text-transform:uppercase}
+h1{font:400 clamp(22px,4vw,34px)/1.2 Georgia,serif;margin:4px 0 0}
+.smile{display:block;width:72px;margin:4px 0 8px}
+.lede{margin:0;color:rgba(255,255,255,.85)}
+.sig{text-align:right;border-left:2px solid var(--yel);padding-left:14px}
+.sig .n{font:italic 19px Georgia,serif}.sig .t{font-size:12px;font-weight:700}.sig .a{font-size:12px;font-style:italic;color:rgba(255,255,255,.75)}
+.bar{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px;align-items:center}
+.bar .lab{color:var(--yel);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;min-width:100%}
+.chip{font:inherit;color:var(--fg);background:var(--panel);border:1px solid var(--line);border-radius:99px;padding:6px 14px;cursor:pointer;text-decoration:none;font-weight:600}
+.chip[aria-current=true]{background:var(--red);border-color:var(--red);color:#fff}
+h2{font-size:17px;color:var(--yel);margin:24px 0 10px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;margin-top:16px}
+.card,.box,ol.act{background:var(--panel);border:1px solid var(--line);border-radius:12px}
+.card{border-top:4px solid var(--yel);padding:14px}
+.card .l{font-size:12px;color:var(--mut)}
+.card .v{font:400 30px Georgia,serif;font-variant-numeric:tabular-nums}
+.card .s{font-size:12px;color:var(--mut)}
+.callout{background:var(--navy);border-left:6px solid var(--yel);border-radius:12px;padding:14px 18px;margin-top:12px}
+.callout b{color:var(--yel)}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,430px),1fr));gap:14px}
+.box{overflow:hidden}
+.box h3{margin:0;background:#0A2A50;padding:10px 14px;font-size:14px}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}
+th{background:#0A2A50;font-size:12px;text-align:right;padding:8px 10px;white-space:nowrap}
+td{padding:7px 10px;text-align:right;border-bottom:1px solid var(--line)}
+th.t,td.t{text-align:left}
+td a{color:var(--fg);font-weight:700}
+.p{display:inline-block;min-width:62px;text-align:center;border-radius:99px;padding:1px 8px;font-weight:800}
+.g{background:rgba(52,199,120,.18);color:#6FE0A0}.a{background:rgba(255,199,44,.18);color:#FFD55C}.r{background:rgba(255,92,116,.2);color:#FF8597}.n{background:rgba(255,255,255,.08);color:var(--mut)}
+tr.low td{color:var(--mut)}
+ol.act{margin:0;padding:14px 18px 14px 36px}ol.act li{margin:5px 0}
+footer{color:var(--mut);font-size:12px;margin-top:24px;border-top:1px solid var(--line);padding-top:12px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<p style="margin:0 0 10px"><a href="home.html" style="color:#FFC72C;font-weight:700;text-decoration:none">← KMG Store Tools</a></p>
+<header><img class="badge" src="data:image/jpeg;base64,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" alt="KMG IHOP Area Supervisor badge">
+<div class="hd"><div class="kick">KMG Group · IHOP · Beverage mix</div><h1 id="title">Dine-In Beverage Tracker</h1><img class="smile" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADIAAAAUCAYAAADPym6aAAADqElEQVR42u2XS2xUdRTGf9+5d+6dkYiWaKx02kpoO9OiBhLi0sdGE1250BgSTAyBFepK44IIcWV0I9qNsjCRBBI2kibGCAsfS5cqtFMqCA6P+AAFcWY69/6Pi5nK+OIVlJpw1ufxfec753/uVa1afioSr0eQNEN4abx24l3+BzZdWf5M0ezVHOZz5wXVqgMnC6Z+gOCcz/AnqtPHP1zMJA6MDzyaoj0mlgC0g58yIHGHzCGSlkTonenK8soiVqKSoLcjaUnm4A5AYqCtDrmAtjuJVI5luw+P9w8vNhKHx/uHY9nuRCq33RHgkIO2WmWmPpnD9lQCoOVOalqTe7x3dtXgysVCYnbV4Mrc472paU2rK0MqkcP2ykx90gBK59jSDD5V6pJpupOYVisPU9OVwbXXf5wG1yoPU4lpdbNLoiTRDD5VOscWAAMYqtcbIeQbmu77i3ZBmYLZRGK+r1Yd2HS9SNSqA5sS830Fs4kFJYommu77Q8g3DNXrDQD1Bn1xz1BfMQs7S6bHmsFxIOp6uPNeltu26uyxI/8FgZmxoRVxFLZJPA2Qewds0UQj+AfN2Nbf++WxMwv++sssjixbSlzakZo92XYndJ1Siab7d5LeyLNsR3X25A//DoE7b4vieCPuz6fSHS3vNNSAgkQrhD1kjY1jc6fP9sbp75J9NUGSevk54a/EstJ8V9JIECPmgx8S7AyRdo0d+Pbra7XMlvs6h/WJaTTDyTtlSSQyDw1HL7dUf/Pug8z/OV4XX7KBhyLxVtFsVbsncSwRC1rBz7j7p8g/ShR/ZmfDkYWZvZQdK5dLzaW2As/ux/WIpAdSU1/mkPU0roBohnBAzrOjteMf/1M+XbJTI/23qxBtxtlcjGxZK3TGjR65AVrBzzv+jaRaCNQQx5H/HDu/AgRxU3DdgjNgRsXdK0J3pabOdfY/5k1NNPNwGjHp7XxybO7U9xfDqSu5qIVIL+I8npj1ZQ55d34XikcSUTdrcHBgwUMIAXbhipH3gFc3PhbMh3AG8X4799fGaydql4NPVzrLB6vLxwrSOqR1BqMFibyHlF9mHvWAj/S7Iodw39V23zUxc2L2SnDpapfzyPDwre1SuA+Fh4EH3ZmIpFJBwtT5BuoltlDIumq13cndGxIHgU9w21do2Ocrjh796Wrw6Jq8OCMjKbTKSnzUg4+bGAmwDHQz7ks7lXTW3X+JxI/BmZNp2ud1CNL62Nxca9H/NzjIr1HDbtgNuw72G6rZr12ikiX4AAAAAElFTkSuQmCC" alt=""><p class="lede" id="lede"></p></div>
+<div class="sig"><div class="n">Jose Monterrosa</div><div class="t">Area Supervisor · KMG IHOP</div><div class="a">Atentamente y respetuosamente</div></div></header>
+<nav id="nav"></nav>
+<main id="main"></main>
+<footer>Beverage % = beverage sales ÷ sales, Eat In orders only (no to-go, online, catering or employee meals). Beverages include soft drinks, coffee and hot drinks, juices, milkshakes, beer and wine, as grouped in Tray HQ. Gift cards and donations are removed from sales. Server counts include servers with $250 or more in sales.<br>
+Confidential — KMG Group internal use only. “You get what you INSPECT, not what you expect.”</footer>
+</div>
+<script>
+// store totals only: sales, beverage, alcohol, ranked servers, servers at goal
+const ST={"2010":{"s":51055.41,"b":9834.39,"a":0,"n":17,"on":6},"3129":{"s":39853.4,"b":7749.85,"a":77.88,"n":15,"on":4},"3278":{"s":28372.01,"b":5659.43,"a":0,"n":15,"on":6},"3281":{"s":46685.69,"b":9355.19,"a":30.95,"n":16,"on":9},"3384":{"s":41370.04,"b":8243.58,"a":0,"n":14,"on":5},"3436":{"s":19753.02,"b":3780.43,"a":0,"n":14,"on":5},"3463":{"s":42329.07,"b":8484.72,"a":0,"n":17,"on":9},"3535":{"s":17586.72,"b":3197.46,"a":0,"n":11,"on":0},"3556":{"s":31807.54,"b":6139.5,"a":0,"n":15,"on":5},"3605":{"s":18918.42,"b":3815.12,"a":0,"n":10,"on":5},"3616":{"s":23222.55,"b":4192.86,"a":51.92,"n":12,"on":2},"3929":{"s":16775.38,"b":3167.55,"a":0,"n":10,"on":2},"0496":{"s":43298.04,"b":8533.49,"a":30.95,"n":18,"on":11},"0580":{"s":54856.37,"b":10570.34,"a":33.95,"n":17,"on":5}};
+const DIST={"Jose Monterrosa District":["0496","0580","2010","3129","3281","3616","3929"],"Maria Torres District":["3278","3384","3436","3463","3535","3556","3605"]};
+const GOAL=.2,KEY={jose:"Jose Monterrosa District",maria:"Maria Torres District"};
+const stores=Object.entries(DIST).flatMap(([d,l])=>l.map(id=>({id,d,...ST[id],p:ST[id].b/ST[id].s,gap:Math.max(0,GOAL*ST[id].s-ST[id].b)})));
+const agg=l=>{const t={s:0,b:0,a:0,n:0,on:0};l.forEach(x=>{for(const k in t)t[k]+=x[k]});t.p=t.b/t.s;t.gap=Math.max(0,GOAL*t.s-t.b);return t};
+const byPct=[...stores].sort((a,b)=>b.p-a.p);
+const $=v=>'$'+Math.round(v).toLocaleString('en-US');
+const pct=p=>(p*100).toFixed(2)+'%';
+const pill=p=>'<span class="p '+(p>=GOAL?'g':p>=.18?'a':'r')+'">'+pct(p)+'</span>';
+const card=(l,v,s)=>'<div class="card"><div class="l">'+l+'</div><div class="v">'+v+'</div><div class="s">'+s+'</div></div>';
+const cards=(t,extra)=>'<div class="cards">'+card('Dine-in beverage mix',pct(t.p),t.p>=GOAL?'At or above the 20% goal':((GOAL-t.p)*100).toFixed(2)+' points below the 20% goal')+card('Dine-in sales',$(t.s),'Week of Dec 14–20')+card('Beverage sales',$(t.b),'of which beer &amp; wine '+$(t.a))+card('Servers at goal',t.on+' / '+t.n,'ranked servers')+extra+'</div>';
+const ranking=l=>'<div class="box"><div class="scroll"><table><thead><tr><th>Rank</th><th class="t">Store</th><th class="t">District</th><th>Dine-in sales</th><th>Beverage</th><th>Bev %</th><th>Servers at goal</th><th>$ short of 20%</th></tr></thead><tbody>'+[...l].sort((a,b)=>b.p-a.p).map((x,i)=>'<tr><td>'+(i+1)+'</td><td class="t"><a href="#s-'+x.id+'">#'+x.id+'</a></td><td class="t">'+x.d.replace(' District','')+'</td><td>'+$(x.s)+'</td><td>'+$(x.b)+'</td><td>'+pill(x.p)+'</td><td>'+x.on+'/'+x.n+'</td><td>'+(x.gap?$(x.gap):'On goal')+'</td></tr>').join('')+'</tbody></table></div></div>';
+const plan='<h2>Action plan</h2><ol class="act"><li><b>Attach standard:</b> every guest is offered a specific drink by name at greeting. GM owns it on every shift.</li><li><b>Shake push:</b> suggest a milkshake with burger and dessert occasions.</li><li><b>Upsell:</b> offer splashers, fresh juice and specialty coffee in place of water.</li><li><b>Coaching:</b> GM coaches the team on the floor this week and follows up.</li><li><b>High-volume focus:</b> start with the busiest shifts, where one point moves the most dollars.</li></ol>';
+const group=l=>{const t=agg(l);return cards(t,'')+'<div class="callout">Reaching 20% is worth <b>'+$(t.gap)+' a week</b> in dine-in beverage sales, about <b>'+$(t.gap*52)+' a year</b> at this volume.</div><h2>Store ranking — tap a store to open it</h2>'+ranking(l)+plan};
+const store=x=>cards(x,card('Company rank','#'+(byPct.indexOf(x)+1)+' of '+stores.length,x.d))+'<div class="callout">'+(x.gap?'This store is <b>'+$(x.gap)+' a week</b> short of 20%, about <b>'+$(x.gap*52)+' a year</b>.':'This store is <b>on goal</b>. Hold the line.')+'</div>'+plan;
+const chip=(h,label,on)=>'<a class="chip" href="#'+h+'" aria-current="'+on+'">'+label+'</a>';
+const show=()=>{const h=location.hash.slice(1),x=stores.find(s=>'s-'+s.id===h),d=x?x.d:KEY[h],list=d?stores.filter(s=>s.d===d):stores;
+ const dk=Object.keys(KEY).find(k=>KEY[k]===d)||'all';
+ document.getElementById('nav').innerHTML='<div class="bar">'+chip('all','Both districts',dk==='all')+Object.entries(KEY).map(([k,v])=>chip(k,v,dk===k)).join('')+'</div><div class="bar"><span class="lab">Store by store</span>'+chip(dk,'All stores',!x)+list.map(s=>chip('s-'+s.id,'#'+s.id,s===x)).join('')+'</div>';
+ document.getElementById('title').textContent='Dine-In Beverage Tracker — '+(x?'Store #'+x.id:d||'Both Districts');
+ const below=list.filter(s=>s.p<GOAL).sort((a,b)=>a.p-b.p);
+ document.getElementById('lede').textContent='Week of Dec 14–20, 2026, from Tray HQ. Goal 20%+. '+(x?'Beverage mix '+pct(x.p)+', '+x.on+' of '+x.n+' ranked servers at goal.':below.length+' stores below goal: '+below.map(s=>'#'+s.id).join(', ')+'.');
+ document.getElementById('main').innerHTML=x?store(x):group(list)};
+addEventListener('hashchange',()=>{show();scrollTo(0,0)});show();
+</script>
+</body>
+</html>
