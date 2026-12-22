@@ -560,12 +560,106 @@ async function r365Parse(buf) {
   const byRow = {};
   for (const c of cells) { const k = c.page + '|' + Math.round(c.y); (byRow[k] = byRow[k] || {page: c.page, y: c.y, cells: []}).cells.push(c); }
   const rows = Object.values(byRow).sort((a, b) => a.page - b.page || b.y - a.y);
-  for (const r of rows) lines.push(r.cells.sort((a, b) => a.x - b.x).filter((c) => c.text.trim()).map((c) => ({x: Math.round(c.x * 10) / 10, t: c.text.trim().replace(/\s+/g, ' ')})));
+  for (const r of rows) { const arr = r.cells.sort((a, b) => a.x - b.x).filter((c) => c.text.trim()).map((c) => ({x: Math.round(c.x * 10) / 10, t: c.text.trim().replace(/\s+/g, ' ')})); arr.page = r.page; arr.y = Math.round(r.y * 10) / 10; lines.push(arr); }
   return lines;
 }
 
 // cell lines -> one row per store per day
+
+// Wide SSRS exports: the report is wider than one page, so R365 splits it into
+// column blocks (sales | labor | more labor) and row bands. Each band's pages
+// share one y-grid, so stitch a band's pages back into full rows by y, giving
+// every column block's cells a page-offset x. Falls back to r365RowsOrig.
+function r365RowsWide(lines, maria) {
+  if (!lines.length || lines[0].page == null || lines[0].y == null) return null;
+  const isNum = (t) => /^-?\(?\$?[\d,]*\.?\d+\)?%?$/.test(t);
+  const num = (t) => { if (t == null) return null; const neg = /^\(.*\)$/.test(t); const v = parseFloat(String(t).replace(/[$,%()\s]/g, '')); return Number.isFinite(v) ? (neg ? -v : v) : null; };
+  const dayRe = /^(Monday|Tuesday|Wednesday|Thursday|Friday|Saturday|Sunday) (\d{1,2}\/\d{1,2}\/\d{4})$/;
+  const stRe = /^(\d{3,4}) (.+)$/;
+  const labeledLine = (l) => l.length > 0 && (stRe.test(l[0].t) || dayRe.test(l[0].t) || l[0].t === 'Total');
+  // group lines by page, in order
+  const pages = []; const byPage = {};
+  for (const l of lines) { if (!byPage[l.page]) { byPage[l.page] = []; pages.push(byPage[l.page]); } byPage[l.page].push(l); }
+  // split pages into bands: a labeled page after an unlabeled page starts a new band
+  const bands = []; let band = null;
+  for (const pg of pages) {
+    const lab = pg.some(labeledLine);
+    if (lab && band && band.sawUnlabeled) { bands.push(band); band = null; }
+    if (!band) band = {pages: [], sawUnlabeled: false};
+    band.pages.push(pg);
+    if (!lab) band.sawUnlabeled = true;
+  }
+  if (band) bands.push(band);
+  // merge each band's pages into wide rows by y (tolerance covers the split-line rows)
+  const merged = [];
+  for (const b of bands) {
+    const anchors = [];
+    b.pages.forEach((pg, pi) => {
+      for (const l of pg) {
+        let a = null;
+        for (const cand of anchors) if (Math.abs(cand.y - l.y) <= 2.5) { a = cand; break; }
+        if (!a) { a = {y: l.y, cells: []}; anchors.push(a); }
+        for (const c of l) a.cells.push({x: c.x + pi * 100000, bx: Math.round(c.x), t: c.t});
+      }
+    });
+    anchors.sort((p, q) => q.y - p.y);
+    for (const a of anchors) {
+      const seen = new Set(); const cells = [];
+      for (const c of a.cells.sort((p, q) => p.x - q.x)) {
+        const key = c.bx + '|' + c.t;
+        if (seen.has(key)) continue; // same cell repeated on every page (titles, footers)
+        seen.add(key); cells.push({x: c.x, t: c.t});
+      }
+      merged.push(cells);
+    }
+  }
+  // sections over the merged rows; a repeated header with the same signature continues the open section
+  const isHeader = (l) => new Set(l.map((c) => c.x)).size >= 4 && l.every((c) => !isNum(c.t)) && !/Powered by/.test(l.map((c) => c.t).join(' '));
+  const secs = []; let cur = null;
+  for (const l of merged) {
+    if (!l.length) continue;
+    if (isHeader(l)) {
+      const sig = l.map((c) => c.t).join('|');
+      if (cur && cur.sig === sig) continue;
+      cur = {head: l, sig, labeled: l[0].t === 'Location Name', rows: []}; secs.push(cur); continue;
+    }
+    if (!cur) continue;
+    if (cur.labeled ? isNum(l[0].t) : !isNum(l[0].t)) continue;
+    if (/Powered by/.test(l.map((c) => c.t).join(' '))) continue;
+    if (l.filter((c) => isNum(c.t)).length < 2) continue;
+    cur.rows.push(l);
+  }
+  const vals = (head, l) => { const o = {}; for (const c of l) { const h = head.find((hc) => Math.abs(hc.x - c.x) < 3); if (h && h.t !== 'Location Name') o[h.t] = c.t; } return o; };
+  const groups = secs.filter((x) => x.labeled).map((x) => ({rows: x.rows.map((l) => ({label: l[0].t, v: vals(x.head, l)}))}));
+  const detail = groups.find((gr) => gr.rows.some((r) => dayRe.test(r.label)));
+  if (!detail) return null;
+  const out = []; let st = null;
+  const pick = (v, ...names) => { for (const n of names) if (v[n] != null) return num(v[n]); return null; };
+  for (const r of detail.rows) {
+    const sm = stRe.exec(r.label);
+    if (sm && !dayRe.test(r.label)) { st = {store: sm[1], name: sm[2].trim()}; continue; }
+    const dm = dayRe.exec(r.label);
+    if (!dm || !st) continue;
+    const v = r.v;
+    const net = pick(v, 'Total Act Net Sales', 'Net Sales'), act = pick(v, 'Act Labor Hrs');
+    if (net == null) continue;
+    let splh = pick(v, 'Sales Per Labor Hour', 'Sales Per Labor Hr');
+    if (splh == null && act) splh = Math.round(net / act * 100) / 100;
+    out.push({store: st.store, store_name: st.name, day: dm[1].slice(0, 3), date: dm[2],
+      checks: pick(v, 'Check Count'), guests: pick(v, 'Guest Count'), net_sales: net,
+      labor_pct: pick(v, 'Labor Percent'), splh, act_hrs: act, sch_hrs: pick(v, 'Sch Labor Hrs'),
+      ot_hrs: pick(v, 'Act OT Hrs'), for_sales: pick(v, 'For Net Sales'),
+      district: maria.has(st.store) ? 'Maria Torres' : 'Jose Monterrosa'});
+  }
+  return out.length ? out : null;
+}
+
 function r365Rows(lines, maria) {
+  try { const w = r365RowsWide(lines, maria); if (w && w.length) return w; } catch (e) { /* use the original parser below */ }
+  return r365RowsOrig(lines, maria);
+}
+
+function r365RowsOrig(lines, maria) {
   const isNum = (t) => /^-?\(?\$?[\d,]*\.?\d+\)?%?$/.test(t);
   const num = (t) => { if (t == null) return null; const neg = /^\(.*\)$/.test(t); const v = parseFloat(String(t).replace(/[$,%()\s]/g, '')); return Number.isFinite(v) ? (neg ? -v : v) : null; };
   const isHeader = (l) => new Set(l.map((c) => c.x)).size >= 4 && l.every((c) => !isNum(c.t)) && !/Powered by/.test(l.map((c) => c.t).join(' '));
