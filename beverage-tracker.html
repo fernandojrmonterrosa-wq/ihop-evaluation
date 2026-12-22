@@ -57,6 +57,7 @@ footer{color:var(--mut);font-size:12px;margin-top:24px;border-top:1px solid var(
 <div class="sig"><div class="n">Jose Monterrosa</div><div class="t">Area Supervisor · KMG IHOP</div><div class="a">Atentamente y respetuosamente</div></div></header>
 <nav id="nav"></nav>
 <main id="main"></main>
+<section id="private" aria-live="polite"></section>
 <footer>Beverage % = beverage sales ÷ sales, Eat In orders only (no to-go, online, catering or employee meals). Beverages include soft drinks, coffee and hot drinks, juices, milkshakes, beer and wine, as grouped in Tray HQ. Gift cards and donations are removed from sales. Server counts include servers with $250 or more in sales.<br>
 Confidential — KMG Group internal use only. “You get what you INSPECT, not what you expect.”</footer>
 </div>
@@ -86,6 +87,38 @@ const show=()=>{const h=location.hash.slice(1),x=stores.find(s=>'s-'+s.id===h),d
  document.getElementById('lede').textContent='Week of Dec 14–20, 2026, from Tray HQ. Goal 20%+. '+(x?'Beverage mix '+pct(x.p)+', '+x.on+' of '+x.n+' ranked servers at goal.':below.length+' stores below goal: '+below.map(s=>'#'+s.id).join(', ')+'.');
  document.getElementById('main').innerHTML=x?store(x):group(list)};
 addEventListener('hashchange',()=>{show();scrollTo(0,0)});show();
+</script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
+<script>
+// Server names are never stored in this file. They load from the database only for the signed-in owner.
+(()=>{
+const box=document.getElementById('private');
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let user=null,data=null,msg='';
+const bar=inner=>'<h2>Every server by store</h2><div class="callout">'+inner+'</div>';
+const who=()=>' <button class="chip" id="pv-out">Sign out</button>';
+const table=x=>{const rows=(data.stores['s'+x.id]||[]).map(r=>({...r,p:r.b/r.s,low:r.s<250})).sort((a,b)=>a.low-b.low||b.p-a.p);
+ return '<div class="box"><h3><a href="#s-'+x.id+'" style="color:inherit">Store #'+x.id+'</a> · '+pct(x.p)+'</h3><div class="scroll"><table><thead><tr><th class="t">Server</th><th>Dine-in sales</th><th>Beverage</th><th>Bev %</th></tr></thead><tbody>'+rows.map(r=>'<tr class="'+(r.low?'low':'')+'"><td class="t">'+esc(r.n)+'</td><td>'+$(r.s)+'</td><td>'+$(r.b)+'</td><td>'+(r.low?'<span class="p n">'+pct(r.p)+'</span>':pill(r.p))+'</td></tr>').join('')+'</tbody></table></div></div>'};
+function draw(){
+ if(!user){box.innerHTML=bar('Server names are private. <button class="chip" id="pv-in">Sign in with Google</button> '+esc(msg))}
+ else if(msg){box.innerHTML=bar(esc(msg)+who())}
+ else if(data===null){box.innerHTML=bar('Loading…')}
+ else if(!data){box.innerHTML=bar('No server data loaded yet. Choose the server data file: <input type="file" id="pv-file" accept=".json">'+who())}
+ else{const h=location.hash.slice(1),x=stores.find(s=>'s-'+s.id===h),d=x?x.d:KEY[h],list=x?[x]:(d?stores.filter(s=>s.d===d):stores);
+  box.innerHTML='<h2>Every server by store</h2><p>Week ending Dec 20, 2026. Grey rows are under $250 in sales.'+who()+'</p><div class="two">'+list.map(table).join('')+'</div>'}
+ const i=document.getElementById('pv-in'),o=document.getElementById('pv-out'),f=document.getElementById('pv-file');
+ if(i)i.onclick=()=>firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>{msg='Sign-in failed: '+e.message;draw()});
+ if(o)o.onclick=()=>firebase.auth().signOut();
+ if(f)f.onchange=async()=>{try{const j=JSON.parse(await f.files[0].text());if(!j.stores||!j.week)throw Error('this is not the server data file');await firebase.database().ref('bevServers').set(j);data=j}catch(e){msg='Could not load the file: '+e.message}draw()};
+}
+if(!window.firebase){box.innerHTML=bar('Sign-in could not load. Check your connection and refresh.');return}
+if(!firebase.apps.length)firebase.initializeApp({apiKey:'AIzaSyDCkl_exvV_-rtb2P75AVjPxVG4Kwx1lNI',authDomain:'ihop-stores-evalautions.web.app',databaseURL:'https://ihop-stores-evalautions-default-rtdb.firebaseio.com',projectId:'ihop-stores-evalautions'});
+firebase.auth().onAuthStateChanged(u=>{user=u;data=null;msg='';draw();
+ if(u)firebase.database().ref('bevServers').once('value').then(s=>{data=s.val()||false;draw()}).catch(()=>{msg=u.email+' does not have access to server names.';draw()})});
+addEventListener('hashchange',draw);
+})();
 </script>
 <a id="kmg-home-btn" href="home.html" aria-label="Back to home" style="position:fixed;left:16px;bottom:16px;z-index:99996;background:linear-gradient(180deg,#4fc3ff,#1293f5 45%,#0b63d6);color:#fff;font-family:system-ui,Arial,sans-serif;text-decoration:none;border-radius:999px;padding:8px 14px;box-shadow:0 0 14px rgba(56,182,255,.85),0 6px 16px rgba(10,42,94,.45),inset 0 1px 0 rgba(255,255,255,.65);display:block;text-align:center;line-height:1.15"><span style="display:block;font-size:14px;font-weight:800">🏠 Home</span><span style="display:block;font-size:11px;font-weight:600;opacity:.92">Back to Store Tools</span></a>
 <a href="ayuda.html?app=beverage-tracker" aria-label="Help" style="position:fixed;right:16px;bottom:16px;z-index:99997;background:#d22630;color:#fff;font-family:system-ui,Arial,sans-serif;text-decoration:none;border-radius:999px;padding:8px 14px;box-shadow:0 4px 12px rgba(210,38,48,.4);display:block;text-align:center;line-height:1.15"><span style="display:block;font-size:14px;font-weight:800">Need Help?</span><span style="display:block;font-size:11px;font-weight:600;opacity:.92">Report a website problem</span></a>
