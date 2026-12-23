@@ -81,42 +81,6 @@
   </div>
 
   <div class="card" style="margin-top:20px">
-    <h2>Sign Up a Guest</h2>
-    <p class="sub">Guest wants to join? Sign them up here — it takes 30 seconds.</p>
-    <div class="f-grid">
-      <div class="f-field"><label for="suFirst">First name *</label><input id="suFirst" type="text" placeholder="First name"></div>
-      <div class="f-field"><label for="suLast">Last name *</label><input id="suLast" type="text" placeholder="Last name"></div>
-      <div class="f-field full"><label for="suEmail">Email</label><input id="suEmail" type="email" placeholder="guest@email.com"></div>
-      <div class="f-field"><label for="suDob">Birthday *</label><input id="suDob" type="date"></div>
-      <div class="f-field"><label for="suStore">Favorite store *</label><select id="suStore"></select></div>
-      <div class="f-field full"><label>How do they want their birthday code?</label>
-        <div class="method-row">
-          <label><input type="radio" name="suMethod" value="email" checked> 📧 By email</label>
-          <label><input type="radio" name="suMethod" value="mail"> 📬 By mail — printed card</label>
-        </div>
-      </div>
-      <div class="f-field full hidden" id="suAddrBlock">
-        <div class="f-grid">
-          <div class="f-field full"><label for="suStreet">Street address *</label><input id="suStreet" type="text" placeholder="Street and number"></div>
-          <div class="f-field"><label for="suCity">City *</label><input id="suCity" type="text" placeholder="City"></div>
-          <div class="f-field"><label for="suState">State *</label><input id="suState" type="text" placeholder="VA" maxlength="2" style="text-transform:uppercase"></div>
-          <div class="f-field"><label for="suZip">ZIP *</label><input id="suZip" type="text" placeholder="22602" maxlength="10" inputmode="numeric"></div>
-        </div>
-      </div>
-    </div>
-    <button class="btn btn-check" id="suBtn" type="button">Sign Up Guest</button>
-    <div class="msg" id="suMsg"></div>
-    <div class="hidden" id="suCodeArea">
-      <button class="btn btn-gen" id="suGenBtn" type="button">Generate Their Code Now</button>
-      <div class="hidden" id="suCodeShow">
-        <p class="big-code" id="suCodeText"></p>
-        <p class="detail" style="text-align:center" id="suCodeDates"></p>
-        <button class="btn btn-redeem" id="suLoadBtn" type="button">Load It in the Checker Above</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="card" style="margin-top:20px">
     <h2>Manual Code</h2>
     <p class="sub">Create a code by hand for a guest who is not on the list.</p>
     <div class="f-grid">
@@ -250,53 +214,13 @@
   });
 
 
-  // ---------- Sign up a guest (manual, in-store) ----------
+  // ---------- Shared helpers ----------
   var STORES = ["496 Leesburg","0580 Sterling","2010 Frederick MD","3129 Ashburn","3281 Winchester","3616 Sterling VA","3929 Mt Jackson","3278 Westminster MD","3384 Frederick MD","3436 Mount Airy MD","3463 Bel Air MD","3535 Halethorpe MD","3556 Owings Mills MD","3605 Eldersburg MD"];
-  var suStore = $("suStore");
-  var ph = document.createElement("option");
-  ph.value = ""; ph.textContent = "Choose their store\u2026";
-  suStore.appendChild(ph);
-  STORES.forEach(function (st) {
-    var o = document.createElement("option");
-    o.value = st; o.textContent = st;
-    suStore.appendChild(o);
-  });
-  function suMethod() {
-    var r = document.querySelector('input[name="suMethod"]:checked');
-    return r ? r.value : "email";
-  }
-  document.querySelectorAll('input[name="suMethod"]').forEach(function (r) {
-    r.addEventListener("change", function () {
-      $("suAddrBlock").classList.toggle("hidden", suMethod() !== "mail");
-    });
-  });
-  function emailHash(str) {
-    var h1 = 0xdeadbeef, h2 = 0x41c6ce57;
-    for (var i = 0; i < str.length; i++) {
-      var ch = str.charCodeAt(i);
-      h1 = Math.imul(h1 ^ ch, 2654435761);
-      h2 = Math.imul(h2 ^ ch, 1597334677);
-    }
-    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
-    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
-    return (h2 >>> 0).toString(16).padStart(8, "0") + (h1 >>> 0).toString(16).padStart(8, "0");
-  }
   function isoDate(d) {
     var m = String(d.getMonth() + 1), day = String(d.getDate());
     if (m.length === 1) m = "0" + m;
     if (day.length === 1) day = "0" + day;
     return d.getFullYear() + "-" + m + "-" + day;
-  }
-  function nextBirthday(dob) {
-    var p = String(dob || "").split("-");
-    if (p.length !== 3) return null;
-    var m = parseInt(p[1], 10), d = parseInt(p[2], 10);
-    if (!m || !d) return null;
-    var now = new Date();
-    var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
-    var next = new Date(today.getFullYear(), m - 1, d);
-    if (next < today) next = new Date(today.getFullYear() + 1, m - 1, d);
-    return next;
   }
   function randomCode() {
     var A = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
@@ -307,108 +231,6 @@
     }
     return part() + "-" + part();
   }
-  function suShow(kind, text) {
-    var m = $("suMsg");
-    m.className = "msg show " + kind;
-    m.textContent = text;
-  }
-  var suSaved = null;
-  $("suBtn").addEventListener("click", function () {
-    var first = $("suFirst").value.trim();
-    var last = $("suLast").value.trim();
-    var email = $("suEmail").value.trim().toLowerCase();
-    var dob = $("suDob").value;
-    var store = $("suStore").value;
-    var method = suMethod();
-    var address = null;
-    if (!first || !last) { suShow("err", "Enter the guest's first and last name."); return; }
-    if (!dob) { suShow("err", "Enter the guest's birthday."); return; }
-    if (!store) { suShow("err", "Pick the guest's favorite store."); return; }
-    if (method === "email" && !email) { suShow("err", "Email is required for the email option — or switch to the mail card."); return; }
-    if (email && !/.+@.+\..+/.test(email)) { suShow("err", "That email does not look valid."); return; }
-    if (method === "mail") {
-      var street = $("suStreet").value.trim(), city = $("suCity").value.trim(),
-          state = $("suState").value.trim().toUpperCase(), zip = $("suZip").value.trim();
-      if (!street || !city || !state || !zip) { suShow("err", "For the mail card, the full address is required."); return; }
-      address = { street: street, city: city, state: state, zip: zip };
-    }
-    var btn = $("suBtn");
-    btn.disabled = true; btn.textContent = "Signing up\u2026";
-    var payload = {
-      firstName: first, lastName: last, email: email, dob: dob, store: store,
-      method: method, address: address, createdAt: new Date().toISOString()
-    };
-    function fail(e) {
-      btn.disabled = false; btn.textContent = "Sign Up Guest";
-      suShow("err", "Something went wrong: " + e.message);
-    }
-    function doPush() {
-      db.ref("birthdayClub/signups").push(payload).then(function (ref) {
-        suSaved = { key: ref.key, name: first + " " + last, email: email, dob: dob, store: store };
-        if (!email) return null;
-        return db.ref("birthdayClub/emails/" + emailHash(email)).set({ at: new Date().toISOString() });
-      }).then(function () {
-        btn.disabled = false; btn.textContent = "Sign Up Guest";
-        suShow("ok", "✓ " + first + " is signed up! Their code will arrive around their birthday — or generate it right now:");
-        $("suCodeArea").classList.remove("hidden");
-        $("suCodeShow").classList.add("hidden");
-      }).catch(fail);
-    }
-    if (email) {
-      db.ref("birthdayClub/emails/" + emailHash(email)).once("value").then(function (snap) {
-        if (snap.exists()) {
-          btn.disabled = false; btn.textContent = "Sign Up Guest";
-          suShow("err", "That email is already signed up — they're all set.");
-          return;
-        }
-        doPush();
-      }).catch(fail);
-    } else {
-      doPush();
-    }
-  });
-  $("suGenBtn").addEventListener("click", function () {
-    if (!suSaved) return;
-    var btn = $("suGenBtn");
-    btn.disabled = true; btn.textContent = "Generating\u2026";
-    var nb = nextBirthday(suSaved.dob);
-    var from = new Date(nb.getFullYear(), nb.getMonth(), nb.getDate() - 7);
-    var to = new Date(nb.getFullYear(), nb.getMonth(), nb.getDate() + 7);
-    var tries = 0;
-    function attempt() {
-      tries++;
-      var code = randomCode();
-      var ref = db.ref("birthdayClub/codes/" + code);
-      ref.once("value").then(function (snap) {
-        if (snap.exists() && tries < 8) { attempt(); return; }
-        var rec = {
-          email: suSaved.email, validFrom: isoDate(from), validTo: isoDate(to), used: false,
-          name: suSaved.name, store: suSaved.store, signupId: suSaved.key,
-          source: "redeem-signup", createdAt: new Date().toISOString()
-        };
-        return ref.set(rec).then(function () {
-          btn.disabled = false; btn.textContent = "Generate Their Code Now";
-          $("suCodeText").textContent = code;
-          var today = todayLocal();
-          var when = (today >= rec.validFrom && today <= rec.validTo) ? " — they can use it TODAY" : "";
-          $("suCodeDates").textContent = "Valid " + fmtDate(rec.validFrom) + " – " + fmtDate(rec.validTo) + when;
-          $("suCodeShow").classList.remove("hidden");
-          window._suLastCode = code;
-        });
-      }).catch(function (e) {
-        btn.disabled = false; btn.textContent = "Generate Their Code Now";
-        suShow("err", "Could not generate the code: " + e.message);
-      });
-    }
-    attempt();
-  });
-  $("suLoadBtn").addEventListener("click", function () {
-    if (!window._suLastCode) return;
-    $("codeInput").value = window._suLastCode;
-    window.scrollTo({ top: 0, behavior: "smooth" });
-    $("checkBtn").click();
-  });
-
 
   // ---------- Manual code (guest not on the list) ----------
   var mcStore = $("mcStore");
