@@ -100,6 +100,8 @@ const show=()=>{stores=WEEK==='all'?build('all'):HIST[WEEK];byPct=[...stores].so
 document.getElementById('nav').onclick=e=>{const w=e.target.dataset&&e.target.dataset.week;if(w){WEEK=w==='all'?'all':+w;show()}};
 addEventListener('hashchange',()=>{show();scrollTo(0,0)});show();
 </script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-database-compat.js"></script>
@@ -114,14 +116,39 @@ const who=()=>' <button class="chip" id="pv-out">Sign out</button>';
 const block=x=>{let i=0;const rows=(data.stores['s'+x.id]||[]).map(r=>({...r,p:r.b/r.s,low:r.s<250})).sort((a,b)=>a.low-b.low||b.p-a.p);
  const s=rows.reduce((t,r)=>t+r.s,0),b=rows.reduce((t,r)=>t+r.b,0),n=rows.filter(r=>!r.low).length,on=rows.filter(r=>!r.low&&r.p>=GOAL).length;
  return '<div class="box srv"><h3><a href="#s-'+x.id+'" style="color:inherit">Store #'+x.id+'</a> · '+x.d+' · QTD '+pct(b/s)+'</h3><div class="sum">Dine-in sales '+$(s)+' · Beverage '+$(b)+' · Servers at goal '+on+' of '+n+'</div><div class="scroll"><table><thead><tr><th>#</th><th class="t">Server</th><th>Dine-in sales</th><th>Beverage</th><th>Bev %</th><th>$ short of 20%</th></tr></thead><tbody>'+rows.map(r=>'<tr class="'+(r.low?'low':'')+'"><td>'+(r.low?'—':++i)+'</td><td class="t">'+esc(r.n)+'</td><td>'+$(r.s)+'</td><td>'+$(r.b)+'</td><td>'+(r.low?'<span class="p n">'+pct(r.p)+'</span>':pill(r.p))+'</td><td>'+(!r.low&&r.p<GOAL?$(GOAL*r.s-r.b):'—')+'</td></tr>').join('')+'</tbody></table></div></div>'};
+function makePdf(){
+ const doc=new window.jspdf.jsPDF({unit:'mm',format:'letter'}),W=doc.internal.pageSize.getWidth();
+ const h=location.hash.slice(1),x=stores.find(s=>'s-'+s.id===h),d=x?x.d:KEY[h];
+ const week=String(data.week).replace(/\u2013/g,'-'),badge=(document.querySelector('.badge')||{}).src||'';
+ const all=Object.entries(DIST).flatMap(([k,ids])=>ids.map(id=>{const rows=(data.stores['s'+id]||[]).map(r=>({...r,p:r.b/r.s,low:r.s<250})).sort((a,b)=>a.low-b.low||b.p-a.p);
+  const s=rows.reduce((t,r)=>t+r.s,0),b=rows.reduce((t,r)=>t+r.b,0);return{id,d:k,rows,s,b,p:b/s,n:rows.filter(r=>!r.low).length,on:rows.filter(r=>!r.low&&r.p>=GOAL).length}})).filter(z=>z.rows.length);
+ const rank=[...all].sort((a,b)=>b.p-a.p),pick=all.filter(z=>x?z.id===x.id:!d||z.d===d);
+ const color=p=>p>=GOAL?[[213,243,225],[11,107,55]]:p>=.18?[[255,238,184],[122,86,0]]:[[255,217,223],[163,0,33]];
+ const header=(title,sub)=>{doc.setFillColor(0,75,147);doc.rect(10,10,W-20,22,'F');doc.setFillColor(228,0,43);doc.rect(10,32,W-20,1.6,'F');
+  if(badge.startsWith('data:image/jpeg')){doc.setFillColor(255,255,255);doc.circle(22,21,8.5,'F');doc.addImage(badge,'JPEG',15,14,14,14)}
+  doc.setTextColor(255,199,44);doc.setFont('helvetica','bold');doc.setFontSize(8);doc.text('KMG GROUP  |  IHOP  |  DINE-IN BEVERAGE MIX  |  QTD',34,16);
+  doc.setTextColor(255,255,255);doc.setFontSize(17);doc.text(title,34,23.5);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text(sub,34,29)};
+ const foot=()=>{const y=doc.internal.pageSize.getHeight()-8;doc.setFontSize(7.5);doc.setTextColor(86,103,131);doc.text('Atentamente y respetuosamente, Jose Monterrosa - Area Supervisor',10,y);doc.text('Confidential. You get what you INSPECT, not what you expect.',W-10,y,{align:'right'})};
+ const grid=(head,body,text,paint)=>doc.autoTable({startY:42,margin:{left:10,right:10},head:[head],body,theme:'striped',styles:{fontSize:8.2,cellPadding:1.15,halign:'right',textColor:[16,33,61]},headStyles:{fillColor:[11,31,58],textColor:255},
+  didParseCell:c=>{if(text.includes(c.column.index))c.cell.styles.halign='left';if(c.section==='body')paint(c)}});
+ let first=true;const next=()=>{if(!first)doc.addPage();first=false};
+ if(!x){next();header('Store ranking - Quarter to date',week+'  |  Goal 20%+'+(d?'  |  '+d:''));
+  const list=rank.filter(z=>!d||z.d===d);
+  grid(['Rank','Store','District','Dine-in sales','Beverage','Bev %','Servers at goal','$ short of 20%'],list.map((z,i)=>[i+1,'#'+z.id,z.d.replace(' District',''),$(z.s),$(z.b),pct(z.p),z.on+'/'+z.n,z.p<GOAL?$(GOAL*z.s-z.b):'On goal']),[1,2],c=>{if(c.column.index===5){const k=color(list[c.row.index].p);c.cell.styles.fillColor=k[0];c.cell.styles.textColor=k[1];c.cell.styles.fontStyle='bold'}});foot()}
+ pick.forEach(z=>{next();header('Store #'+z.id+'   '+pct(z.p),z.d+'  |  '+week+'  |  Company rank #'+(rank.indexOf(z)+1)+' of '+rank.length);
+  doc.setTextColor(16,33,61);doc.setFontSize(9);doc.text('Dine-in sales '+$(z.s)+'    Beverage sales '+$(z.b)+'    Servers at goal '+z.on+' of '+z.n,10,39);
+  let i=0;grid(['#','Server','Dine-in sales','Beverage','Bev %','$ short of 20%'],z.rows.map(r=>[r.low?'-':++i,r.n,$(r.s),$(r.b),pct(r.p),!r.low&&r.p<GOAL?$(GOAL*r.s-r.b):'-']),[1],c=>{const r=z.rows[c.row.index];if(r.low){c.cell.styles.textColor=[135,147,168]}else if(c.column.index===4){const k=color(r.p);c.cell.styles.fillColor=k[0];c.cell.styles.textColor=k[1];c.cell.styles.fontStyle='bold'}});
+  doc.setFontSize(7.5);doc.setTextColor(86,103,131);doc.text('Eat In orders only. Gift cards and donations removed. Servers under $250 in sales are in grey and not ranked.',10,doc.lastAutoTable.finalY+4);foot()});
+ doc.save('IHOP_Beverage_QTD_'+(x?'Store_'+x.id:d?d.replace(/ /g,'_'):'All_Stores')+'.pdf');
+}
 function draw(){
  if(msg){box.innerHTML=bar(esc(msg)+(user?who():''))}
  else if(data===null){box.innerHTML=bar('Loading…')}
  else if(!data){box.innerHTML=bar(user?'No server data loaded yet. Choose the server data file: <input type="file" id="pv-file" accept=".json">'+who():'The server list is not available yet. <button class="chip" id="pv-in">Owner sign-in</button>')}
  else{const h=location.hash.slice(1),x=stores.find(s=>'s-'+s.id===h),d=x?x.d:KEY[h];
   const groups=Object.entries(DIST).filter(([k])=>!d||k===d).map(([k,ids])=>'<h2>'+k+'</h2>'+ids.filter(id=>!x||x.id===id).map(id=>block(stores.find(s=>s.id===id))).join('')).filter(g=>g.includes('class="box srv"')).join('');
-  box.innerHTML='<h2>Every server by store — quarter to date</h2><p>Quarter to date, '+esc(data.week)+'. Grey rows are under $250 in sales.'+(user?who():'')+' <button class="chip" id="pv-print">Print / Save PDF — QTD by store</button></p>'+groups}
- const pr=document.getElementById('pv-print');if(pr)pr.onclick=()=>window.print();
+  box.innerHTML='<h2>Every server by store — quarter to date</h2><p>Quarter to date, '+esc(data.week)+'. Grey rows are under $250 in sales.'+(user?who():'')+' <button class="chip" id="pv-pdf">Download PDF — QTD by store</button></p>'+groups}
+ const pd=document.getElementById('pv-pdf');if(pd)pd.onclick=()=>{try{makePdf()}catch(e){alert('Could not create the PDF. Check your connection, refresh and try again.')}};
  const i=document.getElementById('pv-in'),o=document.getElementById('pv-out'),f=document.getElementById('pv-file');
  if(i)i.onclick=()=>firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>{msg='Sign-in failed: '+e.message;draw()});
  if(o)o.onclick=()=>firebase.auth().signOut();
