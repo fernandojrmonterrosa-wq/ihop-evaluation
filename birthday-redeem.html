@@ -115,6 +115,25 @@
       </div>
     </div>
   </div>
+
+  <div class="card" style="margin-top:20px">
+    <h2>Manual Code</h2>
+    <p class="sub">Create a code by hand for a guest who is not on the list.</p>
+    <div class="f-grid">
+      <div class="f-field full"><label for="mcName">Guest name *</label><input id="mcName" type="text" placeholder="Full name"></div>
+      <div class="f-field full"><label for="mcEmail">Email (optional)</label><input id="mcEmail" type="email" placeholder="guest@email.com"></div>
+      <div class="f-field full"><label for="mcStore">Store</label><select id="mcStore"></select></div>
+      <div class="f-field"><label for="mcFrom">Valid from</label><input id="mcFrom" type="date"></div>
+      <div class="f-field"><label for="mcTo">Valid to</label><input id="mcTo" type="date"></div>
+    </div>
+    <button class="btn btn-check" id="mcBtn" type="button">Create Code</button>
+    <div class="msg" id="mcMsg"></div>
+    <div class="hidden" id="mcShow">
+      <p class="big-code" id="mcCodeText"></p>
+      <p class="detail" style="text-align:center" id="mcCodeDates"></p>
+      <button class="btn btn-redeem" id="mcLoadBtn" type="button">Load It in the Checker Above</button>
+    </div>
+  </div>
 </div>
 <a id="kmg-home-btn" href="home.html">🏠 Home<small>Back to Store Tools</small></a>
 <a id="kmg-help-btn" href="ayuda.html?app=birthday-redeem">Need Help?<small>Report a website problem</small></a>
@@ -386,6 +405,69 @@
   $("suLoadBtn").addEventListener("click", function () {
     if (!window._suLastCode) return;
     $("codeInput").value = window._suLastCode;
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    $("checkBtn").click();
+  });
+
+
+  // ---------- Manual code (guest not on the list) ----------
+  var mcStore = $("mcStore");
+  STORES.forEach(function (st) {
+    var o = document.createElement("option");
+    o.value = st; o.textContent = st;
+    mcStore.appendChild(o);
+  });
+  (function () {
+    var t = new Date();
+    $("mcFrom").value = isoDate(t);
+    $("mcTo").value = isoDate(new Date(t.getFullYear(), t.getMonth(), t.getDate() + 14));
+  })();
+  function mcShowMsg(kind, text) {
+    var m = $("mcMsg");
+    m.className = "msg show " + kind;
+    m.textContent = text;
+  }
+  $("mcBtn").addEventListener("click", function () {
+    var name = $("mcName").value.trim();
+    var email = $("mcEmail").value.trim().toLowerCase();
+    var store = $("mcStore").value;
+    var from = $("mcFrom").value, to = $("mcTo").value;
+    if (!name) { mcShowMsg("err", "Enter the guest's name."); return; }
+    if (email && !/.+@.+\..+/.test(email)) { mcShowMsg("err", "That email does not look valid."); return; }
+    if (!from || !to || from > to) { mcShowMsg("err", "Check the dates — Valid from must be before Valid to."); return; }
+    var btn = $("mcBtn");
+    btn.disabled = true; btn.textContent = "Creating\u2026";
+    var tries = 0;
+    function attempt() {
+      tries++;
+      var code = randomCode();
+      var ref = db.ref("birthdayClub/codes/" + code);
+      ref.once("value").then(function (snap) {
+        if (snap.exists() && tries < 8) { attempt(); return; }
+        var rec = {
+          email: email, validFrom: from, validTo: to, used: false,
+          name: name, store: store, source: "manual", createdAt: new Date().toISOString()
+        };
+        return ref.set(rec).then(function () {
+          btn.disabled = false; btn.textContent = "Create Code";
+          $("mcMsg").className = "msg";
+          $("mcCodeText").textContent = code;
+          var today = todayLocal();
+          var when = (today >= from && today <= to) ? " — they can use it TODAY" : "";
+          $("mcCodeDates").textContent = "For " + name + " · Valid " + fmtDate(from) + " – " + fmtDate(to) + when;
+          $("mcShow").classList.remove("hidden");
+          window._mcLastCode = code;
+        });
+      }).catch(function (e) {
+        btn.disabled = false; btn.textContent = "Create Code";
+        mcShowMsg("err", "Could not create the code: " + e.message);
+      });
+    }
+    attempt();
+  });
+  $("mcLoadBtn").addEventListener("click", function () {
+    if (!window._mcLastCode) return;
+    $("codeInput").value = window._mcLastCode;
     window.scrollTo({ top: 0, behavior: "smooth" });
     $("checkBtn").click();
   });
