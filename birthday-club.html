@@ -14,10 +14,10 @@
     padding-bottom: 110px;
   }
   .pic-banner {
-    height: 120px;
-    background: url('https://images.pexels.com/photos/9415/food-lunch-kitchen-eat.jpg?auto=compress&cs=tinysrgb&w=1600') center/cover no-repeat;
+    height: 200px;
+    background: url('https://images.pexels.com/photos/6632446/pexels-photo-6632446.jpeg?auto=compress&cs=tinysrgb&w=1600') center 35%/cover no-repeat;
   }
-  @media (max-width: 640px) { .pic-banner { height: 80px; } }
+  @media (max-width: 640px) { .pic-banner { height: 140px; } }
 
   .hero {
     background: #0B2545;
@@ -89,14 +89,13 @@
     margin-bottom: 18px;
     background: #f7fafd;
   }
-  details.addr summary {
-    cursor: pointer; font-weight: 700; color: #0b2545; font-size: 18px;
-  }
-  details.addr summary .opt { font-weight: 400; color: #7a8a9c; font-size: 15px; }
-  details.addr .inner label { font-size: 16.5px; }
-  details.addr .inner label .opt { font-size: 14px; }
-  details.addr .inner { margin-top: 14px; }
-  details.addr p.hint { font-size: 13px; color: #5a6b7d; margin-top: 8px; }
+  .big-label { display: block; font-weight: 700; font-size: 18px; color: #0b2545; margin-bottom: 8px; }
+  .choice-row { display: flex; gap: 10px; flex-wrap: wrap; }
+  .choice { flex: 1; min-width: 200px; display: flex; align-items: center; gap: 8px; background: #f7fafd; border: 1.5px solid #d7e0ec; border-radius: 10px; padding: 12px 14px; font-size: 16.5px; font-weight: 600; color: #0b2545; cursor: pointer; margin-bottom: 0; }
+  .choice input { width: 18px; height: 18px; accent-color: #005DAA; }
+  .addr-block { border: 1.5px solid #d7e0ec; border-radius: 12px; padding: 14px; margin-bottom: 18px; background: #f7fafd; }
+  .addr-block label { font-size: 16.5px; }
+  .addr-block p.hint { font-size: 13px; color: #5a6b7d; margin-top: 8px; }
 
   .btn {
     width: 100%;
@@ -202,7 +201,7 @@
 
         <div class="field">
           <label for="email">Email</label>
-          <input type="email" id="email" autocomplete="email" placeholder="you@example.com" required>
+          <input type="email" id="email" autocomplete="email" placeholder="you@example.com">
         </div>
 
         <div class="field">
@@ -251,30 +250,35 @@
           </select>
         </div>
 
-        <details class="addr" id="addrDetails">
-          <summary>📬 Want a birthday card in the mail too? <span class="opt">(optional)</span></summary>
-          <div class="inner">
-            <div class="field">
-              <label for="addrStreet">Street Address <span class="opt">(optional)</span></label>
-              <input type="text" id="addrStreet" autocomplete="street-address" placeholder="123 Main St, Apt 4">
-            </div>
-            <div class="row">
-              <div class="field">
-                <label for="addrCity">City <span class="opt">(optional)</span></label>
-                <input type="text" id="addrCity" autocomplete="address-level2">
-              </div>
-              <div class="field">
-                <label for="addrState">State <span class="opt">(optional)</span></label>
-                <input type="text" id="addrState" autocomplete="address-level1" placeholder="VA">
-              </div>
-              <div class="field">
-                <label for="addrZip">ZIP <span class="opt">(optional)</span></label>
-                <input type="text" id="addrZip" autocomplete="postal-code" inputmode="numeric">
-              </div>
-            </div>
-            <p class="hint">Add your mailing address and we will also send a printed birthday card to your home. Your address is used only for the birthday card.</p>
+        <div class="field">
+          <span class="big-label">How do you want your birthday code?</span>
+          <div class="choice-row">
+            <label class="choice"><input type="radio" name="method" value="email" checked> 📧 By email</label>
+            <label class="choice"><input type="radio" name="method" value="mail"> 📬 By mail — printed card</label>
           </div>
-        </details>
+        </div>
+
+        <div class="addr-block" id="addrBlock" style="display:none">
+          <div class="field">
+            <label for="addrStreet">Street Address</label>
+            <input type="text" id="addrStreet" autocomplete="street-address" placeholder="123 Main St, Apt 4">
+          </div>
+          <div class="row">
+            <div class="field">
+              <label for="addrCity">City</label>
+              <input type="text" id="addrCity" autocomplete="address-level2">
+            </div>
+            <div class="field">
+              <label for="addrState">State</label>
+              <input type="text" id="addrState" autocomplete="address-level1" placeholder="VA">
+            </div>
+            <div class="field">
+              <label for="addrZip">ZIP</label>
+              <input type="text" id="addrZip" autocomplete="postal-code" inputmode="numeric">
+            </div>
+          </div>
+          <p class="hint">We will mail your printed birthday card to this address. It is used only for the Birthday Club.</p>
+        </div>
 
         <button type="submit" class="btn" id="submitBtn">🎂 Join the Birthday Club</button>
         <p class="privacy">We respect your privacy. Your information is used only for the Birthday Club and is never sold.</p>
@@ -284,7 +288,7 @@
     <div id="successArea" class="success">
       <div class="big">🎉</div>
       <h3>You're in!</h3>
-      <p>Welcome to the Birthday Club. Watch your email around your birthday — your free entrée code will be on its way.</p>
+      <p id="successMsg">Welcome to the Birthday Club. Watch your email around your birthday — your free entrée code will be on its way.</p>
     </div>
   </div>
 
@@ -312,6 +316,16 @@
   var form = document.getElementById("signupForm");
   var msgBox = document.getElementById("msgBox");
   var submitBtn = document.getElementById("submitBtn");
+
+  // Delivery method choice: email OR mail — show the address block only for mail
+  var addrBlock = document.getElementById("addrBlock");
+  function syncMethod() {
+    var m = document.querySelector('input[name="method"]:checked');
+    addrBlock.style.display = (m && m.value === "mail") ? "block" : "none";
+  }
+  var methodRadios = document.querySelectorAll('input[name="method"]');
+  for (var ri = 0; ri < methodRadios.length; ri++) methodRadios[ri].addEventListener("change", syncMethod);
+  syncMethod();
 
   function showMsg(kind, text) {
     msgBox.className = "msg " + kind;
@@ -343,8 +357,14 @@
       showMsg("err", "Please enter your first and last name.");
       return;
     }
-    if (!validEmail(email)) {
+    var methodEl = document.querySelector('input[name="method"]:checked');
+    var method = methodEl ? methodEl.value : "email";
+    if (method === "email" && !validEmail(email)) {
       showMsg("err", "Please enter a valid email address — your birthday code will be sent there.");
+      return;
+    }
+    if (method === "mail" && email && !validEmail(email)) {
+      showMsg("err", "That email doesn't look right — please check it, or leave it blank.");
       return;
     }
     if (!month || !day || !year) {
@@ -365,13 +385,17 @@
     }
     var dob = year + "-" + month + "-" + day;
 
-    // Optional mailing address (for the mailed birthday card)
+    // Mailing address — required only when the guest chose the mailed card
     var street = document.getElementById("addrStreet").value.trim();
     var city = document.getElementById("addrCity").value.trim();
     var state = document.getElementById("addrState").value.trim();
     var zip = document.getElementById("addrZip").value.trim();
     var address = null;
-    if (street || city || state || zip) {
+    if (method === "mail") {
+      if (!street || !city || !state || !zip) {
+        showMsg("err", "Please enter your full mailing address — your birthday card will be mailed there.");
+        return;
+      }
       address = { street: street, city: city, state: state, zip: zip };
     }
 
@@ -393,52 +417,70 @@
       return (h2 >>> 0).toString(16).padStart(8, "0") + (h1 >>> 0).toString(16).padStart(8, "0");
     }
     var emailKey = emailHash(email);
-    fetch(DB + "/birthdayClub/emails/" + emailKey + ".json")
-      .then(function (r) {
-        if (!r.ok) throw new Error("read failed");
+    var payload = {
+      firstName: firstName,
+      lastName: lastName,
+      email: email,
+      dob: dob,
+      store: store,
+      method: method,
+      address: address,
+      createdAt: new Date().toISOString()
+    };
+
+    function finishSignup() {
+      document.getElementById("formArea").style.display = "none";
+      document.getElementById("successMsg").textContent = method === "mail"
+        ? "Welcome to the Birthday Club. Watch your mailbox around your birthday — your birthday card will be on its way."
+        : "Welcome to the Birthday Club. Watch your email around your birthday — your free entrée code will be on its way.";
+      var sa = document.getElementById("successArea");
+      sa.style.display = "block";
+      sa.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
+
+    function doSignup() {
+      return fetch(DB + "/birthdayClub/signups.json", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      }).then(function (r) {
+        if (!r.ok) throw new Error("write failed");
         return r.json();
-      })
-      .then(function (existing) {
-        if (existing) {
-          submitBtn.disabled = false;
-          submitBtn.textContent = "🎂 Join the Birthday Club";
-          showMsg("dup", "This email is already registered. You're all set — watch your inbox around your birthday!");
-          return null;
-        }
-        var payload = {
-          firstName: firstName,
-          lastName: lastName,
-          email: email,
-          dob: dob,
-          store: store,
-          address: address,
-          createdAt: new Date().toISOString()
-        };
-        return fetch(DB + "/birthdayClub/signups.json", {
-          method: "POST",
+      }).then(function () {
+        if (!email) return null;
+        return fetch(DB + "/birthdayClub/emails/" + emailKey + ".json", {
+          method: "PUT",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload)
-        }).then(function (r) {
-          if (!r.ok) throw new Error("write failed");
-          return r.json();
-        }).then(function () {
-          return fetch(DB + "/birthdayClub/emails/" + emailKey + ".json", {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ at: new Date().toISOString() })
-          });
-        }).then(function () {
-          document.getElementById("formArea").style.display = "none";
-          var sa = document.getElementById("successArea");
-          sa.style.display = "block";
-          sa.scrollIntoView({ behavior: "smooth", block: "center" });
+          body: JSON.stringify({ at: new Date().toISOString() })
         });
-      })
-      .catch(function () {
-        submitBtn.disabled = false;
-        submitBtn.textContent = "🎂 Join the Birthday Club";
-        showMsg("err", "Something went wrong while signing you up. Please try again in a moment.");
-      });
+      }).then(finishSignup);
+    }
+
+    function signupFailed() {
+      submitBtn.disabled = false;
+      submitBtn.textContent = "🎂 Join the Birthday Club";
+      showMsg("err", "Something went wrong while signing you up. Please try again in a moment.");
+    }
+
+    if (email) {
+      fetch(DB + "/birthdayClub/emails/" + emailKey + ".json")
+        .then(function (r) {
+          if (!r.ok) throw new Error("read failed");
+          return r.json();
+        })
+        .then(function (existing) {
+          if (existing) {
+            submitBtn.disabled = false;
+            submitBtn.textContent = "🎂 Join the Birthday Club";
+            showMsg("dup", "This email is already registered. You're all set — watch your inbox around your birthday!");
+            return null;
+          }
+          return doSignup();
+        })
+        .catch(signupFailed);
+    } else {
+      doSignup().catch(signupFailed);
+    }
   });
 })();
 </script>
