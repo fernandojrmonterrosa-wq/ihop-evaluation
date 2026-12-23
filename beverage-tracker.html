@@ -47,8 +47,9 @@ tr.low td{color:var(--mut)}
 ol.act{margin:0;padding:14px 18px 14px 36px}ol.act li{margin:5px 0}
 footer{color:var(--mut);font-size:12px;margin-top:24px;border-top:1px solid var(--line);padding-top:12px}
 button.chip{font:inherit;font-weight:600}
-.srv{margin-bottom:14px}.srv .sum{padding:8px 14px;color:var(--mut);font-size:12px}
-@media print{@page{size:letter;margin:10mm}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{background:#fff;color:#10213d;font-size:10px}.wrap{padding:0;max-width:none}.wrap>*:not(#private),body>a,#private>p{display:none!important}#private h2{display:none}.srv{break-after:page;border:0;background:#fff;margin:0}.srv:last-of-type{break-after:auto}.srv h3{background:#004B93!important;color:#fff;border-bottom:4px solid #E4002B}.srv .sum{color:#44546f}.srv th{background:#0B1F3A;color:#fff}.srv td{padding:2.5px 7px;border-color:#dde3ee}.srv td a{color:inherit}.srv tr.low td{color:#8793a8}.srv .g{background:#d5f3e1;color:#0b6b37}.srv .a{background:#ffeeb8;color:#7a5600}.srv .r{background:#ffd9df;color:#a30021}.srv .n{background:#eef1f6;color:#8793a8}}
+.srv{margin-bottom:14px}.srv tr.hg td{background:rgba(52,199,120,.26)}.srv tr.ha td{background:rgba(255,199,44,.24)}.srv tr.hr td{background:rgba(255,92,116,.3)}.srv .sum{padding:8px 14px;color:var(--mut);font-size:12px}
+@media print{@page{size:letter;margin:10mm}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{background:#fff;color:#10213d;font-size:10px}.wrap{padding:0;max-width:none}.wrap>*:not(#private),body>a,#private>p{display:none!important}#private h2{display:none}.srv{break-after:page;border:0;background:#fff;margin:0}.srv:last-of-type{break-after:auto}.srv h3{background:#004B93!important;color:#fff;border-bottom:4px solid #E4002B}.srv .sum{color:#44546f}.srv th{background:#0B1F3A;color:#fff}.srv td{padding:2.5px 7px;border-color:#dde3ee}.srv td a{color:inherit}.srv tr.low td{color:#8793a8}.srv tr.hg td{background:#d5f3e1}.srv tr.ha td{background:#ffeeb8}.srv tr.hr td{background:#ffd9df}.srv .g{background:#d5f3e1;color:#0b6b37}.srv .a{background:#ffeeb8;color:#7a5600}.srv .r{background:#ffd9df;color:#a30021}.srv .n{background:#eef1f6;color:#8793a8}}
+#pv-pdf{display:block;margin-top:10px;background:#FFC72C;border:2px solid #fff;color:#0B1F3A;font-size:16px;font-weight:800;padding:12px 22px;box-shadow:0 0 16px rgba(255,199,44,.75)}
 </style>
 </head>
 <body>
@@ -115,7 +116,7 @@ const bar=inner=>'<h2>Every server by store — quarter to date</h2><div class="
 const who=()=>' <button class="chip" id="pv-out">Sign out</button>';
 const block=x=>{let i=0;const rows=(data.stores['s'+x.id]||[]).map(r=>({...r,p:r.b/r.s,low:r.s<250})).sort((a,b)=>a.low-b.low||b.p-a.p);
  const s=rows.reduce((t,r)=>t+r.s,0),b=rows.reduce((t,r)=>t+r.b,0),n=rows.filter(r=>!r.low).length,on=rows.filter(r=>!r.low&&r.p>=GOAL).length;
- return '<div class="box srv"><h3><a href="#s-'+x.id+'" style="color:inherit">Store #'+x.id+'</a> · '+x.d+' · QTD '+pct(b/s)+'</h3><div class="sum">Dine-in sales '+$(s)+' · Beverage '+$(b)+' · Servers at goal '+on+' of '+n+'</div><div class="scroll"><table><thead><tr><th>#</th><th class="t">Server</th><th>Dine-in sales</th><th>Beverage</th><th>Bev %</th><th>$ short of 20%</th></tr></thead><tbody>'+rows.map(r=>'<tr class="'+(r.low?'low':'')+'"><td>'+(r.low?'—':++i)+'</td><td class="t">'+esc(r.n)+'</td><td>'+$(r.s)+'</td><td>'+$(r.b)+'</td><td>'+(r.low?'<span class="p n">'+pct(r.p)+'</span>':pill(r.p))+'</td><td>'+(!r.low&&r.p<GOAL?$(GOAL*r.s-r.b):'—')+'</td></tr>').join('')+'</tbody></table></div></div>'};
+ return '<div class="box srv"><h3><a href="#s-'+x.id+'" style="color:inherit">Store #'+x.id+'</a> · '+x.d+' · QTD '+pct(b/s)+'</h3><div class="sum">Dine-in sales '+$(s)+' · Beverage '+$(b)+' · Servers at goal '+on+' of '+n+'</div><div class="scroll"><table><thead><tr><th>#</th><th class="t">Server</th><th>Dine-in sales</th><th>Beverage</th><th>Bev %</th><th>$ short of 20%</th></tr></thead><tbody>'+rows.map(r=>'<tr class="'+(r.low?'low':r.p>=GOAL?'hg':r.p>=.18?'ha':'hr')+'"><td>'+(r.low?'—':++i)+'</td><td class="t">'+esc(r.n)+'</td><td>'+$(r.s)+'</td><td>'+$(r.b)+'</td><td>'+(r.low?'<span class="p n">'+pct(r.p)+'</span>':pill(r.p))+'</td><td>'+(!r.low&&r.p<GOAL?$(GOAL*r.s-r.b):'—')+'</td></tr>').join('')+'</tbody></table></div></div>'};
 function makePdf(){
  const doc=new window.jspdf.jsPDF({unit:'mm',format:'letter'}),W=doc.internal.pageSize.getWidth();
  const h=location.hash.slice(1),x=stores.find(s=>'s-'+s.id===h),d=x?x.d:KEY[h];
@@ -134,11 +135,11 @@ function makePdf(){
  let first=true;const next=()=>{if(!first)doc.addPage();first=false};
  if(!x){next();header('Store ranking - Quarter to date',week+'  |  Goal 20%+'+(d?'  |  '+d:''));
   const list=rank.filter(z=>!d||z.d===d);
-  grid(['Rank','Store','District','Dine-in sales','Beverage','Bev %','Servers at goal','$ short of 20%'],list.map((z,i)=>[i+1,'#'+z.id,z.d.replace(' District',''),$(z.s),$(z.b),pct(z.p),z.on+'/'+z.n,z.p<GOAL?$(GOAL*z.s-z.b):'On goal']),[1,2],c=>{if(c.column.index===5){const k=color(list[c.row.index].p);c.cell.styles.fillColor=k[0];c.cell.styles.textColor=k[1];c.cell.styles.fontStyle='bold'}});foot()}
+  grid(['Rank','Store','District','Dine-in sales','Beverage','Bev %','Servers at goal','$ short of 20%'],list.map((z,i)=>[i+1,'#'+z.id,z.d.replace(' District',''),$(z.s),$(z.b),pct(z.p),z.on+'/'+z.n,z.p<GOAL?$(GOAL*z.s-z.b):'On goal']),[1,2],c=>{const k=color(list[c.row.index].p);c.cell.styles.fillColor=k[0];if(c.column.index===5){c.cell.styles.textColor=k[1];c.cell.styles.fontStyle='bold'}});foot()}
  pick.forEach(z=>{next();header('Store #'+z.id+'   '+pct(z.p),z.d+'  |  '+week+'  |  Company rank #'+(rank.indexOf(z)+1)+' of '+rank.length);
   doc.setTextColor(16,33,61);doc.setFontSize(9);doc.text('Dine-in sales '+$(z.s)+'    Beverage sales '+$(z.b)+'    Servers at goal '+z.on+' of '+z.n,10,39);
-  let i=0;grid(['#','Server','Dine-in sales','Beverage','Bev %','$ short of 20%'],z.rows.map(r=>[r.low?'-':++i,r.n,$(r.s),$(r.b),pct(r.p),!r.low&&r.p<GOAL?$(GOAL*r.s-r.b):'-']),[1],c=>{const r=z.rows[c.row.index];if(r.low){c.cell.styles.textColor=[135,147,168]}else if(c.column.index===4){const k=color(r.p);c.cell.styles.fillColor=k[0];c.cell.styles.textColor=k[1];c.cell.styles.fontStyle='bold'}});
-  doc.setFontSize(7.5);doc.setTextColor(86,103,131);doc.text('Eat In orders only. Gift cards and donations removed. Servers under $250 in sales are in grey and not ranked.',10,doc.lastAutoTable.finalY+4);foot()});
+  let i=0;grid(['#','Server','Dine-in sales','Beverage','Bev %','$ short of 20%'],z.rows.map(r=>[r.low?'-':++i,r.n,$(r.s),$(r.b),pct(r.p),!r.low&&r.p<GOAL?$(GOAL*r.s-r.b):'-']),[1],c=>{const r=z.rows[c.row.index];if(r.low){c.cell.styles.textColor=[135,147,168]}else{const k=color(r.p);c.cell.styles.fillColor=k[0];if(c.column.index===4){c.cell.styles.textColor=k[1];c.cell.styles.fontStyle='bold'}}});
+  doc.setFontSize(7.5);doc.setTextColor(86,103,131);doc.text('Green = 20% or more (goal). Yellow = 18% to 19.99%. Red = under 18%. Eat In orders only. Gift cards and donations removed. Servers under $250 in sales are in grey and not ranked.',10,doc.lastAutoTable.finalY+4,{maxWidth:W-20});foot()});
  doc.save('IHOP_Beverage_QTD_'+(x?'Store_'+x.id:d?d.replace(/ /g,'_'):'All_Stores')+'.pdf');
 }
 function draw(){
@@ -147,7 +148,7 @@ function draw(){
  else if(!data){box.innerHTML=bar(user?'No server data loaded yet. Choose the server data file: <input type="file" id="pv-file" accept=".json">'+who():'The server list is not available yet. <button class="chip" id="pv-in">Owner sign-in</button>')}
  else{const h=location.hash.slice(1),x=stores.find(s=>'s-'+s.id===h),d=x?x.d:KEY[h];
   const groups=Object.entries(DIST).filter(([k])=>!d||k===d).map(([k,ids])=>'<h2>'+k+'</h2>'+ids.filter(id=>!x||x.id===id).map(id=>block(stores.find(s=>s.id===id))).join('')).filter(g=>g.includes('class="box srv"')).join('');
-  box.innerHTML='<h2>Every server by store — quarter to date</h2><p>Quarter to date, '+esc(data.week)+'. Grey rows are under $250 in sales.'+(user?who():'')+' <button class="chip" id="pv-pdf">Download PDF — QTD by store</button></p>'+groups}
+  box.innerHTML='<h2>Every server by store — quarter to date</h2><p>Quarter to date, '+esc(data.week)+'. Green = 20% or more (goal). Yellow = 18% to 19.99%. Red = under 18%. Grey rows are under $250 in sales.'+(user?who():'')+' <button class="chip" id="pv-pdf">⬇ Download PDF — QTD by store</button></p>'+groups}
  const pd=document.getElementById('pv-pdf');if(pd)pd.onclick=()=>{try{makePdf()}catch(e){alert('Could not create the PDF. Check your connection, refresh and try again.')}};
  const i=document.getElementById('pv-in'),o=document.getElementById('pv-out'),f=document.getElementById('pv-file');
  if(i)i.onclick=()=>firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>{msg='Sign-in failed: '+e.message;draw()});
