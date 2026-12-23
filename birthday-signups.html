@@ -244,6 +244,20 @@
 
     <div class="card" id="listCard">
       <h2>All Signups</h2>
+      <p style="margin:0 0 12px"><button type="button" class="act-btn" id="manualToggle" style="font-size:13.5px;padding:7px 14px">+ Manual Code</button>
+      <span style="font-size:12.5px;color:#66727f">Create a code by hand for a guest who is not on the list.</span></p>
+      <div class="manual-panel hidden" id="manualPanel">
+        <h3>Create a code manually</h3>
+        <div class="manual-grid">
+          <div class="field"><label for="manName">Guest name *</label><input type="text" id="manName" placeholder="Full name"></div>
+          <div class="field"><label for="manEmail">Email (optional)</label><input type="email" id="manEmail" placeholder="guest@email.com"></div>
+          <div class="field"><label for="manStore">Store</label><select id="manStore"></select></div>
+          <div class="field"><label for="manFrom">Valid from</label><input type="date" id="manFrom"></div>
+          <div class="field"><label for="manTo">Valid to</label><input type="date" id="manTo"></div>
+        </div>
+        <p style="margin:12px 0 0"><button type="button" class="act-btn" id="manCreate" style="font-size:13.5px;padding:7px 14px">Create Code</button>
+        <span id="manMsg" style="font-size:12.5px;margin-left:8px"></span></p>
+      </div>
       <p class="sub">Newest first.</p>
       <div class="toolbar">
         <div class="field">
@@ -257,7 +271,7 @@
       </div>
       <div class="table-scroll">
         <table>
-          <thead><tr><th>Name</th><th>Email</th><th>Birthday</th><th>Store</th><th>Method</th><th>Signed Up</th></tr></thead>
+          <thead><tr><th>Name</th><th>Email</th><th>Birthday</th><th>Store</th><th>Method</th><th>Signed Up</th><th>Code</th><th>Actions</th></tr></thead>
           <tbody id="listBody"></tbody>
         </table>
       </div>
@@ -292,6 +306,7 @@
   var db = firebase.database();
 
   var unlocked = false;
+  var codesList = [];
   var storedPinHash = null;
   var signups = [];
 
@@ -400,6 +415,31 @@
       $("emptyCard").classList.remove("hidden");
       $("emptyCard").querySelector(".empty-note").textContent = "Could not load signups: " + e.message;
     });
+    db.ref("birthdayClub/codes").on("value", function (snap) {
+      var val = snap.val() || {};
+      codesList = Object.keys(val).map(function (k) {
+        var c = val[k] || {};
+        c._code = k;
+        return c;
+      });
+      if (signups.length) renderList();
+    });
+  }
+
+  function isoDate(d) {
+    var m = String(d.getMonth() + 1), day = String(d.getDate());
+    if (m.length === 1) m = "0" + m;
+    if (day.length === 1) day = "0" + day;
+    return d.getFullYear() + "-" + m + "-" + day;
+  }
+  function codeFor(s) {
+    var email = String(s.email || "").toLowerCase();
+    var cands = codesList.filter(function (c) {
+      return c.signupId === s._key || (email && String(c.email || "").toLowerCase() === email);
+    });
+    if (!cands.length) return null;
+    cands.sort(function (a, b) { return String(b.validTo || "").localeCompare(String(a.validTo || "")); });
+    return cands[0];
   }
 
   function methodOf(s) { if (s.method === "mail") return "Mail card"; if (s.method === "email") return "Email"; return s.address ? "Mail card" : "Email"; }
@@ -479,13 +519,172 @@
       return true;
     });
     $("listBody").innerHTML = rows.map(function (s) {
-      return "<tr><td>" + esc((s.firstName || "") + " " + (s.lastName || "")) + "</td><td>" +
+      var name = (s.firstName || "") + " " + (s.lastName || "");
+      var codeCell, actCell;
+      if (s.optedOut) {
+        codeCell = '<span class="out-badge">Opted out</span>';
+        actCell = '<button type="button" class="act-btn" data-act="out" data-id="' + s._key + '">Reactivate</button>';
+      } else {
+        var c = codeFor(s);
+        if (c) {
+          codeCell = '<span class="code-chip">' + esc(c._code) + "</span>" +
+            (c.used ? '<span class="used-badge">Used</span>' : "") +
+            '<span class="code-valid">' + esc(c.validFrom || "") + " to " + esc(c.validTo || "") + "</span>";
+        } else {
+          codeCell = '<span style="color:#98a2ad">\u2014</span>';
+        }
+        actCell =
+          (c && !c.used ? "" : '<button type="button" class="act-btn" data-act="gen" data-id="' + s._key + '">Generate Code</button>') +
+          '<button type="button" class="act-btn" data-act="edit" data-id="' + s._key + '">Edit Email</button>' +
+          '<button type="button" class="act-btn warn" data-act="out" data-id="' + s._key + '">Opt Out</button>';
+      }
+      return '<tr' + (s.optedOut ? ' class="is-out"' : "") + "><td>" + esc(name) + "</td><td>" +
         esc(s.email || "") + "</td><td>" + fmtDob(s.dob) + "</td><td>" + esc(s.store || "") + "</td><td>" +
         '<span class="tag ' + (methodOf(s) === "Mail card" ? "mail" : "email") + '">' + methodOf(s) + "</span></td><td>" +
-        fmtDate(s.createdAt) + "</td></tr>";
+        fmtDate(s.createdAt) + "</td><td>" + codeCell + "</td><td>" + actCell + "</td></tr>";
     }).join("");
     $("listEmpty").classList.toggle("hidden", rows.length !== 0);
   }
+
+  // ---------- Row actions: generate code / edit email / opt out ----------
+  function findSignup(id) {
+    for (var i = 0; i < signups.length; i++) if (signups[i]._key === id) return signups[i];
+    return null;
+  }
+  function randomCode() {
+    var A = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+    function part() {
+      var s = "";
+      for (var i = 0; i < 4; i++) s += A.charAt(Math.floor(Math.random() * A.length));
+      return s;
+    }
+    return part() + "-" + part();
+  }
+  function generateCode(s, btn) {
+    var nb = nextBirthday(s.dob);
+    if (!nb) { alert("This guest has no valid birthday on file."); return; }
+    var from = new Date(nb.date.getFullYear(), nb.date.getMonth(), nb.date.getDate() - 7);
+    var to = new Date(nb.date.getFullYear(), nb.date.getMonth(), nb.date.getDate() + 7);
+    btn.disabled = true; btn.textContent = "Generating\u2026";
+    var tries = 0;
+    function attempt() {
+      tries++;
+      var code = randomCode();
+      var ref = db.ref("birthdayClub/codes/" + code);
+      ref.once("value").then(function (snap) {
+        if (snap.exists() && tries < 8) { attempt(); return; }
+        var rec = {
+          email: s.email || "",
+          validFrom: isoDate(from),
+          validTo: isoDate(to),
+          used: false,
+          name: ((s.firstName || "") + " " + (s.lastName || "")).trim(),
+          store: s.store || "",
+          signupId: s._key,
+          source: "tracker",
+          createdAt: new Date().toISOString()
+        };
+        return ref.set(rec).then(function () {
+          window.prompt("Code generated for " + rec.name + " \u2014 copy it:", code);
+        });
+      }).catch(function (e) {
+        alert("Could not generate the code: " + e.message);
+      }).then(function () {
+        btn.disabled = false; btn.textContent = "Generate Code";
+      });
+    }
+    attempt();
+  }
+  function editEmail(s) {
+    var name = ((s.firstName || "") + " " + (s.lastName || "")).trim();
+    var ne = window.prompt("Email for " + name + ":", s.email || "");
+    if (ne === null) return;
+    ne = ne.trim();
+    if (!/.+@.+\..+/.test(ne)) { alert("That does not look like a valid email address."); return; }
+    db.ref("birthdayClub/signups/" + s._key).update({ email: ne }).catch(function (e) {
+      alert("Could not save the email: " + e.message);
+    });
+  }
+  function toggleOptOut(s) {
+    var name = ((s.firstName || "") + " " + (s.lastName || "")).trim();
+    if (s.optedOut) {
+      db.ref("birthdayClub/signups/" + s._key).update({ optedOut: false }).catch(function (e) {
+        alert("Could not reactivate: " + e.message);
+      });
+    } else {
+      if (!window.confirm("Opt " + name + " out of the Birthday Club? They will not receive codes or birthday emails.")) return;
+      db.ref("birthdayClub/signups/" + s._key).update({ optedOut: true }).catch(function (e) {
+        alert("Could not save the opt-out: " + e.message);
+      });
+    }
+  }
+  $("listBody").addEventListener("click", function (ev) {
+    var btn = ev.target.closest ? ev.target.closest("button[data-act]") : null;
+    if (!btn) return;
+    var s = findSignup(btn.getAttribute("data-id"));
+    if (!s) return;
+    var act = btn.getAttribute("data-act");
+    if (act === "gen") generateCode(s, btn);
+    else if (act === "edit") editEmail(s);
+    else if (act === "out") toggleOptOut(s);
+  });
+
+  // ---------- Manual code (guest not on the list) ----------
+  STORES.forEach(function (st) {
+    var o = document.createElement("option");
+    o.value = st; o.textContent = st;
+    $("manStore").appendChild(o);
+  });
+  $("manualToggle").addEventListener("click", function () {
+    var p = $("manualPanel");
+    var opening = p.classList.contains("hidden");
+    p.classList.toggle("hidden");
+    if (opening) {
+      var today = new Date();
+      var plus = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 14);
+      if (!$("manFrom").value) $("manFrom").value = isoDate(today);
+      if (!$("manTo").value) $("manTo").value = isoDate(plus);
+      $("manName").focus();
+    }
+  });
+  $("manCreate").addEventListener("click", function () {
+    var name = $("manName").value.trim();
+    var email = $("manEmail").value.trim();
+    var store = $("manStore").value;
+    var from = $("manFrom").value;
+    var to = $("manTo").value;
+    var msg = $("manMsg");
+    function fail(t) { msg.textContent = t; msg.style.color = "#b3261e"; }
+    if (!name) { fail("Enter the guest's name."); return; }
+    if (email && !/.+@.+\..+/.test(email)) { fail("That email does not look valid."); return; }
+    if (!from || !to || to < from) { fail("Check the validity dates."); return; }
+    var btn = $("manCreate");
+    btn.disabled = true; btn.textContent = "Creating\u2026";
+    msg.textContent = "";
+    var tries = 0;
+    function attempt() {
+      tries++;
+      var code = randomCode();
+      var ref = db.ref("birthdayClub/codes/" + code);
+      ref.once("value").then(function (snap) {
+        if (snap.exists() && tries < 8) { attempt(); return; }
+        var rec = {
+          email: email, validFrom: from, validTo: to, used: false,
+          name: name, store: store, source: "manual",
+          createdAt: new Date().toISOString()
+        };
+        return ref.set(rec).then(function () {
+          btn.disabled = false; btn.textContent = "Create Code";
+          window.prompt("Manual code created for " + name + " \u2014 copy it:", code);
+          $("manName").value = ""; $("manEmail").value = "";
+        });
+      }).catch(function (e) {
+        btn.disabled = false; btn.textContent = "Create Code";
+        fail("Could not create the code: " + e.message);
+      });
+    }
+    attempt();
+  });
 
   // Store filter options
   STORES.forEach(function (st) {
