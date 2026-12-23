@@ -181,7 +181,7 @@
   <div class="card gate hidden" id="pinCreateScreen">
     <div class="lock">🔑</div>
     <h2>Create the Team PIN</h2>
-    <p class="sub">Choose a 4–6 digit PIN for this tracker. Fernando, Mike and Maria will all use this same PIN.</p>
+    <p class="sub">Choose a 4–6 digit PIN for this tracker. Mike and Maria will use this PIN. (Fernando can also enter anytime with his Gmail — see the button on the PIN screen.)</p>
     <div id="pinCreateMsg" class="msg"></div>
     <form id="pinCreateForm" novalidate>
       <div class="field">
@@ -201,6 +201,8 @@
     <div class="lock">🔑</div>
     <h2>Enter Your PIN</h2>
     <p class="sub">This tracker stays locked until you enter the team PIN.</p>
+    <button class="btn" id="googleBtnEnter" type="button" style="background:#fff;color:#0B2545;border:2px solid #0B2545;margin-bottom:10px">Sign in with Google — owner only (Fernando)</button>
+    <p class="sub" style="margin:0 0 12px">Fernando: your Gmail opens the tracker with no PIN. Everyone else uses the team PIN below.</p>
     <div id="pinEnterMsg" class="msg"></div>
     <form id="pinEnterForm" novalidate>
       <div class="field">
@@ -340,11 +342,15 @@
     });
   }
 
-  // ---------- Gate: anonymous session, then the shared PIN ----------
-  auth.signInAnonymously().then(function () {
-    return db.ref("birthdayClub/admin/pinHash").once("value");
-  }).then(function (snap) {
-    storedPinHash = snap.val();
+  // ---------- Gate: owner enters with his Gmail; everyone else uses the shared PIN ----------
+  var OWNER_EMAIL = "fernandojrmonterrosa@gmail.com";
+  var gateBooted = false;
+  function loadPinHash() {
+    return db.ref("birthdayClub/admin/pinHash").once("value").then(function (snap) {
+      storedPinHash = snap.val();
+    });
+  }
+  function showGate() {
     if (storedPinHash) {
       show("pinEnterScreen");
       $("pinEntry").focus();
@@ -352,9 +358,43 @@
       show("pinCreateScreen");
       $("pinNew").focus();
     }
-  }).catch(function (e) {
-    show("pinEnterScreen");
-    setMsg("pinEnterMsg", "Could not start: " + e.message, "err");
+  }
+  auth.onAuthStateChanged(function (user) {
+    if (user && !user.isAnonymous && user.email === OWNER_EMAIL) {
+      // Owner signed in with Google: no PIN needed (session persists on this browser).
+      loadPinHash().then(function () {
+        if (storedPinHash) { unlock(); } else { show("pinCreateScreen"); }
+      }).catch(function () { unlock(); });
+      return;
+    }
+    if (!user) {
+      auth.signInAnonymously().catch(function (e) {
+        show("pinEnterScreen");
+        setMsg("pinEnterMsg", "Could not start: " + e.message, "err");
+      });
+      return;
+    }
+    if (user.isAnonymous && !gateBooted) {
+      gateBooted = true;
+      loadPinHash().then(showGate).catch(function (e) {
+        show("pinEnterScreen");
+        setMsg("pinEnterMsg", "Could not start: " + e.message, "err");
+      });
+    }
+  });
+
+  $("googleBtnEnter").addEventListener("click", function () {
+    var provider = new firebase.auth.GoogleAuthProvider();
+    auth.signInWithPopup(provider).then(function (res) {
+      var em = (res.user && res.user.email) || "";
+      if (em !== OWNER_EMAIL) {
+        setMsg("pinEnterMsg", "That Google account (" + em + ") is not the owner account. Use the team PIN, or sign in with the owner's Gmail.", "err");
+        auth.signOut().then(function () { auth.signInAnonymously(); });
+      }
+      // Matching owner email: onAuthStateChanged unlocks.
+    }).catch(function (e) {
+      setMsg("pinEnterMsg", "Google sign-in did not finish: " + e.message, "err");
+    });
   });
 
   $("pinCreateForm").addEventListener("submit", function (ev) {
