@@ -584,7 +584,8 @@
       var codeCell, actCell;
       if (s.optedOut) {
         codeCell = '<span class="out-badge">Opted out</span>';
-        actCell = '<button type="button" class="act-btn" data-act="out" data-id="' + s._key + '">Reactivate</button>';
+        actCell = '<button type="button" class="act-btn" data-act="out" data-id="' + s._key + '">Reactivate</button>' +
+        ' <button type="button" class="act-btn warn" data-act="del" data-id="' + s._key + '">Remove</button>';
       } else {
         var c = codeFor(s);
         if (c) {
@@ -597,7 +598,8 @@
         actCell =
           (c && !c.used ? "" : '<button type="button" class="act-btn" data-act="gen" data-id="' + s._key + '">Generate Code</button>') +
           '<button type="button" class="act-btn" data-act="edit" data-id="' + s._key + '">Edit Email</button>' +
-          '<button type="button" class="act-btn warn" data-act="out" data-id="' + s._key + '">Opt Out</button>';
+          '<button type="button" class="act-btn warn" data-act="out" data-id="' + s._key + '">Opt Out</button>' +
+          ' <button type="button" class="act-btn warn" data-act="del" data-id="' + s._key + '">Remove</button>';
       }
       var addrLine = "";
       if (methodOf(s) === "Mail card" && s.address) {
@@ -762,6 +764,29 @@
       });
     }
   }
+
+  function emailHash(str) {
+    var h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+    for (var i = 0; i < str.length; i++) {
+      var ch = str.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761);
+      h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return (h2 >>> 0).toString(16).padStart(8, "0") + (h1 >>> 0).toString(16).padStart(8, "0");
+  }
+  function removeSignup(s) {
+    var name = ((s.firstName || "") + " " + (s.lastName || "")).trim();
+    if (!window.confirm("Remove " + name + " from the Birthday Club list? This deletes the signup completely. Any code already created for them stays in the system.")) return;
+    db.ref("birthdayClub/signups/" + s._key).remove().then(function () {
+      if (s.email) {
+        db.ref("birthdayClub/emails/" + emailHash(String(s.email).trim().toLowerCase())).remove().catch(function () {});
+      }
+    }).catch(function (e) {
+      alert("Could not remove the signup: " + e.message);
+    });
+  }
   $("listBody").addEventListener("click", function (ev) {
     var btn = ev.target.closest ? ev.target.closest("button[data-act]") : null;
     if (!btn) return;
@@ -771,6 +796,7 @@
     if (act === "gen") generateCode(s, btn);
     else if (act === "edit") editEmail(s);
     else if (act === "out") toggleOptOut(s);
+    else if (act === "del") removeSignup(s);
   });
 
   // ---------- Manual code (guest not on the list) ----------
