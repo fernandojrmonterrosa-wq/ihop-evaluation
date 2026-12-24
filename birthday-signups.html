@@ -129,6 +129,24 @@
   .tag.email { background: #e3f0fb; color: #005DAA; }
   .tag.mail { background: #fdecec; color: #b3122e; }
   .addr-line { font-size: 12.5px; color: #5a6b7d; margin-top: 3px; line-height: 1.35; }
+  #printArea { display: none; }
+  .mail-card { width: 7.4in; margin: 0 auto .3in; border: 1.5px solid #c9d4e2; border-radius: 16px; overflow: hidden; font-family: Arial, Helvetica, sans-serif; color: #1c2b3a; page-break-inside: avoid; background: #fff; }
+  .mail-card .mc-logo { text-align: center; padding: 14px 0 4px; }
+  .mail-card .mc-logo img { height: 54px; }
+  .mail-card .mc-photo { height: 140px; background: url('birthday-pancakes.jpg') center 38%/cover; }
+  .mail-card .mc-band { background: #0B2545; color: #fff; text-align: center; padding: 10px 16px; }
+  .mail-card .mc-band .mc-store { font-size: 11px; letter-spacing: 3px; font-weight: 700; }
+  .mail-card .mc-band .mc-hb { font-size: 26px; font-weight: 800; margin-top: 2px; }
+  .mail-card .mc-body { padding: 14px 26px 6px; text-align: center; font-size: 14.5px; line-height: 1.5; }
+  .mail-card .mc-code { display: inline-block; background: #eef4fb; border: 2px dashed #005DAA; color: #0B2545; font-size: 30px; font-weight: 800; letter-spacing: 4px; padding: 8px 24px; border-radius: 10px; margin: 10px 0 6px; }
+  .mail-card .mc-terms { font-size: 10.5px; color: #5a6b7d; text-align: center; padding: 0 26px 10px; }
+  .mail-card .mc-mail { border-top: 2px dashed #b6c3d4; padding: 12px 26px 16px; font-size: 14px; line-height: 1.45; }
+  .mail-card .mc-mail .mc-mail-label { font-size: 10px; letter-spacing: 2px; color: #98a2ad; font-weight: 700; margin-bottom: 4px; }
+  @media print {
+    .pic-banner, .wrap, #kmg-home-btn, #kmg-help-btn { display: none !important; }
+    #printArea { display: block !important; }
+    body { background: #fff !important; }
+  }
   .days { font-weight: 800; color: #E31837; white-space: nowrap; }
   .empty-note { text-align: center; color: #5a6b7d; font-size: 15.5px; padding: 22px 10px; }
   .hidden { display: none !important; }
@@ -249,6 +267,8 @@
       <h2>All Signups</h2>
       <p style="margin:0 0 12px"><button type="button" class="act-btn" id="manualToggle" style="font-size:13.5px;padding:7px 14px">+ Manual Code</button>
       <span style="font-size:12.5px;color:#66727f">Create a code by hand for a guest who is not on the list.</span></p>
+      <p style="margin:0 0 12px"><button type="button" class="act-btn" id="printMailBtn" style="font-size:13.5px;padding:7px 14px">\uD83D\uDDA8 Print Mail Cards</button>
+      <span style="font-size:12.5px;color:#66727f">Print a card with the code and mailing address for every guest who chose the mail card. Missing codes are generated first.</span></p>
       <div class="manual-panel hidden" id="manualPanel">
         <h3>Create a code manually</h3>
         <div class="manual-grid">
@@ -640,6 +660,85 @@
     }
     attempt();
   }
+
+  function ensureCode(s) {
+    var existing = codeFor(s);
+    if (existing) return Promise.resolve(existing);
+    var nb = nextBirthday(s.dob);
+    if (!nb) return Promise.resolve(null);
+    var from = new Date(nb.date.getFullYear(), nb.date.getMonth(), nb.date.getDate() - 7);
+    var to = new Date(nb.date.getFullYear(), nb.date.getMonth(), nb.date.getDate() + 7);
+    function attempt(tries) {
+      var code = randomCode();
+      var ref = db.ref("birthdayClub/codes/" + code);
+      return ref.once("value").then(function (snap) {
+        if (snap.exists() && tries < 8) return attempt(tries + 1);
+        var rec = {
+          email: s.email || "",
+          validFrom: isoDate(from),
+          validTo: isoDate(to),
+          used: false,
+          name: ((s.firstName || "") + " " + (s.lastName || "")).trim(),
+          store: s.store || "",
+          signupId: s._key,
+          source: "tracker-print",
+          createdAt: new Date().toISOString()
+        };
+        return ref.set(rec).then(function () {
+          rec._code = code;
+          codesList.push(rec);
+          return rec;
+        });
+      });
+    }
+    return attempt(0);
+  }
+  function fmtLong(iso) {
+    if (!iso) return "";
+    var d = new Date(iso + "T12:00:00");
+    return d.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+  }
+  function printMailCards(btn) {
+    var guests = signups.filter(function (s) { return !s.optedOut && methodOf(s) === "Mail card"; });
+    if (!guests.length) { alert("No guests have chosen the mail card yet."); return; }
+    btn.disabled = true; btn.textContent = "Preparing\u2026";
+    Promise.all(guests.map(function (s) {
+      return ensureCode(s).then(function (c) { return { s: s, c: c }; });
+    })).then(function (rows) {
+      var html = rows.map(function (r) {
+        var s = r.s, c = r.c;
+        var name = ((s.firstName || "") + " " + (s.lastName || "")).trim();
+        var first = s.firstName || name;
+        var city = (s.store || "").replace(/^\d+\s*/, "");
+        var band = ("IHOP " + city).toUpperCase();
+        var storeLine = s.store ? ("IHOP #" + s.store) : "IHOP";
+        var addr = [];
+        if (s.address) {
+          if (s.address.street) addr.push(s.address.street);
+          var cs = [s.address.city, ((s.address.state || "") + " " + (s.address.zip || "")).trim()].filter(Boolean).join(", ");
+          if (cs) addr.push(cs);
+        }
+        return '<div class="mail-card">' +
+          '<div class="mc-logo"><img src="ihop-logo.png" alt="IHOP"></div>' +
+          '<div class="mc-photo"></div>' +
+          '<div class="mc-band"><div class="mc-store">' + esc(band) + '</div><div class="mc-hb">Happy Birthday, ' + esc(first) + '! \uD83C\uDF82</div></div>' +
+          '<div class="mc-body">Your birthday treat is ready: <strong>one FREE entr\u00E9e</strong>, on us.<br>Show this code when you visit:<br>' +
+          '<span class="mc-code">' + esc(c ? (c._code || "") : "\u2014") + '</span><br>' +
+          '<strong>Valid ' + esc(fmtLong(c && c.validFrom)) + ' \u2013 ' + esc(fmtLong(c && c.validTo)) + '</strong><br>' +
+          esc(storeLine) + ' \u00B7 Dine-in \u00B7 One free entr\u00E9e</div>' +
+          '<div class="mc-terms">Valid only at participating locations. Not valid with any other discount, coupon, or offer. Dine-in only. One code per table.</div>' +
+          '<div class="mc-mail"><div class="mc-mail-label">MAIL TO</div>' + esc(name) + '<br>' + addr.map(function (l) { return esc(l); }).join('<br>') + '</div>' +
+        '</div>';
+      }).join("");
+      $("printArea").innerHTML = html;
+      btn.disabled = false; btn.innerHTML = "\uD83D\uDDA8 Print Mail Cards";
+      setTimeout(function () { window.print(); }, 350);
+    }).catch(function (e) {
+      btn.disabled = false; btn.innerHTML = "\uD83D\uDDA8 Print Mail Cards";
+      alert("Could not prepare the cards: " + e.message);
+    });
+  }
+
   function editEmail(s) {
     var name = ((s.firstName || "") + " " + (s.lastName || "")).trim();
     var ne = window.prompt("Email for " + name + ":", s.email || "");
@@ -681,6 +780,7 @@
     $("manStore").appendChild(o);
   });
   $("manualToggle").addEventListener("click", function () {
+  $("printMailBtn").addEventListener("click", function () { printMailCards(this); });
     var p = $("manualPanel");
     var opening = p.classList.contains("hidden");
     p.classList.toggle("hidden");
@@ -742,5 +842,6 @@
   $("searchBox").addEventListener("input", renderList);
 })();
 </script>
+<div id="printArea"></div>
 </body>
 </html>
