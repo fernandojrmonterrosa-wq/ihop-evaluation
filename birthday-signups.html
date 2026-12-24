@@ -129,7 +129,10 @@
   .tag.email { background: #e3f0fb; color: #005DAA; }
   .tag.mail { background: #fdecec; color: #b3122e; }
   .addr-line { font-size: 12.5px; color: #5a6b7d; margin-top: 3px; line-height: 1.35; }
-  .month-row td { background: #eef4fb; color: #0B2545; font-size: 13px; padding: 7px 10px; }
+  .chip-row { display: flex; flex-wrap: wrap; gap: 7px; margin: 0 0 10px; }
+  .chip { border: 1.5px solid #0B2545; background: #fff; color: #0B2545; border-radius: 999px; padding: 5px 13px; font-size: 13px; font-weight: 700; cursor: pointer; }
+  .chip.on { background: #0B2545; color: #fff; }
+  .chip .n { opacity: .65; font-weight: 600; }
   .card-pick { margin: 0 0 6px; font-size: 13.5px; color: #0B2545; font-weight: 600; }
   .card-pick input { width: 17px; height: 17px; vertical-align: -3px; margin-right: 5px; }
   .pick-wrap.skip-print .mail-card { opacity: .38; }
@@ -270,6 +273,8 @@
     <div class="card" id="redeemedCard">
       <h2>✅ Redeemed Codes <span id="redeemedCount" style="font-size:14px;color:#5a6b7d"></span></h2>
       <p class="sub">Codes guests have already used at the register.</p>
+      <div id="redeemedMonths" class="chip-row"></div>
+      <div id="redeemedStores" class="chip-row"></div>
       <div class="table-scroll">
         <table>
           <thead><tr><th>Guest</th><th>Code</th><th>Store</th><th>Valid</th><th>Redeemed</th></tr></thead>
@@ -591,34 +596,45 @@
   }
 
 
+  var redeemedMonth = null, redeemedStore = "ALL";
   function renderRedeemed() {
     var used = codesList.filter(function (c) { return c.used; });
-    var groups = {};
+    $("redeemedCount").textContent = used.length ? "(" + used.length + ")" : "";
+    var byMonth = {};
     used.forEach(function (c) {
       var d = c.usedAt ? new Date(c.usedAt) : null;
       var key = d && !isNaN(d) ? (d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0")) : "No date";
-      (groups[key] = groups[key] || []).push(c);
+      (byMonth[key] = byMonth[key] || []).push(c);
     });
-    var keys = Object.keys(groups).sort().reverse();
-    $("redeemedCount").textContent = used.length ? "(" + used.length + ")" : "";
-    var html = "";
-    keys.forEach(function (k) {
-      var rows = groups[k].slice();
-      rows.sort(function (a, b) {
-        return String(a.store || "").localeCompare(String(b.store || "")) || String(b.usedAt || "").localeCompare(String(a.usedAt || ""));
-      });
+    var mkeys = Object.keys(byMonth).sort().reverse();
+    if (!redeemedMonth || !byMonth[redeemedMonth]) redeemedMonth = mkeys[0] || null;
+    $("redeemedMonths").innerHTML = mkeys.map(function (k) {
       var label = k === "No date" ? "No date" : new Date(k + "-15T12:00:00").toLocaleDateString("en-US", { month: "long", year: "numeric" });
-      var byStore = {};
-      rows.forEach(function (c) { var st = c.store || "\u2014"; byStore[st] = (byStore[st] || 0) + 1; });
-      var storeTxt = Object.keys(byStore).sort().map(function (st) { return esc(st) + ": " + byStore[st]; }).join(" \u00B7 ");
-      html += '<tr class="month-row"><td colspan="5"><strong>' + esc(label) + "</strong> \u2014 " + rows.length + " redeemed" + (storeTxt ? " &nbsp;\u00B7&nbsp; " + storeTxt : "") + "</td></tr>";
-      html += rows.map(function (c) {
-        var when = c.usedAt ? new Date(c.usedAt).toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" }) : "\u2014";
-        return "<tr><td>" + esc(c.name || "") + '</td><td><span class="code-chip">' + esc(c._code) + "</span></td><td>" +
-          esc(c.store || "") + "</td><td>" + esc((c.validFrom || "") + " to " + (c.validTo || "")) + "</td><td>" + esc(when) + "</td></tr>";
-      }).join("");
+      return '<button type="button" class="chip' + (k === redeemedMonth ? " on" : "") + '" data-month="' + k + '">' + esc(label) + ' <span class="n">(' + byMonth[k].length + ")</span></button>";
+    }).join("");
+    Array.prototype.forEach.call($("redeemedMonths").querySelectorAll("[data-month]"), function (b) {
+      b.addEventListener("click", function () { redeemedMonth = b.getAttribute("data-month"); redeemedStore = "ALL"; renderRedeemed(); });
     });
-    $("redeemedBody").innerHTML = html;
+    var rows = redeemedMonth ? byMonth[redeemedMonth].slice() : [];
+    var byStore = {};
+    rows.forEach(function (c) { var st = c.store || "\u2014"; byStore[st] = (byStore[st] || 0) + 1; });
+    var skeys = Object.keys(byStore).sort();
+    if (redeemedStore !== "ALL" && !byStore[redeemedStore]) redeemedStore = "ALL";
+    $("redeemedStores").innerHTML =
+      '<button type="button" class="chip' + (redeemedStore === "ALL" ? " on" : "") + '" data-store="ALL">All stores <span class="n">(' + rows.length + ")</span></button>" +
+      skeys.map(function (st) {
+        return '<button type="button" class="chip' + (st === redeemedStore ? " on" : "") + '" data-store="' + esc(st) + '">' + esc(st) + ' <span class="n">(' + byStore[st] + ")</span></button>";
+      }).join("");
+    Array.prototype.forEach.call($("redeemedStores").querySelectorAll("[data-store]"), function (b) {
+      b.addEventListener("click", function () { redeemedStore = b.getAttribute("data-store"); renderRedeemed(); });
+    });
+    var show = rows.filter(function (c) { return redeemedStore === "ALL" || (c.store || "\u2014") === redeemedStore; });
+    show.sort(function (a, b) { return String(b.usedAt || "").localeCompare(String(a.usedAt || "")); });
+    $("redeemedBody").innerHTML = show.map(function (c) {
+      var when = c.usedAt ? new Date(c.usedAt).toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" }) : "\u2014";
+      return "<tr><td>" + esc(c.name || "") + '</td><td><span class="code-chip">' + esc(c._code) + "</span></td><td>" +
+        esc(c.store || "") + "</td><td>" + esc((c.validFrom || "") + " to " + (c.validTo || "")) + "</td><td>" + esc(when) + "</td></tr>";
+    }).join("");
     $("redeemedEmpty").classList.toggle("hidden", used.length !== 0);
   }
   function renderList() {
