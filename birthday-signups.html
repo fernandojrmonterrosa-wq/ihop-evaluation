@@ -321,6 +321,14 @@
 <a id="kmg-home-btn" href="home.html">🏠 Home<small>Back to Store Tools</small></a>
 <a id="kmg-help-btn" href="ayuda.html?app=birthday-signups">Need Help?<small>Report a website problem</small></a>
 
+<div id="cardView">
+  <div class="noprint" style="max-width:7.6in;margin:0 auto 16px;text-align:center">
+    <button type="button" id="cardPrintBtn" style="font-size:16px;padding:10px 22px;background:#005DAA;color:#fff;border:none;border-radius:8px;cursor:pointer">&#128424; Print these cards</button>
+    <button type="button" id="cardBackBtn" style="font-size:16px;padding:10px 22px;background:#fff;color:#0B2545;border:1.5px solid #0B2545;border-radius:8px;cursor:pointer;margin-left:8px">&#8592; Back to signups</button>
+    <div style="font-size:12.5px;color:#5a6b7d;margin-top:8px">Tip: in the print dialog, turn on &quot;Background graphics&quot; so the photo and blue band print.</div>
+  </div>
+  <div id="cardList"></div>
+</div>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
@@ -894,13 +902,5 @@
   $("searchBox").addEventListener("input", renderList);
 })();
 </script>
-<div id="cardView">
-  <div class="noprint" style="max-width:7.6in;margin:0 auto 16px;text-align:center">
-    <button type="button" id="cardPrintBtn" style="font-size:16px;padding:10px 22px;background:#005DAA;color:#fff;border:none;border-radius:8px;cursor:pointer">&#128424; Print these cards</button>
-    <button type="button" id="cardBackBtn" style="font-size:16px;padding:10px 22px;background:#fff;color:#0B2545;border:1.5px solid #0B2545;border-radius:8px;cursor:pointer;margin-left:8px">&#8592; Back to signups</button>
-    <div style="font-size:12.5px;color:#5a6b7d;margin-top:8px">Tip: in the print dialog, turn on &quot;Background graphics&quot; so the photo and blue band print.</div>
-  </div>
-  <div id="cardList"></div>
-</div>
 </body>
 </html>
