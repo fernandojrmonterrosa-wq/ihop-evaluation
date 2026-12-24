@@ -129,6 +129,7 @@
   .tag.email { background: #e3f0fb; color: #005DAA; }
   .tag.mail { background: #fdecec; color: #b3122e; }
   .addr-line { font-size: 12.5px; color: #5a6b7d; margin-top: 3px; line-height: 1.35; }
+  .month-row td { background: #eef4fb; color: #0B2545; font-size: 13px; padding: 7px 10px; }
   .mail-card { width: 7.4in; margin: 0 auto .3in; border: 1.5px solid #c9d4e2; border-radius: 16px; overflow: hidden; font-family: Arial, Helvetica, sans-serif; color: #1c2b3a; page-break-inside: avoid; background: #fff; }
   .mail-card .mc-logo { text-align: center; padding: 14px 0 4px; }
   .mail-card .mc-logo img { height: 54px; }
@@ -588,13 +589,32 @@
 
   function renderRedeemed() {
     var used = codesList.filter(function (c) { return c.used; });
-    used.sort(function (a, b) { return String(b.usedAt || "").localeCompare(String(a.usedAt || "")); });
+    var groups = {};
+    used.forEach(function (c) {
+      var d = c.usedAt ? new Date(c.usedAt) : null;
+      var key = d && !isNaN(d) ? (d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0")) : "No date";
+      (groups[key] = groups[key] || []).push(c);
+    });
+    var keys = Object.keys(groups).sort().reverse();
     $("redeemedCount").textContent = used.length ? "(" + used.length + ")" : "";
-    $("redeemedBody").innerHTML = used.map(function (c) {
-      var when = c.usedAt ? new Date(c.usedAt).toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" }) : "\u2014";
-      return "<tr><td>" + esc(c.name || "") + '</td><td><span class="code-chip">' + esc(c._code) + "</span></td><td>" +
-        esc(c.store || "") + "</td><td>" + esc((c.validFrom || "") + " to " + (c.validTo || "")) + "</td><td>" + esc(when) + "</td></tr>";
-    }).join("");
+    var html = "";
+    keys.forEach(function (k) {
+      var rows = groups[k].slice();
+      rows.sort(function (a, b) {
+        return String(a.store || "").localeCompare(String(b.store || "")) || String(b.usedAt || "").localeCompare(String(a.usedAt || ""));
+      });
+      var label = k === "No date" ? "No date" : new Date(k + "-15T12:00:00").toLocaleDateString("en-US", { month: "long", year: "numeric" });
+      var byStore = {};
+      rows.forEach(function (c) { var st = c.store || "\u2014"; byStore[st] = (byStore[st] || 0) + 1; });
+      var storeTxt = Object.keys(byStore).sort().map(function (st) { return esc(st) + ": " + byStore[st]; }).join(" \u00B7 ");
+      html += '<tr class="month-row"><td colspan="5"><strong>' + esc(label) + "</strong> \u2014 " + rows.length + " redeemed" + (storeTxt ? " &nbsp;\u00B7&nbsp; " + storeTxt : "") + "</td></tr>";
+      html += rows.map(function (c) {
+        var when = c.usedAt ? new Date(c.usedAt).toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" }) : "\u2014";
+        return "<tr><td>" + esc(c.name || "") + '</td><td><span class="code-chip">' + esc(c._code) + "</span></td><td>" +
+          esc(c.store || "") + "</td><td>" + esc((c.validFrom || "") + " to " + (c.validTo || "")) + "</td><td>" + esc(when) + "</td></tr>";
+      }).join("");
+    });
+    $("redeemedBody").innerHTML = html;
     $("redeemedEmpty").classList.toggle("hidden", used.length !== 0);
   }
   function renderList() {
