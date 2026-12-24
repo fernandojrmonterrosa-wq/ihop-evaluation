@@ -267,7 +267,7 @@
       <h2>All Signups</h2>
       <p style="margin:0 0 12px"><button type="button" class="act-btn" id="manualToggle" style="font-size:13.5px;padding:7px 14px">+ Manual Code</button>
       <span style="font-size:12.5px;color:#66727f">Create a code by hand for a guest who is not on the list.</span></p>
-      <p style="margin:0 0 12px"><button type="button" class="act-btn" id="printMailBtn" style="font-size:13.5px;padding:7px 14px">\uD83D\uDDA8 Print Mail Cards</button>
+      <p style="margin:0 0 12px"><button type="button" class="act-btn" id="printMailBtn" style="font-size:13.5px;padding:7px 14px">🖨 Print Cards to Mail</button>
       <span style="font-size:12.5px;color:#66727f">Print a card with the code and mailing address for every guest who chose the mail card. Missing codes are generated first.</span></p>
       <div class="manual-panel hidden" id="manualPanel">
         <h3>Create a code manually</h3>
@@ -731,10 +731,10 @@
         '</div>';
       }).join("");
       $("printArea").innerHTML = html;
-      btn.disabled = false; btn.innerHTML = "\uD83D\uDDA8 Print Mail Cards";
+      btn.disabled = false; btn.innerHTML = "\uD83D\uDDA8 Print Cards to Mail";
       setTimeout(function () { window.print(); }, 350);
     }).catch(function (e) {
-      btn.disabled = false; btn.innerHTML = "\uD83D\uDDA8 Print Mail Cards";
+      btn.disabled = false; btn.innerHTML = "\uD83D\uDDA8 Print Cards to Mail";
       alert("Could not prepare the cards: " + e.message);
     });
   }
