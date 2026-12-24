@@ -830,9 +830,6 @@
     $("manStore").appendChild(o);
   });
   $("manualToggle").addEventListener("click", function () {
-  $("printMailBtn").addEventListener("click", function () { printMailCards(this); });
-  $("cardPrintBtn").addEventListener("click", function () { window.print(); });
-  $("cardBackBtn").addEventListener("click", function () { document.body.classList.remove("cards-open"); });
     var p = $("manualPanel");
     var opening = p.classList.contains("hidden");
     p.classList.toggle("hidden");
@@ -844,6 +841,9 @@
       $("manName").focus();
     }
   });
+  $("printMailBtn").addEventListener("click", function () { printMailCards(this); });
+  $("cardPrintBtn").addEventListener("click", function () { window.print(); });
+  $("cardBackBtn").addEventListener("click", function () { document.body.classList.remove("cards-open"); });
   $("manCreate").addEventListener("click", function () {
     var name = $("manName").value.trim();
     var email = $("manEmail").value.trim();
