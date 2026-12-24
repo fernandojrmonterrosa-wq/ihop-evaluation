@@ -263,6 +263,19 @@
       <div class="empty-note hidden" id="comingEmpty">No birthdays in the next 30 days.</div>
     </div>
 
+
+    <div class="card" id="redeemedCard">
+      <h2>✅ Redeemed Codes <span id="redeemedCount" style="font-size:14px;color:#5a6b7d"></span></h2>
+      <p class="sub">Codes guests have already used at the register.</p>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Guest</th><th>Code</th><th>Store</th><th>Valid</th><th>Redeemed</th></tr></thead>
+          <tbody id="redeemedBody"></tbody>
+        </table>
+      </div>
+      <div class="empty-note hidden" id="redeemedEmpty">No codes redeemed yet.</div>
+    </div>
+
     <div class="card" id="listCard">
       <h2>All Signups</h2>
       <p style="margin:0 0 12px"><button type="button" class="act-btn" id="manualToggle" style="font-size:13.5px;padding:7px 14px">+ Manual Code</button>
@@ -566,6 +579,18 @@
     renderList();
   }
 
+
+  function renderRedeemed() {
+    var used = codesList.filter(function (c) { return c.used; });
+    used.sort(function (a, b) { return String(b.usedAt || "").localeCompare(String(a.usedAt || "")); });
+    $("redeemedCount").textContent = used.length ? "(" + used.length + ")" : "";
+    $("redeemedBody").innerHTML = used.map(function (c) {
+      var when = c.usedAt ? new Date(c.usedAt).toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" }) : "\u2014";
+      return "<tr><td>" + esc(c.name || "") + '</td><td><span class="code-chip">' + esc(c._code) + "</span></td><td>" +
+        esc(c.store || "") + "</td><td>" + esc((c.validFrom || "") + " to " + (c.validTo || "")) + "</td><td>" + esc(when) + "</td></tr>";
+    }).join("");
+    $("redeemedEmpty").classList.toggle("hidden", used.length !== 0);
+  }
   function renderList() {
     var fStore = $("storeFilter").value;
     var q = $("searchBox").value.trim().toLowerCase();
@@ -611,6 +636,7 @@
         fmtDate(s.createdAt) + "</td><td>" + codeCell + "</td><td>" + actCell + "</td></tr>";
     }).join("");
     $("listEmpty").classList.toggle("hidden", rows.length !== 0);
+    renderRedeemed();
   }
 
   // ---------- Row actions: generate code / edit email / opt out ----------
