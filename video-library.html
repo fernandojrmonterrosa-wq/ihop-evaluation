@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Video Library — KMG Store Tools</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+    background: #f2f5fa;
+    color: #1c2b3a;
+    min-height: 100vh;
+    padding-bottom: 110px;
+  }
+  .pic-banner {
+    height: 120px;
+    background: url('https://images.pexels.com/photos/357573/pexels-photo-357573.jpeg?auto=compress&cs=tinysrgb&w=1600') center/cover no-repeat;
+  }
+  @media (max-width: 640px) { .pic-banner { height: 80px; } }
+
+  .hero {
+    background: #0B2545;
+    color: #fff;
+    text-align: center;
+    padding: 30px 18px 26px;
+    border-bottom: 4px solid #E31837;
+  }
+  .hero .logo-badge { display: inline-block; background: #fff; border-radius: 14px; padding: 10px 16px; box-shadow: 0 3px 10px rgba(0,0,0,.25); margin-bottom: 12px; }
+  .hero .logo-badge img { height: 56px; width: auto; display: block; border-radius: 6px; }
+  .hero h1 { font-size: 28px; font-weight: 800; margin: 8px 0 6px; letter-spacing: 1.2px; text-transform: uppercase; }
+  .hero p { font-size: 15px; opacity: .92; max-width: 620px; margin: 0 auto; }
+
+  .wrap { max-width: 860px; margin: 0 auto; padding: 22px 16px 0; }
+  .tip { text-align: center; color: #5a6b7d; font-size: 13.5px; margin-bottom: 18px; }
+
+  .vcard {
+    background: #fff;
+    border: 1px solid #e2e9f2;
+    border-radius: 12px;
+    padding: 22px 22px 24px;
+    box-shadow: 0 2px 12px rgba(11,37,69,.10);
+    margin-bottom: 22px;
+  }
+  .vcard .tag {
+    display: inline-block; background: #ffd23e; color: #0a1830;
+    font-weight: 900; font-size: 12px; letter-spacing: 1px;
+    border-radius: 999px; padding: 4px 12px; margin-bottom: 10px;
+  }
+  .vcard .tag.past { background: #e2e9f2; color: #0B2545; }
+  .vcard h2 { color: #0B2545; font-size: 21px; font-weight: 800; margin-bottom: 4px; }
+  .vcard .meta { color: #5a6b7d; font-size: 13.5px; margin-bottom: 8px; }
+  .vcard .desc { font-size: 15px; line-height: 1.5; margin-bottom: 14px; }
+  .vcard video {
+    display: block; width: 100%; height: auto;
+    border-radius: 10px; border: 2px solid #0B2545; background: #000;
+  }
+  .foot { text-align: center; color: #5a6b7d; font-size: 13px; letter-spacing: 1.5px; font-weight: 700; margin-top: 6px; }
+
+  /* KMG standard pills */
+  #kmg-home-btn {
+    position: fixed; left: 14px; bottom: 14px; z-index: 9999;
+    background: linear-gradient(135deg, #2f9df4, #005daa);
+    color: #fff; text-decoration: none;
+    padding: 10px 16px; border-radius: 999px;
+    font-size: 13.5px; font-weight: 700; line-height: 1.25;
+    box-shadow: 0 4px 14px rgba(0,93,170,.45);
+    text-align: center;
+  }
+  #kmg-help-btn {
+    position: fixed; right: 14px; bottom: 14px; z-index: 9999;
+    background: #d22630;
+    color: #fff; text-decoration: none;
+    padding: 10px 16px; border-radius: 999px;
+    font-size: 13.5px; font-weight: 700; line-height: 1.25;
+    box-shadow: 0 4px 14px rgba(210,38,48,.45);
+    text-align: center;
+  }
+  #kmg-home-btn small, #kmg-help-btn small { display: block; font-weight: 400; font-size: 11px; opacity: .9; }
+</style>
+</head>
+<body>
+  <div class="pic-banner"></div>
+  <div class="hero">
+    <div class="logo-badge"><img src="ihop-logo.png" alt="IHOP"></div>
+    <h1>🎬 Video Library</h1>
+    <p>Every Store Tools how-it-works video, all in one place. Watch, learn, and share them with your team.</p>
+  </div>
+
+  <div class="wrap">
+    <p class="tip">The newest video also plays every week on the home page, in <b>News of the Week</b>.</p>
+
+    <div class="vcard">
+      <span class="tag">LATEST — NEWS OF THE WEEK</span>
+      <h2>🎂 Birthday Club — How It Works</h2>
+      <p class="meta">2:39 · December 24, 2026</p>
+      <p class="desc">Our new guest birthday program: the 3 apps, how guests sign up, how to redeem a code at the register, and the rules. Sign-ups are open now; the program starts Q1 2027. Manual codes: first month only — after that, contact Jose, Mike, or Maria.</p>
+      <video controls preload="none" poster="birthday-club-poster.jpg">
+        <source src="birthday-club-news-web.mp4" type="video/mp4">
+      </video>
+    </div>
+
+    <div class="vcard">
+      <span class="tag past">DECEMBER 2026</span>
+      <h2>📦 Par Levels &amp; Q4 Food Budget</h2>
+      <p class="meta">2:45 · December 16, 2026</p>
+      <p class="desc">How Par Levels works: pars built from this quarter's usage for all 14 stores, plus the Q4 food budget — what to order, and how much room is left.</p>
+      <video controls preload="none" poster="par-levels-poster.jpg">
+        <source src="par-levels-news-web.mp4" type="video/mp4">
+      </video>
+    </div>
+
+    <p class="foot">GREAT PEOPLE. GREAT SERVICE. GREAT IHOP.</p>
+  </div>
+
+  <a id="kmg-home-btn" href="home.html">🏠 Home<small>Back to Store Tools</small></a>
+  <a id="kmg-help-btn" href="ayuda.html?app=video-library">Need Help?<small>Report a website problem</small></a>
+</body>
+</html>
