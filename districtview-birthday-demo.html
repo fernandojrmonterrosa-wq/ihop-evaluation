@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DistrictView — Birthday Club Demo</title>
+<meta name="description" content="Interactive demo of the DistrictView Birthday Club: guest signup, automatic birthday codes and redemption control. Sample data only.">
+<link rel="icon" type="image/png" href="dv-logo.png">
+<style>
+:root{
+  --deep:#12102e; --deep2:#1b1440; --violet:#9b6cff; --violet-d:#6d43d8;
+  --teal:#2fd3b6; --teal-d:#0b8a72;
+  --ink:#241d45; --muted:#5f6390; --bg:#f6f4fc; --card:#ffffff;
+  --line:#e2ddf5; --gold:#f2b234; --red:#d64545; --green:#1d9d61;
+  --grad:linear-gradient(90deg,#2fd3b6,#9b6cff);
+  --radius:16px; --shadow:0 12px 32px rgba(27,20,64,.13);
+}
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:"Segoe UI",system-ui,-apple-system,Arial,sans-serif;color:var(--ink);background:var(--bg);line-height:1.55}
+a{color:var(--violet-d)}
+.wrap{max-width:1140px;margin:0 auto;padding:0 20px}
+.aurora{background:
+  radial-gradient(60% 55% at 88% 8%,rgba(47,211,182,.40),transparent 70%),
+  radial-gradient(55% 50% at 8% 95%,rgba(155,108,255,.45),transparent 70%),
+  radial-gradient(120% 160% at 15% 0%,#3b2a7a 0%,#171233 48%,#0a2e3f 100%);
+  color:#fff}
+nav{position:sticky;top:0;z-index:50;background:rgba(18,16,46,.96)}
+.nav-in{display:flex;align-items:center;gap:26px;padding:10px 0}
+.logo{display:flex;align-items:center;gap:13px;color:#fff;text-decoration:none;font-weight:800;font-size:27px}
+.logo .mark{width:50px;height:50px;border-radius:13px;object-fit:cover;display:block}
+.logo span em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.nav-links{margin-left:auto;display:flex;gap:22px;align-items:center}
+.nav-links a{color:#d5cff5;text-decoration:none;font-size:14.5px;font-weight:600}
+.btn{display:inline-block;border:none;cursor:pointer;text-decoration:none;font-weight:700;border-radius:999px;padding:11px 22px;font-size:15px}
+.btn-grad{background:linear-gradient(92deg,#FF7E47,#FA5A1E);color:#fff;box-shadow:0 8px 22px rgba(250,90,30,.45)}
+.btn-navy{background:var(--deep);color:#fff}
+.hero{padding:52px 0 44px}
+.hero h1{font-size:40px;line-height:1.15;font-weight:800}
+.hero h1 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero p{margin:16px 0 6px;font-size:18px;color:#d5cff5;max-width:640px}
+.badge{display:inline-block;background:var(--gold);color:#4a3200;font-weight:800;font-size:12.5px;letter-spacing:.8px;border-radius:999px;padding:5px 14px;text-transform:uppercase}
+section{padding:44px 0}
+.kicker{font-size:12.5px;font-weight:800;text-transform:uppercase;letter-spacing:.8px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:28px;color:var(--deep);margin:6px 0 8px}
+.sub{color:var(--muted);max-width:720px}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px;margin-top:22px}
+.step{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:22px;box-shadow:var(--shadow)}
+.step .n{width:38px;height:38px;border-radius:50%;background:var(--grad);color:#fff;font-weight:800;display:flex;align-items:center;justify-content:center;margin-bottom:10px}
+.step h3{color:var(--deep);font-size:17px;margin-bottom:4px}
+.step p{font-size:14.5px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:22px}
+@media(max-width:820px){.grid{grid-template-columns:1fr}.hero h1{font-size:32px}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px;box-shadow:var(--shadow)}
+.card h3{color:var(--deep);font-size:19px;margin-bottom:4px}
+.card .hint{font-size:13.5px;color:var(--muted);margin-bottom:14px}
+label{display:block;font-size:13px;font-weight:700;color:var(--deep);margin:12px 0 5px}
+input,select{width:100%;padding:11px 13px;border:1.5px solid var(--line);border-radius:10px;font-size:15px;font-family:inherit;background:#fff;color:var(--ink)}
+input:focus,select:focus{outline:none;border-color:var(--violet)}
+.radio-row{display:flex;gap:16px;margin-top:6px}
+.radio-row label{display:flex;align-items:center;gap:7px;font-weight:600;margin:0}
+.radio-row input{width:auto}
+.card .btn{margin-top:18px;width:100%}
+.result{margin-top:16px;border-radius:12px;padding:14px 16px;font-size:15px;display:none}
+.result.show{display:block}
+.result.ok{background:#e7f7ef;border:1.5px solid var(--green);color:#0d5c38}
+.result.warn{background:#fdf3d7;border:1.5px solid var(--gold);color:#6b4e00}
+.result.bad{background:#fdeaea;border:1.5px solid var(--red);color:#7c1d1d}
+.code-box{font-size:24px;font-weight:800;letter-spacing:2px;text-align:center;border:2px dashed var(--violet);border-radius:12px;padding:12px;margin-top:12px;color:var(--deep);display:none}
+.code-box.show{display:block}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-top:22px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:18px;box-shadow:var(--shadow);text-align:center}
+.stat b{display:block;font-size:30px;color:var(--deep)}
+.stat span{font-size:13px;color:var(--muted);text-transform:uppercase;letter-spacing:.6px;font-weight:700}
+table{width:100%;border-collapse:collapse;margin-top:16px;font-size:14.5px}
+th{text-align:left;color:var(--muted);font-size:12.5px;text-transform:uppercase;letter-spacing:.6px;padding:8px 10px;border-bottom:2px solid var(--line)}
+td{padding:9px 10px;border-bottom:1px solid var(--line)}
+.pill{display:inline-block;border-radius:999px;padding:2px 11px;font-size:12.5px;font-weight:700}
+.pill.g{background:#e7f7ef;color:#0d5c38}
+.pill.y{background:#fdf3d7;color:#6b4e00}
+.pill.gr{background:#eeeafc;color:#4b3a8f}
+footer{background:var(--deep);color:#a79fd6;padding:30px 0;font-size:14px;margin-top:10px}
+</style>
+</head>
+<body>
+<nav>
+  <div class="wrap nav-in">
+    <a class="logo" href="districtview.html"><img class="mark" src="dv-logo.png" alt="DistrictView logo"><span>District<em>View</em></span></a>
+    <div class="nav-links">
+      <a href="districtview.html">Home</a>
+      <a href="districtview.html#pricing">Pricing</a>
+      <a href="districtview.html#request">Request a Demo</a>
+    </div>
+  </div>
+</nav>
+
+<header class="aurora hero">
+  <div class="wrap">
+    <span class="badge">Interactive Demo — Sample Data</span>
+    <h1>Birthday Club: <em>guests come back on their birthday.</em></h1>
+    <p>A complete guest loyalty program for your stores: QR signup in the dining room, an automatic birthday code by email or mail, and redemption control your managers can trust. Try it below — everything on this page is a working demo with sample data for the fictional Sunrise Dining Group.</p>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <div class="kicker">How it works</div>
+    <h2>Three steps, zero paper lists</h2>
+    <div class="steps">
+      <div class="step"><div class="n">1</div><h3>Guests sign up once</h3><p>A table tent QR opens a 30-second form: name, birthday, favorite store, and how they want their code — email or a printed card by mail.</p></div>
+      <div class="step"><div class="n">2</div><h3>The code sends itself</h3><p>Seven days before the birthday, the guest automatically receives a personal one-time code, valid through seven days after. One reminder if they have not used it.</p></div>
+      <div class="step"><div class="n">3</div><h3>The store redeems in seconds</h3><p>Staff type the code, see VALID, and tap Redeem. Used, expired and unknown codes are stopped on the spot — no honor-system freebies.</p></div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="kicker">Try it</div>
+    <h2>Sign up a guest, then redeem the code</h2>
+    <p class="sub">Fill the guest form and we will generate a live demo code. Then check that same code in the redemption box — exactly what your team does at the register.</p>
+    <div class="grid">
+      <div class="card">
+        <h3>Guest signup</h3>
+        <p class="hint">Sunrise Dining Group — Birthday Club registration</p>
+        <form id="signupForm">
+          <label for="gName">Guest name</label>
+          <input id="gName" required placeholder="e.g. Maria Lopez">
+          <label for="gEmail">Email</label>
+          <input id="gEmail" type="email" placeholder="guest@email.com">
+          <label for="gDob">Birthday</label>
+          <input id="gDob" type="date" required>
+          <label for="gStore">Favorite store</label>
+          <select id="gStore">
+            <option>Sunrise — Riverside</option>
+            <option>Sunrise — Downtown</option>
+            <option>Sunrise — Airport</option>
+            <option>Sunrise — Lakeside</option>
+          </select>
+          <label>How do you want your birthday code?</label>
+          <div class="radio-row">
+            <label><input type="radio" name="method" value="Email" checked> By email</label>
+            <label><input type="radio" name="method" value="Mail card"> By mail card</label>
+          </div>
+          <button class="btn btn-grad" type="submit">Join the Birthday Club</button>
+        </form>
+        <div class="result ok" id="signupResult"></div>
+        <div class="code-box" id="signupCode"></div>
+      </div>
+      <div class="card">
+        <h3>Redemption — store side</h3>
+        <p class="hint">Type a guest code to check it. Try <b>CAKE-2027</b> (valid) or <b>GIFT-8842</b> (already redeemed) — or the code you just created.</p>
+        <label for="codeInput">Guest code</label>
+        <input id="codeInput" placeholder="XXXX-XXXX" style="text-transform:uppercase">
+        <button class="btn btn-navy" id="checkBtn" type="button">Check Code</button>
+        <div class="result" id="checkResult"></div>
+        <button class="btn btn-grad" id="redeemBtn" type="button" style="display:none">Redeem — mark as used</button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <div class="kicker">Operator view</div>
+    <h2>What the owner sees</h2>
+    <p class="sub">Every signup, code and redemption across all stores — by store, by month, in one tracker. Sample figures for Sunrise Dining Group:</p>
+    <div class="stats">
+      <div class="stat"><b id="statMembers">1,284</b><span>Members</span></div>
+      <div class="stat"><b>96</b><span>Codes sent · 30 days</span></div>
+      <div class="stat"><b>61</b><span>Redeemed · 30 days</span></div>
+      <div class="stat"><b>64%</b><span>Redemption rate</span></div>
+    </div>
+    <div class="card" style="margin-top:18px">
+      <h3>Recent signups &amp; codes</h3>
+      <table>
+        <thead><tr><th>Guest</th><th>Store</th><th>Birthday</th><th>Code</th><th>Status</th></tr></thead>
+        <tbody id="trackerBody">
+          <tr><td>Maria Lopez</td><td>Sunrise — Riverside</td><td>Jan 14</td><td>CAKE-2027</td><td><span class="pill g" id="st-CAKE-2027">Active</span></td></tr>
+          <tr><td>James Carter</td><td>Sunrise — Downtown</td><td>Jan 3</td><td>GIFT-8842</td><td><span class="pill y" id="st-GIFT-8842">Redeemed</span></td></tr>
+          <tr><td>Emily Nguyen</td><td>Sunrise — Airport</td><td>Feb 22</td><td>STAR-5310</td><td><span class="pill g" id="st-STAR-5310">Active</span></td></tr>
+          <tr><td>Robert Smith</td><td>Sunrise — Lakeside</td><td>Dec 30</td><td>WAVE-9021</td><td><span class="pill gr" id="st-WAVE-9021">Code not sent yet</span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p style="text-align:center;margin-top:26px;font-size:16px">Birthday Club is <b>included in DistrictView Pro</b> ($2.63 / store / day) — or available standalone for $29 / store / month. <a href="districtview.html#request"><b>Request a live demo</b></a></p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">DistrictView — Every store. Every number. One view. · This demo uses fictional sample data; no real guest information is collected.</div>
+</footer>
+
+<script>
+var codes = {
+  "CAKE-2027": {name: "Maria Lopez", store: "Sunrise — Riverside", used: false},
+  "GIFT-8842": {name: "James Carter", store: "Sunrise — Downtown", used: true},
+  "STAR-5310": {name: "Emily Nguyen", store: "Sunrise — Airport", used: false},
+  "WAVE-9021": {name: "Robert Smith", store: "Sunrise — Lakeside", used: false}
+};
+var members = 1284;
+var currentCode = null;
+
+function makeCode() {
+  var abc = "ABCDEFGHJKMNPQRSTUVWXYZ23456789", out = "", i;
+  for (i = 0; i < 4; i++) out += abc[Math.floor(Math.random() * abc.length)];
+  out += "-";
+  for (i = 0; i < 4; i++) out += abc[Math.floor(Math.random() * abc.length)];
+  return out;
+}
+
+document.getElementById("signupForm").addEventListener("submit", function (e) {
+  e.preventDefault();
+  var name = document.getElementById("gName").value.trim();
+  var store = document.getElementById("gStore").value;
+  var dob = document.getElementById("gDob").value;
+  var method = document.querySelector("input[name='method']:checked").value;
+  if (!name || !dob) return;
+  var code = makeCode();
+  while (codes[code]) code = makeCode();
+  codes[code] = {name: name, store: store, used: false};
+  var d = new Date(dob + "T12:00:00");
+  var bday = d.toLocaleDateString("en-US", {month: "short", day: "numeric"});
+  var tb = document.getElementById("trackerBody");
+  var tr = document.createElement("tr");
+  tr.innerHTML = "<td></td><td></td><td></td><td></td><td><span class='pill g' id='st-" + code + "'>Active</span></td>";
+  tr.children[0].textContent = name;
+  tr.children[1].textContent = store;
+  tr.children[2].textContent = bday;
+  tr.children[3].textContent = code;
+  tb.insertBefore(tr, tb.firstChild);
+  members++;
+  document.getElementById("statMembers").textContent = members.toLocaleString("en-US");
+  var res = document.getElementById("signupResult");
+  res.className = "result ok show";
+  res.textContent = "Welcome to the club, " + name + "! Your birthday code (" + method + ") is ready — in the real program it arrives 7 days before your birthday:";
+  var box = document.getElementById("signupCode");
+  box.textContent = code;
+  box.className = "code-box show";
+});
+
+function showCheck(cls, msg) {
+  var r = document.getElementById("checkResult");
+  r.className = "result show " + cls;
+  r.innerHTML = msg;
+}
+
+document.getElementById("checkBtn").addEventListener("click", function () {
+  var v = document.getElementById("codeInput").value.trim().toUpperCase();
+  var rb = document.getElementById("redeemBtn");
+  rb.style.display = "none";
+  currentCode = null;
+  if (!v) { showCheck("bad", "Type a code first."); return; }
+  var c = codes[v];
+  if (!c) { showCheck("bad", "NOT FOUND — this code is not in the system. Do not apply the discount."); return; }
+  if (c.used) { showCheck("warn", "ALREADY REDEEMED — code for " + c.name + " (" + c.store + ") was already used. One code per guest, per year."); return; }
+  currentCode = v;
+  showCheck("ok", "VALID — " + c.name + " · " + c.store + ". Apply the Birthday Club discount, then tap Redeem.");
+  rb.style.display = "block";
+});
+
+document.getElementById("redeemBtn").addEventListener("click", function () {
+  if (!currentCode) return;
+  codes[currentCode].used = true;
+  var pill = document.getElementById("st-" + currentCode);
+  if (pill) { pill.className = "pill y"; pill.textContent = "Redeemed"; }
+  showCheck("warn", "REDEEMED — code " + currentCode + " is now marked as used and cannot be presented again.");
+  document.getElementById("redeemBtn").style.display = "none";
+  currentCode = null;
+});
+</script>
+</body>
+</html>
