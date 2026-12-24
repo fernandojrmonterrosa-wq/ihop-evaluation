@@ -130,6 +130,10 @@
   .tag.mail { background: #fdecec; color: #b3122e; }
   .addr-line { font-size: 12.5px; color: #5a6b7d; margin-top: 3px; line-height: 1.35; }
   .month-row td { background: #eef4fb; color: #0B2545; font-size: 13px; padding: 7px 10px; }
+  .card-pick { margin: 0 0 6px; font-size: 13.5px; color: #0B2545; font-weight: 600; }
+  .card-pick input { width: 17px; height: 17px; vertical-align: -3px; margin-right: 5px; }
+  .pick-wrap.skip-print .mail-card { opacity: .38; }
+  @media print { .card-pick { display: none !important; } .pick-wrap.skip-print { display: none !important; } }
   .mail-card { width: 7.4in; margin: 0 auto .3in; border: 1.5px solid #c9d4e2; border-radius: 16px; overflow: hidden; font-family: Arial, Helvetica, sans-serif; color: #1c2b3a; page-break-inside: avoid; background: #fff; }
   .mail-card .mc-logo { text-align: center; padding: 14px 0 4px; }
   .mail-card .mc-logo img { height: 54px; }
@@ -773,7 +777,7 @@
       '<strong>Valid ' + esc(fmtLong(c && c.validFrom)) + ' \u2013 ' + esc(fmtLong(c && c.validTo)) + '</strong><br>' +
       esc(storeLine) + ' \u00B7 Dine-in \u00B7 One free entr\u00E9e</div>' +
       '<div class="mc-terms">Valid only at participating locations. Not valid with any other discount, coupon, or offer. Dine-in only. One code per table.</div>' +
-      '<div class="mc-mail"><div class="mc-mail-label">MAIL TO</div>' + esc(name) + '<br>' + addr.map(function (l) { return esc(l); }).join('<br>') + '</div>' +
+      '<div class="mc-mail"><div class="mc-mail-label">MAIL TO</div>' + esc(name) + ' or Current Resident<br>' + addr.map(function (l) { return esc(l); }).join('<br>') + '</div>' +
     '</div>';
   }
   function printMailCards(btn) {
@@ -783,7 +787,17 @@
     Promise.all(guests.map(function (s) {
       return ensureCode(s).then(function (c) { return { s: s, c: c }; });
     })).then(function (rows) {
-      $("cardList").innerHTML = rows.map(function (r) { return buildCard(r.s, r.c); }).join("");
+      $("cardList").innerHTML = rows.map(function (r, i) {
+        return '<div class="pick-wrap" id="pickWrap' + i + '"><div class="card-pick"><label><input type="checkbox" class="pick" data-wrap="pickWrap' + i + '" checked>Print this card</label></div>' + buildCard(r.s, r.c) + "</div>";
+      }).join("");
+      Array.prototype.forEach.call(document.querySelectorAll("#cardList .pick"), function (cb) {
+        cb.addEventListener("change", function () {
+          var w = document.getElementById(cb.getAttribute("data-wrap"));
+          if (w) w.classList.toggle("skip-print", !cb.checked);
+          updatePrintCount();
+        });
+      });
+      updatePrintCount();
       document.body.classList.add("cards-open");
       window.scrollTo(0, 0);
       btn.disabled = false; btn.innerHTML = "\uD83D\uDDA8 Print Cards to Mail";
@@ -870,7 +884,15 @@
     }
   });
   $("printMailBtn").addEventListener("click", function () { printMailCards(this); });
-  $("cardPrintBtn").addEventListener("click", function () { window.print(); });
+  function updatePrintCount() {
+    var n = document.querySelectorAll("#cardList .pick:checked").length;
+    var b = $("cardPrintBtn");
+    if (b) b.textContent = "\uD83D\uDDA8 Print these cards (" + n + ")";
+  }
+  $("cardPrintBtn").addEventListener("click", function () {
+    if (!document.querySelectorAll("#cardList .pick:checked").length) { alert("Pick at least one card to print."); return; }
+    window.print();
+  });
   $("cardBackBtn").addEventListener("click", function () { document.body.classList.remove("cards-open"); });
   $("manCreate").addEventListener("click", function () {
     var name = $("manName").value.trim();
