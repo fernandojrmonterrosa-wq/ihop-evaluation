@@ -1044,6 +1044,42 @@
     });
   }
 
+  function createWelcomeForManual(email, name, store, signupId) {
+    if (!email) return Promise.resolve(null);
+    function isoDay(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+    var now = new Date();
+    var today = isoDay(now);
+    var to = isoDay(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 30));
+    return db.ref("birthdayClub/codes").once("value").then(function (snap) {
+      var existing = null;
+      snap.forEach(function (ch) {
+        var c = ch.val();
+        if (!c || c.kind !== "welcome" || c.used) return;
+        var sameEmail = c.email && String(c.email).trim().toLowerCase() === email;
+        var sameSignup = signupId && c.signupId && c.signupId === signupId;
+        if ((sameEmail || sameSignup) && c.validTo >= today) existing = ch.key;
+      });
+      if (existing) return existing;
+      var rec = {
+        kind: "welcome", offer: "Free Stack of Pancakes - Any Flavor",
+        email: email, name: name, store: store, signupId: signupId || "",
+        validFrom: today, validTo: to, used: false, source: "welcome",
+        createdAt: new Date().toISOString()
+      };
+      var tries = 0;
+      function attemptW() {
+        tries++;
+        var wcode = randomCode();
+        var wref = db.ref("birthdayClub/codes/" + wcode);
+        return wref.once("value").then(function (s2) {
+          if (s2.exists() && tries < 8) return attemptW();
+          return wref.set(rec).then(function () { return wcode; });
+        });
+      }
+      return attemptW();
+    }).catch(function () { return null; });
+  }
+
   $("manDob").addEventListener("change", function () {
     if (!this.value) return;
     var w = birthdayWindow(this.value);
@@ -1080,10 +1116,13 @@
           createdAt: new Date().toISOString()
         };
         return ref.set(rec).then(function () {
-          btn.disabled = false; btn.textContent = "Create Code";
-          window.prompt("Manual code created for " + name + " \u2014 copy it:", code);
-          msg.textContent = "Guest added to the signups list."; msg.style.color = "#137333";
-          $("manName").value = ""; $("manEmail").value = ""; $("manDob").value = "";
+          return createWelcomeForManual(email, name, store, signupId).then(function (wcode) {
+            btn.disabled = false; btn.textContent = "Create Code";
+            window.prompt("Manual code created for " + name + " \u2014 copy it:", code);
+            msg.textContent = wcode ? "Guest added to signups. Welcome code " + wcode + " created too (free pancakes, 30 days) - its email goes out in the 8 AM run." : "Guest added to the signups list.";
+            msg.style.color = "#137333";
+            $("manName").value = ""; $("manEmail").value = ""; $("manDob").value = "";
+          });
         });
       }).catch(function (e) {
         btn.disabled = false; btn.textContent = "Create Code";

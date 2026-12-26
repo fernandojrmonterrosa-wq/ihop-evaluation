@@ -290,6 +290,42 @@
     });
   }
 
+  function createWelcomeForManual(email, name, store, signupId) {
+    if (!email) return Promise.resolve(null);
+    function isoDay(d) { return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); }
+    var now = new Date();
+    var today = isoDay(now);
+    var to = isoDay(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 30));
+    return db.ref("birthdayClub/codes").once("value").then(function (snap) {
+      var existing = null;
+      snap.forEach(function (ch) {
+        var c = ch.val();
+        if (!c || c.kind !== "welcome" || c.used) return;
+        var sameEmail = c.email && String(c.email).trim().toLowerCase() === email;
+        var sameSignup = signupId && c.signupId && c.signupId === signupId;
+        if ((sameEmail || sameSignup) && c.validTo >= today) existing = ch.key;
+      });
+      if (existing) return existing;
+      var rec = {
+        kind: "welcome", offer: "Free Stack of Pancakes - Any Flavor",
+        email: email, name: name, store: store, signupId: signupId || "",
+        validFrom: today, validTo: to, used: false, source: "welcome",
+        createdAt: new Date().toISOString()
+      };
+      var tries = 0;
+      function attemptW() {
+        tries++;
+        var wcode = randomCode();
+        var wref = db.ref("birthdayClub/codes/" + wcode);
+        return wref.once("value").then(function (s2) {
+          if (s2.exists() && tries < 8) return attemptW();
+          return wref.set(rec).then(function () { return wcode; });
+        });
+      }
+      return attemptW();
+    }).catch(function () { return null; });
+  }
+
 
   function findCodeConflict(email, signupId, from, to) {
     return db.ref("birthdayClub/codes").once("value").then(function (snap) {
@@ -358,14 +394,16 @@
           name: name, store: store, source: "manual", signupId: signupId, createdAt: new Date().toISOString()
         };
         return ref.set(rec).then(function () {
-          btn.disabled = false; btn.textContent = "Create Code";
-          $("mcMsg").className = "msg";
-          $("mcCodeText").textContent = code;
-          var today = todayLocal();
-          var when = (today >= from && today <= to) ? " — they can use it TODAY" : "";
-          $("mcCodeDates").textContent = "For " + name + " · Valid " + fmtDate(from) + " – " + fmtDate(to) + when + " - also added to the Signups list";
-          $("mcShow").classList.remove("hidden");
-          window._mcLastCode = code;
+          return createWelcomeForManual(email, name, store, signupId).then(function (wcode) {
+            btn.disabled = false; btn.textContent = "Create Code";
+            $("mcMsg").className = "msg";
+            $("mcCodeText").textContent = code;
+            var today = todayLocal();
+            var when = (today >= from && today <= to) ? " — they can use it TODAY" : "";
+            $("mcCodeDates").textContent = "For " + name + " · Valid " + fmtDate(from) + " – " + fmtDate(to) + when + " - also added to the Signups list" + (wcode ? " · Welcome code " + wcode + " created too (free pancakes, 30 days) - email goes out in the 8 AM run" : "");
+            $("mcShow").classList.remove("hidden");
+            window._mcLastCode = code;
+          });
         });
       }).catch(function (e) {
         btn.disabled = false; btn.textContent = "Create Code";
