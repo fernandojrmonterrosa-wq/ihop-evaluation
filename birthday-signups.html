@@ -700,6 +700,26 @@
     }
     return part() + "-" + part();
   }
+
+  function findCodeConflict(email, signupId, from, to) {
+    return db.ref("birthdayClub/codes").once("value").then(function (snap) {
+      var found = null;
+      snap.forEach(function (ch) {
+        if (found) return true;
+        var c = ch.val();
+        if (!c) return;
+        var samePerson = (signupId && c.signupId === signupId) ||
+          (email && String(c.email || "").trim().toLowerCase() === email);
+        if (!samePerson) return;
+        if (c.validFrom && c.validTo && c.validFrom <= to && from <= c.validTo) {
+          found = { code: ch.key, validFrom: c.validFrom, validTo: c.validTo, used: !!c.used };
+          return true;
+        }
+      });
+      return found;
+    });
+  }
+
   function generateCode(s, btn) {
     var nb = nextBirthday(s.dob);
     if (!nb) { alert("This guest has no valid birthday on file."); return; }
@@ -733,7 +753,17 @@
         btn.disabled = false; btn.textContent = "Generate Code";
       });
     }
-    attempt();
+    findCodeConflict(String(s.email || "").trim().toLowerCase(), s._key, isoDate(from), isoDate(to)).then(function (found) {
+      if (found) {
+        btn.disabled = false; btn.textContent = "Generate Code";
+        window.prompt("This guest already has a code for this birthday window - copy it:", found.code);
+        return;
+      }
+      attempt();
+    }).catch(function (e) {
+      btn.disabled = false; btn.textContent = "Generate Code";
+      alert("Could not check existing codes: " + e.message);
+    });
   }
 
   function ensureCode(s) {
@@ -830,6 +860,10 @@
     if (ne === null) return;
     ne = ne.trim();
     if (!/.+@.+\..+/.test(ne)) { alert("That does not look like a valid email address."); return; }
+    var dupEmail = signups.some(function (o) {
+      return o._key !== s._key && String(o.email || "").trim().toLowerCase() === ne.toLowerCase();
+    });
+    if (dupEmail) { alert("That email is already on the list for another guest - emails cannot be duplicated."); return; }
     db.ref("birthdayClub/signups/" + s._key).update({ email: ne }).catch(function (e) {
       alert("Could not save the email: " + e.message);
     });
@@ -1003,7 +1037,17 @@
     var parts = name.split(/\s+/);
     ensureSignup({ firstName: parts[0], lastName: parts.slice(1).join(" "), email: email, dob: dob, store: store }).then(function (sid) {
       signupId = sid;
-      attempt();
+      findCodeConflict(email, sid, from, to).then(function (found) {
+        if (found) {
+          btn.disabled = false; btn.textContent = "Create Code";
+          fail("This email already has code " + found.code + " for " + found.validFrom + " to " + found.validTo + " - one code per email.");
+          return;
+        }
+        attempt();
+      }).catch(function (e) {
+        btn.disabled = false; btn.textContent = "Create Code";
+        fail("Could not check existing codes: " + e.message);
+      });
     }).catch(function (e) {
       btn.disabled = false; btn.textContent = "Create Code";
       fail("Could not add the guest to signups: " + e.message);

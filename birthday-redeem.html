@@ -288,6 +288,26 @@
     });
   }
 
+
+  function findCodeConflict(email, signupId, from, to) {
+    return db.ref("birthdayClub/codes").once("value").then(function (snap) {
+      var found = null;
+      snap.forEach(function (ch) {
+        if (found) return true;
+        var c = ch.val();
+        if (!c) return;
+        var samePerson = (signupId && c.signupId === signupId) ||
+          (email && String(c.email || "").trim().toLowerCase() === email);
+        if (!samePerson) return;
+        if (c.validFrom && c.validTo && c.validFrom <= to && from <= c.validTo) {
+          found = { code: ch.key, validFrom: c.validFrom, validTo: c.validTo, used: !!c.used };
+          return true;
+        }
+      });
+      return found;
+    });
+  }
+
   // ---------- Manual code (guest not on the list) ----------
   var mcStore = $("mcStore");
   STORES.forEach(function (st) {
@@ -353,7 +373,17 @@
     var parts = name.split(/\s+/);
     ensureSignup({ firstName: parts[0], lastName: parts.slice(1).join(" "), email: email, dob: dob, store: store }).then(function (sid) {
       signupId = sid;
-      attempt();
+      findCodeConflict(email, sid, from, to).then(function (found) {
+        if (found) {
+          btn.disabled = false; btn.textContent = "Create Code";
+          mcShowMsg("err", "This email already has code " + found.code + " for " + found.validFrom + " to " + found.validTo + " - one code per email.");
+          return;
+        }
+        attempt();
+      }).catch(function (e) {
+        btn.disabled = false; btn.textContent = "Create Code";
+        mcShowMsg("err", "Could not check existing codes: " + e.message);
+      });
     }).catch(function (e) {
       btn.disabled = false; btn.textContent = "Create Code";
       mcShowMsg("err", "Could not add the guest to signups: " + e.message);
