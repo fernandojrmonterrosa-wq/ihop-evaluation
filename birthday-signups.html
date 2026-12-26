@@ -293,11 +293,12 @@
     <div class="card" id="redeemedCard">
       <h2>✅ Redeemed Codes <span id="redeemedCount" style="font-size:14px;color:#5a6b7d"></span></h2>
       <p class="sub">Codes guests have already used at the register.</p>
+      <div id="redeemedKinds" class="chip-row"></div>
       <div id="redeemedMonths" class="chip-row"></div>
       <div id="redeemedStores" class="chip-row"></div>
       <div class="table-scroll">
         <table>
-          <thead><tr><th>Guest</th><th>Code</th><th>Store</th><th>Valid</th><th>Redeemed</th></tr></thead>
+          <thead><tr><th>Guest</th><th>Code</th><th>Type</th><th>Store</th><th>Valid</th><th>Redeemed</th></tr></thead>
           <tbody id="redeemedBody"></tbody>
         </table>
       </div>
@@ -546,6 +547,7 @@
   function codeFor(s) {
     var email = String(s.email || "").toLowerCase();
     var cands = codesList.filter(function (c) {
+      if (c.kind === "welcome") return false;
       return c.signupId === s._key || (email && String(c.email || "").toLowerCase() === email);
     });
     if (!cands.length) return null;
@@ -617,9 +619,19 @@
   }
 
 
-  var redeemedMonth = null, redeemedStore = "ALL";
+  var redeemedMonth = null, redeemedStore = "ALL", redeemedKind = "ALL";
   function renderRedeemed() {
-    var used = codesList.filter(function (c) { return c.used; });
+    var usedAll = codesList.filter(function (c) { return c.used; });
+    var kindCount = { ALL: usedAll.length, birthday: 0, welcome: 0 };
+    usedAll.forEach(function (c) { kindCount[c.kind === "welcome" ? "welcome" : "birthday"]++; });
+    $("redeemedKinds").innerHTML =
+      '<button type="button" class="chip' + (redeemedKind === "ALL" ? " on" : "") + '" data-kind="ALL">All types <span class="n">(' + kindCount.ALL + ")</span></button>" +
+      '<button type="button" class="chip' + (redeemedKind === "birthday" ? " on" : "") + '" data-kind="birthday">\uD83C\uDF82 Birthday <span class="n">(' + kindCount.birthday + ")</span></button>" +
+      '<button type="button" class="chip' + (redeemedKind === "welcome" ? " on" : "") + '" data-kind="welcome">\uD83E\uDD5E Welcome <span class="n">(' + kindCount.welcome + ")</span></button>";
+    Array.prototype.forEach.call($("redeemedKinds").querySelectorAll("[data-kind]"), function (b) {
+      b.addEventListener("click", function () { redeemedKind = b.getAttribute("data-kind"); redeemedMonth = null; redeemedStore = "ALL"; renderRedeemed(); });
+    });
+    var used = usedAll.filter(function (c) { return redeemedKind === "ALL" || (c.kind === "welcome" ? "welcome" : "birthday") === redeemedKind; });
     $("redeemedCount").textContent = used.length ? "(" + used.length + ")" : "";
     var byMonth = {};
     used.forEach(function (c) {
@@ -653,7 +665,7 @@
     show.sort(function (a, b) { return String(b.usedAt || "").localeCompare(String(a.usedAt || "")); });
     $("redeemedBody").innerHTML = show.map(function (c) {
       var when = c.usedAt ? new Date(c.usedAt).toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" }) : "\u2014";
-      return "<tr><td>" + esc(c.name || "") + '</td><td><span class="code-chip">' + esc(c._code) + "</span></td><td>" +
+      return "<tr><td>" + esc(c.name || "") + '</td><td><span class="code-chip">' + esc(c._code) + "</span></td><td>" + (c.kind === "welcome" ? '<span class="tag email">\uD83E\uDD5E Welcome</span>' : '<span class="tag mail">\uD83C\uDF82 Birthday</span>') + "</td><td>" +
         esc(c.store || "") + "</td><td>" + esc((c.validFrom || "") + " to " + (c.validTo || "")) + "</td><td>" + esc(when) + "</td></tr>";
     }).join("");
     $("redeemedEmpty").classList.toggle("hidden", used.length !== 0);
@@ -727,7 +739,7 @@
       snap.forEach(function (ch) {
         if (found) return true;
         var c = ch.val();
-        if (!c) return;
+        if (!c || c.kind === "welcome") return;
         var samePerson = (signupId && c.signupId === signupId) ||
           (email && String(c.email || "").trim().toLowerCase() === email);
         if (!samePerson) return;

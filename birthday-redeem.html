@@ -151,6 +151,8 @@
   }
   function detailHtml(rec) {
     var h = "";
+    if (rec.kind === "welcome") h += '<p class="detail" style="font-size:19px">\uD83E\uDD5E <b>WELCOME CODE</b> \u2014 Free Stack of Pancakes (any flavor)</p>';
+    else h += '<p class="detail" style="font-size:19px">\uD83C\uDF82 <b>BIRTHDAY CODE</b> \u2014 Free Entr\u00E9e</p>';
     if (rec.name) h += '<p class="detail">Guest: <b>' + esc(rec.name) + "</b></p>";
     if (rec.store) h += '<p class="detail">Store: <b>' + esc(rec.store) + "</b></p>";
     if (rec.email) h += '<p class="detail">Email: <b>' + esc(rec.email) + "</b></p>";
@@ -206,7 +208,7 @@
       btn.disabled = false; btn.textContent = "✓ Redeem This Code";
       var who = currentRec && currentRec.name ? " for " + esc(currentRec.name) : "";
       show("r-done", "✓ Redeemed!", '<p class="detail">Code <b>' + currentCode + "</b>" + who + " is now marked used.</p>" +
-        '<p class="detail">Apply the "Birthday Club" discount in Tray and write the code on the check.</p>', false);
+        '<p class="detail">Apply the ' + (currentRec && currentRec.kind === "welcome" ? "welcome pancakes" : '"Birthday Club"') + ' discount in Tray and write the code on the check.</p>', false);
       currentCode = null; currentRec = null;
     }).catch(function (e) {
       btn.disabled = false; btn.textContent = "✓ Redeem This Code";
@@ -295,7 +297,7 @@
       snap.forEach(function (ch) {
         if (found) return true;
         var c = ch.val();
-        if (!c) return;
+        if (!c || c.kind === "welcome") return;
         var samePerson = (signupId && c.signupId === signupId) ||
           (email && String(c.email || "").trim().toLowerCase() === email);
         if (!samePerson) return;

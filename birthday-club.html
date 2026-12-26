@@ -430,13 +430,59 @@
       document.getElementById("formArea").style.display = "none";
       document.getElementById("successMsg").textContent = method === "mail"
         ? "Welcome to the Birthday Club. Watch your mailbox around your birthday — your birthday card will be on its way."
-        : "Welcome to the Birthday Club. Watch your email around your birthday — your free entrée code will be on its way.";
+        : "Welcome to the Birthday Club! A welcome treat is on its way to your email — a FREE stack of pancakes, any flavor. And around your birthday, your free entrée code will arrive too.";
       var sa = document.getElementById("successArea");
       sa.style.display = "block";
       sa.scrollIntoView({ behavior: "smooth", block: "center" });
     }
 
+
+    // Welcome treat: at signup, email guests also get a code for a FREE stack
+    // of pancakes (any flavor), valid 30 days. The daily 8 AM job sends the email.
+    function randomWelcomeCode() {
+      var A = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+      function part() { var s = ""; for (var i = 0; i < 4; i++) s += A.charAt(Math.floor(Math.random() * A.length)); return s; }
+      return part() + "-" + part();
+    }
+    function isoDay(d) {
+      return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    }
+    function createWelcomeCode(signupKey) {
+      if (method !== "email" || !email) return null;
+      var now = new Date();
+      var to = new Date(now.getFullYear(), now.getMonth(), now.getDate() + 30);
+      var rec = {
+        kind: "welcome",
+        offer: "Free Stack of Pancakes - Any Flavor",
+        email: email,
+        name: (firstName + " " + lastName).trim(),
+        store: store,
+        signupId: signupKey || "",
+        validFrom: isoDay(now),
+        validTo: isoDay(to),
+        used: false,
+        source: "welcome",
+        createdAt: new Date().toISOString()
+      };
+      function attempt(tries) {
+        var code = randomWelcomeCode();
+        return fetch(DB + "/birthdayClub/codes/" + code + ".json")
+          .then(function (r) { return r.json(); })
+          .then(function (existing) {
+            if (existing && tries < 8) return attempt(tries + 1);
+            return fetch(DB + "/birthdayClub/codes/" + code + ".json", {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify(rec)
+            });
+          });
+      }
+      // A welcome-code problem must never fail the signup itself.
+      return attempt(0).catch(function () { return null; });
+    }
+
     function doSignup() {
+      var signupKey = null;
       return fetch(DB + "/birthdayClub/signups.json", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -444,13 +490,16 @@
       }).then(function (r) {
         if (!r.ok) throw new Error("write failed");
         return r.json();
-      }).then(function () {
+      }).then(function (j) {
+        signupKey = j && j.name ? j.name : null;
         if (!email) return null;
         return fetch(DB + "/birthdayClub/emails/" + emailKey + ".json", {
           method: "PUT",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ at: new Date().toISOString() })
         });
+      }).then(function () {
+        return createWelcomeCode(signupKey);
       }).then(finishSignup);
     }
 
