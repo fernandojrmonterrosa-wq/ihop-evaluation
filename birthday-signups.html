@@ -298,6 +298,7 @@
           <div class="field"><label for="manStore">Store</label><select id="manStore"></select></div>
           <div class="field"><label for="manFrom">Valid from</label><input type="date" id="manFrom"></div>
           <div class="field"><label for="manTo">Valid to</label><input type="date" id="manTo"></div>
+          <div class="field"><label for="manDob">Birthday *</label><input type="date" id="manDob"></div>
         </div>
         <p style="margin:12px 0 0"><button type="button" class="act-btn" id="manCreate" style="font-size:13.5px;padding:7px 14px">Create Code</button>
         <span id="manMsg" style="font-size:12.5px;margin-left:8px"></span></p>
@@ -532,7 +533,7 @@
     return cands[0];
   }
 
-  function methodOf(s) { if (s.method === "mail") return "Mail card"; if (s.method === "email") return "Email"; return s.address ? "Mail card" : "Email"; }
+  function methodOf(s) { if (s.method === "manual") return "Manual"; if (s.method === "mail") return "Mail card"; if (s.method === "email") return "Email"; return s.address ? "Mail card" : "Email"; }
   function fmtDob(dob) {
     var p = String(dob || "").split("-");
     if (p.length !== 3) return esc(dob || "");
@@ -910,9 +911,59 @@
     window.print();
   });
   $("cardBackBtn").addEventListener("click", function () { document.body.classList.remove("cards-open"); });
+
+  function birthdayWindow(dobStr) {
+    var p = dobStr.split("-");
+    var bm = parseInt(p[1], 10), bd = parseInt(p[2], 10);
+    var now = new Date();
+    var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    function win(yy) {
+      return {
+        from: isoDate(new Date(yy, bm - 1, bd - 7)),
+        to: isoDate(new Date(yy, bm - 1, bd + 7)),
+        toDate: new Date(yy, bm - 1, bd + 7)
+      };
+    }
+    var w = win(now.getFullYear());
+    if (today > w.toDate) w = win(now.getFullYear() + 1);
+    return w;
+  }
+  function ensureSignup(guest) {
+    function create() {
+      var sref = db.ref("birthdayClub/signups").push();
+      var rec = {
+        firstName: guest.firstName, lastName: guest.lastName, email: guest.email,
+        dob: guest.dob, store: guest.store, method: "manual",
+        createdAt: new Date().toISOString()
+      };
+      return sref.set(rec).then(function () {
+        if (guest.email) {
+          db.ref("birthdayClub/emails/" + emailHash(guest.email)).set({ at: rec.createdAt }).catch(function () {});
+        }
+        return sref.key;
+      });
+    }
+    if (!guest.email) return create();
+    return db.ref("birthdayClub/signups").once("value").then(function (snap) {
+      var found = null;
+      snap.forEach(function (ch) {
+        var s = ch.val();
+        if (s && String(s.email || "").trim().toLowerCase() === guest.email) found = ch.key;
+      });
+      return found || create();
+    });
+  }
+
+  $("manDob").addEventListener("change", function () {
+    if (!this.value) return;
+    var w = birthdayWindow(this.value);
+    $("manFrom").value = w.from;
+    $("manTo").value = w.to;
+  });
   $("manCreate").addEventListener("click", function () {
     var name = $("manName").value.trim();
-    var email = $("manEmail").value.trim();
+    var email = $("manEmail").value.trim().toLowerCase();
+    var dob = $("manDob").value;
     var store = $("manStore").value;
     var from = $("manFrom").value;
     var to = $("manTo").value;
@@ -921,10 +972,12 @@
     if (!name) { fail("Enter the guest's name."); return; }
     if (email && !/.+@.+\..+/.test(email)) { fail("That email does not look valid."); return; }
     if (!from || !to || to < from) { fail("Check the validity dates."); return; }
+    if (!dob) { fail("Enter the guest's birthday - the guest gets added to the signups list."); return; }
     var btn = $("manCreate");
     btn.disabled = true; btn.textContent = "Creating\u2026";
     msg.textContent = "";
     var tries = 0;
+    var signupId = null;
     function attempt() {
       tries++;
       var code = randomCode();
@@ -933,20 +986,28 @@
         if (snap.exists() && tries < 8) { attempt(); return; }
         var rec = {
           email: email, validFrom: from, validTo: to, used: false,
-          name: name, store: store, source: "manual",
+          name: name, store: store, source: "manual", signupId: signupId,
           createdAt: new Date().toISOString()
         };
         return ref.set(rec).then(function () {
           btn.disabled = false; btn.textContent = "Create Code";
           window.prompt("Manual code created for " + name + " \u2014 copy it:", code);
-          $("manName").value = ""; $("manEmail").value = "";
+          msg.textContent = "Guest added to the signups list."; msg.style.color = "#137333";
+          $("manName").value = ""; $("manEmail").value = ""; $("manDob").value = "";
         });
       }).catch(function (e) {
         btn.disabled = false; btn.textContent = "Create Code";
         fail("Could not create the code: " + e.message);
       });
     }
-    attempt();
+    var parts = name.split(/\s+/);
+    ensureSignup({ firstName: parts[0], lastName: parts.slice(1).join(" "), email: email, dob: dob, store: store }).then(function (sid) {
+      signupId = sid;
+      attempt();
+    }).catch(function (e) {
+      btn.disabled = false; btn.textContent = "Create Code";
+      fail("Could not add the guest to signups: " + e.message);
+    });
   });
 
   // Store filter options

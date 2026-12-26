@@ -87,6 +87,7 @@
       <div class="f-field full"><label for="mcName">Guest name *</label><input id="mcName" type="text" placeholder="Full name"></div>
       <div class="f-field full"><label for="mcEmail">Email (optional)</label><input id="mcEmail" type="email" placeholder="guest@email.com"></div>
       <div class="f-field full"><label for="mcStore">Store</label><select id="mcStore"></select></div>
+      <div class="f-field full"><label for="mcDob">Birthday *</label><input id="mcDob" type="date"></div>
       <div class="f-field"><label for="mcFrom">Valid from</label><input id="mcFrom" type="date"></div>
       <div class="f-field"><label for="mcTo">Valid to</label><input id="mcTo" type="date"></div>
     </div>
@@ -232,6 +233,61 @@
     return part() + "-" + part();
   }
 
+
+  function emailHash(str) {
+    var h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+    for (var i = 0; i < str.length; i++) {
+      var ch = str.charCodeAt(i);
+      h1 = Math.imul(h1 ^ ch, 2654435761);
+      h2 = Math.imul(h2 ^ ch, 1597334677);
+    }
+    h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+    h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+    return (h2 >>> 0).toString(16).padStart(8, "0") + (h1 >>> 0).toString(16).padStart(8, "0");
+  }
+
+  function birthdayWindow(dobStr) {
+    var p = dobStr.split("-");
+    var bm = parseInt(p[1], 10), bd = parseInt(p[2], 10);
+    var now = new Date();
+    var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    function win(yy) {
+      return {
+        from: isoDate(new Date(yy, bm - 1, bd - 7)),
+        to: isoDate(new Date(yy, bm - 1, bd + 7)),
+        toDate: new Date(yy, bm - 1, bd + 7)
+      };
+    }
+    var w = win(now.getFullYear());
+    if (today > w.toDate) w = win(now.getFullYear() + 1);
+    return w;
+  }
+  function ensureSignup(guest) {
+    function create() {
+      var sref = db.ref("birthdayClub/signups").push();
+      var rec = {
+        firstName: guest.firstName, lastName: guest.lastName, email: guest.email,
+        dob: guest.dob, store: guest.store, method: "manual",
+        createdAt: new Date().toISOString()
+      };
+      return sref.set(rec).then(function () {
+        if (guest.email) {
+          db.ref("birthdayClub/emails/" + emailHash(guest.email)).set({ at: rec.createdAt }).catch(function () {});
+        }
+        return sref.key;
+      });
+    }
+    if (!guest.email) return create();
+    return db.ref("birthdayClub/signups").once("value").then(function (snap) {
+      var found = null;
+      snap.forEach(function (ch) {
+        var s = ch.val();
+        if (s && String(s.email || "").trim().toLowerCase() === guest.email) found = ch.key;
+      });
+      return found || create();
+    });
+  }
+
   // ---------- Manual code (guest not on the list) ----------
   var mcStore = $("mcStore");
   STORES.forEach(function (st) {
@@ -244,6 +300,12 @@
     $("mcFrom").value = isoDate(t);
     $("mcTo").value = isoDate(new Date(t.getFullYear(), t.getMonth(), t.getDate() + 14));
   })();
+  $("mcDob").addEventListener("change", function () {
+    if (!this.value) return;
+    var w = birthdayWindow(this.value);
+    $("mcFrom").value = w.from;
+    $("mcTo").value = w.to;
+  });
   function mcShowMsg(kind, text) {
     var m = $("mcMsg");
     m.className = "msg show " + kind;
@@ -254,12 +316,15 @@
     var email = $("mcEmail").value.trim().toLowerCase();
     var store = $("mcStore").value;
     var from = $("mcFrom").value, to = $("mcTo").value;
+    var dob = $("mcDob").value;
     if (!name) { mcShowMsg("err", "Enter the guest's name."); return; }
     if (email && !/.+@.+\..+/.test(email)) { mcShowMsg("err", "That email does not look valid."); return; }
     if (!from || !to || from > to) { mcShowMsg("err", "Check the dates — Valid from must be before Valid to."); return; }
+    if (!dob) { mcShowMsg("err", "Enter the guest's birthday - the guest is added to the signups list."); return; }
     var btn = $("mcBtn");
     btn.disabled = true; btn.textContent = "Creating\u2026";
     var tries = 0;
+    var signupId = null;
     function attempt() {
       tries++;
       var code = randomCode();
@@ -268,7 +333,7 @@
         if (snap.exists() && tries < 8) { attempt(); return; }
         var rec = {
           email: email, validFrom: from, validTo: to, used: false,
-          name: name, store: store, source: "manual", createdAt: new Date().toISOString()
+          name: name, store: store, source: "manual", signupId: signupId, createdAt: new Date().toISOString()
         };
         return ref.set(rec).then(function () {
           btn.disabled = false; btn.textContent = "Create Code";
@@ -276,7 +341,7 @@
           $("mcCodeText").textContent = code;
           var today = todayLocal();
           var when = (today >= from && today <= to) ? " — they can use it TODAY" : "";
-          $("mcCodeDates").textContent = "For " + name + " · Valid " + fmtDate(from) + " – " + fmtDate(to) + when;
+          $("mcCodeDates").textContent = "For " + name + " · Valid " + fmtDate(from) + " – " + fmtDate(to) + when + " - also added to the Signups list";
           $("mcShow").classList.remove("hidden");
           window._mcLastCode = code;
         });
@@ -285,7 +350,14 @@
         mcShowMsg("err", "Could not create the code: " + e.message);
       });
     }
-    attempt();
+    var parts = name.split(/\s+/);
+    ensureSignup({ firstName: parts[0], lastName: parts.slice(1).join(" "), email: email, dob: dob, store: store }).then(function (sid) {
+      signupId = sid;
+      attempt();
+    }).catch(function (e) {
+      btn.disabled = false; btn.textContent = "Create Code";
+      mcShowMsg("err", "Could not add the guest to signups: " + e.message);
+    });
   });
   $("mcLoadBtn").addEventListener("click", function () {
     if (!window._mcLastCode) return;
