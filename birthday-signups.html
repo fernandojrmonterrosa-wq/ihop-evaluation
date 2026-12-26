@@ -361,6 +361,7 @@
   <div class="noprint" style="max-width:7.6in;margin:0 auto 16px;text-align:center">
     <button type="button" id="cardPrintBtn" style="font-size:16px;padding:10px 22px;background:#005DAA;color:#fff;border:none;border-radius:8px;cursor:pointer">&#128424; Print these cards</button>
     <button type="button" id="cardBackBtn" style="font-size:16px;padding:10px 22px;background:#fff;color:#0B2545;border:1.5px solid #0B2545;border-radius:8px;cursor:pointer;margin-left:8px">&#8592; Back to signups</button>
+    <button type="button" id="cardPdfBtn" style="font-size:16px;padding:10px 22px;background:#E31837;color:#fff;border:none;border-radius:8px;cursor:pointer;margin-left:8px">&#11015; PDF (4x6)</button>
     <div style="margin-top:10px;font-size:13.5px;color:#0B2545;font-weight:600">Paper in the printer:
       <button type="button" id="paperPostcardBtn" style="font-size:13.5px;padding:6px 14px;border:1.5px solid #0B2545;border-radius:999px;cursor:pointer;background:#0B2545;color:#fff">Postcard 4x6</button>
       <button type="button" id="paperLetterBtn" style="font-size:13.5px;padding:6px 14px;border:1.5px solid #0B2545;border-radius:999px;cursor:pointer;background:#fff;color:#0B2545">Letter sheet</button>
@@ -876,6 +877,7 @@
     Promise.all(guests.map(function (s) {
       return ensureCode(s).then(function (c) { return { s: s, c: c }; });
     })).then(function (rows) {
+      window._cardRows = rows;
       $("cardList").innerHTML = rows.map(function (r, i) {
         return '<div class="pick-wrap" id="pickWrap' + i + '"><div class="card-pick"><label><input type="checkbox" class="pick" data-wrap="pickWrap' + i + '" checked>Print this card</label></div>' + buildCard(r.s, r.c) + "</div>";
       }).join("");
@@ -1001,6 +1003,118 @@
   $("paperPostcardBtn").addEventListener("click", function () { setPaperMode("postcard"); });
   $("paperLetterBtn").addEventListener("click", function () { setPaperMode("letter"); });
   setPaperMode("postcard");
+
+  $("cardPdfBtn").addEventListener("click", function () {
+    var rows = window._cardRows || [];
+    var picked = [];
+    Array.prototype.forEach.call(document.querySelectorAll("#cardList .pick"), function (cb, i) { if (cb.checked && rows[i]) picked.push(rows[i]); });
+    if (!picked.length) { alert("Pick at least one card for the PDF."); return; }
+    var btn = $("cardPdfBtn");
+    btn.disabled = true; var old = btn.innerHTML; btn.textContent = "Building PDF\u2026";
+    buildCardsPdf(picked).then(function (blob) {
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(blob); a.download = "birthday-mail-cards.pdf";
+      document.body.appendChild(a); a.click(); a.remove();
+      setTimeout(function () { URL.revokeObjectURL(a.href); }, 4000);
+      btn.disabled = false; btn.innerHTML = old;
+    }).catch(function (e) { btn.disabled = false; btn.innerHTML = old; alert("Could not build the PDF: " + e.message); });
+  });
+
+  function pdfEsc(t) { return String(t == null ? "" : t).replace(/\\/g, "\\\\").replace(/\(/g, "\\(").replace(/\)/g, "\\)"); }
+  function latin1Bytes(str) { var b = new Uint8Array(str.length); for (var i = 0; i < str.length; i++) { var cc = str.charCodeAt(i); b[i] = cc > 255 ? 63 : cc; } return b; }
+  var _imgCache = {};
+  function loadJpeg(url, flattenWhite) {
+    if (_imgCache[url]) return _imgCache[url];
+    _imgCache[url] = fetch(url).then(function (r) { return r.blob(); }).then(function (blob) {
+      return new Promise(function (resolve, reject) {
+        var img = new Image();
+        img.onload = function () {
+          var cv = document.createElement("canvas"); cv.width = img.naturalWidth; cv.height = img.naturalHeight;
+          var cx = cv.getContext("2d");
+          if (flattenWhite) { cx.fillStyle = "#ffffff"; cx.fillRect(0, 0, cv.width, cv.height); }
+          cx.drawImage(img, 0, 0);
+          var durl = cv.toDataURL("image/jpeg", 0.92);
+          var bin = atob(durl.split(",")[1]);
+          var bytes = new Uint8Array(bin.length);
+          for (var i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+          URL.revokeObjectURL(img.src);
+          resolve({ bytes: bytes, w: cv.width, h: cv.height });
+        };
+        img.onerror = function () { reject(new Error("image load failed")); };
+        img.src = URL.createObjectURL(blob);
+      });
+    });
+    return _imgCache[url];
+  }
+  function pdfTxt(font, size, r, g, b, x, y, text) {
+    return "BT /" + font + " " + size + " Tf " + r + " " + g + " " + b + " rg 1 0 0 1 " + x + " " + y + " Tm (" + pdfEsc(text) + ") Tj ET\n";
+  }
+  function cardStream(r, logoW) {
+    var s = r.s, c = r.c || {};
+    var name = ((s.firstName || "") + " " + (s.lastName || "")).trim();
+    var first = s.firstName || name;
+    var city = (s.store || "").replace(/^\d+\s*/, "");
+    var band = ("IHOP " + city).toUpperCase();
+    var storeLine = s.store ? ("IHOP #" + s.store) : "IHOP";
+    var addr = [];
+    if (s.address) {
+      if (s.address.street) addr.push(s.address.street);
+      var cs = [s.address.city, ((s.address.state || "") + " " + (s.address.zip || "")).trim()].filter(Boolean).join(", ");
+      if (cs) addr.push(cs);
+    }
+    var DARK = [0.11, 0.169, 0.227], GRAY = [0.353, 0.42, 0.49], NAVY = [0.043, 0.145, 0.271];
+    var o = "";
+    o += "0.78 0.85 0.92 RG 1 w 0.75 0.75 430.5 286.5 re S\n";
+    o += "q 304 0 128 288 re W n 512 0 0 288 112 0 cm /ImPhoto Do Q\n";
+    o += "q " + logoW + " 0 0 30 16 240 cm /ImLogo Do Q\n";
+    o += "0.043 0.145 0.271 rg 0 192 304 34 re f\n";
+    o += pdfTxt("F2", 7.5, 1, 1, 1, 16, 213, band);
+    o += pdfTxt("F2", 14.5, 1, 1, 1, 16, 197, "Happy Birthday, " + first + "!");
+    o += pdfTxt("F1", 9.5, DARK[0], DARK[1], DARK[2], 16, 174, "Your birthday treat is ready: one FREE entr\u00e9e");
+    o += pdfTxt("F1", 9.5, DARK[0], DARK[1], DARK[2], 16, 162, "at your IHOP, on us.");
+    o += pdfTxt("F1", 8.5, GRAY[0], GRAY[1], GRAY[2], 16, 150, "Show this code when you visit:");
+    o += "0.933 0.957 0.984 rg 0 0.365 0.667 RG 1.4 w [4 3] 0 d 16 114 168 30 re B\n";
+    o += pdfTxt("F2", 17, NAVY[0], NAVY[1], NAVY[2], 52, 123, c._code || "-");
+    o += pdfTxt("F2", 8.8, DARK[0], DARK[1], DARK[2], 16, 96, "Valid " + fmtLong(c.validFrom) + " - " + fmtLong(c.validTo));
+    o += pdfTxt("F1", 8.5, DARK[0], DARK[1], DARK[2], 16, 85, storeLine + " \u00b7 Dine-in \u00b7 One free entr\u00e9e");
+    o += pdfTxt("F1", 6.8, GRAY[0], GRAY[1], GRAY[2], 16, 72, "Valid only at participating locations. Not valid with any other");
+    o += pdfTxt("F1", 6.8, GRAY[0], GRAY[1], GRAY[2], 16, 63, "discount, coupon, or offer. Dine-in only. One code per table.");
+    o += pdfTxt("F2", 6.5, GRAY[0], GRAY[1], GRAY[2], 16, 50, "MAIL TO");
+    o += pdfTxt("F1", 9, DARK[0], DARK[1], DARK[2], 16, 38, name + " or Current Resident");
+    var ay = 27;
+    addr.forEach(function (l) { o += pdfTxt("F1", 8.5, DARK[0], DARK[1], DARK[2], 16, ay, l); ay -= 11; });
+    return o;
+  }
+  function buildCardsPdf(rows) {
+    return Promise.all([loadJpeg("ihop-logo.png", true), loadJpeg("birthday-pancakes.jpg", false)]).then(function (imgs) {
+      var logo = imgs[0], photo = imgs[1];
+      var logoW = Math.min(90, Math.round(30 * logo.w / logo.h));
+      var chunks = []; var offsets = {}; var pos = 0;
+      function push(data) { var b = typeof data === "string" ? latin1Bytes(data) : data; chunks.push(b); pos += b.length; }
+      function obj(id, parts) { offsets[id] = pos; push(id + " 0 obj\n"); parts.forEach(push); push("\nendobj\n"); }
+      push("%PDF-1.4\n");
+      var pageIds = rows.map(function (_, i) { return 7 + i * 2; });
+      obj(1, ["<< /Type /Catalog /Pages 2 0 R >>"]);
+      obj(2, ["<< /Type /Pages /Kids [" + pageIds.map(function (id) { return id + " 0 R"; }).join(" ") + "] /Count " + rows.length + " >>"]);
+      obj(3, ["<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>"]);
+      obj(4, ["<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>"]);
+      obj(5, ["<< /Type /XObject /Subtype /Image /Width " + logo.w + " /Height " + logo.h + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + logo.bytes.length + " >>\nstream\n", logo.bytes, "\nendstream"]);
+      obj(6, ["<< /Type /XObject /Subtype /Image /Width " + photo.w + " /Height " + photo.h + " /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length " + photo.bytes.length + " >>\nstream\n", photo.bytes, "\nendstream"]);
+      rows.forEach(function (r, i) {
+        var pid = 7 + i * 2, cid = pid + 1;
+        var stream = cardStream(r, logoW);
+        obj(pid, ["<< /Type /Page /Parent 2 0 R /MediaBox [0 0 432 288] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> /XObject << /ImLogo 5 0 R /ImPhoto 6 0 R >> >> /Contents " + cid + " 0 R >>"]);
+        obj(cid, ["<< /Length " + stream.length + " >>\nstream\n", stream, "\nendstream"]);
+      });
+      var xrefPos = pos;
+      var total = 7 + rows.length * 2;
+      var x = "xref\n0 " + total + "\n0000000000 65535 f \n";
+      for (var id = 1; id < total; id++) x += ("0000000000" + offsets[id]).slice(-10) + " 00000 n \n";
+      x += "trailer\n<< /Size " + total + " /Root 1 0 R >>\nstartxref\n" + xrefPos + "\n%%EOF";
+      push(x);
+      return new Blob(chunks, { type: "application/pdf" });
+    });
+  }
 
   function birthdayWindow(dobStr) {
     var p = dobStr.split("-");
