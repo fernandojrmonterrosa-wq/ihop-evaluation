@@ -153,6 +153,26 @@
   body.cards-open .wrap, body.cards-open .pic-banner, body.cards-open #kmg-home-btn, body.cards-open #kmg-help-btn { display: none !important; }
   body.cards-open #cardView { display: block; }
   @media print { .noprint { display: none !important; } }
+  /* Mail cards print as 4in x 6in postcards, one per page */
+  @page { size: 6in 4in; margin: 0; }
+  @media print {
+    body { margin: 0 !important; padding: 0 !important; }
+    .pick-wrap { page-break-after: always; break-after: page; margin: 0 !important; }
+    .pick-wrap:last-child { page-break-after: auto; break-after: auto; }
+    .mail-card { width: 6in; height: 4in; margin: 0; border: none; border-radius: 0; overflow: hidden; page-break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .mail-card .mc-logo { padding: 7px 0 2px; }
+    .mail-card .mc-logo img { height: 30px; }
+    .mail-card .mc-photo { height: 66px; }
+    .mail-card .mc-band { padding: 5px 10px; }
+    .mail-card .mc-band .mc-store { font-size: 8.5px; }
+    .mail-card .mc-band .mc-hb { font-size: 17px; }
+    .mail-card .mc-body { padding: 7px 18px 2px; font-size: 11px; line-height: 1.35; }
+    .mail-card .mc-code { font-size: 20px; letter-spacing: 3px; padding: 4px 16px; margin: 5px 0 3px; }
+    .mail-card .mc-terms { font-size: 7.5px; padding: 0 18px 5px; }
+    .mail-card .mc-mail { padding: 6px 18px 8px; font-size: 11px; line-height: 1.35; }
+    .mail-card .mc-mail .mc-mail-label { font-size: 8px; margin-bottom: 2px; }
+  }
+
   .days { font-weight: 800; color: #E31837; white-space: nowrap; }
   .empty-note { text-align: center; color: #5a6b7d; font-size: 15.5px; padding: 22px 10px; }
   .hidden { display: none !important; }
@@ -336,7 +356,7 @@
   <div class="noprint" style="max-width:7.6in;margin:0 auto 16px;text-align:center">
     <button type="button" id="cardPrintBtn" style="font-size:16px;padding:10px 22px;background:#005DAA;color:#fff;border:none;border-radius:8px;cursor:pointer">&#128424; Print these cards</button>
     <button type="button" id="cardBackBtn" style="font-size:16px;padding:10px 22px;background:#fff;color:#0B2545;border:1.5px solid #0B2545;border-radius:8px;cursor:pointer;margin-left:8px">&#8592; Back to signups</button>
-    <div style="font-size:12.5px;color:#5a6b7d;margin-top:8px">Tip: in the print dialog, turn on &quot;Background graphics&quot; so the photo and blue band print.</div>
+    <div style="font-size:12.5px;color:#5a6b7d;margin-top:8px">Cards print as 4 x 6 in postcards, one per page. In the print dialog, pick paper size 4x6 if it is not already selected, and turn on &quot;Background graphics&quot; so the photo and blue band print.</div>
   </div>
   <div id="cardList"></div>
 </div>
