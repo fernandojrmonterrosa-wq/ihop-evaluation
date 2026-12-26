@@ -154,12 +154,12 @@
   body.cards-open #cardView { display: block; }
   @media print { .noprint { display: none !important; } }
   /* Mail cards print as 4in x 6in postcards, one per page */
-  @page { size: 6in 4in; margin: 0; }
+  @page { size: 6in 4in landscape; margin: 0; }
   @media print {
     body { margin: 0 !important; padding: 0 !important; }
     .pick-wrap { page-break-after: always; break-after: page; margin: 0 !important; }
     .pick-wrap:last-child { page-break-after: auto; break-after: auto; }
-    .mail-card { width: 6in; height: 4in; margin: 0; border: none; border-radius: 0; overflow: hidden; page-break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+    .mail-card { width: 6in; height: 4in; box-sizing: border-box; margin: 0; border: none; border-radius: 0; overflow: hidden; page-break-inside: avoid; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
     .mail-card .mc-logo { padding: 7px 0 2px; }
     .mail-card .mc-logo img { height: 30px; }
     .mail-card .mc-photo { height: 66px; }
