@@ -698,6 +698,20 @@
 @media(max-width:760px){.photo-strip{height:74px}}
 </style>
   <div class="photo-strip" style="background-image:url('https://images.pexels.com/photos/357573/pexels-photo-357573.jpeg?auto=compress&cs=tinysrgb&w=1600')" role="img" aria-label="Pancakes"></div>
+  <style>
+#arrBar{display:none;text-align:right;margin:0 0 10px}
+#arrBar button{font-size:14px;font-weight:700;padding:9px 16px;border-radius:999px;border:2px solid #073a7d;background:#fff;color:#073a7d;cursor:pointer;margin-left:8px}
+#arrBar button.primary{background:#E31837;border-color:#E31837;color:#fff}
+#arrMsg{display:none;font-size:13.5px;color:#073a7d;background:#eaf3fe;border:1px solid #b9d4f2;border-radius:10px;padding:9px 12px;margin:0 0 10px;text-align:left}
+.grid.arranging .card{cursor:default}
+.card .mv{position:absolute;top:6px;width:32px;height:32px;border-radius:50%;background:#fff;color:#073a7d;font-weight:900;font-size:17px;display:none;align-items:center;justify-content:center;box-shadow:0 2px 8px rgba(0,0,0,.4);z-index:6;user-select:none;-webkit-user-select:none}
+.card .mvL{left:6px}
+.card .mvR{right:6px}
+.grid.arranging .card .mv{display:flex}
+.grid.arranging .card .mvOff{opacity:.25}
+</style>
+  <div id="arrBar"><button type="button" id="arrBtn">&#9995; Arrange apps</button><span id="arrTools" style="display:none"><button type="button" id="arrSave" class="primary">&#128190; Save order</button><button type="button" id="arrCancel">Cancel</button></span></div>
+  <div id="arrMsg"></div>
   <div class="grid">
     <a class="card" href="budget-scorecards.html"><span class="bow">🎀</span><div class="icon">🏆</div><h2>BUDGET REPORTS</h2><p>Weekly Top Dog standings, controllables vs budget, by week and quarter.</p><span class="badge open">🌐 Open · PIN to upload</span></a>
     <a class="card" href="https://fernandojrmonterrosa-wq.github.io/Speed-Of-Service-JOSE-GROUPS-/"><span class="bow">🎀</span><div class="icon">🍽️</div><h2>SOS by Server</h2><p>Dine-in speed of service by server, table and daypart vs the 45-minute goal.</p><span class="badge open">🌐 Open to anyone</span></a>
@@ -777,6 +791,113 @@
 <a href="ayuda.html?app=home" aria-label="Help" style="position:fixed;right:16px;bottom:16px;z-index:99997;background:#d22630;color:#fff;font-family:system-ui,Arial,sans-serif;text-decoration:none;border-radius:999px;padding:8px 14px;box-shadow:0 4px 12px rgba(210,38,48,.4);display:block;text-align:center;line-height:1.15"><span style="display:block;font-size:14px;font-weight:800">Need Help?</span><span style="display:block;font-size:11px;font-weight:600;opacity:.92">Report a website problem</span></a>
 <script>/* kmg-stats v1 */
 (function(){try{var app='home';var d=new Date();function p(n){return (n<10?'0':'')+n;}var day=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());fetch('https://ihop-stores-evalautions-default-rtdb.firebaseio.com/stats/views/'+app+'/'+day+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({'.sv':{'increment':1}})}).catch(function(){});}catch(e){}})();
+</script>
+<script>
+(function () {
+  'use strict';
+  var OWNER = 'fernandojrmonterrosa@gmail.com';
+  var grid = document.querySelector('.grid');
+  if (!grid || !window.firebase) return;
+  var bar = document.getElementById('arrBar');
+  var msg = document.getElementById('arrMsg');
+  var arranging = false;
+  var snapshot = null;
+
+  function hrefs() {
+    return Array.prototype.map.call(grid.querySelectorAll('.card'), function (c) { return c.getAttribute('href'); });
+  }
+  function applyOrder(order) {
+    if (!order || !order.length) return;
+    var cards = Array.prototype.slice.call(grid.querySelectorAll('.card'));
+    var byHref = {};
+    cards.forEach(function (c) { byHref[c.getAttribute('href')] = c; });
+    var used = {};
+    order.forEach(function (h) {
+      if (byHref[h] && !used[h]) { grid.appendChild(byHref[h]); used[h] = 1; }
+    });
+    cards.forEach(function (c) { if (!used[c.getAttribute('href')]) grid.appendChild(c); });
+  }
+  function say(t) { msg.style.display = 'block'; msg.textContent = t; }
+  function saveLocal(order) { try { localStorage.setItem('kmgHomeOrder', JSON.stringify(order)); } catch (e) {} }
+  function loadLocal() { try { var v = localStorage.getItem('kmgHomeOrder'); return v ? JSON.parse(v) : null; } catch (e) { return null; } }
+
+  // Apply the saved order for every visitor (server first, this device as fallback).
+  try {
+    firebase.database().ref('homeLayout/order').once('value').then(function (snap) {
+      var v = snap.val();
+      if (v && v.length) { applyOrder(v); saveLocal(v); }
+      else { var l = loadLocal(); if (l) applyOrder(l); }
+    }).catch(function () { var l = loadLocal(); if (l) applyOrder(l); });
+  } catch (e) { var l2 = loadLocal(); if (l2) applyOrder(l2); }
+
+  // The Arrange button appears only for the owner, signed in with Google.
+  try {
+    firebase.auth().onAuthStateChanged(function (u) {
+      if (u && u.email === OWNER) bar.style.display = 'block';
+    });
+  } catch (e) {}
+
+  grid.addEventListener('click', function (ev) {
+    if (!arranging) return;
+    ev.preventDefault();
+    var mv = ev.target && ev.target.classList && ev.target.classList.contains('mv') ? ev.target : null;
+    if (!mv) return;
+    var card = mv.parentNode;
+    if (mv.getAttribute('data-mv') === '-1') {
+      var prev = card.previousElementSibling;
+      if (prev) grid.insertBefore(card, prev);
+    } else {
+      var next = card.nextElementSibling;
+      if (next) grid.insertBefore(next, card);
+    }
+    refreshOff();
+  }, true);
+
+  function refreshOff() {
+    var cards = grid.querySelectorAll('.card');
+    Array.prototype.forEach.call(cards, function (c, i) {
+      var l = c.querySelector('.mvL'), r = c.querySelector('.mvR');
+      if (l) l.classList.toggle('mvOff', i === 0);
+      if (r) r.classList.toggle('mvOff', i === cards.length - 1);
+    });
+  }
+  function setArrows(on) {
+    Array.prototype.forEach.call(grid.querySelectorAll('.card'), function (c) {
+      if (on) {
+        var l = document.createElement('span'); l.className = 'mv mvL'; l.setAttribute('data-mv', '-1'); l.innerHTML = '&#9664;';
+        var r = document.createElement('span'); r.className = 'mv mvR'; r.setAttribute('data-mv', '1'); r.innerHTML = '&#9654;';
+        c.appendChild(l); c.appendChild(r);
+      } else {
+        Array.prototype.forEach.call(c.querySelectorAll('.mv'), function (m) { m.remove(); });
+      }
+    });
+    if (on) refreshOff();
+  }
+  function enter() {
+    arranging = true; snapshot = hrefs();
+    grid.classList.add('arranging'); setArrows(true);
+    document.getElementById('arrBtn').style.display = 'none';
+    document.getElementById('arrTools').style.display = 'inline';
+    say('Arrange mode: tap the arrows on a card to move it. Save when done.');
+  }
+  function exit() {
+    arranging = false;
+    grid.classList.remove('arranging'); setArrows(false);
+    document.getElementById('arrBtn').style.display = 'inline-block';
+    document.getElementById('arrTools').style.display = 'none';
+  }
+  document.getElementById('arrBtn').addEventListener('click', enter);
+  document.getElementById('arrCancel').addEventListener('click', function () { if (snapshot) applyOrder(snapshot); exit(); msg.style.display = 'none'; });
+  document.getElementById('arrSave').addEventListener('click', function () {
+    var order = hrefs();
+    saveLocal(order);
+    firebase.database().ref('homeLayout/order').set(order).then(function () {
+      exit(); say('Saved \u2713 \u2014 your order now shows on every device.');
+    }).catch(function () {
+      exit(); say('Saved on THIS device only for now. To sync your order to every device, the database needs one small rule added \u2014 tell Muse \u201cadd the home rule\u201d and you will get the exact steps.');
+    });
+  });
+})();
 </script>
 </body>
 </html>
