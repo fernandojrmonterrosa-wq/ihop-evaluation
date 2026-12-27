@@ -707,8 +707,15 @@
 .card.dragging{position:fixed;z-index:999;pointer-events:none;opacity:.93;transform:scale(1.03);margin:0;box-shadow:0 18px 40px rgba(0,0,0,.45)}
 .cardPh{border:2px dashed #7aa7e0;border-radius:14px;background:rgba(255,255,255,.35)}
 .grid.arranging .card .mvOff{opacity:.25}
+#appTabs{display:flex;gap:6px;max-width:520px;margin:0 auto 18px;padding:6px;background:#073a7d;border-radius:999px;box-shadow:0 6px 18px rgba(10,30,70,.25)}
+#appTabs button{flex:1;min-height:48px;border:0;border-radius:999px;background:transparent;color:#fff;font:800 18px system-ui,Arial,sans-serif;cursor:pointer}
+#appTabs button[aria-pressed=true]{background:#fff;color:#073a7d}
+#appTabs button:focus-visible{outline:3px solid #35c4f3;outline-offset:2px}
+.grid .card.offTab{display:none}
+.card .grp{position:relative;z-index:6;display:block;margin:10px 0 0 44px;padding:8px 6px;border-radius:10px;background:#fff;color:#073a7d;font-size:13px;font-weight:800;cursor:pointer;user-select:none;-webkit-user-select:none}
 </style>
-  <div id="arrBar"><button type="button" id="arrBtn">&#9995; Arrange apps</button><span id="arrTools" style="display:none"><button type="button" id="arrSave" class="primary">&#128190; Save order</button><button type="button" id="arrCancel">Cancel</button></span></div>
+  <div id="appTabs" role="group" aria-label="Choose your apps"><button type="button" data-tab="m" aria-pressed="true">Managers</button><button type="button" data-tab="s" aria-pressed="false">Supervisor</button></div>
+  <div id="arrBar"><button type="button" id="arrBtn">&#9995; Arrange apps &amp; tabs</button><span id="arrTools" style="display:none"><button type="button" id="arrSave" class="primary">&#128190; Save changes</button><button type="button" id="arrCancel">Cancel</button></span></div>
   <div id="arrMsg"></div>
   <div class="grid">
     <a class="card" href="budget-scorecards.html"><span class="bow">❄️</span><div class="icon">🏆</div><h2>BUDGET REPORTS</h2><p>Weekly Top Dog standings, controllables vs budget, by week and quarter.</p><span class="badge open">🌐 Open · PIN to upload</span></a>
@@ -717,21 +724,43 @@
     <a class="card" href="holiday-tracker.html"><span class="bow">❄️</span><div class="icon">🦃</div><h2>Holiday Week Tracker</h2><p>Thanksgiving, Christmas and New Year’s weeks: sales, guests and labor 2026 vs 2025.</p><span class="badge open">🌐 Open to anyone</span></a>
     <a class="card" href="mystery-shop.html"><span class="bow">❄️</span><div class="icon">🕵️</div><h2>Mystery Shop Scorecard</h2><p>Mystery shop scores by store: section results, missed standards, monthly comparison and manager follow-ups.</p><span class="badge open">🌐 Open to anyone</span></a>
     <a class="card" href="google-reviews.html"><span class="bow">❄️</span><div class="icon">⭐</div><h2>Google Reviews Tracker</h2><p>Google and Yelp reviews by district and store: weekly ratings, low-star alerts and unanswered reviews from STARS.</p><span class="badge open">🌐 Open to anyone</span></a>
-    <a class="card" href="index.html"><span class="bow">❄️</span><div class="icon">📋</div><h2>Store Evaluations</h2><p>Weekly operations evaluations for all 14 stores, with photos and cloud sync.</p><span class="badge">🔒 Private — PIN</span></a>
+    <a class="card" data-group="s" href="index.html"><span class="bow">❄️</span><div class="icon">📋</div><h2>Store Evaluations</h2><p>Weekly operations evaluations for all 14 stores, with photos and cloud sync.</p><span class="badge">🔒 Private — PIN</span></a>
     <a class="card" href="budget-checkbook.html"><span class="bow">❄️</span><div class="icon">🧮</div><h2>Budget Checkbook</h2><p>Weekly controllable costs vs budget. Each store signs in with its PIN.</p><span class="badge">🔒 Store PIN</span></a>
-    <a class="card" href="manager-pulse.html"><span class="bow">❄️</span><div class="icon">📣</div><h2>Manager Pulse</h2><p>Anonymous team survey on managers. Results are private.</p><span class="badge anon">👥 Anonymous survey</span></a>
-    <a class="card" href="bonus-tracker.html"><span class="bow">❄️</span><div class="icon">💰</div><h2>Bonus Tracker</h2><p>Quarterly bonus pools and manager payouts by store.</p><span class="badge">🔒 Private — PIN</span></a>
-    <a class="card" href="reopen-review.html"><span class="bow">❄️</span><div class="icon">🔍</div><h2>Reopen &amp; Discount Review</h2><p>Weekly audit of reopened checks, discounts and voids, with GM explanations and follow-ups.</p><span class="badge">🔒 Private — PIN</span></a>
-    <a class="card" href="manager-reviews.html"><span class="bow">❄️</span><div class="icon">📈</div><h2>Manager Reviews</h2><p>2026 manager performance reviews: scores, commitments and roster by store.</p><span class="badge">🔒 Private — PIN</span></a>
-    <a class="card" href="clock.html"><span class="bow">❄️</span><div class="icon">🕐</div><h2>Clock Tracker</h2><p>Manager and crew-chief clock in/out vs schedule.</p><span class="badge">🔒 Private — PIN</span></a>
+    <a class="card" data-group="b" href="manager-pulse.html"><span class="bow">❄️</span><div class="icon">📣</div><h2>Manager Pulse</h2><p>Anonymous team survey on managers. Results are private.</p><span class="badge anon">👥 Anonymous survey</span></a>
+    <a class="card" data-group="s" href="bonus-tracker.html"><span class="bow">❄️</span><div class="icon">💰</div><h2>Bonus Tracker</h2><p>Quarterly bonus pools and manager payouts by store.</p><span class="badge">🔒 Private — PIN</span></a>
+    <a class="card" data-group="s" href="reopen-review.html"><span class="bow">❄️</span><div class="icon">🔍</div><h2>Reopen &amp; Discount Review</h2><p>Weekly audit of reopened checks, discounts and voids, with GM explanations and follow-ups.</p><span class="badge">🔒 Private — PIN</span></a>
+    <a class="card" data-group="s" href="manager-reviews.html"><span class="bow">❄️</span><div class="icon">📈</div><h2>Manager Reviews</h2><p>2026 manager performance reviews: scores, commitments and roster by store.</p><span class="badge">🔒 Private — PIN</span></a>
+    <a class="card" data-group="s" href="clock.html"><span class="bow">❄️</span><div class="icon">🕐</div><h2>Clock Tracker</h2><p>Manager and crew-chief clock in/out vs schedule.</p><span class="badge">🔒 Private — PIN</span></a>
     <a class="card" href="par-levels.html"><span class="bow">❄️</span><div class="icon">📦</div><h2>Par Levels &amp; Q4 Food Budget</h2><p>Par levels and order calculator from PFG receiving for 14 stores, plus the Q4 weekly sales vs 21.50% food budget for all 14 stores.</p><span class="badge open">🌐 Open to anyone</span></a>
-    <a class="card" href="comparisons.html"><span class="bow">❄️</span><div class="icon">⚖️</div><h2>Store Comparisons</h2><p>3129 Ashburn vs 2010 Frederick: PFG cost, menu prices, usage per dish, comps and discounts.</p><span class="badge open">🌐 Open to anyone</span></a>
+    <a class="card" data-group="s" href="comparisons.html"><span class="bow">❄️</span><div class="icon">⚖️</div><h2>Store Comparisons</h2><p>3129 Ashburn vs 2010 Frederick: PFG cost, menu prices, usage per dish, comps and discounts.</p><span class="badge open">🌐 Open to anyone</span></a>
     <a class="card" href="birthday-club.html"><span class="bow">❄️</span><div class="icon">🎂</div><h2>Birthday Club</h2><p>Guests join free — a free entrée on their birthday, with a personal code by email or a card by mail.</p><span class="badge open">🌐 Open to anyone</span></a>
-    <a class="card" href="birthday-signups.html"><span class="bow">❄️</span><div class="icon">🎁</div><h2>Birthday Club Signups</h2><p>Who joined the Birthday Club: signups by store, email vs mail, and upcoming birthdays.</p><span class="badge">🔒 Owner only — PIN</span></a>
+    <a class="card" data-group="s" href="birthday-signups.html"><span class="bow">❄️</span><div class="icon">🎁</div><h2>Birthday Club Signups</h2><p>Who joined the Birthday Club: signups by store, email vs mail, and upcoming birthdays.</p><span class="badge">🔒 Owner only — PIN</span></a>
     <a class="card" href="birthday-redeem.html"><span class="bow">❄️</span><div class="icon">🎟️</div><h2>Birthday Club — Redeem</h2><p>Check a guest's birthday code and redeem it: valid, already used, or expired.</p><span class="badge open">🌐 Open to anyone</span></a>
     <a class="card" href="beverage-tracker.html"><span class="bow">❄️</span><div class="icon">🥤</div><h2>Beverage Tracker</h2><p>Dine-in beverage mix by store and by server — who is at the 20% goal and who needs coaching first.</p><span class="badge open">🌐 Open to anyone</span></a>
     <a class="card" href="coupon-tracker.html"><span class="bow">❄️</span><div class="icon">🧾</div><h2>Coupon Tracker 2027</h2><p style="min-height:0">Daily coupons by store, with the ticket number and a photo as proof.</p><span style="display:block;margin:0 -14px 20px;padding:10px 6px;background:#da291c;color:#fff;font-size:21px;font-weight:900;line-height:1.15;text-transform:uppercase">🚧 Under construction</span></a>
   </div>
+    <script>
+  // App tabs. data-group on a card: none = Managers, "s" = Supervisor, "b" = both tabs.
+  // This only organizes the page; it does not lock any app.
+  window.kmgTabs = (function () {
+    var grid = document.querySelector('.grid'), btns = document.querySelectorAll('#appTabs button'), tab = 'm';
+    try { if (localStorage.getItem('kmgHomeTab') === 's') tab = 's'; } catch (e) {}
+    function group(c) { return c.getAttribute('data-group') || 'm'; }
+    function show() {
+      var all = grid.classList.contains('arranging');
+      Array.prototype.forEach.call(grid.querySelectorAll('.card'), function (c) {
+        c.classList.toggle('offTab', !all && group(c) !== 'b' && group(c) !== tab);
+      });
+      Array.prototype.forEach.call(btns, function (b) { b.setAttribute('aria-pressed', String(b.getAttribute('data-tab') === tab)); });
+      document.getElementById('appTabs').style.display = all ? 'none' : '';
+    }
+    Array.prototype.forEach.call(btns, function (b) {
+      b.addEventListener('click', function () { tab = b.getAttribute('data-tab'); try { localStorage.setItem('kmgHomeTab', tab); } catch (e) {} show(); });
+    });
+    show();
+    return { group: group, show: show };
+  })();
+  </script>
   <div class="photo-strip" style="background-image:url('https://images.unsplash.com/photo-1504754524776-8f4f37790ca0?w=1600&q=70')" role="img" aria-label="Breakfast table"></div>
   <div class="holidays"><div class="flashline"><span class="fw">❄ <span class="fl" style="animation-delay:0.00s">W</span><span class="fl" style="animation-delay:0.09s">i</span><span class="fl" style="animation-delay:0.18s">n</span><span class="fl" style="animation-delay:0.27s">t</span><span class="fl" style="animation-delay:0.36s">e</span><span class="fl" style="animation-delay:0.45s">r</span> ❄</span></div><div class="flashline"><span class="fw">✨ <span class="fl" style="animation-delay:0.54s">i</span><span class="fl" style="animation-delay:0.63s">s</span></span> <span class="fw"><span class="fl" style="animation-delay:0.72s">h</span><span class="fl" style="animation-delay:0.81s">e</span><span class="fl" style="animation-delay:0.90s">r</span><span class="fl" style="animation-delay:0.99s">e</span><span class="fl" style="animation-delay:1.08s">!</span> ✨</span></div><div class="holidaysub">Stay warm, KMG Team!</div></div>
 </main>
@@ -775,11 +804,16 @@
   if (!grid || !window.firebase) return;
   var bar = document.getElementById('arrBar');
   var msg = document.getElementById('arrMsg');
+  var GROUPS = { m: 'Managers \u21c4', s: 'Supervisor \u21c4', b: 'Both tabs \u21c4' };
   var arranging = false;
   var snapshot = null;
 
   function hrefs() {
     return Array.prototype.map.call(grid.querySelectorAll('.card'), function (c) { return c.getAttribute('href'); });
+  }
+  // The saved list holds the card order, then one "group:<m|s|b>:<href>" entry per card.
+  function layout() {
+    return hrefs().concat(Array.prototype.map.call(grid.querySelectorAll('.card'), function (c) { return 'group:' + kmgTabs.group(c) + ':' + c.getAttribute('href'); }));
   }
   function applyOrder(order) {
     if (!order || !order.length) return;
@@ -788,9 +822,12 @@
     cards.forEach(function (c) { byHref[c.getAttribute('href')] = c; });
     var used = {};
     order.forEach(function (h) {
+      var g = /^group:([msb]):(.+)$/.exec(h);
+      if (g) { if (byHref[g[2]]) byHref[g[2]].setAttribute('data-group', g[1]); return; }
       if (byHref[h] && !used[h]) { grid.appendChild(byHref[h]); used[h] = 1; }
     });
     cards.forEach(function (c) { if (!used[c.getAttribute('href')]) grid.appendChild(c); });
+    kmgTabs.show();
   }
   function say(t) { msg.style.display = 'block'; msg.textContent = t; }
   function saveLocal(order) { try { localStorage.setItem('kmgHomeOrder', JSON.stringify(order)); } catch (e) {} }
@@ -815,6 +852,12 @@
   grid.addEventListener('click', function (ev) {
     if (!arranging) return;
     ev.preventDefault();
+    if (ev.target && ev.target.classList && ev.target.classList.contains('grp')) {
+      var gc = ev.target.parentNode;
+      gc.setAttribute('data-group', { m: 's', s: 'b', b: 'm' }[kmgTabs.group(gc)]);
+      ev.target.textContent = GROUPS[kmgTabs.group(gc)];
+      return;
+    }
     var mv = ev.target && ev.target.classList && ev.target.classList.contains('mv') ? ev.target : null;
     if (!mv) return;
     var card = mv.parentNode;
@@ -889,35 +932,37 @@
         c.appendChild(l); c.appendChild(r);
         var g = document.createElement('span'); g.className = 'grip'; g.innerHTML = '&#8801;';
         c.appendChild(g);
+        var t = document.createElement('span'); t.className = 'grp'; t.textContent = GROUPS[kmgTabs.group(c)];
+        c.appendChild(t);
       } else {
         Array.prototype.forEach.call(c.querySelectorAll('.mv'), function (m) { m.remove(); });
-        Array.prototype.forEach.call(c.querySelectorAll('.grip'), function (m) { m.remove(); });
+        Array.prototype.forEach.call(c.querySelectorAll('.grip,.grp'), function (m) { m.remove(); });
       }
     });
     if (on) refreshOff();
   }
   function enter() {
-    arranging = true; snapshot = hrefs();
-    grid.classList.add('arranging'); setArrows(true);
+    arranging = true; snapshot = layout();
+    grid.classList.add('arranging'); setArrows(true); kmgTabs.show();
     document.getElementById('arrBtn').style.display = 'none';
     document.getElementById('arrTools').style.display = 'inline';
-    say('Arrange mode: drag a card by its handle, or tap the arrows. Save when done.');
+    say('Arrange mode: drag a card by its handle, or tap the arrows. Tap the white button on a card to change its tab: Managers, Supervisor or both. Save when done.');
   }
   function exit() {
     arranging = false;
-    grid.classList.remove('arranging'); setArrows(false);
+    grid.classList.remove('arranging'); setArrows(false); kmgTabs.show();
     document.getElementById('arrBtn').style.display = 'inline-block';
     document.getElementById('arrTools').style.display = 'none';
   }
   document.getElementById('arrBtn').addEventListener('click', enter);
   document.getElementById('arrCancel').addEventListener('click', function () { if (snapshot) applyOrder(snapshot); exit(); msg.style.display = 'none'; });
   document.getElementById('arrSave').addEventListener('click', function () {
-    var order = hrefs();
+    var order = layout();
     saveLocal(order);
     firebase.database().ref('homeLayout/order').set(order).then(function () {
-      exit(); say('Saved \u2713 \u2014 your order now shows on every device.');
+      exit(); say('Saved \u2713 \u2014 your changes now show on every device.');
     }).catch(function () {
-      exit(); say('Saved on THIS device only for now. To sync your order to every device, the database needs one small rule added \u2014 tell Muse \u201cadd the home rule\u201d and you will get the exact steps.');
+      exit(); say('Saved on THIS device only for now. To sync your changes to every device, the database needs one small rule added \u2014 tell Muse \u201cadd the home rule\u201d and you will get the exact steps.');
     });
   });
 })();
