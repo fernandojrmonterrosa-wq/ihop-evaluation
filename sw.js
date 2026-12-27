@@ -1,6 +1,6 @@
 // Budget Checkbook service worker — app-shell cache only.
 // Bump CACHE_VERSION whenever the shell files change.
-const CACHE_VERSION = 'budget-checkbook-v1';
+const CACHE_VERSION = 'budget-checkbook-v2';
 const SHELL = [
   '/budget-checkbook.html',
   '/manifest.webmanifest',
