@@ -708,6 +708,10 @@
 .card .mvL{left:6px}
 .card .mvR{right:6px}
 .grid.arranging .card .mv{display:flex}
+.card .grip{position:absolute;top:6px;left:50%;transform:translateX(-50%);background:#fff;color:#073a7d;border-radius:999px;padding:3px 14px;font-size:14px;font-weight:900;letter-spacing:2px;box-shadow:0 2px 8px rgba(0,0,0,.4);z-index:6;display:none;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.grid.arranging .card .grip{display:block}
+.card.dragging{position:fixed;z-index:999;pointer-events:none;opacity:.93;transform:scale(1.03);margin:0;box-shadow:0 18px 40px rgba(0,0,0,.45)}
+.cardPh{border:2px dashed #7aa7e0;border-radius:14px;background:rgba(255,255,255,.35)}
 .grid.arranging .card .mvOff{opacity:.25}
 </style>
   <div id="arrBar"><button type="button" id="arrBtn">&#9995; Arrange apps</button><span id="arrTools" style="display:none"><button type="button" id="arrSave" class="primary">&#128190; Save order</button><button type="button" id="arrCancel">Cancel</button></span></div>
@@ -853,6 +857,51 @@
     refreshOff();
   }, true);
 
+
+  // Drag & drop (mouse + touch) via the grip handle.
+  var dragEl = null, ph = null, offX = 0, offY = 0, dragPid = null;
+  grid.addEventListener('pointerdown', function (ev) {
+    if (!arranging) return;
+    var t = ev.target;
+    var grip = t && t.classList && t.classList.contains('grip') ? t : null;
+    if (!grip) return;
+    var card = grip.parentNode;
+    ev.preventDefault();
+    var r = card.getBoundingClientRect();
+    dragEl = card; dragPid = ev.pointerId;
+    offX = ev.clientX - r.left; offY = ev.clientY - r.top;
+    ph = document.createElement('div'); ph.className = 'cardPh';
+    ph.style.width = r.width + 'px'; ph.style.height = r.height + 'px';
+    grid.insertBefore(ph, card);
+    card.style.width = r.width + 'px'; card.style.left = r.left + 'px'; card.style.top = r.top + 'px';
+    card.classList.add('dragging');
+    document.addEventListener('pointermove', dragMove);
+    document.addEventListener('pointerup', dragUp, { once: true });
+    document.addEventListener('pointercancel', dragUp, { once: true });
+  });
+  function dragMove(ev) {
+    if (!dragEl || ev.pointerId !== dragPid) return;
+    dragEl.style.left = (ev.clientX - offX) + 'px';
+    dragEl.style.top = (ev.clientY - offY) + 'px';
+    var t = document.elementFromPoint(ev.clientX, ev.clientY);
+    var over = t && t.closest ? t.closest('.card') : null;
+    if (over && over !== dragEl && over.parentNode === grid) {
+      var r = over.getBoundingClientRect();
+      var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+      var before = (ev.clientY < cy - r.height * 0.25) || (Math.abs(ev.clientY - cy) <= r.height * 0.25 && ev.clientX < cx);
+      grid.insertBefore(ph, before ? over : over.nextSibling);
+    }
+  }
+  function dragUp() {
+    document.removeEventListener('pointermove', dragMove);
+    if (!dragEl) return;
+    grid.insertBefore(dragEl, ph);
+    if (ph) ph.remove(); ph = null;
+    dragEl.classList.remove('dragging');
+    dragEl.style.width = ''; dragEl.style.left = ''; dragEl.style.top = '';
+    dragEl = null; dragPid = null;
+    refreshOff();
+  }
   function refreshOff() {
     var cards = grid.querySelectorAll('.card');
     Array.prototype.forEach.call(cards, function (c, i) {
@@ -867,8 +916,11 @@
         var l = document.createElement('span'); l.className = 'mv mvL'; l.setAttribute('data-mv', '-1'); l.innerHTML = '&#9664;';
         var r = document.createElement('span'); r.className = 'mv mvR'; r.setAttribute('data-mv', '1'); r.innerHTML = '&#9654;';
         c.appendChild(l); c.appendChild(r);
+        var g = document.createElement('span'); g.className = 'grip'; g.innerHTML = '&#8801;';
+        c.appendChild(g);
       } else {
         Array.prototype.forEach.call(c.querySelectorAll('.mv'), function (m) { m.remove(); });
+        Array.prototype.forEach.call(c.querySelectorAll('.grip'), function (m) { m.remove(); });
       }
     });
     if (on) refreshOff();
@@ -878,7 +930,7 @@
     grid.classList.add('arranging'); setArrows(true);
     document.getElementById('arrBtn').style.display = 'none';
     document.getElementById('arrTools').style.display = 'inline';
-    say('Arrange mode: tap the arrows on a card to move it. Save when done.');
+    say('Arrange mode: drag a card by its handle, or tap the arrows. Save when done.');
   }
   function exit() {
     arranging = false;
