@@ -75,23 +75,18 @@
 
   /* District segmented control + store dropdown (sit on the blue background) */
   .picker-zone { margin-bottom: 20px; }
-  .picker-zone > label { color: #fff; }
-  .district-row {
-    display: flex; flex-wrap: nowrap; gap: 0;
-    background: rgba(0,18,48,.55);
-    border: 1px solid rgba(255,255,255,.35);
-    border-radius: 999px; padding: 4px; margin-bottom: 18px;
-  }
+  .picker-zone > label { color: #F5C542; font-weight: 800; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; }
+  .district-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 18px; }
   .district-btn {
-    flex: 1; background: transparent; border: none; color: #fff;
-    border-radius: 999px; padding: 12px 6px; font-size: 14.5px; font-weight: 700; cursor: pointer;
+    flex: 0 0 auto; background: #13294B; border: 1px solid rgba(255,255,255,.28); color: #fff;
+    border-radius: 999px; padding: 10px 18px; font-size: 14.5px; font-weight: 700; cursor: pointer;
     font-family: inherit;
   }
-  .district-btn.on { background: #fff; color: #001E41; }
+  .district-btn.on { background: #DA291C; border-color: #DA291C; color: #fff; }
   .store-row { display: flex; gap: 14px; align-items: center; }
   .kmg-badge { width: 64px; height: 64px; border-radius: 50%; background: #fff; padding: 2px; flex: 0 0 auto; object-fit: contain; }
   .store-field { flex: 1; min-width: 0; }
-  .store-field label { color: #fff; font-weight: 800; font-size: 17px; margin-bottom: 8px; }
+  .store-field label { color: #F5C542; font-weight: 800; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; margin-bottom: 8px; }
   #storeSelect {
     width: 100%; padding: 16px; font-size: 19px; font-weight: 700; color: #12263A;
     border-radius: 14px; border: none; background: #fff; font-family: inherit;
@@ -269,6 +264,14 @@
   .tab-btn { font-weight: 700; }
 
   /* Store-role access line + Access management card */
+  .store-pills { display: flex; flex-wrap: wrap; gap: 8px; }
+  .store-pill {
+    background: #13294B; border: 1px solid rgba(255,255,255,.28); color: #fff;
+    border-radius: 999px; padding: 9px 16px; font-size: 14.5px; font-weight: 700; cursor: pointer;
+    font-family: inherit;
+  }
+  .store-pill.on { background: #DA291C; border-color: #DA291C; color: #fff; }
+  .store-pill:disabled { opacity: .55; cursor: default; }
   .store-access-line { color: #fff; font-size: 13.5px; font-weight: 700; margin-top: 12px; }
   .access-row { display: flex; gap: 12px; align-items: center; border: 1px solid rgba(130,175,235,.25); border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; background: #061831; flex-wrap: wrap; }
   .access-main { flex: 1; min-width: 200px; font-size: 14.5px; }
@@ -363,8 +366,8 @@
     <div class="store-row">
       <img class="kmg-badge" src="kmg-logo.png" alt="KMG">
       <div class="store-field">
-        <label for="storeSelect">Store</label>
-        <select id="storeSelect"></select>
+        <label>Store by store</label>
+        <div class="store-pills" id="storePills"></div>
       </div>
     </div>
     <div class="store-access-line hidden" id="storeAccessLine"></div>
@@ -599,6 +602,7 @@
   /* ================= State ================= */
   var curDistrict = "both";
   var curStore = "496";
+  var storeViewAll = false; // "All stores" pill: view-only aggregate mode
   var curMonth = defaultMonth();
   var catCache = {};        // {store: [names]}
   var categories = defaultCats(curStore);
@@ -737,16 +741,26 @@
   /* ================= Pickers ================= */
   function pad4(s) { return ("000" + s).slice(-4); }
   function renderStoreSelect() {
-    var sel = $("storeSelect");
-    sel.innerHTML = "";
-    scopeStores().forEach(function (s) {
-      var o = document.createElement("option");
-      o.value = s;
-      var t = storeTotals(s);
-      o.textContent = pad4(s) + " " + STORE_INFO[s].city + (t.coupons ? " · " + num(t.coupons) : "");
-      sel.appendChild(o);
+    var wrap = $("storePills");
+    wrap.innerHTML = "";
+    var stores = scopeStores();
+    if (stores.length > 1) {
+      var all = document.createElement("button");
+      all.type = "button";
+      all.className = "store-pill" + (storeViewAll ? " on" : "");
+      all.textContent = "All stores";
+      all.setAttribute("data-store", "ALL");
+      wrap.appendChild(all);
+    }
+    stores.forEach(function (s) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "store-pill" + (!storeViewAll && s === curStore ? " on" : "");
+      b.textContent = "#" + pad4(s);
+      b.setAttribute("data-store", s);
+      if (sessionRole === "store") b.disabled = true;
+      wrap.appendChild(b);
     });
-    sel.value = curStore;
   }
   function selectStore(s) {
     curStore = s;
@@ -1244,6 +1258,7 @@
   }
 
   function saveEntry(keepGoing) {
+    if (storeViewAll) { showMsg($("addMsg"), "You are looking at All stores. Pick one store above to add an entry.", "err"); return; }
     var dateStr = $("dateInput").value;
     if (!dateStr) { showMsg($("addMsg"), "Pick a date first.", "err"); return; }
     var ticket = $("ticketInput").value.trim();
@@ -1329,6 +1344,7 @@
   }
 
   function renderGrid() {
+    if (storeViewAll) { renderGridAll(); return; }
     var cols = gridCategories();
     $("gridSub").textContent = "Store #" + curStore + " " + STORE_INFO[curStore].city + " — " + monthLabel(curMonth) + ". Coupon counts by category per day, from ticket entries.";
     var byDay = {}; // {date: {category: count}}
@@ -1367,6 +1383,20 @@
     html += '<tr class="total-row"><td>Total</td>';
     colTotals.forEach(function (v) { html += "<td>" + num(v) + "</td>"; });
     html += "<td>" + num(grand) + "</td></tr>";
+    html += "</tbody></table>";
+    $("gridWrap").innerHTML = html;
+  }
+
+  function renderGridAll() {
+    $("gridSub").textContent = "All stores — " + monthLabel(curMonth) + ". Totals per store, from ticket entries.";
+    var html = "<table><thead><tr><th>Store</th><th>City</th><th>Entries</th><th>Coupons</th><th>Discount $</th><th>Days with entries</th></tr></thead><tbody>";
+    var gE = 0, gC = 0, gV = 0;
+    scopeStores().forEach(function (s) {
+      var t = storeTotals(s);
+      gE += t.entries; gC += t.coupons; gV += t.value;
+      html += "<tr><td><strong>#" + pad4(s) + "</strong></td><td>" + esc(STORE_INFO[s].city) + "</td><td>" + num(t.entries) + "</td><td>" + num(t.coupons) + "</td><td>$" + t.value.toFixed(2) + "</td><td>" + num(t.dayCount) + "</td></tr>";
+    });
+    html += '<tr class="total-row"><td>Total</td><td></td><td>' + num(gE) + "</td><td>" + num(gC) + "</td><td>$" + gV.toFixed(2) + "</td><td></td></tr>";
     html += "</tbody></table>";
     $("gridWrap").innerHTML = html;
   }
@@ -1630,6 +1660,7 @@
     var btn = e.target.closest(".district-btn");
     if (!btn) return;
     curDistrict = btn.getAttribute("data-district");
+    storeViewAll = false;
     var btns = $("districtRow").querySelectorAll(".district-btn");
     for (var i = 0; i < btns.length; i++) btns[i].classList.toggle("on", btns[i] === btn);
     if (districtStores(curDistrict).indexOf(curStore) === -1) {
@@ -1644,7 +1675,14 @@
       renderAll();
     }
   });
-  $("storeSelect").addEventListener("change", function () { selectStore(this.value); });
+  $("storePills").addEventListener("click", function (e) {
+    var btn = e.target.closest(".store-pill");
+    if (!btn || btn.disabled) return;
+    var v = btn.getAttribute("data-store");
+    if (v === "ALL") { storeViewAll = true; renderAll(); }
+    else if (storeViewAll || v !== curStore) { storeViewAll = false; selectStore(v); }
+    else renderStoreSelect();
+  });
   $("monthSel").addEventListener("change", function () { setMonth(this.value); });
   $("refreshBtn").addEventListener("click", function () { refreshAll(); });
   $("cmpPrev").addEventListener("click", function () {
@@ -2028,8 +2066,7 @@
       $("districtRow").classList.add("hidden");
       var dLabel = document.querySelector(".picker-zone > label");
       if (dLabel) dLabel.classList.add("hidden");
-      // Lock the store select to their store.
-      $("storeSelect").disabled = true;
+      // Store sessions see only their own store pill (disabled in render).
       // Hide the Compare tab entirely.
       var cmpBtn = document.querySelector('.tab-btn[data-tab="compare"]');
       if (cmpBtn) cmpBtn.classList.add("hidden");
