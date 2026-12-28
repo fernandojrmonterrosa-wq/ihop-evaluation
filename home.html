@@ -315,17 +315,6 @@
   
   
   
-  <section class="eng2-card" id="eng3Owner" aria-label="Owner tools">
-    <h2>🔒 Owner Tools</h2>
-    <p class="eng2-sub" id="eng3Msg">Sign in with the owner Google account to review Photo of the Week submissions and moderate the Kudos Wall.</p>
-    <div style="text-align:center;margin:8px 0">
-      <button class="eng2-btn" id="eng3SignIn" type="button">Sign in with Google</button>
-      <button class="eng2-btn" id="eng3SignOut" type="button" hidden>Sign out</button>
-      <button class="eng2-btn" id="eng3Reload" type="button" hidden>&#8635; Refresh</button>
-    </div>
-    <div id="eng3Photos"></div>
-    <div id="eng3Kudos"></div>
-  </section>
 
 </div>
 <script>
@@ -573,95 +562,9 @@
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
-(function(){
-  'use strict';
-  var OWNER='fernandojrmonterrosa@gmail.com';
-  var CFG = {apiKey:"AIzaSyDCkl_exvV_-rtb2P75AVjPxVG4Kwx1lNI",authDomain:"ihop-stores-evalautions.firebaseapp.com",databaseURL:"https://ihop-stores-evalautions-default-rtdb.firebaseio.com",projectId:"ihop-stores-evalautions"};
-  function $(id){return document.getElementById(id);}
-  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
-  var auth, db, photosCache={};
-  try{
-    if(!firebase.apps.length) firebase.initializeApp(CFG);
-    auth=firebase.auth(); db=firebase.database();
-  }catch(e){ $('eng3Msg').textContent='Owner tools unavailable in this browser.'; return; }
-  $('eng3SignIn').addEventListener('click',function(){
-    var p=new firebase.auth.GoogleAuthProvider();
-    auth.signInWithPopup(p).catch(function(){ auth.signInWithRedirect(p); });
-  });
-  $('eng3SignOut').addEventListener('click',function(){ auth.signOut(); });
-  $('eng3Reload').addEventListener('click',function(){ loadAll(); });
-  auth.onAuthStateChanged(function(u){
-    var isOwner = !!(u && u.email===OWNER);
-    $('eng3SignIn').hidden = !!u;
-    $('eng3SignOut').hidden = !u;
-    $('eng3Reload').hidden = !isOwner;
-    if(isOwner){
-      $('eng3Msg').textContent='Signed in as owner. Review submissions below.';
-      loadAll();
-    } else {
-      $('eng3Photos').innerHTML=''; $('eng3Kudos').innerHTML='';
-      $('eng3Msg').textContent = u ? 'Signed in as '+u.email+' — owner access only.' :
-        'Sign in with the owner Google account to review Photo of the Week submissions and moderate the Kudos Wall.';
-    }
-  });
-  function when(at){ try{ return new Date(at).toLocaleString('en-US',{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'}); }catch(e){ return ''; } }
-  function loadAll(){ loadPhotos(); loadKudos(); }
-  var APP_LABELS={home:'Home',evaluations:'Evaluations',checkbook:'Budget Checkbook',budget:'Budget Reports',pulse:'Manager Pulse',bonus:'Bonus Tracker',clock:'Clock Tracker',holiday:'Holiday Tracker',tracker86:'86 Tracker',parlevels:'Par Levels',reviews:'Manager Reviews',reopen:'Reopen & Discount Review',ayuda:'Ayuda / Help',mystery:'Mystery Shop Scorecard',greviews:'Google Reviews',ghost:'Ghost Checks'};
-  function dayKey(dt){ function p(n){return (n<10?'0':'')+n;} return dt.getFullYear()+'-'+p(dt.getMonth()+1)+'-'+p(dt.getDate()); }
-  function loadPhotos(){
-    db.ref('engage/photos').once('value').then(function(snap){
-      var d=snap.val()||{}; photosCache=d;
-      var ids=Object.keys(d).sort(function(a,b){ return (d[b].at||0)-(d[a].at||0); });
-      if(!ids.length){ $('eng3Photos').innerHTML='<h3 class="eng3-h">\uD83D\uDCF8 Photo submissions</h3><p class="eng2-sub">No submissions yet.</p>'; return; }
-      var h='<h3 class="eng3-h">\uD83D\uDCF8 Photo submissions ('+ids.length+')</h3><div class="eng3-grid">';
-      ids.forEach(function(id){
-        var p=d[id];
-        h+='<div class="eng3-pcard"><img src="'+esc(p.photo)+'" alt="">'
-          +'<div class="cap"><b>#'+esc(p.store)+'</b> — '+esc(p.caption||'')+'</div>'
-          +'<div class="meta">'+esc(when(p.at))+(p.status&&p.status!=='new'?' · '+esc(p.status):'')+'</div>'
-          +'<button class="eng3-btn win" data-win="'+esc(id)+'" type="button">Set as Photo of the Week</button>'
-          +'<button class="eng3-btn del" data-delp="'+esc(id)+'" type="button">Delete</button></div>';
-      });
-      $('eng3Photos').innerHTML=h+'</div>';
-    }).catch(function(){ $('eng3Photos').innerHTML='<p class="eng2-sub">Could not load photo submissions.</p>'; });
-  }
-  function loadKudos(){
-    db.ref('engage/kudos').once('value').then(function(snap){
-      var d=snap.val()||{};
-      var ids=Object.keys(d).sort(function(a,b){ return (d[b].at||0)-(d[a].at||0); }).slice(0,20);
-      if(!ids.length){ $('eng3Kudos').innerHTML='<h3 class="eng3-h">\uD83D\uDC4F Kudos moderation</h3><p class="eng2-sub">No kudos yet.</p>'; return; }
-      var h='<h3 class="eng3-h">\uD83D\uDC4F Kudos moderation (latest '+ids.length+')</h3>';
-      ids.forEach(function(id){
-        var k=d[id];
-        h+='<div class="eng3-krow"><div class="body"><b>'+esc(k.from)+' \u2192 '+esc(k.to)+'</b><br>'+esc(k.msg)
-          +'<div class="meta">'+esc(when(k.at))+'</div></div>'
-          +'<button class="eng3-btn del" data-delk="'+esc(id)+'" type="button">Delete</button></div>';
-      });
-      $('eng3Kudos').innerHTML=h;
-    }).catch(function(){ $('eng3Kudos').innerHTML='<p class="eng2-sub">Could not load kudos.</p>'; });
-  }
-  document.addEventListener('click',function(ev){
-    var w=ev.target.getAttribute && ev.target.getAttribute('data-win');
-    var dp=ev.target.getAttribute && ev.target.getAttribute('data-delp');
-    var dk=ev.target.getAttribute && ev.target.getAttribute('data-delk');
-    if(w && photosCache[w]){
-      var p=photosCache[w];
-      if(!confirm('Publish store #'+p.store+' as Photo of the Week?')) return;
-      db.ref('engage/photoWinner').set({photo:p.photo, store:p.store, caption:p.caption||'', at:firebase.database.ServerValue.TIMESTAMP})
-        .then(function(){ return db.ref('engage/photos/'+w+'/status').set('winner'); })
-        .then(function(){ $('eng3Msg').textContent='Published! Store #'+p.store+' is now the Photo of the Week on this page.'; loadPhotos(); })
-        .catch(function(){ $('eng3Msg').textContent='Could not publish — try again.'; });
-    }
-    if(dp){
-      if(!confirm('Delete this photo submission?')) return;
-      db.ref('engage/photos/'+dp).remove().then(loadPhotos);
-    }
-    if(dk){
-      if(!confirm('Delete this kudos? It will disappear from the wall.')) return;
-      db.ref('engage/kudos/'+dk).remove().then(loadKudos);
-    }
-  });
-})();
+  // Firebase init (shared): the Arrange / homeLayout tools use the default app.
+  // Owner moderation (Photo of the Week + Kudos) lives in admin.html.
+  (function(){ try{ if(!firebase.apps.length) firebase.initializeApp({apiKey:"AIzaSyDCkl_exvV_-rtb2P75AVjPxVG4Kwx1lNI",authDomain:"ihop-stores-evalautions.firebaseapp.com",databaseURL:"https://ihop-stores-evalautions-default-rtdb.firebaseio.com",projectId:"ihop-stores-evalautions"}); }catch(e){} })();
 </script>
 <!-- ENGAGE PHASE2 END -->
 <style>

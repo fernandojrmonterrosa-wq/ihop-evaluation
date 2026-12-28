@@ -33,6 +33,19 @@
   .links a:hover{ border-color:#F5C542; color:#F5C542; }
   .mut{ opacity:.75; }
   .hidden{ display:none !important; }
+  /* Owner Tools (moved from Home) */
+  .eng3-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:12px; margin-top:10px; }
+  .eng3-pcard{ background:#fff; border-radius:12px; padding:8px; text-align:center; color:#10315F; }
+  .eng3-pcard img{ width:100%; height:140px; object-fit:cover; border-radius:8px; }
+  .eng3-pcard .cap{ font-size:13px; margin:6px 0 2px; }
+  .eng3-pcard .meta{ font-size:11.5px; color:#5a718c; }
+  .eng3-btn{ background:#14418F; color:#fff; border:none; border-radius:8px; padding:6px 10px; font-size:12.5px; font-weight:700; cursor:pointer; margin:4px 2px 0; }
+  .eng3-btn.win{ background:#1d9d61; }
+  .eng3-btn.del{ background:#c0392b; }
+  .eng3-krow{ display:flex; gap:8px; align-items:flex-start; background:#fff; border-radius:10px; padding:8px 10px; margin-top:8px; text-align:left; color:#10315F; }
+  .eng3-krow .body{ flex:1; font-size:13.5px; }
+  .eng3-krow .meta{ font-size:11.5px; color:#5a718c; }
+  .eng3-h{ font-size:15px; margin:14px 0 2px; text-align:left; }
 </style>
 </head>
 <body>
@@ -73,6 +86,13 @@
         <div class="stat-box"><b id="st86">…</b><span>86 Tracker weeks</span></div>
         <div class="stat-box"><b id="stHelp">…</b><span>Ayuda tickets</span></div>
       </div>
+    </div>
+
+    <div class="card">
+      <h2>🔒 Owner Tools — Photo of the Week &amp; Kudos</h2>
+      <p class="mut" id="eng3Msg" style="margin-top:0">Review Photo of the Week submissions and moderate the Kudos Wall.</p>
+      <div id="eng3Photos"></div>
+      <div id="eng3Kudos"></div>
     </div>
 
     <div class="card">
@@ -184,10 +204,70 @@
     db.ref("tracker86/weeks").once("value").then(function (snap) {
       $("st86").textContent = Object.keys(snap.val() || {}).length;
     }).catch(function () { $("st86").textContent = "—"; });
+    loadPhotos(); loadKudos();
     db.ref("help/tickets").once("value").then(function (snap) {
       $("stHelp").textContent = Object.keys(snap.val() || {}).length;
     }).catch(function () { $("stHelp").textContent = "—"; });
   }
+
+  /* ---- Owner Tools: photo submissions + kudos moderation (moved from Home) ---- */
+  var photosCache = {};
+  function escS(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function whenS(at) { try { return new Date(at).toLocaleString("en-US", { month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }); } catch (e) { return ""; } }
+  function loadPhotos() {
+    db.ref("engage/photos").once("value").then(function (snap) {
+      var d = snap.val() || {}; photosCache = d;
+      var ids = Object.keys(d).sort(function (a, b) { return (d[b].at || 0) - (d[a].at || 0); });
+      if (!ids.length) { $("eng3Photos").innerHTML = '<h3 class="eng3-h">📸 Photo submissions</h3><p class="mut">No submissions yet.</p>'; return; }
+      var h = '<h3 class="eng3-h">📸 Photo submissions (' + ids.length + ')</h3><div class="eng3-grid">';
+      ids.forEach(function (id) {
+        var p = d[id];
+        h += '<div class="eng3-pcard"><img src="' + escS(p.photo) + '" alt="">' +
+          '<div class="cap"><b>#' + escS(p.store) + '</b> — ' + escS(p.caption || "") + '</div>' +
+          '<div class="meta">' + escS(whenS(p.at)) + (p.status && p.status !== "new" ? " · " + escS(p.status) : "") + '</div>' +
+          '<button class="eng3-btn win" data-win="' + escS(id) + '" type="button">Set as Photo of the Week</button>' +
+          '<button class="eng3-btn del" data-delp="' + escS(id) + '" type="button">Delete</button></div>';
+      });
+      $("eng3Photos").innerHTML = h + "</div>";
+    }).catch(function () { $("eng3Photos").innerHTML = '<p class="mut">Could not load photo submissions.</p>'; });
+  }
+  function loadKudos() {
+    db.ref("engage/kudos").once("value").then(function (snap) {
+      var d = snap.val() || {};
+      var ids = Object.keys(d).sort(function (a, b) { return (d[b].at || 0) - (d[a].at || 0); }).slice(0, 20);
+      if (!ids.length) { $("eng3Kudos").innerHTML = '<h3 class="eng3-h">👏 Kudos moderation</h3><p class="mut">No kudos yet.</p>'; return; }
+      var h = '<h3 class="eng3-h">👏 Kudos moderation (latest ' + ids.length + ')</h3>';
+      ids.forEach(function (id) {
+        var k = d[id];
+        h += '<div class="eng3-krow"><div class="body"><b>' + escS(k.from) + " → " + escS(k.to) + "</b><br>" + escS(k.msg) +
+          '<div class="meta">' + escS(whenS(k.at)) + '</div></div>' +
+          '<button class="eng3-btn del" data-delk="' + escS(id) + '" type="button">Delete</button></div>';
+      });
+      $("eng3Kudos").innerHTML = h;
+    }).catch(function () { $("eng3Kudos").innerHTML = '<p class="mut">Could not load kudos.</p>'; });
+  }
+  document.addEventListener("click", function (ev) {
+    var w = ev.target.getAttribute && ev.target.getAttribute("data-win");
+    var dp = ev.target.getAttribute && ev.target.getAttribute("data-delp");
+    var dk = ev.target.getAttribute && ev.target.getAttribute("data-delk");
+    if (w && photosCache[w]) {
+      var p = photosCache[w];
+      if (!confirm("Publish store #" + p.store + " as Photo of the Week?")) return;
+      db.ref("engage/photoWinner").set({ photo: p.photo, store: p.store, caption: p.caption || "", at: firebase.database.ServerValue.TIMESTAMP })
+        .then(function () { return db.ref("engage/photos/" + w + "/status").set("winner"); })
+        .then(function () { $("eng3Msg").textContent = "Published! Store #" + p.store + " is now the Photo of the Week on the home page."; loadPhotos(); })
+        .catch(function () { $("eng3Msg").textContent = "Could not publish — try again."; });
+    }
+    if (dp) {
+      if (!confirm("Delete this photo submission?")) return;
+      db.ref("engage/photos/" + dp).remove().then(loadPhotos);
+    }
+    if (dk) {
+      if (!confirm("Delete this kudos? It will disappear from the wall.")) return;
+      db.ref("engage/kudos/" + dk).remove().then(loadKudos);
+    }
+  });
 </script>
 </body>
 </html>
