@@ -121,8 +121,11 @@ footer a{color:#fff;font-weight:600}
 .recall input[type=text]{flex:1;min-width:180px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}
 .upstatus{margin-top:10px;font-size:14.5px;font-weight:700}
 .pv-actions{display:flex;gap:10px;margin:14px 0 4px;flex-wrap:wrap}
-.savebtn{background:var(--blue);color:#fff;border:0;border-radius:999px;padding:11px 24px;font-size:15px;font-weight:700;cursor:pointer}
-.savebtn:disabled{opacity:.5;cursor:wait}
+.savebtn{background:linear-gradient(180deg,#22c55e,#15803d);color:#fff;border:0;border-radius:999px;padding:17px 42px;font-size:20px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;cursor:pointer;box-shadow:0 8px 24px rgba(21,128,61,.5);animation:savepulse 1.6s ease-in-out infinite}
+.savebtn:hover{filter:brightness(1.1)}
+.savebtn:disabled{opacity:.55;cursor:wait;animation:none}
+@keyframes savepulse{0%,100%{transform:scale(1)}50%{transform:scale(1.05)}}
+.pv-actions{position:sticky;bottom:10px;z-index:5;background:rgba(255,255,255,.94);padding:12px;border-radius:14px;box-shadow:0 2px 14px rgba(0,0,0,.16);justify-content:center}
 .discardbtn{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:11px 20px;font-size:15px;font-weight:600;cursor:pointer}
 </style>
 </head>
@@ -816,7 +819,7 @@ function renderPreview() {
     h += '<h3>' + reasonLabel[reason] + ' — ' + list.length + '</h3><div class="scroll"><table><thead><tr><th class="l">Store</th><th class="l">Item</th><th>PLU</th><th class="l">86\'d</th><th>Duration</th></tr></thead><tbody>' +
       list.map(ev => '<tr><td class="l">#' + ev.store + '</td><td class="l">' + esc86(ev.item) + '</td><td>' + ev.plu + '</td><td class="l">' + esc86(t86FmtStarted(ev.ts86)) + '</td><td>' + fmtDur(ev.durMin) + (ev.stillOut ? ' (still out)' : '') + '</td></tr>').join('') + '</tbody></table></div>';
   }
-  h += '<div class="pv-actions"><button type="button" class="savebtn" id="saveBtn">Save ' + esc86(P.label) + ' to the tracker</button>' +
+  h += '<div class="pv-actions"><button type="button" class="savebtn" id="saveBtn">\u{1F4BE} Save ' + esc86(P.label) + ' to the tracker \u{2713}</button>' +
     '<button type="button" class="discardbtn" id="discardBtn">Discard</button></div>' +
     '<p class="cap">Saving writes this week to the database for ' + distNames.map(esc86).join(' and ') + ' and updates the page right away.</p></div>';
   $('preview').innerHTML = h;
