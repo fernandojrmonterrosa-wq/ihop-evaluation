@@ -938,6 +938,36 @@
       }
     }
 
+    // Cross-check with the check's own math: Base - Discounts + Taxes = Subtotal.
+    // Fixes impossible readings (a discount bigger than the check base) and
+    // fills the discount when only the totals around it could be read.
+    function totalOn(labelRe) {
+      var ls = text.split(/\r?\n/);
+      for (var i = 0; i < ls.length; i++) {
+        if (!labelRe.test(ls[i])) continue;
+        var m = ls[i].match(/(\d+)[\s.,](\d{2})\b/);
+        if (m) return parseFloat(m[1] + "." + m[2]);
+      }
+      return null;
+    }
+    var baseAmt = totalOn(/^\s*Base\b/i);
+    var taxAmt = totalOn(/^\s*Tax(es)?\b/i);
+    var subAmt = totalOn(/^\s*Subtotal\b/i);
+    if (baseAmt != null) {
+      if (out.value != null && out.value > baseAmt) {
+        var fix1 = (taxAmt != null && subAmt != null) ? baseAmt + taxAmt - subAmt : null;
+        out.value = (fix1 != null && fix1 > 0 && fix1 < baseAmt) ? Math.round(fix1 * 100) / 100 : null;
+        out.valueChecked = true;
+      } else if (out.value != null && taxAmt != null && subAmt != null &&
+                 Math.abs(baseAmt - out.value + taxAmt - subAmt) > 1.00) {
+        var fix2 = baseAmt + taxAmt - subAmt;
+        if (fix2 > 0 && fix2 < baseAmt) { out.value = Math.round(fix2 * 100) / 100; out.valueChecked = true; }
+      } else if (out.value == null && taxAmt != null && subAmt != null) {
+        var fix3 = baseAmt + taxAmt - subAmt;
+        if (fix3 > 0 && fix3 < baseAmt) { out.value = Math.round(fix3 * 100) / 100; out.valueChecked = true; }
+      }
+    }
+
     // Server name: a "Server: Name" label, or the POS line "0297401 Noemi R  Check #...".
     var sm = text.match(/server\s*(name)?\s*:?\s*([A-Z][a-z]+(?:\s+[A-Z][a-z]+)*(?:\s+[A-Z]\.?)?)/i);
     if (sm) out.server = sm[2].trim();
@@ -1028,7 +1058,7 @@
     if (found.value != null) {
       $("valueInput").value = found.value.toFixed(2);
       markAutofilled($("valueInput"));
-      parts.push("$" + found.value.toFixed(2) + " discount");
+      parts.push("$" + found.value.toFixed(2) + " discount" + (found.valueChecked ? " (verified with the check math)" : ""));
     }
     if (found.server) {
       $("serverInput").value = found.server;
