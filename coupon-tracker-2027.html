@@ -817,6 +817,81 @@
       var url = URL.createObjectURL(file);
       var img = new Image();
       img.onload = function () {
+        // ID-scan style prep: enlarge small photos, then grayscale + contrast.
+        // On real check photos this makes the reader noticeably more accurate.
+        var maxDim = Math.max(img.width, img.height);
+        var scale = maxDim < 2800 ? 2800 / maxDim : (maxDim > 3400 ? 3400 / maxDim : 1);
+        var w = Math.round(img.width * scale);
+        var h = Math.round(img.height * scale);
+        var canvas = document.createElement("canvas");
+        canvas.width = w; canvas.height = h;
+        var ctx = canvas.getContext("2d");
+        ctx.drawImage(img, 0, 0, w, h);
+        URL.revokeObjectURL(url);
+        try {
+          var idata = ctx.getImageData(0, 0, w, h);
+          var px = idata.data;
+          for (var i = 0; i < px.length; i += 4) {
+            var g = px[i] * 0.299 + px[i + 1] * 0.587 + px[i + 2] * 0.114;
+            var v = (g - 128) * 1.6 + 128;
+            if (v < 0) v = 0; else if (v > 255) v = 255;
+            px[i] = v; px[i + 1] = v; px[i + 2] = v;
+          }
+          ctx.putImageData(idata, 0, 0);
+        } catch (e) { /* enhancement is best-effort */ }
+        canvas.toBlob(function (b) {
+          if (b) resolve(b); else reject(new Error("Could not prepare the photo for reading"));
+        }, "image/jpeg", 0.92);
+      };
+      img.onerror = function () {
+        URL.revokeObjectURL(url);
+        reject(new Error("Could not read that photo"));
+      };
+      img.src = url;
+    });
+  }
+  function loadTesseract() {
+    if (window.Tesseract) return Promise.resolve(window.Tesseract);
+    if (tesseractPromise) return tesseractPromise;
+    tesseractPromise = new Promise(function (resolve, reject) {
+      var s = document.createElement("script");
+      s.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+      s.onload = function () {
+        if (window.Tesseract) resolve(window.Tesseract);
+        else reject(new Error("OCR engine unavailable"));
+      };
+      s.onerror = function () { reject(new Error("OCR engine failed to load")); };
+      document.head.appendChild(s);
+    });
+    return tesseractPromise;
+  }
+
+  function setOcrStatus(text, kind) {
+    var el = $("ocrStatus");
+    if (!el) return;
+    el.textContent = text || "";
+    el.className = "ocr-status" + (text ? " show " + (kind || "working") : "");
+  }
+
+  // Temporary highlight on a field OCR filled; removed when the user edits it.
+  function markAutofilled(el) {
+    if (!el) return;
+    el.classList.add("autofilled");
+    var clear = function () {
+      el.classList.remove("autofilled");
+      el.removeEventListener("input", clear);
+      el.removeEventListener("change", clear);
+    };
+    el.addEventListener("input", clear);
+    el.addEventListener("change", clear);
+  }
+
+  // OCR works best on a larger image than the one we store: max 2000px.
+  function ocrImageFromFile(file) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
         var scale = Math.min(1, 2000 / Math.max(img.width, img.height));
         var w = Math.round(img.width * scale);
         var h = Math.round(img.height * scale);
