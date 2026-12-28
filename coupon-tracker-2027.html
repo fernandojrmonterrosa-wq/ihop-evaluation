@@ -839,25 +839,46 @@
   function runPhotoOCR(file) {
     if (!file) return;
     var myRun = ++ocrRunId;
-    setOcrStatus("📖 Reading photo…", "working");
+    setOcrStatus("\u{1F4D6} Reading photo\u{2026}", "working");
     loadTesseract().then(function (T) {
       return ocrImageFromFile(file).then(function (blob) {
-        return T.recognize(blob, "eng", {
+        var worker = null;
+        return T.createWorker("eng", 1, {
           logger: function (m) {
             if (myRun !== ocrRunId) return;
             if (m && m.status === "recognizing text" && typeof m.progress === "number") {
-              setOcrStatus("📖 Reading photo… " + Math.round(m.progress * 100) + "%", "working");
+              setOcrStatus("\u{1F4D6} Reading photo\u{2026} " + Math.round(m.progress * 100) + "%", "working");
             }
           }
+        }).then(function (w) {
+          worker = w;
+          return worker.recognize(blob);
+        }).then(function (r1) {
+          if (myRun !== ocrRunId) return null;
+          setOcrStatus("\u{1F4D6} Reading photo\u{2026} second look", "working");
+          return worker.setParameters({ tessedit_pageseg_mode: "4" }).then(function () {
+            return worker.recognize(blob);
+          }).then(function (r2) {
+            return [((r1 && r1.data && r1.data.text) || ""), ((r2 && r2.data && r2.data.text) || "")];
+          });
+        }).then(function (texts) {
+          if (worker) worker.terminate();
+          return texts;
         });
       });
-    }).then(function (res) {
-      if (myRun !== ocrRunId) return;
-      var text = (res && res.data && res.data.text) || "";
-      applyOcrResults(parseCouponText(text));
+    }).then(function (texts) {
+      if (myRun !== ocrRunId || !texts) return;
+      var a = parseCouponText(texts[0]);
+      var b = parseCouponText(texts[1]);
+      applyOcrResults({
+        ticket: a.ticket || b.ticket,
+        category: a.category || b.category,
+        value: a.value != null ? a.value : b.value,
+        server: b.server || a.server
+      });
     }).catch(function () {
       if (myRun !== ocrRunId) return;
-      setOcrStatus("Couldn't read the ticket/coupon from this photo — fill the fields manually.", "none");
+      setOcrStatus("Couldn't read the ticket/coupon from this photo \u2014 fill the fields manually.", "none");
     });
   }
 
@@ -895,8 +916,19 @@
 
     // Discount amount: the receipt's own "Discounts" total line wins;
     // otherwise the first money amount on a line that talks about the discount.
-    var dtot = text.match(/^\s*Discounts?\s*:?\s*-?\$?\s*(\d+\.\d{2})/im);
-    if (dtot) out.value = parseFloat(dtot[1]);
+    var dtot = text.match(/Discounts?\s*:?\s*-?\s*\$?\s*(\d+)[\s.,](\d{2})\b/i);
+    if (dtot) out.value = parseFloat(dtot[1] + "." + dtot[2]);
+    if (out.value == null) {
+      // "Discounts" alone on a line (OCR split the columns): amount just below.
+      var dl = text.split(/\r?\n/);
+      for (var di = 0; di < dl.length && out.value == null; di++) {
+        if (!/^\s*Discounts?\s*:?\s*$/i.test(dl[di])) continue;
+        for (var dj = di + 1; dj <= Math.min(di + 2, dl.length - 1); dj++) {
+          var am = dl[dj].match(/(\d+)[\s.,](\d{2})\b/);
+          if (am) { out.value = parseFloat(am[1] + "." + am[2]); break; }
+        }
+      }
+    }
     if (out.value == null) {
       var lines = text.split(/\r?\n/);
       for (var i = 0; i < lines.length; i++) {
@@ -909,6 +941,11 @@
     // Server name: a "Server: Name" label, or the POS line "0297401 Noemi R  Check #...".
     var sm = text.match(/server\s*(name)?\s*:?\s*([A-Z][a-z]+(?:\s+[A-Z][a-z]+)*(?:\s+[A-Z]\.?)?)/i);
     if (sm) out.server = sm[2].trim();
+    if (!out.server) {
+      // OCR garbles the name ("Noam!" for "Noemi"): letters + stray punctuation OK.
+      var sl = text.match(/\d{4,}\s+([A-Za-z]{2,20})[^A-Za-z\r\n]{0,3}\s+([A-Z])\s*\.?\s+Check\b/);
+      if (sl) out.server = sl[1] + " " + sl[2];
+    }
     if (!out.server) {
       // Look just before "Check #..." — the employee number + name sit there.
       var ci = text.search(/check\s*#?\s*\d{3,}/i);
