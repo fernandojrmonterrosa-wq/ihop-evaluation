@@ -9,24 +9,36 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
     font-family: "Segoe UI", Arial, Helvetica, sans-serif;
-    background: #f2f5fa;
+    background-color: #001E41;
+    background-image: linear-gradient(180deg, #001233 0%, #001E41 34%, #00468C 68%, #005EB8 100%);
+    background-attachment: fixed;
     color: #1c2b3a;
     min-height: 100vh;
     padding-bottom: 110px;
   }
+  /* Executive header (reference design: deep IHOP blue, left-aligned) */
   .exec-banner {
-    background: linear-gradient(135deg, #001E41 0%, #005EB8 78%, #2E7FC4 100%);
-    color: #fff; text-align: center; padding: 30px 18px 26px;
+    position: relative; overflow: hidden;
+    background: linear-gradient(120deg, #001233, #001E41 55%, #003A70);
+    color: #fff; text-align: left;
+    padding: 34px 16px 30px;
     border-bottom: 5px solid #E31837;
   }
-  .exec-logo { display: inline-block; background: #fff; border-radius: 14px; padding: 10px 22px 7px; box-shadow: 0 6px 22px rgba(0,0,0,.35); }
-  .exec-logo .word { font-family: 'Arial Rounded MT Bold','Arial Black',Arial,sans-serif; font-weight: 900; font-size: 44px; letter-spacing: 2px; color: #005EB8; line-height: 1; }
-  .exec-logo svg { display: block; margin: 1px auto 2px; }
-  .exec-banner h1 { font-size: 30px; font-weight: 800; margin: 16px 0 4px; letter-spacing: 1.6px; text-transform: uppercase; }
-  .exec-banner .sub { font-size: 13px; letter-spacing: 2.5px; text-transform: uppercase; color: #BCD9F7; font-weight: 700; }
-  .exec-banner .kmg { color: #FF5A6E; font-weight: 900; letter-spacing: 3px; font-size: 14px; margin-top: 2px; }
-  .exec-banner p { font-size: 15px; opacity: .94; max-width: 680px; margin: 10px auto 0; line-height: 1.5; }
-  @media (max-width: 640px) { .exec-logo .word { font-size: 34px; } .exec-banner h1 { font-size: 24px; } }
+  .exec-inner { position: relative; z-index: 1; max-width: 1080px; margin: 0 auto; }
+  .exec-photo {
+    position: absolute; right: 0; top: 0; height: 100%; width: 34%;
+    object-fit: cover; opacity: .95;
+    -webkit-mask-image: linear-gradient(90deg, transparent, #000 38%);
+    mask-image: linear-gradient(90deg, transparent, #000 38%);
+  }
+  @media (max-width: 760px) { .exec-photo { display: none; } }
+  .wordmark { font-family: 'Arial Rounded MT Bold','Arial Black',Arial,sans-serif; font-weight: 900; font-size: 52px; letter-spacing: 1px; line-height: 1; color: #fff; }
+  .exec-banner .smile { display: block; margin-top: 3px; }
+  .exec-banner .eyebrow { font-size: 12.5px; font-weight: 700; letter-spacing: 3px; text-transform: uppercase; color: #9CC3EA; margin-top: 18px; }
+  .exec-banner h1 { font-family: 'Bebas Neue','Arial Narrow',sans-serif; font-weight: 400; font-size: 64px; letter-spacing: 1px; line-height: .95; text-transform: uppercase; margin-top: 8px; }
+  .q-pill { display: inline-block; border: 1.5px solid rgba(255,255,255,.65); background: rgba(0,15,40,.35); color: #fff; border-radius: 999px; padding: 8px 18px; font-weight: 700; font-size: 14.5px; margin-top: 18px; }
+  .practice-note { color: rgba(255,255,255,.85); font-size: 13.5px; margin-top: 12px; max-width: 620px; line-height: 1.5; }
+  @media (max-width: 640px) { .exec-banner h1 { font-size: 48px; } .wordmark { font-size: 42px; } }
 
   .wrap { max-width: 1080px; margin: 0 auto; padding: 22px 16px 0; }
 
@@ -35,7 +47,7 @@
     border: 1px solid #e2e9f2;
     border-radius: 10px;
     padding: 22px 22px 24px;
-    box-shadow: 0 2px 12px rgba(11,37,69,.10);
+    box-shadow: 0 10px 30px rgba(0,10,40,.35);
     margin-bottom: 20px;
   }
   .card h2 { color: #0B2545; font-size: 20px; font-weight: 800; margin-bottom: 4px; }
@@ -61,33 +73,32 @@
   .controls { display: flex; gap: 14px; flex-wrap: wrap; }
   .controls .field { flex: 1; min-width: 180px; margin-bottom: 0; }
 
-  /* District picker + store pills */
-  .district-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  /* District segmented control + store dropdown (sit on the blue background) */
+  .picker-zone { margin-bottom: 20px; }
+  .picker-zone > label { color: #fff; }
+  .district-row {
+    display: flex; flex-wrap: nowrap; gap: 0;
+    background: rgba(0,18,48,.55);
+    border: 1px solid rgba(255,255,255,.35);
+    border-radius: 999px; padding: 4px; margin-bottom: 18px;
+  }
   .district-btn {
-    border: 1.5px solid #0B2545; background: #fff; color: #0B2545;
-    border-radius: 999px; padding: 9px 18px; font-size: 14.5px; font-weight: 700; cursor: pointer;
+    flex: 1; background: transparent; border: none; color: #fff;
+    border-radius: 999px; padding: 12px 6px; font-size: 14.5px; font-weight: 700; cursor: pointer;
     font-family: inherit;
   }
-  .district-btn.on { background: #0B2545; color: #fff; }
-  .store-pills { display: flex; gap: 8px; flex-wrap: wrap; }
-  .store-pill {
-    position: relative;
-    border: 1.5px solid #c4d0de; background: #fbfcfe; color: #0B2545;
-    border-radius: 999px; padding: 8px 14px; font-size: 14px; font-weight: 700; cursor: pointer;
-    font-family: inherit;
+  .district-btn.on { background: #fff; color: #001E41; }
+  .store-row { display: flex; gap: 14px; align-items: center; }
+  .kmg-badge { width: 64px; height: 64px; border-radius: 50%; background: #fff; padding: 2px; flex: 0 0 auto; object-fit: contain; }
+  .store-field { flex: 1; min-width: 0; }
+  .store-field label { color: #fff; font-weight: 800; font-size: 17px; margin-bottom: 8px; }
+  #storeSelect {
+    width: 100%; padding: 16px; font-size: 19px; font-weight: 700; color: #12263A;
+    border-radius: 14px; border: none; background: #fff; font-family: inherit;
   }
-  .store-pill small { display: block; font-weight: 600; font-size: 11.5px; color: #5a6b7d; }
-  .store-pill.on { background: #005DAA; border-color: #005DAA; color: #fff; }
-  .store-pill.on small { color: #d7e9fb; }
-  .pill-badge {
-    position: absolute; top: -8px; right: -6px;
-    background: #E31837; color: #fff;
-    font-size: 11px; font-weight: 800; line-height: 1;
-    border-radius: 999px; padding: 3px 7px;
-    box-shadow: 0 1px 4px rgba(0,0,0,.25);
-  }
+  #storeSelect:focus { outline: none; box-shadow: 0 0 0 3px rgba(227,24,55,.35); background: #fff; }
 
-  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px; }
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; background: #fff; border-radius: 14px; padding: 6px; box-shadow: 0 10px 30px rgba(0,10,40,.35); margin-bottom: 20px; }
   .tab-btn {
     border: 1.5px solid #0B2545; background: #fff; color: #0B2545;
     border-radius: 999px; padding: 8px 16px; font-size: 14px; font-weight: 700; cursor: pointer;
@@ -204,7 +215,7 @@
   .exec-footer {
     text-align: center;
     padding: 28px 16px 4px;
-    color: #0B2545;
+    color: rgba(255,255,255,.85);
     font-size: 13px;
     font-weight: 800;
     letter-spacing: 2.5px;
@@ -240,27 +251,39 @@
   .gate .btn { width: 100%; }
   .gate label { text-align: left; }
   input.pin { text-align: center; font-size: 22px; letter-spacing: .35em; }
-  /* Artifact lettering: heavy condensed caps display + bold sans headings */
-  .exec-banner h1 { font-family: 'Bebas Neue','Arial Narrow',sans-serif; font-weight: 400; font-size: 58px; letter-spacing: 2px; line-height: .95; }
-  .exec-banner .eyebrow { font-size: 12.5px; letter-spacing: 3.5px; text-transform: uppercase; color: #BCD9F7; font-weight: 600; margin-top: 18px; }
-  .exec-banner .tagline { font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: #EAF3FD; font-weight: 600; margin-top: 8px; }
+  /* Headings: bold sans; big recap numbers in the condensed display face */
   h2 { font-weight: 800; letter-spacing: .2px; }
   .stat-card .big { font-family: 'Bebas Neue','Arial Narrow',sans-serif; font-weight: 400; font-size: 40px; letter-spacing: 1px; }
   .tab-btn { font-weight: 700; }
+
+  /* Store-role access line + Access management card */
+  .store-access-line { color: #fff; font-size: 13.5px; font-weight: 700; margin-top: 12px; }
+  .access-row { display: flex; gap: 12px; align-items: center; border: 1px solid #e6edf5; border-radius: 10px; padding: 12px 14px; margin-bottom: 10px; background: #fbfcfe; flex-wrap: wrap; }
+  .access-main { flex: 1; min-width: 200px; font-size: 14.5px; }
+  .access-main strong { color: #0B2545; }
+  .pin-status { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 800; margin-left: 8px; vertical-align: middle; }
+  .pin-status.set { background: #e9f7ee; color: #14532d; border: 1px solid #1e8e4f; }
+  .pin-status.none { background: #fdf6e0; color: #8a6d00; border: 1px solid #e6cf7a; }
+  .access-edit { flex: 1 1 100%; border-top: 1px dashed #c4d0de; padding-top: 14px; margin-top: 4px; }
+  .access-edit .field { max-width: 320px; }
+  .access-district { color: #0B2545; font-size: 15.5px; font-weight: 800; margin: 18px 0 10px; }
 </style>
 </head>
 <body>
 
 <div class="exec-banner">
-  <div class="exec-logo">
-    <div class="word">IHOP</div>
-    <svg width="86" height="14" viewBox="0 0 86 14" aria-hidden="true"><path d="M6 3 Q43 16 80 3" stroke="#E31837" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="80" cy="3" r="3.4" fill="#E31837"/></svg>
+  <img class="exec-photo" src="welcome-pancakes.jpg" alt="">
+  <div class="exec-inner">
+    <div class="wordmark">IHOP</div>
+    <svg class="smile" width="110" height="16" viewBox="0 0 110 16" aria-hidden="true"><path d="M8 4 Q55 20 102 4" stroke="#E31837" stroke-width="4.5" fill="none" stroke-linecap="round"/><circle cx="102" cy="4" r="4" fill="#E31837"/></svg>
+    <div class="eyebrow">KMG Group · Daily Coupon Proof</div>
+    <h1>Coupon<br>Tracker 2027</h1>
+    <div class="q-pill">Q1 2027 | Starts Mon, Jan 4</div>
+    <p class="practice-note">Track every coupon and discount — with photos and receipts. Practice until Jan 4.</p>
   </div>
-  <div class="eyebrow">KMG Group · Daily Coupon Proof</div>
-  <h1>Coupon<br>Tracker 2027</h1>
-  <div class="tagline">Execution · Accountability · Results</div>
-  <p>Track every coupon and discount — with photos and receipts. Count starts Jan 4, 2027. Practice until then.</p>
 </div>
+
+<div style="background:#da291c;color:#fff;text-align:center;font-weight:900;text-transform:uppercase;letter-spacing:1px;font-size:19px;padding:11px 10px;line-height:1.2">🚧 Under construction <span style="display:block;font-size:13.5px;font-weight:700;letter-spacing:.4px;text-transform:none">Practice mode — the official count starts Monday, January 4, 2027</span></div>
 
 <div class="wrap">
 
@@ -303,16 +326,25 @@
   <!-- ===== Tracker (only after PIN unlock) ===== -->
   <div id="appScreen" class="hidden">
 
-  <div class="card">
+  <div class="picker-zone">
     <label>District</label>
     <div class="district-row" id="districtRow">
-      <button class="district-btn on" data-district="both" type="button">Both Districts</button>
+      <button class="district-btn on" data-district="both" type="button">Both districts</button>
       <button class="district-btn" data-district="jose" type="button">Jose Monterrosa</button>
       <button class="district-btn" data-district="maria" type="button">Maria Torres</button>
     </div>
-    <label>Store</label>
-    <div class="store-pills" id="storePills"></div>
-    <div class="controls" style="margin-top:16px;">
+    <div class="store-row">
+      <img class="kmg-badge" src="kmg-logo.png" alt="KMG">
+      <div class="store-field">
+        <label for="storeSelect">Store</label>
+        <select id="storeSelect"></select>
+      </div>
+    </div>
+    <div class="store-access-line hidden" id="storeAccessLine"></div>
+  </div>
+
+  <div class="card">
+    <div class="controls">
       <div class="field">
         <label for="monthSel">Month</label>
         <select id="monthSel"></select>
@@ -321,13 +353,14 @@
         <button class="btn ghost" id="refreshBtn" type="button">&#8635; Refresh</button>
       </div>
     </div>
-    <div class="tabs" id="tabs">
-      <button class="tab-btn on" data-tab="add" type="button">Add</button>
-      <button class="tab-btn" data-tab="grid" type="button">Grid</button>
-      <button class="tab-btn" data-tab="photos" type="button">Photos</button>
-      <button class="tab-btn" data-tab="compare" type="button">Compare</button>
-      <button class="tab-btn" data-tab="recap" type="button">Recap</button>
-    </div>
+  </div>
+
+  <div class="tabs" id="tabs">
+    <button class="tab-btn on" data-tab="add" type="button">Add</button>
+    <button class="tab-btn" data-tab="grid" type="button">Grid</button>
+    <button class="tab-btn" data-tab="photos" type="button">Photos</button>
+    <button class="tab-btn" data-tab="compare" type="button">Compare</button>
+    <button class="tab-btn" data-tab="recap" type="button">Recap</button>
   </div>
 
   <!-- ============ TAB: ADD ============ -->
@@ -442,6 +475,14 @@
     <button class="btn" id="csvBtn" type="button">&#8681; Download CSV</button>
   </div>
 
+  <!-- ============ ACCESS (owner / team only) ============ -->
+  <div class="card hidden" id="accessCard">
+    <h2>🔑 Access — Store PINs</h2>
+    <p class="sub">Each store can have its own PIN. A store PIN opens the tracker for that store only — no district switching, no Compare tab. The team PIN (Mike &amp; Maria) and the owner's Google sign-in keep full access.</p>
+    <div class="msg" id="accessMsg"></div>
+    <div id="accessList"></div>
+  </div>
+
   </div><!-- /appScreen -->
 
 </div>
@@ -500,6 +541,9 @@
   var selCategory = null;   // selected chip (category name) in Add tab
   var addPhoto = null;      // data URL or null
   var photoStore = null;    // store selected in Photos tab detail
+  var sessionRole = null;   // 'owner' | 'team' | 'store' — set by the PIN gate
+  var sessionStore = null;  // store number when sessionRole === 'store'
+  var storePinsCache = null; // {store: sha256 hex} from coupons/admin/storePins
 
   /* ================= Helpers ================= */
   function $(id) { return document.getElementById(id); }
@@ -554,6 +598,12 @@
   function districtStores(d) {
     if (d === "both") return STORES.slice();
     return STORES.filter(function (s) { return STORE_INFO[s].district === d; });
+  }
+  // Stores the current session may see in aggregate views (Photos/Recap/CSV)
+  // and in the store picker. A store session is locked to its own store.
+  function scopeStores() {
+    if (sessionRole === "store" && sessionStore) return [sessionStore];
+    return districtStores(curDistrict);
   }
   function showMsg(el, text, kind) {
     el.className = "msg " + kind;
@@ -617,27 +667,27 @@
   }
 
   /* ================= Pickers ================= */
-  function renderStorePills() {
-    var wrap = $("storePills");
-    wrap.innerHTML = "";
-    districtStores(curDistrict).forEach(function (s) {
-      var b = document.createElement("button");
-      b.type = "button";
-      b.className = "store-pill" + (s === curStore ? " on" : "");
+  function pad4(s) { return ("000" + s).slice(-4); }
+  function renderStoreSelect() {
+    var sel = $("storeSelect");
+    sel.innerHTML = "";
+    scopeStores().forEach(function (s) {
+      var o = document.createElement("option");
+      o.value = s;
       var t = storeTotals(s);
-      b.innerHTML = "#" + esc(s) + "<small>" + esc(STORE_INFO[s].city) + "</small>" +
-        (t.coupons ? '<span class="pill-badge">' + num(t.coupons) + "</span>" : "");
-      b.addEventListener("click", function () {
-        curStore = s;
-        photoStore = null;
-        loadCategories(curStore).then(function (cats) {
-          categories = cats;
-          if (!selCategory || categories.indexOf(selCategory) === -1) selCategory = categories[0] || null;
-          return loadTray();
-        }).then(function () { renderAll(); });
-      });
-      wrap.appendChild(b);
+      o.textContent = pad4(s) + " " + STORE_INFO[s].city + (t.coupons ? " · " + num(t.coupons) : "");
+      sel.appendChild(o);
     });
+    sel.value = curStore;
+  }
+  function selectStore(s) {
+    curStore = s;
+    photoStore = null;
+    loadCategories(curStore).then(function (cats) {
+      categories = cats;
+      if (!selCategory || categories.indexOf(selCategory) === -1) selCategory = categories[0] || null;
+      return loadTray();
+    }).then(function () { renderAll(); });
   }
 
   /* ================= Add tab ================= */
@@ -868,7 +918,7 @@
   function renderPhotos() {
     var wrap = $("photoCards");
     wrap.innerHTML = "";
-    districtStores(curDistrict).forEach(function (s) {
+    scopeStores().forEach(function (s) {
       var t = storeTotals(s);
       var card = document.createElement("div");
       card.className = "photo-card" + (s === photoStore ? " on" : "");
@@ -989,7 +1039,7 @@
   /* ================= Recap tab ================= */
   function scopedEntries() {
     var out = [];
-    districtStores(curDistrict).forEach(function (s) {
+    scopeStores().forEach(function (s) {
       storeEntries(s).forEach(function (e) {
         var c = {}; for (var k in e) c[k] = e[k];
         c.store = s;
@@ -1000,8 +1050,10 @@
   }
 
   function renderRecap() {
-    var scope = districtStores(curDistrict);
-    var dName = curDistrict === "both" ? "Both districts" : (curDistrict === "jose" ? "Jose Monterrosa" : "Maria Torres");
+    var scope = scopeStores();
+    var dName = sessionRole === "store"
+      ? "Store #" + pad4(sessionStore) + " " + STORE_INFO[sessionStore].city
+      : (curDistrict === "both" ? "Both districts" : (curDistrict === "jose" ? "Jose Monterrosa" : "Maria Torres"));
     $("recapSub").textContent = monthLabel(curMonth) + " — " + dName + " (" + scope.length + " stores).";
     var entries = scopedEntries();
     var coupons = 0, value = 0, noPhoto = 0;
@@ -1077,11 +1129,11 @@
   }
 
   function renderAll() {
-    renderStorePills();
+    renderStoreSelect();
     renderAdd();
     renderGrid();
     renderPhotos();
-    renderCompare();
+    if (sessionRole !== "store") renderCompare(); // store sessions never see Compare
     renderRecap();
   }
 
@@ -1123,6 +1175,7 @@
       renderAll();
     }
   });
+  $("storeSelect").addEventListener("change", function () { selectStore(this.value); });
   $("monthSel").addEventListener("change", function () { setMonth(this.value); });
   $("refreshBtn").addEventListener("click", function () { refreshAll(); });
   $("cmpPrev").addEventListener("click", function () {
@@ -1157,9 +1210,11 @@
   });
 
   /* ================= PIN gate =================
-     Owner enters with his Gmail (no PIN); Mike & Maria use one shared team PIN.
-     Same pattern as the Birthday Club Signups tracker. The app does not boot
-     (no selectors, no data listeners, no usage ping) until unlock(). */
+     Three tiers: owner enters with his Gmail (no PIN); Mike & Maria use one
+     shared team PIN (full access); each store can have its own PIN that opens
+     the tracker for that store only. Same gate pattern as the Birthday Club
+     Signups tracker. The app does not boot (no selectors, no data listeners,
+     no usage ping) until unlock(). */
   var unlocked = false;
   var storedPinHash = null;
 
@@ -1203,6 +1258,8 @@
   auth.onAuthStateChanged(function (user) {
     if (user && !user.isAnonymous && user.email === OWNER_EMAIL) {
       // Owner signed in with Google: no PIN needed (session persists on this browser).
+      sessionRole = "owner";
+      sessionStore = null;
       loadPinHash().then(function () {
         if (storedPinHash) { unlock(); } else { show("pinCreateScreen"); }
       }).catch(function () { unlock(); });
@@ -1250,6 +1307,7 @@
       return db.ref("coupons/admin/pinHash").set(hex).then(function () { return hex; });
     }).then(function (hex) {
       storedPinHash = hex;
+      if (sessionRole !== "owner") { sessionRole = "team"; sessionStore = null; }
       unlock();
     }).catch(function (e) {
       btn.disabled = false; btn.textContent = "Save PIN & Continue";
@@ -1263,21 +1321,77 @@
     if (!pin) { setMsg("pinEnterMsg", "Enter your PIN.", "err"); return; }
     var btn = $("pinEnterBtn");
     btn.disabled = true; btn.textContent = "Checking\u2026";
+    function done() { btn.disabled = false; btn.textContent = "Unlock"; }
     sha256Hex(pin).then(function (hex) {
-      btn.disabled = false; btn.textContent = "Unlock";
-      if (hex === storedPinHash) {
+      // (a) Team PIN (Mike & Maria) → full access.
+      if (storedPinHash && hex === storedPinHash) {
+        done();
         $("pinEntry").value = "";
+        sessionRole = "team";
+        sessionStore = null;
         unlock();
-      } else {
-        $("pinEntry").value = "";
-        setMsg("pinEnterMsg", "Incorrect PIN. Please try again.", "err");
-        $("pinEntry").focus();
+        return;
       }
+      // (b) A store's own PIN → that store only.
+      return db.ref("coupons/admin/storePins").once("value").then(function (snap) {
+        storePinsCache = snap.val() || {};
+        var found = null;
+        Object.keys(storePinsCache).forEach(function (s) {
+          if (storePinsCache[s] === hex) found = s;
+        });
+        done();
+        if (found) {
+          $("pinEntry").value = "";
+          sessionRole = "store";
+          sessionStore = found;
+          unlock();
+        } else {
+          // (c) No match.
+          $("pinEntry").value = "";
+          setMsg("pinEnterMsg", "Incorrect PIN. Please try again.", "err");
+          $("pinEntry").focus();
+        }
+      });
     }).catch(function (e) {
-      btn.disabled = false; btn.textContent = "Unlock";
+      done();
       setMsg("pinEnterMsg", "Could not verify the PIN: " + e.message, "err");
     });
   });
+
+  // ---------- Role application (runs once, inside unlock) ----------
+  function applyRole() {
+    if (sessionRole === "store" && sessionStore) {
+      curDistrict = STORE_INFO[sessionStore].district;
+      curStore = sessionStore;
+      photoStore = null;
+      // Sync the (hidden) segmented control to the locked district.
+      var btns = $("districtRow").querySelectorAll(".district-btn");
+      for (var i = 0; i < btns.length; i++) {
+        btns[i].classList.toggle("on", btns[i].getAttribute("data-district") === curDistrict);
+      }
+      // Hide the district picker (its label is the picker-zone's first label).
+      $("districtRow").classList.add("hidden");
+      var dLabel = document.querySelector(".picker-zone > label");
+      if (dLabel) dLabel.classList.add("hidden");
+      // Lock the store select to their store.
+      $("storeSelect").disabled = true;
+      // Hide the Compare tab entirely.
+      var cmpBtn = document.querySelector('.tab-btn[data-tab="compare"]');
+      if (cmpBtn) cmpBtn.classList.add("hidden");
+      $("tab-compare").classList.add("hidden");
+      // Identify the session near the pickers.
+      var line = $("storeAccessLine");
+      line.textContent = "Store access: #" + pad4(sessionStore) + " " + STORE_INFO[sessionStore].city;
+      line.classList.remove("hidden");
+    }
+    // Access management is owner/team only — never rendered for store sessions.
+    if (sessionRole === "owner" || sessionRole === "team") {
+      $("accessCard").classList.remove("hidden");
+      renderAccessCard();
+    } else {
+      $("accessCard").classList.add("hidden");
+    }
+  }
 
   // ---------- App boot (only after unlock) ----------
   var pinged = false;
@@ -1286,11 +1400,160 @@
     unlocked = true;
     show("appScreen");
     buildSelectors();
+    applyRole();
     refreshAll();
     if (!pinged && typeof window.kmgUsagePing === "function") {
       pinged = true;
       window.kmgUsagePing();
     }
+  }
+
+  /* ================= Access management (owner / team only) =================
+     Store PIN hashes live at coupons/admin/storePins/{store}; the team PIN
+     hash stays at coupons/admin/pinHash. Only SHA-256 hashes are stored. */
+  function loadStorePins() {
+    return db.ref("coupons/admin/storePins").once("value").then(function (snap) {
+      storePinsCache = snap.val() || {};
+      return storePinsCache;
+    }).catch(function () {
+      if (!storePinsCache) storePinsCache = {};
+      return storePinsCache;
+    });
+  }
+
+  function renderAccessCard() {
+    if (sessionRole !== "owner" && sessionRole !== "team") return;
+    loadStorePins().then(function () { buildAccessRows(); });
+  }
+
+  // Inline new-PIN + confirm-PIN editor used by every access row.
+  // onSave(pin, done) performs the write; done() re-enables the Save button.
+  function makePinEdit(onSave) {
+    var wrap = document.createElement("div");
+    wrap.className = "access-edit hidden";
+    wrap.innerHTML =
+      '<div class="field"><label>New PIN</label>' +
+      '<input class="pin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6" placeholder="••••"></div>' +
+      '<div class="field"><label>Confirm PIN</label>' +
+      '<input class="pin" type="password" inputmode="numeric" autocomplete="new-password" maxlength="6" placeholder="••••"></div>';
+    var btnRow = document.createElement("div");
+    btnRow.className = "btn-row";
+    var save = document.createElement("button");
+    save.type = "button"; save.className = "btn"; save.textContent = "Save PIN";
+    var cancel = document.createElement("button");
+    cancel.type = "button"; cancel.className = "btn ghost"; cancel.textContent = "Cancel";
+    btnRow.appendChild(save);
+    btnRow.appendChild(cancel);
+    wrap.appendChild(btnRow);
+    cancel.addEventListener("click", function () { wrap.classList.add("hidden"); });
+    save.addEventListener("click", function () {
+      var inputs = wrap.querySelectorAll("input");
+      var p1 = inputs[0].value.trim();
+      var p2 = inputs[1].value.trim();
+      if (!/^\d{4,6}$/.test(p1)) { setMsg("accessMsg", "PIN must be 4\u20136 digits.", "err"); return; }
+      if (p1 !== p2) { setMsg("accessMsg", "PINs do not match. Please try again.", "err"); return; }
+      save.disabled = true;
+      onSave(p1, function () { save.disabled = false; });
+    });
+    return wrap;
+  }
+
+  function accessRowEl(cfg) {
+    var row = document.createElement("div");
+    row.className = "access-row";
+    var main = document.createElement("div");
+    main.className = "access-main";
+    main.innerHTML = "<strong>" + esc(cfg.title) + "</strong>" +
+      '<span class="pin-status ' + (cfg.isSet ? "set" : "none") + '">' + (cfg.isSet ? "PIN set" : "No PIN") + "</span>" +
+      '<div class="entry-meta">' + esc(cfg.sub) + "</div>";
+    row.appendChild(main);
+    var edit = makePinEdit(cfg.onSave);
+    var setBtn = document.createElement("button");
+    setBtn.type = "button";
+    setBtn.className = "btn ghost";
+    setBtn.textContent = cfg.isSet ? "Change" : "Set";
+    setBtn.addEventListener("click", function () {
+      edit.classList.toggle("hidden");
+      if (!edit.classList.contains("hidden")) {
+        var inp = edit.querySelector("input");
+        if (inp) inp.focus();
+      }
+    });
+    row.appendChild(setBtn);
+    if (cfg.isSet && cfg.onRemove) {
+      var rm = document.createElement("button");
+      rm.type = "button";
+      rm.className = "btn danger";
+      rm.textContent = "Remove";
+      rm.addEventListener("click", cfg.onRemove);
+      row.appendChild(rm);
+    }
+    row.appendChild(edit);
+    return row;
+  }
+
+  function buildAccessRows() {
+    var wrap = $("accessList");
+    if (!wrap) return;
+    wrap.innerHTML = "";
+    // Team PIN row — writes the same hash the gate checks first.
+    wrap.appendChild(accessRowEl({
+      title: "Team PIN (Mike & Maria)",
+      sub: "Shared PIN with full access to every store.",
+      isSet: !!storedPinHash,
+      onSave: function (pin, done) {
+        sha256Hex(pin).then(function (hex) {
+          return db.ref("coupons/admin/pinHash").set(hex).then(function () {
+            storedPinHash = hex;
+            setMsg("accessMsg", "Team PIN updated.", "ok");
+            done();
+            buildAccessRows();
+          });
+        }).catch(function (e) {
+          setMsg("accessMsg", "Could not save the team PIN: " + e.message, "err");
+          done();
+        });
+      },
+      onRemove: null
+    }));
+    // One row per store, grouped by district.
+    ["jose", "maria"].forEach(function (d) {
+      var h = document.createElement("h3");
+      h.className = "access-district";
+      h.textContent = d === "jose" ? "Jose Monterrosa" : "Maria Torres";
+      wrap.appendChild(h);
+      districtStores(d).forEach(function (s) {
+        wrap.appendChild(accessRowEl({
+          title: "#" + pad4(s) + " " + STORE_INFO[s].city,
+          sub: "Store PIN — opens this store only.",
+          isSet: !!(storePinsCache && storePinsCache[s]),
+          onSave: function (pin, done) {
+            sha256Hex(pin).then(function (hex) {
+              return db.ref("coupons/admin/storePins/" + s).set(hex).then(function () {
+                if (!storePinsCache) storePinsCache = {};
+                storePinsCache[s] = hex;
+                setMsg("accessMsg", "PIN saved for store #" + pad4(s) + " " + STORE_INFO[s].city + ".", "ok");
+                done();
+                buildAccessRows();
+              });
+            }).catch(function (e) {
+              setMsg("accessMsg", "Could not save the PIN for store #" + pad4(s) + ": " + e.message, "err");
+              done();
+            });
+          },
+          onRemove: function () {
+            if (!window.confirm("Remove the PIN for store #" + pad4(s) + " " + STORE_INFO[s].city + "? That store will no longer be able to sign in with a store PIN.")) return;
+            db.ref("coupons/admin/storePins/" + s).remove().then(function () {
+              if (storePinsCache) delete storePinsCache[s];
+              setMsg("accessMsg", "PIN removed for store #" + pad4(s) + " " + STORE_INFO[s].city + ".", "ok");
+              buildAccessRows();
+            }).catch(function (e) {
+              setMsg("accessMsg", "Could not remove the PIN for store #" + pad4(s) + ": " + e.message, "err");
+            });
+          }
+        }));
+      });
+    });
   }
 </script>
 <script>
