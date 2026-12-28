@@ -404,6 +404,10 @@
         <label for="byInput">Your name</label>
         <input type="text" id="byInput" placeholder="Who is entering this?">
       </div>
+      <div class="field">
+        <label for="serverInput">Server name</label>
+        <input type="text" id="serverInput" placeholder="Server on the check">
+      </div>
     </div>
     <div class="step-label">3. Coupon</div>
     <div class="controls" style="margin-bottom:16px;">
@@ -861,7 +865,7 @@
      Everything is a best-effort hint for the user to review. */
   function parseCouponText(raw) {
     var text = String(raw || "");
-    var out = { ticket: null, category: null, value: null };
+    var out = { ticket: null, category: null, value: null, server: null };
 
     // Ticket number: an explicit label first ("Check #123456", "Ticket: …").
     var m = text.match(/(check|chk|ticket|order|trans|receipt|bill)\s*(no\.?|number|#)?\s*:?\s*#?\s*(\d{3,10})/i);
@@ -888,12 +892,25 @@
       out.ticket = best;
     }
 
-    // $ value: a money amount on a line that talks about the discount.
-    var lines = text.split(/\r?\n/);
-    for (var i = 0; i < lines.length; i++) {
-      if (!/(OFF|DISCOUNT|COUPON|SAVE|SAVINGS)/i.test(lines[i])) continue;
-      var vm = lines[i].match(/-?\$?\s*(\d+\.\d{2})/);
-      if (vm) { out.value = parseFloat(vm[1]); break; }
+    // Discount amount: the receipt's own "Discounts" total line wins;
+    // otherwise the first money amount on a line that talks about the discount.
+    var dtot = text.match(/^\s*Discounts?\s*:?\s*-?\$?\s*(\d+\.\d{2})/im);
+    if (dtot) out.value = parseFloat(dtot[1]);
+    if (out.value == null) {
+      var lines = text.split(/\r?\n/);
+      for (var i = 0; i < lines.length; i++) {
+        if (!/(OFF|DISCOUNT|COUPON|SAVE|SAVINGS)/i.test(lines[i])) continue;
+        var vm = lines[i].match(/-?\$?\s*(\d+\.\d{2})/);
+        if (vm) { out.value = parseFloat(vm[1]); break; }
+      }
+    }
+
+    // Server name: a "Server: Name" label, or the POS line "0297401 Noemi R  Check #...".
+    var sm = text.match(/server\s*(name)?\s*:?\s*([A-Z][a-z]+(?:\s+[A-Z][a-z]+)*(?:\s+[A-Z]\.?)?)/i);
+    if (sm) out.server = sm[2].trim();
+    if (!out.server) {
+      sm = text.match(/\b\d{5,}\s+([A-Z][a-z]+(?:\s+[A-Z]\.?)?)\s+Check\b/);
+      if (sm) out.server = sm[1].trim();
     }
 
     // Category: matched against the CURRENT STORE's category list.
@@ -965,7 +982,12 @@
     if (found.value != null) {
       $("valueInput").value = found.value.toFixed(2);
       markAutofilled($("valueInput"));
-      parts.push("$" + found.value.toFixed(2) + " value");
+      parts.push("$" + found.value.toFixed(2) + " discount");
+    }
+    if (found.server) {
+      $("serverInput").value = found.server;
+      markAutofilled($("serverInput"));
+      parts.push("server " + found.server);
     }
     if (parts.length) {
       setOcrStatus("✨ Found: " + parts.join(" · ") + " — please check before saving.", "found");
@@ -978,7 +1000,7 @@
     $("entriesTitle").textContent = "Store #" + curStore + " " + STORE_INFO[curStore].city + " — " + monthLabel(curMonth);
     var list = storeEntries(curStore);
     var t = storeTotals(curStore);
-    $("entriesSub").textContent = list.length + " entries · " + num(t.coupons) + " coupons · " + money(t.value) + " total value this month.";
+    $("entriesSub").textContent = list.length + " entries · " + num(t.coupons) + " coupons · " + money(t.value) + " total discount this month.";
     var wrap = $("entriesList");
     if (!list.length) {
       wrap.innerHTML = '<p class="empty-note">No entries yet for this store and month.</p>';
@@ -991,6 +1013,7 @@
       var left = "";
       if (e.photo) left = '<img class="ethumb" src="' + e.photo + '" alt="Coupon photo">';
       var meta = [];
+      if (e.server) meta.push("Server: " + esc(e.server));
       if (e.by) meta.push("by " + esc(e.by));
       if (e.at) meta.push(new Date(e.at).toLocaleString("en-US"));
       if (e.note) meta.push("Note: " + esc(e.note));
@@ -1041,6 +1064,7 @@
       note: $("noteInput").value.trim(),
       photo: addPhoto || null,
       by: $("byInput").value.trim(),
+      server: $("serverInput").value.trim(),
       at: firebase.database.ServerValue.TIMESTAMP
     };
     var monthKey = dateStr.slice(0, 7);
@@ -1059,7 +1083,7 @@
       if (monthKey === curMonth) {
         var local = {
           id: ref.key, date: rec.date, ticket: rec.ticket, count: rec.count, value: rec.value,
-          category: rec.category, note: rec.note, photo: rec.photo, by: rec.by, at: Date.now()
+          category: rec.category, note: rec.note, photo: rec.photo, by: rec.by, server: rec.server, at: Date.now()
         };
         entriesByStore[curStore] = [local].concat(storeEntries(curStore));
       }
@@ -1069,6 +1093,7 @@
       $("ticketInput").value = "";
       $("countInput").value = "1";
       $("valueInput").value = "";
+      $("serverInput").value = "";
       $("noteInput").value = "";
       addPhoto = null;
       ocrRunId++;
@@ -1353,10 +1378,10 @@
       var s = String(v == null ? "" : v);
       return '"' + s.replace(/"/g, '""') + '"';
     }
-    var lines = ["Date,Store,Ticket,Category,Coupons,Discount per coupon,Line discount,Note,Has photo,Entered by,Entered at"];
+    var lines = ["Date,Store,Ticket,Server,Category,Coupons,Discount per coupon,Line discount,Note,Has photo,Entered by,Entered at"];
     entries.forEach(function (e) {
       lines.push([
-        q(e.date), q(e.store), q(e.ticket), q(e.category),
+        q(e.date), q(e.store), q(e.ticket), q(e.server || ""), q(e.category),
         entryCoupons(e), (Number(e.value) || 0).toFixed(2), entryValue(e).toFixed(2),
         q(e.note), e.photo ? "Yes" : "No", q(e.by),
         e.at ? q(new Date(e.at).toLocaleString("en-US")) : ""
