@@ -412,7 +412,7 @@
         <input type="number" id="countInput" min="1" step="1" value="1" inputmode="numeric">
       </div>
       <div class="field">
-        <label for="valueInput">$ value per coupon</label>
+        <label for="valueInput">Discount amount ($ per coupon)</label>
         <input type="number" id="valueInput" min="0" step="0.01" placeholder="0.00" inputmode="decimal">
       </div>
       <div class="field">
@@ -1046,8 +1046,15 @@
     var monthKey = dateStr.slice(0, 7);
     var btns = [$("saveBtn"), $("saveAnotherBtn")];
     btns.forEach(function (b) { b.disabled = true; });
-    var ref = db.ref("coupons/entries/" + curStore + "/" + monthKey).push();
-    ref.set(rec).then(function () {
+    var monthRef = db.ref("coupons/entries/" + curStore + "/" + monthKey);
+    monthRef.orderByChild("ticket").equalTo(ticket).once("value").then(function (dupSnap) {
+      if (dupSnap.exists()) {
+        btns.forEach(function (b) { b.disabled = false; });
+        showMsg($("addMsg"), "Ticket " + ticket + " is already saved for store #" + curStore + " \u2014 not saved again.", "err");
+        return;
+      }
+      var ref = monthRef.push();
+      ref.set(rec).then(function () {
       btns.forEach(function (b) { b.disabled = false; });
       if (monthKey === curMonth) {
         var local = {
@@ -1058,20 +1065,23 @@
       }
       showMsg($("addMsg"), "Saved store #" + curStore + " — ticket " + ticket + " (" + num(count) + " × " + money(value) + ")." +
         (monthKey !== curMonth ? " It was saved under " + monthLabel(monthKey) + ", the month of its date." : ""), "ok");
-      if (keepGoing) {
-        $("ticketInput").value = "";
-        $("countInput").value = "1";
-        $("valueInput").value = "";
-        $("noteInput").value = "";
-        addPhoto = null;
-        ocrRunId++;
-        ocrChipName = null;
-        setOcrStatus("");
-        $("photoInput").value = "";
-        updateAddPhotoUI();
-        $("ticketInput").focus();
-      }
+      // Always clear the form after a save, so the same ticket can't be saved twice by accident.
+      $("ticketInput").value = "";
+      $("countInput").value = "1";
+      $("valueInput").value = "";
+      $("noteInput").value = "";
+      addPhoto = null;
+      ocrRunId++;
+      ocrChipName = null;
+      setOcrStatus("");
+      $("photoInput").value = "";
+      updateAddPhotoUI();
+      if (keepGoing) { $("ticketInput").focus(); }
       renderAll();
+      }).catch(function (err) {
+        btns.forEach(function (b) { b.disabled = false; });
+        showMsg($("addMsg"), "Save failed: " + (err && err.message ? err.message : err), "err");
+      });
     }).catch(function (err) {
       btns.forEach(function (b) { b.disabled = false; });
       showMsg($("addMsg"), "Save failed: " + (err && err.message ? err.message : err), "err");
@@ -1208,13 +1218,13 @@
       bucket.value += t.value;
     });
     $("vsGrid").innerHTML =
-      '<div class="vs-panel"><h3>Jose Monterrosa</h3><div class="big">' + num(jose.coupons) + '</div><div class="lbl">Coupons</div><div class="val">' + money(jose.value) + '</div><div class="lbl">Coupon value</div></div>' +
-      '<div class="vs-panel"><h3>Maria Torres</h3><div class="big">' + num(maria.coupons) + '</div><div class="lbl">Coupons</div><div class="val">' + money(maria.value) + '</div><div class="lbl">Coupon value</div></div>';
+      '<div class="vs-panel"><h3>Jose Monterrosa</h3><div class="big">' + num(jose.coupons) + '</div><div class="lbl">Coupons</div><div class="val">' + money(jose.value) + '</div><div class="lbl">Discount amount</div></div>' +
+      '<div class="vs-panel"><h3>Maria Torres</h3><div class="big">' + num(maria.coupons) + '</div><div class="lbl">Coupons</div><div class="val">' + money(maria.value) + '</div><div class="lbl">Discount amount</div></div>';
 
     var scope = districtStores(curDistrict);
     var scopeTotal = 0;
     scope.forEach(function (s) { scopeTotal += storeTotals(s).coupons; });
-    var html = "<table><thead><tr><th>Store</th><th>Coupons</th><th>Value</th><th>Share %</th></tr></thead><tbody>";
+    var html = "<table><thead><tr><th>Store</th><th>Coupons</th><th>Discount amount</th><th>Share %</th></tr></thead><tbody>";
     var cT = 0, vT = 0;
     scope.forEach(function (s) {
       var t = storeTotals(s);
@@ -1299,11 +1309,11 @@
     var avg = coupons ? value / coupons : 0;
     $("recapStats").innerHTML =
       '<div class="stat-card"><div class="big">' + num(coupons) + '</div><div class="lbl">Total coupons</div></div>' +
-      '<div class="stat-card"><div class="big">' + money(value) + '</div><div class="lbl">Coupon value</div></div>' +
+      '<div class="stat-card"><div class="big">' + money(value) + '</div><div class="lbl">Discount amount</div></div>' +
       '<div class="stat-card"><div class="big">' + money(avg) + '</div><div class="lbl">Avg per coupon</div></div>' +
       '<div class="stat-card warn"><div class="big">' + num(noPhoto) + '</div><div class="lbl">Needs follow-up — no photo</div></div>';
 
-    var html = "<table><thead><tr><th>Store</th><th>Entries</th><th>Coupons</th><th>Value</th><th>With Photo</th></tr></thead><tbody>";
+    var html = "<table><thead><tr><th>Store</th><th>Entries</th><th>Coupons</th><th>Discount amount</th><th>With Photo</th></tr></thead><tbody>";
     var eT = 0, cT = 0, vT = 0, pT = 0;
     scope.forEach(function (s) {
       var t = storeTotals(s);
@@ -1323,7 +1333,7 @@
       byCat[name].value += entryValue(e);
     });
     var names = Object.keys(byCat).sort(function (a, b) { return byCat[b].coupons - byCat[a].coupons; });
-    var html2 = "<table><thead><tr><th>Category</th><th>Entries</th><th>Coupons</th><th>Value</th></tr></thead><tbody>";
+    var html2 = "<table><thead><tr><th>Category</th><th>Entries</th><th>Coupons</th><th>Discount amount</th></tr></thead><tbody>";
     if (!names.length) html2 += '<tr><td colspan="4" style="text-align:center;">No entries this month.</td></tr>';
     names.forEach(function (n) {
       html2 += "<tr><td>" + esc(n) + "</td><td>" + byCat[n].entries + "</td><td>" + num(byCat[n].coupons) + "</td><td>" + money(byCat[n].value) + "</td></tr>";
@@ -1343,7 +1353,7 @@
       var s = String(v == null ? "" : v);
       return '"' + s.replace(/"/g, '""') + '"';
     }
-    var lines = ["Date,Store,Ticket,Category,Coupons,Value per coupon,Line value,Note,Has photo,Entered by,Entered at"];
+    var lines = ["Date,Store,Ticket,Category,Coupons,Discount per coupon,Line discount,Note,Has photo,Entered by,Entered at"];
     entries.forEach(function (e) {
       lines.push([
         q(e.date), q(e.store), q(e.ticket), q(e.category),
