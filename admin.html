@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Admin — KMG Store Tools</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+  :root{ --red:#DA291C; }
+  *{ box-sizing:border-box; }
+  body{ margin:0; font-family:-apple-system,'Segoe UI',Roboto,Helvetica,Arial,sans-serif; color:#fff;
+    background:linear-gradient(160deg,#061831 0%,#0A2242 55%,#10315F 100%); min-height:100vh; }
+  .wrap{ max-width:1020px; margin:0 auto; padding:0 16px 40px; }
+  header{ display:flex; align-items:center; justify-content:space-between; gap:12px; padding:20px 0 6px; }
+  .brand{ font-family:Georgia,serif; font-size:24px; letter-spacing:.02em; }
+  .brand small{ display:block; font-family:inherit; font-size:12px; letter-spacing:.14em; text-transform:uppercase; color:#F5C542; font-weight:700; }
+  a{ color:#9FC1FF; }
+  .btn{ background:var(--red); color:#fff; border:0; border-radius:10px; padding:12px 22px; font-size:15px; font-weight:800; cursor:pointer; }
+  .btn.ghost{ background:transparent; border:1px solid rgba(255,255,255,.35); }
+  .center{ text-align:center; padding:64px 16px; }
+  .card{ background:#0A2242; border:1px solid rgba(255,255,255,.13); border-radius:18px; padding:18px; margin-top:16px;
+    box-shadow:0 10px 30px rgba(0,0,0,.35); }
+  .card h2{ margin:2px 0 12px; font-size:19px; }
+  .stat-grid{ display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:10px; }
+  .stat-box{ background:#061831; border:1px solid rgba(255,255,255,.1); border-radius:14px; padding:14px; text-align:center; }
+  .stat-box b{ display:block; font-size:27px; }
+  .stat-box span{ font-size:11px; opacity:.75; text-transform:uppercase; letter-spacing:.06em; }
+  table{ width:100%; border-collapse:collapse; font-size:14px; }
+  th,td{ text-align:left; padding:7px 8px; border-bottom:1px solid rgba(255,255,255,.09); }
+  th{ font-size:12px; text-transform:uppercase; letter-spacing:.05em; opacity:.75; }
+  .links{ display:flex; flex-wrap:wrap; gap:9px; }
+  .links a{ border:1px solid rgba(255,255,255,.22); border-radius:10px; padding:9px 13px; text-decoration:none; color:#fff; font-weight:600; font-size:14px; }
+  .links a:hover{ border-color:#F5C542; color:#F5C542; }
+  .mut{ opacity:.75; }
+  .hidden{ display:none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div class="brand">KMG Store Tools<small>Admin — owner only</small></div>
+    <div>
+      <a href="home.html" style="font-weight:600;text-decoration:none">← Home</a>
+      <button class="btn ghost hidden" id="signOutBtn" type="button" style="margin-left:10px;padding:9px 14px">Sign out</button>
+    </div>
+  </header>
+
+  <div id="signedOut" class="center">
+    <h1 style="margin:0 0 8px">Admin</h1>
+    <p class="mut" style="margin:0 0 24px">Sign in with the owner Google account to see app usage and totals across Store Tools.</p>
+    <button class="btn" id="signInBtn" type="button">Sign in with Google</button>
+    <p class="mut" id="authMsg" style="margin-top:16px"></p>
+  </div>
+
+  <div id="dash" class="hidden">
+    <p class="mut" id="whoLine"></p>
+
+    <div class="card">
+      <h2>📊 App usage — opens</h2>
+      <div style="overflow-x:auto"><table id="usageTable">
+        <tr><th>App</th><th>Today</th><th>Last 7 days</th><th>Total</th></tr>
+      </table></div>
+      <p class="mut" id="usageMsg" style="margin:8px 0 0"></p>
+    </div>
+
+    <div class="card">
+      <h2>Snapshot</h2>
+      <div class="stat-grid">
+        <div class="stat-box"><b id="stCoupons">…</b><span>Coupon entries</span></div>
+        <div class="stat-box"><b id="stCouponAmt">…</b><span>Coupon discount $</span></div>
+        <div class="stat-box"><b id="stBirthdays">…</b><span>Birthday signups</span></div>
+        <div class="stat-box"><b id="stCodes">…</b><span>Birthday codes</span></div>
+        <div class="stat-box"><b id="st86">…</b><span>86 Tracker weeks</span></div>
+        <div class="stat-box"><b id="stHelp">…</b><span>Ayuda tickets</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Quick links</h2>
+      <div class="links">
+        <a href="home.html">Store Tools Home</a>
+        <a href="coupon-tracker-2027.html">Coupon Tracker</a>
+        <a href="birthday-signups.html">Birthday Signups</a>
+        <a href="86-tracker.html">86 Tracker</a>
+        <a href="https://console.firebase.google.com/project/ihop-stores-evalautions/overview" target="_blank" rel="noopener">Firebase Console</a>
+        <a href="https://github.com/fernandojrmonterrosa-wq/ihop-evaluation" target="_blank" rel="noopener">GitHub repo</a>
+        <a href="https://onedistrictview.com/admin.html" target="_blank" rel="noopener">One DistrictView Admin</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+  var OWNER_EMAIL = "fernandojrmonterrosa@gmail.com";
+  firebase.initializeApp({
+    apiKey: "AIzaSyDCkl_exvV_-rtb2P75AVjPxVG4Kwx1lNI",
+    authDomain: "ihop-stores-evalautions.web.app",
+    databaseURL: "https://ihop-stores-evalautions-default-rtdb.firebaseio.com",
+    projectId: "ihop-stores-evalautions",
+    storageBucket: "ihop-stores-evalautions.firebasestorage.app",
+    messagingSenderId: "621651767387",
+    appId: "1:621651767387:web:1597e798deec18b8decf7e"
+  });
+  var auth = firebase.auth();
+  var db = firebase.database();
+  function $(id) { return document.getElementById(id); }
+
+  $("signInBtn").addEventListener("click", function () {
+    auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(function (e) {
+      $("authMsg").textContent = "Sign-in failed: " + (e && e.message ? e.message : e);
+    });
+  });
+  $("signOutBtn").addEventListener("click", function () { auth.signOut(); });
+
+  auth.onAuthStateChanged(function (user) {
+    if (!user) {
+      $("signedOut").classList.remove("hidden");
+      $("dash").classList.add("hidden");
+      $("signOutBtn").classList.add("hidden");
+      return;
+    }
+    if ((user.email || "").toLowerCase() !== OWNER_EMAIL) {
+      $("authMsg").textContent = "That account (" + user.email + ") is not the owner. This admin is private.";
+      auth.signOut();
+      return;
+    }
+    $("signedOut").classList.add("hidden");
+    $("dash").classList.remove("hidden");
+    $("signOutBtn").classList.remove("hidden");
+    $("whoLine").textContent = "Signed in as " + user.email + " (owner).";
+    loadDash();
+  });
+
+  function dayKey(d) {
+    function p(n) { return (n < 10 ? "0" : "") + n; }
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+  }
+  function loadDash() {
+    db.ref("stats/views").once("value").then(function (snap) {
+      var data = snap.val() || {};
+      var apps = Object.keys(data).sort();
+      var today = dayKey(new Date());
+      var last7 = [];
+      for (var i = 0; i < 7; i++) { var d = new Date(); d.setDate(d.getDate() - i); last7.push(dayKey(d)); }
+      var html = "<tr><th>App</th><th>Today</th><th>Last 7 days</th><th>Total</th></tr>";
+      var gt = 0, g7 = 0, gall = 0;
+      apps.forEach(function (app) {
+        var days = data[app] || {};
+        var t = days[today] || 0, s7 = 0, all = 0;
+        Object.keys(days).forEach(function (k) { all += days[k] || 0; if (last7.indexOf(k) >= 0) s7 += days[k] || 0; });
+        gt += t; g7 += s7; gall += all;
+        html += "<tr><td>" + app + "</td><td>" + t + "</td><td>" + s7 + "</td><td>" + all + "</td></tr>";
+      });
+      html += '<tr><td><b>All apps</b></td><td><b>' + gt + "</b></td><td><b>" + g7 + "</b></td><td><b>" + gall + "</b></td></tr>";
+      $("usageTable").innerHTML = html;
+      $("usageMsg").textContent = apps.length ? "" : "No usage counted yet.";
+    }).catch(function (e) {
+      $("usageMsg").textContent = "Could not load usage stats (" + (e && e.code ? e.code : "error") + ").";
+    });
+
+    db.ref("coupons/entries").once("value").then(function (snap) {
+      var n = 0, amt = 0;
+      var byStore = snap.val() || {};
+      Object.keys(byStore).forEach(function (s) {
+        Object.keys(byStore[s]).forEach(function (ym) {
+          Object.keys(byStore[s][ym]).forEach(function (id) {
+            var e = byStore[s][ym][id]; n++; amt += (e.count || 0) * (e.value || 0);
+          });
+        });
+      });
+      $("stCoupons").textContent = n;
+      $("stCouponAmt").textContent = "$" + amt.toFixed(2);
+    }).catch(function () { $("stCoupons").textContent = "—"; $("stCouponAmt").textContent = "—"; });
+
+    db.ref("birthdayClub/signups").once("value").then(function (snap) {
+      $("stBirthdays").textContent = Object.keys(snap.val() || {}).length;
+    }).catch(function () { $("stBirthdays").textContent = "—"; });
+    db.ref("birthdayClub/codes").once("value").then(function (snap) {
+      $("stCodes").textContent = Object.keys(snap.val() || {}).length;
+    }).catch(function () { $("stCodes").textContent = "—"; });
+    db.ref("tracker86/weeks").once("value").then(function (snap) {
+      $("st86").textContent = Object.keys(snap.val() || {}).length;
+    }).catch(function () { $("st86").textContent = "—"; });
+    db.ref("help/tickets").once("value").then(function (snap) {
+      $("stHelp").textContent = Object.keys(snap.val() || {}).length;
+    }).catch(function () { $("stHelp").textContent = "—"; });
+  }
+</script>
+</body>
+</html>
