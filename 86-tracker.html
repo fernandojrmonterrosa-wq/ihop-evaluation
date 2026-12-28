@@ -108,6 +108,23 @@ footer a{color:#fff;font-weight:600}
 .pic-banner{height:120px;border-radius:14px;background:url('https://images.pexels.com/photos/357573/pexels-photo-357573.jpeg?auto=compress&cs=tinysrgb&w=1600') center/cover;margin:14px 0 4px;box-shadow:0 4px 14px rgba(10,30,70,.18)}
 @media(max-width:600px){.pic-banner{height:80px}}
 </style>
+<style>
+.upbox{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;margin:16px 0 2px}
+.upbox h2{margin:0 0 4px;font-size:20px}
+.drop{border:2px dashed var(--blue2);border-radius:12px;padding:22px 16px;text-align:center;background:var(--soft);cursor:pointer;margin-top:10px}
+.drop.over{border-color:var(--red);background:var(--h1)}
+.dropbig{font-size:18px;font-weight:700}
+.dropor{color:var(--mut);margin:8px 0}
+.choose{background:var(--blue);color:#fff;border:0;border-radius:999px;padding:10px 24px;font-size:15px;font-weight:700;cursor:pointer}
+.choose:hover{opacity:.9}
+.recall{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px;font-size:14px}
+.recall input[type=text]{flex:1;min-width:180px;padding:7px 10px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink);font:inherit}
+.upstatus{margin-top:10px;font-size:14.5px;font-weight:700}
+.pv-actions{display:flex;gap:10px;margin:14px 0 4px;flex-wrap:wrap}
+.savebtn{background:var(--blue);color:#fff;border:0;border-radius:999px;padding:11px 24px;font-size:15px;font-weight:700;cursor:pointer}
+.savebtn:disabled{opacity:.5;cursor:wait}
+.discardbtn{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:11px 20px;font-size:15px;font-weight:600;cursor:pointer}
+</style>
 </head>
 <body>
 <header class="exec">
@@ -128,6 +145,21 @@ footer a{color:#fff;font-weight:600}
 </div></div>
 </header>
 <div class="wrap"><div class="pic-banner" role="img" aria-label="Pancakes"></div></div>
+<div class="wrap">
+<section class="upbox" id="upbox" aria-label="Add a week">
+  <h2>Add a week — upload the POS exports</h2>
+  <p class="cap">Drop the week's Out of Stock Products PDF exports here — one file or several. Stores can be mixed across files; each store's district is set by its store number. Nothing is saved until you check the preview and press Save.</p>
+  <div class="drop" id="drop" tabindex="0" role="button" aria-label="Drop PDF files here, or press Enter to choose files">
+    <div class="dropbig">📄 Drop the week's PDFs here</div>
+    <div class="dropor">or</div>
+    <button type="button" class="choose" id="chooseBtn">Choose PDFs</button>
+    <input type="file" id="fileInp" accept="application/pdf,.pdf" multiple hidden>
+  </div>
+  <label class="recall"><span><input type="checkbox" id="recallChk"> This week had a recall — exclude items matching:</span> <input type="text" id="recallTxt" placeholder="e.g. biscuit" disabled></label>
+  <div id="upStatus" class="upstatus" role="status"></div>
+  <div id="preview"></div>
+</section>
+</div>
 <nav class="tabs" aria-label="Views"><div class="wrap">
   <a href="#all" data-v="all">All 14 stores</a>
   <a href="#jose" data-v="jose">Jose Monterrosa district</a>
@@ -139,7 +171,7 @@ footer a{color:#fff;font-weight:600}
 <p><b>86</b> means a menu item ran out and was turned off in the POS. Each menu item turned off counts once, so one product running out (like burger patties) can count as several menu items.</p>
 <p>Source: POS Out-of-Stock export, one export per district per week. Weekly rows count only 86s that started that week. Mis-taps (reset in under 6 minutes) and product recalls are excluded. Alcohol items (beer, wine, mimosas, champagne) are excluded. The first Jose Monterrosa row (Oct 1–19) is a 19-day baseline. Maria Torres tracking starts Nov 30–Dec 6. Weeks Oct 26 – Nov 8 and Nov 16 – 29 were not uploaded.</p>
 <p>Store colors (last week): <b>Red, fix now</b> = an item out more than 2 days, or 10 or more items ran out. <b>Yellow, watch</b> = 3 to 9 items ran out, or something is still out. <b>Green, good</b> = everything else. Goal: each district under 25 items a week (3.5 a day), and nothing out more than 2 days.</p>
-<p>Every Monday, export last week's Out of Stock Products report from the POS as a PDF for each district and send both PDFs to Claude to add the week.</p>
+<p>Every Monday, export last week's Out of Stock Products report from the POS as PDFs, drop the week's PDFs on this page (upload box at the top), check the preview, and save — the new week is added right here.</p>
 </details>
 </div></main>
 <footer><div class="wrap"><a href="ayuda.html?app=86">Need help? Report a website problem</a><a href="home.html">🏠 Back to Store Tools</a><span class="sign">Prepared by <b>Jose Monterrosa</b> · Area Supervisor · KMG Group</span></div></footer>
@@ -148,14 +180,14 @@ window.__T86_DATA__ = {"weeks":[{"period":"Oct 1–19","start":"2026-10-01","end
 </script>
 <script>
 {
-const D=window.__T86_DATA__, TARGET=3.5, WEEK_GOAL=25;
+let D=window.__T86_DATA__; const TARGET=3.5, WEEK_GOAL=25;
 const DIST={jose:'Jose Monterrosa',maria:'Maria Torres'};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const n=v=>+v||0, f1=v=>(Math.round(v*10+1e-9)/10).toFixed(1);
-const periods=[...new Map(D.weeks.map(w=>[w.period,w])).values()].sort((a,b)=>a.start<b.start?-1:1);
+let periods=[];
 const wk=d=>D.weeks.filter(w=>w.district===d).sort((a,b)=>a.start<b.start?-1:1);
 const pd=p=>n(p.days)||7;
-const both=periods.filter(p=>Object.values(DIST).every(d=>D.weeks.some(w=>w.district===d&&w.period===p.period)));
+let both=[];
 function color(s){if(!s)return'g';const e=n(s.events);if(n(s.open_over_48h)>0||e>=10)return'r';if(e>=3||n(s.open_at_export)>0)return'y';return'g';}
 const WORD={r:'Fix now',y:'Watch',g:'Good'};
 const heat=(v,max)=>{v=n(v);if(!v||!max)return'';const r=v/max;return r>.66?'h3':r>.33?'h2':'h1'};
@@ -182,7 +214,7 @@ function cards(rows,prevP){
 const key=`<div class="key"><span><i class="dot r"></i> Fix now: item out over 2 days, or 10+ ran out</span><span><i class="dot y"></i> Watch: 3 to 9 ran out, or something still out</span><span><i class="dot g"></i> Good</span></div>`;
 
 
-const ITEMS=D.items||[];
+let ITEMS=[];
 const dur=o=>{const d=n(o.days_out);return d<1?Math.max(1,Math.round(d*24))+' hrs':f1(d)+' days';};
 function storeItems(stores,period){
  const has=ITEMS.some(i=>i.period===period);
@@ -262,10 +294,587 @@ function route(){const v=(location.hash||'#all').slice(1);const k=DIST[v]?v:'all
  document.querySelectorAll('nav.tabs a').forEach(a=>{if(a.dataset.v===k)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');});
  document.getElementById('view').innerHTML=k==='all'?viewAll():viewDist(DIST[k]);
  drawCharts(k==='all'?[distSeries(DIST.jose),distSeries(DIST.maria)]:[distSeries(DIST[k])]);}
-{const lp=periods[periods.length-1];const e=new Date(lp.end+'T12:00:00');document.getElementById('pill').textContent=`Week ${esc(lp.period)}, ${e.getFullYear()} | WE ${String(e.getMonth()+1).padStart(2,'0')}/${String(e.getDate()).padStart(2,'0')}/${String(e.getFullYear()).slice(2)}`;}
-addEventListener('hashchange',route);route();
+function refreshDerived(){
+ periods=[...new Map(D.weeks.map(w=>[w.period,w])).values()].sort((a,b)=>a.start<b.start?-1:1);
+ both=periods.filter(p=>Object.values(DIST).every(d=>D.weeks.some(w=>w.district===d&&w.period===p.period)));
+ ITEMS=D.items||[];
+ const lp=periods[periods.length-1];const e=new Date(lp.end+'T12:00:00');document.getElementById('pill').textContent=`Week ${esc(lp.period)}, ${e.getFullYear()} | WE ${String(e.getMonth()+1).padStart(2,'0')}/${String(e.getDate()).padStart(2,'0')}/${String(e.getFullYear()).slice(2)}`;
+}
+window.__T86_APPLY__=function(nd){D=nd;refreshDerived();route();};
+addEventListener('hashchange',route);refreshDerived();route();
 
 }
+</script>
+<script>
+/* =====================================================================
+   86 Weekly Tracker — core parsing & computing logic.
+   Shared verbatim by the v2 page (inlined) and the Node self-test.
+   Input: plain-text lines extracted from POS "Out of Stock Products"
+   PDFs (pdf.js in the browser, pdftotext in the test).
+   Output: the five row sets the page renders (weeks, stores, products,
+   open_items, items) per district, plus the excluded-row list for the
+   human preview.
+   ===================================================================== */
+
+/* Districts are assigned BY STORE NUMBER, never by the PDF header —
+   real exports mix stores from both districts. */
+const T86_STORES = {
+  'Jose Monterrosa': ['0496', '0580', '2010', '3129', '3281', '3616', '3929'],
+  'Maria Torres':    ['3278', '3384', '3436', '3463', '3535', '3556', '3605']
+};
+const T86_DISTRICT_OF = {};
+Object.keys(T86_STORES).forEach(d => T86_STORES[d].forEach(s => { T86_DISTRICT_OF[s] = d; }));
+
+/* ---------------------------------------------------------------------
+   PRODUCT GROUP MAP — editable table.
+   An item belongs to the FIRST group whose keyword list matches its
+   name (case-insensitive substring). Order matters: specific groups
+   come before generic ones (Philly before Steak, Steak before Seafood
+   so "Sirloin Steak Tips & Crispy Shrimp Dinner" lands in Steak).
+   Anything unmatched falls into "Other".
+   --------------------------------------------------------------------- */
+const T86_PRODUCT_MAP = [
+  { group: 'Philly steak',            keys: ['philly'] },
+  { group: 'Stuffed French Toast',    keys: ['stuffed french toast'] },
+  { group: 'Shakes & floats',         keys: ['milkshake', 'shake', 'float', 'sundae'] },
+  { group: 'Oreo Cheesecake Pancakes', keys: ['oreo cheesecake'] },
+  { group: 'Pumpkin Pancakes',        keys: ['pumpkin pancake'] },
+  { group: 'RWB Pancakes',            keys: ['rwb', 'red white'] },
+  { group: 'Cinnamon Dippers',        keys: ['cinnamon dipper'] },
+  { group: 'Crispy Breakfast Potatoes', keys: ['breakfast potatoes'] },
+  { group: 'Pot Roast / Meatloaf',    keys: ['pot roast', 'meatloaf'] },
+  { group: 'Smoked sausage',          keys: ['smoked sausage'] },
+  { group: 'Mac & Cheese',            keys: ['mac & cheese', 'mac and cheese'] },
+  { group: 'Mozza / Sampler',         keys: ['mozzarella', 'appetizer sampler'] },
+  { group: 'Buffalo Wings',           keys: ['buffalo wing', 'wings'] },
+  { group: 'Pickle Fries',            keys: ['pickle fries'] },
+  { group: 'Steak',                   keys: ['steak', 'sirloin', 't-bone', 'tbone'] },
+  { group: 'Seafood',                 keys: ['shrimp', 'fisherman', 'tilapia', 'salmon', 'catfish', 'seafood'] },
+  { group: 'Burgers',                 keys: ['burger'] },
+  { group: 'Crepes',                  keys: ['crepe'] },
+  { group: 'Broccoli',                keys: ['broccoli'] },
+  { group: 'Avocado',                 keys: ['avocado'] },
+  { group: 'Scrapple',                keys: ['scrapple'] },
+  { group: 'Spicy Poblano / Colorado', keys: ['poblano', 'colorado'] },
+  { group: 'Classic Burrito',         keys: ['burrito'] },
+  { group: 'Dr Pepper',               keys: ['dr pepper'] },
+  { group: 'Lemonade',                keys: ['lemonade'] },
+  { group: 'Juice',                   keys: ['juice'] },
+  { group: 'Turkey',                  keys: ['turkey'] },
+  { group: 'Waffles',                 keys: ['waffle'] },
+  { group: 'Fountain drinks',         keys: ['sweet tea', 'iced tea', 'coke', 'pepsi', 'sprite', 'sierra mist', 'mountain dew', 'root beer', 'fanta'] },
+  { group: 'Milk',                    keys: ['milk'] }
+];
+function t86Group(itemName) {
+  const s = ' ' + String(itemName || '').toLowerCase() + ' ';
+  for (const row of T86_PRODUCT_MAP) {
+    for (const k of row.keys) {
+      if (k === 'juice') { if (/juice/.test(s) || /\boj\b/.test(s)) return row.group; continue; }
+      if (s.indexOf(k) !== -1) return row.group;
+    }
+  }
+  return 'Other';
+}
+
+/* Alcohol: PLU starting 4900 in the POS export is always alcohol; the
+   name keywords are a backstop. "Ginger ale" is a soda, not alcohol. */
+const T86_ALCOHOL_KEYS = ['beer', 'lager', 'mimosa', 'champagne', 'sangria', 'chardonnay',
+  'merlot', 'pinot', 'wine', 'tecate', 'modelo', 'corona', 'budweiser', 'bud light',
+  'stella', 'michelob', 'heineken', 'blue moon', 'dos xx', 'lagunitas', 'apothic',
+  'barefoot', 'two lane', 'ipa'];
+function t86IsAlcohol(row) {
+  if (String(row.plu).indexOf('4900') === 0) return true;
+  const s = String(row.item || '').toLowerCase();
+  if (s.indexOf('ginger ale') !== -1) return false;
+  return T86_ALCOHOL_KEYS.some(k => s.indexOf(k) !== -1) || /\bale\b/.test(s);
+}
+
+/* ---------- timestamps: naive local time, kept as UTC-based minutes
+   so arithmetic never hits timezone/DST edges ---------- */
+function t86TsToMin(y, mo, d, h, mi, sec) {
+  return Date.UTC(+y, +mo - 1, +d, +h, +mi, +sec || 0) / 60000;
+}
+const T86_MON = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+const T86_DOW = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+function t86FmtStarted(min) {
+  const t = new Date(min * 60000);
+  let h = t.getUTCHours(); const ap = h >= 12 ? 'PM' : 'AM'; h = h % 12 || 12;
+  const mm = String(t.getUTCMinutes()).padStart(2, '0');
+  return T86_DOW[t.getUTCDay()] + ' ' + T86_MON[t.getUTCMonth()] + ' ' + t.getUTCDate() + ', ' + h + ':' + mm + ' ' + ap;
+}
+function t86ISODate(y, mo, d) {
+  return y + '-' + String(mo).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+}
+function t86PeriodLabel(startISO, endISO) {
+  const a = startISO.split('-'), b = endISO.split('-');
+  const ma = T86_MON[+a[1] - 1], mb = T86_MON[+b[1] - 1];
+  if (a[1] === b[1] && a[0] === b[0]) return ma + ' ' + (+a[2]) + '–' + (+b[2]);
+  return ma + ' ' + (+a[2]) + '–' + mb + ' ' + (+b[2]);
+}
+
+/* "3 days 7 hrs 42 mins" / "19 hrs 40 mins" / "22 mins" / "< 1 min" -> minutes */
+function t86ParseDuration(str) {
+  str = String(str || '').trim();
+  if (/^<\s*1\s*min/.test(str)) return 0;
+  let m = 0, hit = false, x;
+  if (x = str.match(/(\d+)\s*days?/)) { m += (+x[1]) * 1440; hit = true; }
+  if (x = str.match(/(\d+)\s*hrs?/)) { m += (+x[1]) * 60; hit = true; }
+  if (x = str.match(/(\d+)\s*mins?/)) { m += (+x[1]); hit = true; }
+  return hit ? m : null;
+}
+
+/* One export line -> row, or null. Anchored on the two timestamps so
+   item names containing digits ("16oz Tomato Juice", "2 Turkey
+   Sausage") parse correctly: the PLU is the last number before the
+   86 timestamp. */
+const T86_ROW_RE = /^IHOP\s+#(\d{3,4})\s+(.+?)\s+(\d{4,7})\s+(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2}):(\d{2})\s+(?:(\d{4})-(\d{2})-(\d{2})\s+(\d{2}):(\d{2}):(\d{2})|(-))\s+(.+)$/;
+function t86ParseLine(line) {
+  const m = T86_ROW_RE.exec(String(line).trim());
+  if (!m) return null;
+  const durMin = t86ParseDuration(m[17]);
+  if (durMin === null) return null;
+  return {
+    store: m[1].padStart(4, '0'),
+    item: m[2].trim(),
+    plu: m[3],
+    ts86: t86TsToMin(m[4], m[5], m[6], m[7], m[8], m[9]),
+    hour86: +m[7],
+    un86: m[16] === '-' ? null : t86TsToMin(m[10], m[11], m[12], m[13], m[14], m[15]),
+    stillOut: m[16] === '-',
+    durMin: durMin
+  };
+}
+
+const T86_HDR_RE = /Period from\s+(\d{1,2})\/(\d{1,2})\/(\d{4})\s+to\s+(\d{1,2})\/(\d{1,2})\/(\d{4})/;
+function t86ParseHeader(lines) {
+  const seen = {};
+  for (const ln of lines) {
+    const m = T86_HDR_RE.exec(ln);
+    if (m) {
+      const key = t86ISODate(m[3], m[1], m[2]) + '|' + t86ISODate(m[6], m[4], m[5]);
+      seen[key] = (seen[key] || 0) + 1;
+    }
+  }
+  const keys = Object.keys(seen);
+  if (!keys.length) return null;
+  keys.sort((a, b) => seen[b] - seen[a]);
+  const [start, end] = keys[0].split('|');
+  return {
+    start, end,
+    label: t86PeriodLabel(start, end),
+    days: Math.round((Date.parse(end) - Date.parse(start)) / 86400000) + 1,
+    startMin: Date.parse(start) / 60000,
+    endMin: Date.parse(end) / 60000 + 1440,
+    conflict: keys.length > 1 ? keys : null
+  };
+}
+
+/* Merge POS flickers: the same item at the same store re-86'd within
+   5 minutes of being un-86'd is one outage, not two events. (In the
+   Dec 14–20 exports both cases are a 20-second gap.) */
+function t86MergeContinuations(rows) {
+  const byKey = {};
+  rows.forEach(r => { const k = r.store + '|' + r.plu; (byKey[k] = byKey[k] || []).push(r); });
+  const out = [];
+  Object.keys(byKey).forEach(k => {
+    const list = byKey[k].sort((a, b) => a.ts86 - b.ts86);
+    let cur = null;
+    for (const r of list) {
+      if (cur && cur.un86 !== null && r.ts86 - cur.un86 <= 5) {
+        cur.un86 = r.un86; cur.stillOut = r.stillOut;
+        cur.durMin = cur.stillOut
+          ? r.durMin + (r.ts86 - cur.ts86)
+          : cur.un86 - cur.ts86;
+        cur.parts++;
+      } else {
+        if (cur) out.push(cur);
+        cur = Object.assign({}, r, { parts: 1 });
+      }
+    }
+    if (cur) out.push(cur);
+  });
+  return out;
+}
+
+const t86R1 = v => String(Math.round(v * 10 + 1e-9) / 10);        /* 1 decimal, "7" not "7.0" */
+const t86R2 = v => String(Math.round(v * 100 + 1e-9) / 100);      /* per-day, 2 decimals max */
+
+/* Cluster display name for still-out items: shared root name wins
+   ("Turkey Sausage (2 items)"), otherwise join the names. */
+function t86ClusterName(names) {
+  const uniq = [...new Set(names)];
+  if (uniq.length === 1) return uniq[0].replace(/\s+Full$/, '');
+  const stripped = uniq.map(s => s.replace(/^(\d+oz\s+|\d+\s+)/i, '').trim());
+  if (stripped.every(s => s === stripped[0])) return stripped[0] + ' (' + uniq.length + ' items)';
+  const base = stripped.reduce((a, b) => a.length <= b.length ? a : b);
+  if (base.length >= 4 && stripped.every(s => s.indexOf(base) === 0)) return base + ' (' + uniq.length + ' items)';
+  return uniq.join(' & ');
+}
+
+/* Main entry. lines = all text lines from all dropped PDFs.
+   opts.recallKeys = array of lowercase substrings (may be empty). */
+function t86Compute(lines, opts) {
+  opts = opts || {};
+  const recallKeys = (opts.recallKeys || []).map(s => String(s).toLowerCase().trim()).filter(Boolean);
+  const hdr = t86ParseHeader(lines);
+  if (!hdr) return { error: 'No "Period from … to …" header found in the dropped files. Drop the POS Out of Stock Products PDF export for the week.' };
+
+  let rows = [];
+  lines.forEach(ln => { const r = t86ParseLine(ln); if (r) rows.push(r); });
+  if (!rows.length) return { error: 'No data rows found in the dropped files. Make sure these are POS "Out of Stock Products" PDF exports.' };
+
+  /* The same row can appear in two export files — count it once. */
+  const seen = new Set(); let dupes = 0;
+  rows = rows.filter(r => {
+    const k = r.store + '|' + r.plu + '|' + r.ts86 + '|' + r.un86;
+    if (seen.has(k)) { dupes++; return false; }
+    seen.add(k); return true;
+  });
+
+  const events = t86MergeContinuations(rows);
+  const excluded = [];   /* {ev, reason} — shown in the preview */
+  const counted = [], before = [], recallOpen = [];
+  for (const ev of events) {
+    ev.group = t86Group(ev.item);
+    ev.district = T86_DISTRICT_OF[ev.store] || null;
+    const inWeek = ev.ts86 >= hdr.startMin && ev.ts86 < hdr.endMin;
+    const overlaps = inWeek || ev.stillOut || (ev.un86 !== null && ev.un86 >= hdr.startMin);
+    if (t86IsAlcohol(ev)) { excluded.push({ ev, reason: 'alcohol' }); continue; }
+    if (recallKeys.length && recallKeys.some(k => ev.item.toLowerCase().indexOf(k) !== -1)) {
+      ev.recall = true; excluded.push({ ev, reason: 'recall' });
+      if (ev.stillOut) recallOpen.push(ev); /* excluded from every count, but still listed as still-out with the Recall flag */
+      continue;
+    }
+    if (!overlaps) { excluded.push({ ev, reason: 'outside period' }); continue; }
+    if (ev.durMin < 6) { excluded.push({ ev, reason: 'mis-tap', inWeek }); continue; }
+    if (inWeek) counted.push(ev); else before.push(ev);
+  }
+
+  const result = {
+    period: hdr, dupes, excluded,
+    districts: {},
+    warnings: []
+  };
+  if (hdr.conflict) result.warnings.push('The dropped files show different period headers (' + hdr.conflict.join(' vs ') + '). Used ' + hdr.label + ' — check the preview carefully.');
+
+  const districtNames = [...new Set(events.map(e => e.district).filter(Boolean))];
+  for (const d of districtNames) {
+    const cEv = counted.filter(e => e.district === d);
+    const bEv = before.filter(e => e.district === d);
+    const mis = excluded.filter(x => x.reason === 'mis-tap' && x.inWeek && x.ev.district === d);
+    const all = cEv.concat(bEv); /* for longest outage + item clusters */
+
+    /* ---- items clusters: same store + product, 86'd within 60 seconds ---- */
+    function clusters(list) {
+      const byKey = {};
+      list.forEach(ev => { const k = ev.store + '|' + ev.group; (byKey[k] = byKey[k] || []).push(ev); });
+      const out = [];
+      Object.keys(byKey).forEach(k => {
+        const L = byKey[k].sort((a, b) => a.ts86 - b.ts86);
+        let cl = null;
+        for (const ev of L) {
+          if (cl && ev.ts86 - cl.lastTs <= 1) { cl.events.push(ev); cl.lastTs = ev.ts86; }
+          else { if (cl) out.push(cl); cl = { store: ev.store, group: ev.group, events: [ev], lastTs: ev.ts86 }; }
+        }
+        if (cl) out.push(cl);
+      });
+      return out.map(cl => ({
+        store: cl.store, group: cl.group, events: cl.events,
+        firstTs: Math.min(...cl.events.map(e => e.ts86)),
+        maxDurMin: Math.max(...cl.events.map(e => e.durMin)),
+        stillOut: cl.events.some(e => e.stillOut),
+        recall: cl.events.some(e => e.recall)
+      }));
+    }
+    const itemClusters = clusters(all);
+    const openClusters = clusters(all.filter(e => e.stillOut));
+
+    /* ---- stores ---- */
+    const storeRows = T86_STORES[d].map(st => {
+      const sc = cEv.filter(e => e.store === st);
+      const sAll = all.filter(e => e.store === st);
+      const sOpen = openClusters.filter(c => c.store === st);
+      const grpCount = {}, grpDur = {};
+      sc.forEach(e => { grpCount[e.group] = (grpCount[e.group] || 0) + 1; grpDur[e.group] = (grpDur[e.group] || 0) + e.durMin; });
+      const top = Object.keys(grpCount).sort((a, b) => grpCount[b] - grpCount[a] || grpDur[b] - grpDur[a] || (a < b ? -1 : 1))[0] || '';
+      return {
+        district: d, period: hdr.label, store: '#' + st,
+        events: String(sc.length),
+        steak: String(sc.filter(e => e.group === 'Steak').length),
+        open_at_export: String(sOpen.length),
+        open_over_48h: String(sOpen.filter(c => c.maxDurMin > 2880).length),
+        mistaps: String(excluded.filter(x => x.reason === 'mis-tap' && x.inWeek && x.ev.store === st).length),
+        top_product: top,
+        longest_days: t86R1(Math.max(0, ...sAll.map(e => e.durMin)) / 1440)
+      };
+    });
+
+    /* ---- products ---- */
+    const prodMap = {};
+    cEv.forEach(e => {
+      const p = prodMap[e.group] = prodMap[e.group] || { events: 0, still: false };
+      p.events++; if (e.stillOut) p.still = true;
+    });
+    const productRows = Object.keys(prodMap)
+      .sort((a, b) => prodMap[b].events - prodMap[a].events || (a < b ? -1 : 1))
+      .map(g => ({ district: d, period: hdr.label, product: g, events: String(prodMap[g].events), still_out: prodMap[g].still ? 'Yes' : 'No' }));
+
+    /* ---- items rows (What ran out at each store) ---- */
+    const itemRows = itemClusters
+      .sort((a, b) => a.store < b.store ? -1 : a.store > b.store ? 1 : a.firstTs - b.firstTs)
+      .map(cl => ({
+        district: d, period: hdr.label, store: '#' + cl.store, product: cl.group,
+        menu_items: String(cl.events.length),
+        item_names: [...new Set(cl.events.map(e => e.item))].join('; '),
+        started: t86FmtStarted(cl.firstTs),
+        days_out: t86R1(cl.maxDurMin / 1440),
+        still_out: cl.stillOut ? 'Yes' : 'No',
+        started_before_week: cl.firstTs < hdr.startMin ? 'Yes' : 'No'
+      }));
+
+    /* ---- open_items: still-out clusters grouped by display name ----
+       Recall clusters are listed (flagged) but never counted above. */
+    const recallClusters = clusters(recallOpen.filter(e => e.district === d));
+    const oiMap = {};
+    openClusters.concat(recallClusters).forEach(cl => {
+      const name = t86ClusterName(cl.events.map(e => e.item));
+      const key = name.toLowerCase();
+      const o = oiMap[key] = oiMap[key] || { item: name, stores: new Set(), days: 0, recall: false };
+      o.stores.add(cl.store); o.days = Math.max(o.days, cl.maxDurMin / 1440); if (cl.recall) o.recall = true;
+    });
+    const openRows = Object.values(oiMap)
+      .sort((a, b) => b.days - a.days)
+      .map(o => ({ district: d, period: hdr.label, item: o.item, locations: String(o.stores.size), days_out: t86R1(o.days), note: o.recall ? 'Recall' : '' }));
+
+    /* ---- week row ---- */
+    const aft = cEv.filter(e => e.hour86 >= 16).length;
+    const wGrp = {}, wDur = {};
+    cEv.forEach(e => { wGrp[e.group] = (wGrp[e.group] || 0) + 1; wDur[e.group] = (wDur[e.group] || 0) + e.durMin; });
+    const wTop = Object.keys(wGrp).sort((a, b) => wGrp[b] - wGrp[a] || wDur[b] - wDur[a] || (a < b ? -1 : 1))[0] || '';
+    const weekRow = {
+      period: hdr.label, start: hdr.start, end: hdr.end, type: 'Week',
+      days: String(hdr.days),
+      events: String(cEv.length),
+      per_day: t86R2(cEv.length / hdr.days),
+      steak: String(cEv.filter(e => e.group === 'Steak').length),
+      after_4pm_pct: cEv.length ? String(Math.round(100 * aft / cEv.length)) : '0',
+      open_at_export: String(openClusters.length),
+      open_over_48h: String(openClusters.filter(c => c.maxDurMin > 2880).length),
+      mistaps: String(mis.length),
+      top_product: wTop,
+      note: '', district: d
+    };
+
+    result.districts[d] = { weeks: [weekRow], stores: storeRows, products: productRows, open_items: openRows, items: itemRows };
+  }
+  return result;
+}
+
+</script>
+<script>
+/* =====================================================================
+   86 Weekly Tracker v2 — upload tool + /tracker86 load/save.
+   Depends on core.js (T86 logic) and on window.__T86_APPLY__ exposed
+   by the page's render script. Firebase config is injected at build
+   time (placeholder {"apiKey": "AIzaSyDCkl_exvV_-rtb2P75AVjPxVG4Kwx1lNI", "authDomain": "ihop-stores-evalautions.web.app", "databaseURL": "https://ihop-stores-evalautions-default-rtdb.firebaseio.com", "projectId": "ihop-stores-evalautions", "storageBucket": "ihop-stores-evalautions.firebasestorage.app", "messagingSenderId": "621651767387", "appId": "1:621651767387:web:1597e798deec18b8decf7e"}).
+   ===================================================================== */
+const T86_FB = {"apiKey": "AIzaSyDCkl_exvV_-rtb2P75AVjPxVG4Kwx1lNI", "authDomain": "ihop-stores-evalautions.web.app", "databaseURL": "https://ihop-stores-evalautions-default-rtdb.firebaseio.com", "projectId": "ihop-stores-evalautions", "storageBucket": "ihop-stores-evalautions.firebasestorage.app", "messagingSenderId": "621651767387", "appId": "1:621651767387:web:1597e798deec18b8decf7e"};
+const T86_DB = String(T86_FB.databaseURL || '').replace(/\/$/, '');
+const esc86 = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+let curData = window.__T86_DATA__;
+let lastLines = null, lastResult = null, lastFileNames = [];
+
+function normRows(v) {
+  if (Array.isArray(v)) return v;
+  if (v && typeof v === 'object') return Object.keys(v).sort((a, b) => a - b).map(k => v[k]);
+  return [];
+}
+function applyColl(district, period, coll, rows) {
+  if (!curData[coll]) curData[coll] = [];
+  curData[coll] = curData[coll].filter(r => !(r.district === district && r.period === period)).concat(rows);
+}
+
+/* ---------- on load: overlay anything already saved in /tracker86 ---------- */
+(async function t86Load() {
+  try {
+    const r = await fetch(T86_DB + '/tracker86.json');
+    if (!r.ok) return;
+    const data = await r.json();
+    if (!data) return;
+    let changed = false;
+    for (const coll of ['weeks', 'stores', 'products', 'open_items', 'items']) {
+      const node = data[coll]; if (!node) continue;
+      for (const key of Object.keys(node)) {
+        const i = key.indexOf('|'); if (i < 0) continue;
+        applyColl(key.slice(0, i), key.slice(i + 1), coll, normRows(node[key]));
+        changed = true;
+      }
+    }
+    if (changed && window.__T86_APPLY__) window.__T86_APPLY__(curData);
+  } catch (e) { /* offline or rules not added yet — the embedded history still renders */ }
+})();
+
+/* ---------- pdf.js, lazy-loaded on first file ---------- */
+let pdfjsPromise = null;
+function loadPdfJs() {
+  if (window.pdfjsLib) return Promise.resolve(window.pdfjsLib);
+  if (!pdfjsPromise) {
+    pdfjsPromise = new Promise((res, rej) => {
+      const s = document.createElement('script');
+      s.src = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+      s.onload = () => {
+        window.pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        res(window.pdfjsLib);
+      };
+      s.onerror = () => rej(new Error('could not load the PDF reader (check your connection)'));
+      document.head.appendChild(s);
+    });
+  }
+  return pdfjsPromise;
+}
+async function pdfToLines(file) {
+  const pdfjs = await loadPdfJs();
+  const buf = await file.arrayBuffer();
+  const pdf = await pdfjs.getDocument({ data: buf }).promise;
+  const lines = [];
+  for (let p = 1; p <= pdf.numPages; p++) {
+    const page = await pdf.getPage(p);
+    const tc = await page.getTextContent();
+    const rowsByY = {};
+    for (const it of tc.items) {
+      if (!it.str) continue;
+      const y = Math.round(it.transform[5] / 2) * 2;
+      (rowsByY[y] = rowsByY[y] || []).push({ x: it.transform[4], str: it.str });
+    }
+    Object.keys(rowsByY).map(Number).sort((a, b) => b - a).forEach(y => {
+      lines.push(rowsByY[y].sort((a, b) => a.x - b.x).map(o => o.str).join(' '));
+    });
+  }
+  return lines;
+}
+
+/* ---------- upload UI ---------- */
+const $ = id => document.getElementById(id);
+function setStatus(msg, isErr) {
+  const el = $('upStatus');
+  el.textContent = msg || '';
+  el.style.color = isErr ? 'var(--redt)' : 'var(--ok)';
+}
+function fmtDur(min) {
+  if (min < 1) return '< 1 min';
+  const d = Math.floor(min / 1440), h = Math.floor((min % 1440) / 60), m = Math.round(min % 60);
+  return [d ? d + 'd' : '', h ? h + 'h' : '', m ? m + 'm' : ''].filter(Boolean).join(' ') || '0m';
+}
+function recallKeys() {
+  if (!$('recallChk').checked) return [];
+  return $('recallTxt').value.split(',').map(s => s.trim()).filter(Boolean);
+}
+async function handleFiles(files) {
+  const pdfs = [...files].filter(f => /pdf$/i.test(f.type) || /\.pdf$/i.test(f.name));
+  if (!pdfs.length) { setStatus('No PDF files found — drop the POS Out of Stock Products PDF exports.', true); return; }
+  lastFileNames = pdfs.map(f => f.name);
+  setStatus('Reading ' + pdfs.length + ' PDF' + (pdfs.length > 1 ? 's' : '') + '…');
+  try {
+    lastLines = [];
+    for (const f of pdfs) lastLines = lastLines.concat(await pdfToLines(f));
+    recompute();
+  } catch (e) {
+    setStatus('Could not read the PDFs: ' + e.message, true);
+  }
+}
+function recompute() {
+  if (!lastLines) return;
+  lastResult = t86Compute(lastLines, { recallKeys: recallKeys() });
+  if (lastResult.error) { setStatus(lastResult.error, true); $('preview').innerHTML = ''; return; }
+  setStatus('');
+  renderPreview();
+}
+function renderPreview() {
+  const R = lastResult, P = R.period;
+  const distNames = Object.keys(R.districts);
+  let h = '<div class="card" style="margin-top:12px"><h3 style="margin-top:0">Preview — ' + esc86(P.label) + ' (' + esc86(P.start) + ' to ' + esc86(P.end) + ', ' + P.days + ' days)</h3>';
+  h += '<p class="cap">From ' + lastFileNames.map(esc86).join(', ') + '. ' +
+    (R.dupes ? R.dupes + ' duplicate row' + (R.dupes > 1 ? 's' : '') + ' across the files counted once. ' : '') +
+    'Check everything below — nothing is saved until you press Save.</p>';
+  R.warnings.forEach(w => { h += '<p class="cap" style="color:var(--redt);font-weight:700">' + esc86(w) + '</p>'; });
+  for (const d of distNames) {
+    const D = R.districts[d], w = D.weeks[0];
+    const already = (curData.weeks || []).some(x => x.district === d && x.period === P.label);
+    h += '<h3>' + esc86(d) + ' district' + (already ? ' <span class="cap" style="color:var(--warn);font-weight:700">— this week is already on the page; saving replaces it</span>' : '') + '</h3>';
+    h += '<table><thead><tr><th class="l">Ran out</th><th>Per day</th><th>Steak</th><th>After 4 PM</th><th>Still out</th><th>Over 2 days</th><th>Mis-taps excluded</th><th class="l">Top product</th></tr></thead><tbody><tr>' +
+      '<td class="l"><b>' + w.events + '</b></td><td>' + w.per_day + '</td><td>' + w.steak + '</td><td>' + w.after_4pm_pct + '%</td><td>' + w.open_at_export + '</td><td>' + w.open_over_48h + '</td><td>' + w.mistaps + '</td><td class="l">' + esc86(w.top_product) + '</td></tr></tbody></table>';
+    h += '<table style="margin-top:10px"><thead><tr><th class="l">Store</th><th>Ran out</th><th>Steak</th><th>Still out</th><th>Over 2 days</th><th>Mis-taps</th><th class="l">Top product</th><th>Longest out</th></tr></thead><tbody>' +
+      D.stores.map(s => '<tr><td class="l"><b>' + esc86(s.store) + '</b></td><td>' + s.events + '</td><td>' + s.steak + '</td><td>' + s.open_at_export + '</td><td>' + s.open_over_48h + '</td><td>' + s.mistaps + '</td><td class="l">' + esc86(s.top_product) + '</td><td>' + s.longest_days + 'd</td></tr>').join('') + '</tbody></table>';
+    h += '<p style="margin:10px 0 4px"><b>What ran out:</b> ' + D.products.map(p => esc86(p.product) + ' ' + p.events + (p.still_out === 'Yes' ? ' ●' : '')).join(' · ') + '</p>';
+    h += '<p style="margin:4px 0"><b>Still out at the end of the week:</b> ' + (D.open_items.length ? D.open_items.map(o => esc86(o.item) + ' (' + o.days_out + ' days' + (o.note ? ', ' + esc86(o.note) : '') + ')').join(' · ') : 'none') + '</p>';
+  }
+  const exByReason = {};
+  R.excluded.forEach(x => { (exByReason[x.reason] = exByReason[x.reason] || []).push(x.ev); });
+  const reasonLabel = { 'mis-tap': 'Mis-taps (reset in under 6 minutes)', 'alcohol': 'Alcohol (excluded)', 'recall': 'Recall (excluded)', 'outside period': 'Outside this period (not counted)' };
+  for (const reason of Object.keys(exByReason)) {
+    const list = exByReason[reason].sort((a, b) => a.ts86 - b.ts86);
+    h += '<h3>' + reasonLabel[reason] + ' — ' + list.length + '</h3><div class="scroll"><table><thead><tr><th class="l">Store</th><th class="l">Item</th><th>PLU</th><th class="l">86\'d</th><th>Duration</th></tr></thead><tbody>' +
+      list.map(ev => '<tr><td class="l">#' + ev.store + '</td><td class="l">' + esc86(ev.item) + '</td><td>' + ev.plu + '</td><td class="l">' + esc86(t86FmtStarted(ev.ts86)) + '</td><td>' + fmtDur(ev.durMin) + (ev.stillOut ? ' (still out)' : '') + '</td></tr>').join('') + '</tbody></table></div>';
+  }
+  h += '<div class="pv-actions"><button type="button" class="savebtn" id="saveBtn">Save ' + esc86(P.label) + ' to the tracker</button>' +
+    '<button type="button" class="discardbtn" id="discardBtn">Discard</button></div>' +
+    '<p class="cap">Saving writes this week to the database for ' + distNames.map(esc86).join(' and ') + ' and updates the page right away.</p></div>';
+  $('preview').innerHTML = h;
+  $('saveBtn').addEventListener('click', saveWeek);
+  $('discardBtn').addEventListener('click', () => { lastResult = null; lastLines = null; $('preview').innerHTML = ''; setStatus('Discarded — nothing was saved.'); });
+}
+async function t86AuthToken() {
+  const r = await fetch('https://identitytoolkit.googleapis.com/v1/accounts:signUp?key=' + encodeURIComponent(T86_FB.apiKey), {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ returnSecureToken: true })
+  });
+  if (!r.ok) throw new Error('anonymous sign-in failed (' + r.status + ')');
+  const j = await r.json();
+  if (!j.idToken) throw new Error('anonymous sign-in returned no token');
+  return j.idToken;
+}
+async function saveWeek() {
+  if (!lastResult || lastResult.error) return;
+  const btn = $('saveBtn'); btn.disabled = true;
+  setStatus('Saving…');
+  try {
+    const tok = await t86AuthToken();
+    for (const d of Object.keys(lastResult.districts)) {
+      const R = lastResult.districts[d];
+      for (const coll of ['weeks', 'stores', 'products', 'open_items', 'items']) {
+        const key = encodeURIComponent(d + '|' + lastResult.period.label);
+        const r = await fetch(T86_DB + '/tracker86/' + coll + '/' + key + '.json?auth=' + encodeURIComponent(tok), {
+          method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(R[coll])
+        });
+        if (!r.ok) throw new Error('the ' + coll + ' write was refused (' + r.status + ')');
+      }
+    }
+    for (const d of Object.keys(lastResult.districts)) {
+      const R = lastResult.districts[d];
+      for (const coll of ['weeks', 'stores', 'products', 'open_items', 'items']) applyColl(d, lastResult.period.label, coll, R[coll]);
+    }
+    if (window.__T86_APPLY__) window.__T86_APPLY__(curData);
+    $('preview').innerHTML = '';
+    setStatus('Saved ✓ — ' + lastResult.period.label + ' is on the page now.');
+    lastResult = null; lastLines = null;
+  } catch (e) {
+    setStatus('Save failed: ' + e.message + '. Nothing was changed. If the write was refused, the /tracker86 database rules may not be added yet.', true);
+    btn.disabled = false;
+  }
+}
+
+/* ---------- wiring ---------- */
+(function wire() {
+  const drop = $('drop'), inp = $('fileInp');
+  drop.addEventListener('click', () => inp.click());
+  drop.addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); inp.click(); } });
+  inp.addEventListener('change', () => { if (inp.files.length) handleFiles(inp.files); inp.value = ''; });
+  ['dragenter', 'dragover'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add('over'); }));
+  ['dragleave', 'drop'].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove('over'); }));
+  drop.addEventListener('drop', e => { if (e.dataTransfer.files.length) handleFiles(e.dataTransfer.files); });
+  $('recallChk').addEventListener('change', () => { $('recallTxt').disabled = !$('recallChk').checked; recompute(); });
+  $('recallTxt').addEventListener('input', () => recompute());
+})();
+
 </script>
 <script>
 /* kmg-stats v1 */
