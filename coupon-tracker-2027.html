@@ -145,6 +145,17 @@
   .photo-row { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; margin-bottom: 18px; }
   .photo-row img.thumb { max-width: 220px; max-height: 160px; border-radius: 8px; border: 1.5px solid rgba(130,175,235,.4); display: none; }
 
+  /* Photo-first OCR auto-fill */
+  .step-label { font-size: 16px; font-weight: 800; color: #fff; margin: 20px 0 6px; }
+  .field-hint { color: #9CC3EA; font-size: 13.5px; margin-bottom: 12px; }
+  .ocr-status { display: none; font-size: 14px; margin: 2px 0 6px; padding: 10px 13px; border-radius: 9px; }
+  .ocr-status.show { display: block; }
+  .ocr-status.working { background: rgba(0,94,184,.25); border: 1.5px solid #2E7FC4; color: #EAF3FD; }
+  .ocr-status.found { background: rgba(30,142,79,.18); border: 1.5px solid #2fbf71; color: #A9E8C3; }
+  .ocr-status.none { background: rgba(230,207,122,.13); border: 1.5px solid #e6cf7a; color: #F5E3AC; }
+  .autofilled { border-color: #35c4f3 !important; box-shadow: 0 0 0 2px #35c4f3 !important; }
+  .chip.autofilled { border-color: #35c4f3; box-shadow: 0 0 0 2px #35c4f3; }
+
   /* Entries list */
   .entry-item {
     display: flex; gap: 14px; align-items: center;
@@ -367,8 +378,19 @@
   <!-- ============ TAB: ADD ============ -->
   <div class="card" id="tab-add">
     <h2>Add Coupons</h2>
-    <p class="sub">One entry per ticket. Pick the category, attach a photo of the coupon or receipt as proof, and save.</p>
+    <p class="sub">One entry per ticket. Start with the photo — the ticket and coupon fill in automatically. Check them, then save.</p>
     <div class="msg" id="addMsg"></div>
+    <div class="step-label" style="margin-top:2px;">1. Photo of the check &amp; coupon</div>
+    <p class="field-hint">Start here — take the photo and the ticket &amp; coupon fill in automatically.</p>
+    <div class="photo-row">
+      <div class="field" style="flex:1; min-width:230px; margin-bottom:0;">
+        <input type="file" id="photoInput" accept="image/*" capture="environment">
+      </div>
+      <img class="thumb" id="photoThumb" alt="Coupon photo preview">
+      <button class="btn ghost hidden" id="photoRemove" type="button">Remove photo</button>
+    </div>
+    <div class="ocr-status" id="ocrStatus" role="status"></div>
+    <div class="step-label">2. Ticket</div>
     <div class="controls" style="margin-bottom:16px;">
       <div class="field">
         <label for="dateInput">Date</label>
@@ -383,6 +405,7 @@
         <input type="text" id="byInput" placeholder="Who is entering this?">
       </div>
     </div>
+    <div class="step-label">3. Coupon</div>
     <div class="controls" style="margin-bottom:16px;">
       <div class="field">
         <label for="countInput"># of coupons</label>
@@ -397,16 +420,8 @@
         <input type="text" id="noteInput" placeholder="Anything to remember">
       </div>
     </div>
-    <label>Category</label>
+    <div class="step-label">4. Category</div>
     <div class="chips" id="catChips"></div>
-    <label>Photo (coupon or receipt)</label>
-    <div class="photo-row">
-      <div class="field" style="flex:1; min-width:230px; margin-bottom:0;">
-        <input type="file" id="photoInput" accept="image/*" capture="environment">
-      </div>
-      <img class="thumb" id="photoThumb" alt="Coupon photo preview">
-      <button class="btn ghost hidden" id="photoRemove" type="button">Remove photo</button>
-    </div>
     <div class="btn-row">
       <button class="btn" id="saveBtn" type="button">Save Entry</button>
       <button class="btn ghost" id="saveAnotherBtn" type="button">Save &amp; Add Another</button>
@@ -541,6 +556,8 @@
   var trayNode = null;      // /couponsTray/{curStore}/{curMonth}
   var selCategory = null;   // selected chip (category name) in Add tab
   var addPhoto = null;      // data URL or null
+  var ocrChipName = null;   // category chip highlighted by OCR until the user picks one
+  var ocrRunId = 0;         // guards against stale OCR results after a newer photo
   var photoStore = null;    // store selected in Photos tab detail
   var sessionRole = null;   // 'owner' | 'team' | 'store' — set by the PIN gate
   var sessionStore = null;  // store number when sessionRole === 'store'
@@ -698,9 +715,9 @@
     categories.forEach(function (name) {
       var b = document.createElement("button");
       b.type = "button";
-      b.className = "chip" + (name === selCategory ? " on" : "");
+      b.className = "chip" + (name === selCategory ? " on" : "") + (name === ocrChipName ? " autofilled" : "");
       b.textContent = name;
-      b.addEventListener("click", function () { selCategory = name; renderChips(); });
+      b.addEventListener("click", function () { selCategory = name; ocrChipName = null; renderChips(); });
       wrap.appendChild(b);
     });
   }
@@ -742,6 +759,219 @@
       showMsg($("addMsg"), "That photo could not be read. Try another image.", "err");
     };
     img.src = url;
+  }
+
+  /* ================= Photo OCR auto-fill =================
+     When a photo is picked, Tesseract.js reads the ORIGINAL image
+     (downscaled to max 2000px for OCR; the copy saved with the entry is the
+     usual 1200px compressed one from handlePhotoFile) and fills the ticket
+     number, the category chip and the $ value for the user to review.
+     It NEVER saves on its own, and any OCR failure just leaves the form as
+     it was — manual entry always works. Tesseract is loaded lazily, only
+     the first time a photo is chosen, so normal page loads are unaffected. */
+  var tesseractPromise = null;
+  function loadTesseract() {
+    if (window.Tesseract) return Promise.resolve(window.Tesseract);
+    if (tesseractPromise) return tesseractPromise;
+    tesseractPromise = new Promise(function (resolve, reject) {
+      var s = document.createElement("script");
+      s.src = "https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js";
+      s.onload = function () {
+        if (window.Tesseract) resolve(window.Tesseract);
+        else reject(new Error("OCR engine unavailable"));
+      };
+      s.onerror = function () { reject(new Error("OCR engine failed to load")); };
+      document.head.appendChild(s);
+    });
+    return tesseractPromise;
+  }
+
+  function setOcrStatus(text, kind) {
+    var el = $("ocrStatus");
+    if (!el) return;
+    el.textContent = text || "";
+    el.className = "ocr-status" + (text ? " show " + (kind || "working") : "");
+  }
+
+  // Temporary highlight on a field OCR filled; removed when the user edits it.
+  function markAutofilled(el) {
+    if (!el) return;
+    el.classList.add("autofilled");
+    var clear = function () {
+      el.classList.remove("autofilled");
+      el.removeEventListener("input", clear);
+      el.removeEventListener("change", clear);
+    };
+    el.addEventListener("input", clear);
+    el.addEventListener("change", clear);
+  }
+
+  // OCR works best on a larger image than the one we store: max 2000px.
+  function ocrImageFromFile(file) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      img.onload = function () {
+        var scale = Math.min(1, 2000 / Math.max(img.width, img.height));
+        var w = Math.round(img.width * scale);
+        var h = Math.round(img.height * scale);
+        var canvas = document.createElement("canvas");
+        canvas.width = w; canvas.height = h;
+        canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+        URL.revokeObjectURL(url);
+        canvas.toBlob(function (b) {
+          if (b) resolve(b); else reject(new Error("Could not prepare the photo for reading"));
+        }, "image/jpeg", 0.92);
+      };
+      img.onerror = function () {
+        URL.revokeObjectURL(url);
+        reject(new Error("Could not read that photo"));
+      };
+      img.src = url;
+    });
+  }
+
+  function runPhotoOCR(file) {
+    if (!file) return;
+    var myRun = ++ocrRunId;
+    setOcrStatus("📖 Reading photo…", "working");
+    loadTesseract().then(function (T) {
+      return ocrImageFromFile(file).then(function (blob) {
+        return T.recognize(blob, "eng", {
+          logger: function (m) {
+            if (myRun !== ocrRunId) return;
+            if (m && m.status === "recognizing text" && typeof m.progress === "number") {
+              setOcrStatus("📖 Reading photo… " + Math.round(m.progress * 100) + "%", "working");
+            }
+          }
+        });
+      });
+    }).then(function (res) {
+      if (myRun !== ocrRunId) return;
+      var text = (res && res.data && res.data.text) || "";
+      applyOcrResults(parseCouponText(text));
+    }).catch(function () {
+      if (myRun !== ocrRunId) return;
+      setOcrStatus("Couldn't read the ticket/coupon from this photo — fill the fields manually.", "none");
+    });
+  }
+
+  /* ---------- OCR text parser ----------
+     Pulls { ticket, category, value } out of raw receipt/coupon text.
+     Everything is a best-effort hint for the user to review. */
+  function parseCouponText(raw) {
+    var text = String(raw || "");
+    var out = { ticket: null, category: null, value: null };
+
+    // Ticket number: an explicit label first ("Check #123456", "Ticket: …").
+    var m = text.match(/(check|chk|ticket|order|trans|receipt|bill)\s*(no\.?|number|#)?\s*:?\s*#?\s*(\d{3,10})/i);
+    if (m) out.ticket = m[3];
+    if (!out.ticket) {
+      m = text.match(/\b#\s*(\d{3,10})\b/);
+      if (m) out.ticket = m[1];
+    }
+    if (!out.ticket) {
+      // Longest standalone digit run of length 4–10, scanned on a cleaned
+      // copy with dates, phone numbers and money amounts stripped out so
+      // their fragments are not mistaken for a ticket number.
+      var clean = text
+        .replace(/\d{1,2}[\/\-.]\d{1,2}[\/\-.]\d{2,4}/g, " ")
+        .replace(/\d{3}[-. ]\d{3}[-. ]\d{4}/g, " ")
+        .replace(/\$\s*\d[\d,]*(\.\d{2})?/g, " ")
+        .replace(/\d+\.\d{2}/g, " ");
+      var runs = clean.match(/\d{4,10}/g) || [];
+      var best = null;
+      runs.forEach(function (r) {
+        if (r.length === 4 && /^(19|20)\d\d$/.test(r)) return; // a bare year
+        if (!best || r.length > best.length) best = r;
+      });
+      out.ticket = best;
+    }
+
+    // $ value: a money amount on a line that talks about the discount.
+    var lines = text.split(/\r?\n/);
+    for (var i = 0; i < lines.length; i++) {
+      if (!/(OFF|DISCOUNT|COUPON|SAVE|SAVINGS)/i.test(lines[i])) continue;
+      var vm = lines[i].match(/-?\$?\s*(\d+\.\d{2})/);
+      if (vm) { out.value = parseFloat(vm[1]); break; }
+    }
+
+    // Category: matched against the CURRENT STORE's category list.
+    out.category = matchCategory(text.toUpperCase());
+    return out;
+  }
+
+  // Synonym keys checked, in order, before the generic token pass.
+  // `want` lists substrings looked for in a category's (uppercased) name.
+  var CATEGORY_KEYS = [
+    { test: /BOGO|BUY ONE GET ONE|BUY 1 GET 1/, want: ["BOGO", "BUY 1 GET 1"] },
+    { test: /20\s*%/, want: ["20%"] },
+    { test: /\$?\s*5\s*OFF|5\s*DOLLARS?\s*OFF/, want: ["$5"] },
+    { test: /KIDS EAT FREE|FREE KIDS|KIDS FREE/, want: ["KIDS", "KEF"] },
+    { test: /APPETIZER/, want: ["APP"] },
+    { test: /SENIOR/, want: ["SENIOR"] },
+    { test: /MILITARY/, want: ["MILITARY"] },
+    { test: /BIRTHDAY/, want: ["BIRTHDAY", "BDAY"] },
+    { test: /SURVEY/, want: ["SURVEY"] },
+    { test: /COFFEE/, want: ["COFFEE"] },
+    { test: /PANCAKE/, want: ["PANCAKE"] },
+    { test: /MILKSHAKE/, want: ["MILKSHAKE"] },
+    { test: /FREE ENTREE/, want: ["FREE ENTREE", "ENTR"] },
+    { test: /FREE DRINK/, want: ["FREE DRINK"] },
+    { test: /FREE MEAL/, want: ["FREE MEAL"] },
+    { test: /BE OUR GUEST/, want: ["GUEST"] }
+  ];
+  function matchCategory(upper) {
+    if (!upper) return null;
+    var i, j, k, up;
+    for (i = 0; i < CATEGORY_KEYS.length; i++) {
+      if (!CATEGORY_KEYS[i].test.test(upper)) continue;
+      for (j = 0; j < categories.length; j++) {
+        up = categories[j].toUpperCase();
+        for (k = 0; k < CATEGORY_KEYS[i].want.length; k++) {
+          if (up.indexOf(CATEGORY_KEYS[i].want[k]) !== -1) return categories[j];
+        }
+      }
+    }
+    // Generic pass: a category's distinctive token (letters, length >= 4)
+    // appearing in the text; the longest matching token wins.
+    var bestName = null, bestLen = 0;
+    categories.forEach(function (cat) {
+      var tokens = cat.toUpperCase().split(/[^A-Z]+/);
+      tokens.forEach(function (tok) {
+        if (tok === "FREE") return; // too generic to identify a category on its own
+        if (tok.length >= 4 && upper.indexOf(tok) !== -1 && tok.length > bestLen) {
+          bestName = cat;
+          bestLen = tok.length;
+        }
+      });
+    });
+    return bestName;
+  }
+
+  function applyOcrResults(found) {
+    var parts = [];
+    if (found.ticket) {
+      $("ticketInput").value = found.ticket;
+      markAutofilled($("ticketInput"));
+      parts.push("ticket " + found.ticket);
+    }
+    if (found.category) {
+      selCategory = found.category;
+      ocrChipName = found.category;
+      renderChips();
+      parts.push("coupon " + found.category);
+    }
+    if (found.value != null) {
+      $("valueInput").value = found.value.toFixed(2);
+      markAutofilled($("valueInput"));
+      parts.push("$" + found.value.toFixed(2) + " value");
+    }
+    if (parts.length) {
+      setOcrStatus("✨ Found: " + parts.join(" · ") + " — please check before saving.", "found");
+    } else {
+      setOcrStatus("Couldn't read the ticket/coupon from this photo — fill the fields manually.", "none");
+    }
   }
 
   function renderEntriesList() {
@@ -834,6 +1064,9 @@
         $("valueInput").value = "";
         $("noteInput").value = "";
         addPhoto = null;
+        ocrRunId++;
+        ocrChipName = null;
+        setOcrStatus("");
         $("photoInput").value = "";
         updateAddPhotoUI();
         $("ticketInput").focus();
@@ -1188,10 +1421,15 @@
     if (i >= 0 && i < MONTHS.length - 1) setMonth(MONTHS[i + 1].v);
   });
   $("photoInput").addEventListener("change", function () {
-    if (this.files && this.files[0]) handlePhotoFile(this.files[0]);
+    if (this.files && this.files[0]) {
+      handlePhotoFile(this.files[0]);
+      runPhotoOCR(this.files[0]);
+    }
   });
   $("photoRemove").addEventListener("click", function () {
     addPhoto = null;
+    ocrRunId++; // ignore any OCR result still in flight for the removed photo
+    setOcrStatus("");
     $("photoInput").value = "";
     updateAddPhotoUI();
   });
