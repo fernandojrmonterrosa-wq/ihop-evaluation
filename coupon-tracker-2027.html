@@ -279,6 +279,21 @@
   .access-edit { flex: 1 1 100%; border-top: 1px dashed rgba(130,175,235,.35); padding-top: 14px; margin-top: 4px; }
   .access-edit .field { max-width: 320px; }
   .access-district { color: #fff; font-size: 15.5px; font-weight: 800; margin: 18px 0 10px; }
+
+  /* Admin tab */
+  .notice-bar { background: #F5C542; color: #12233D; font-weight: 700; text-align: center;
+    padding: 10px 14px; border-radius: 12px; margin: 0 0 14px; font-size: 15px; }
+  .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; margin: 10px 0 4px; }
+  .stat-box { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12);
+    border-radius: 14px; padding: 12px; text-align: center; }
+  .stat-box b { display: block; font-size: 26px; }
+  .stat-box span { font-size: 12px; opacity: .75; text-transform: uppercase; letter-spacing: .06em; }
+  .admin-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  .admin-table th, .admin-table td { padding: 7px 8px; border-bottom: 1px solid rgba(255,255,255,.09); text-align: left; }
+  .admin-table th { font-size: 12px; text-transform: uppercase; letter-spacing: .05em; opacity: .75; }
+  .admin-table input.val { width: 84px; }
+  .mini-btn { padding: 5px 10px; font-size: 13px; border-radius: 8px; }
+  .cat-chip-x { cursor: pointer; margin-left: 8px; font-weight: 900; }
 </style>
 </head>
 <body>
@@ -367,12 +382,14 @@
     </div>
   </div>
 
+  <div id="noticeBar" class="notice-bar hidden"></div>
   <div class="tabs" id="tabs">
     <button class="tab-btn on" data-tab="add" type="button">Add</button>
     <button class="tab-btn" data-tab="grid" type="button">Grid</button>
     <button class="tab-btn" data-tab="photos" type="button">Photos</button>
     <button class="tab-btn" data-tab="compare" type="button">Compare</button>
     <button class="tab-btn" data-tab="recap" type="button">Recap</button>
+    <button class="tab-btn hidden" id="adminTabBtn" data-tab="admin" type="button">Admin</button>
   </div>
 
   <!-- ============ TAB: ADD ============ -->
@@ -497,6 +514,34 @@
   </div>
 
   <!-- ============ ACCESS (owner / team only) ============ -->
+  <div class="card hidden" id="tab-admin">
+    <h3 style="margin-top:0">Admin — views, activity &amp; changes</h3>
+    <p class="hint">Only the owner and Mike/Maria (team PIN) can see this tab. View &amp; click counting started Dec 28, 2026.</p>
+    <h4>Views &amp; activity</h4>
+    <div class="stat-grid" id="adminStats"><div class="stat-box"><b>…</b><span>Loading</span></div></div>
+    <h4 style="margin-top:22px">Store adoption — who is using it</h4>
+    <div style="overflow-x:auto"><table class="admin-table" id="adminAdoption"></table></div>
+    <h4 style="margin-top:22px">Top categories (this month, all stores)</h4>
+    <div style="overflow-x:auto"><table class="admin-table" id="adminTopCats"></table></div>
+    <h4 style="margin-top:22px">Announcement banner (shows at the top for every store)</h4>
+    <div class="field"><label>Banner text — leave empty for no banner</label>
+      <input id="noticeInput" type="text" placeholder="Example: Official count starts Monday, January 4"></div>
+    <div class="btn-row">
+      <button class="btn" id="noticeSaveBtn" type="button">Save banner</button>
+      <button class="btn ghost" id="noticeClearBtn" type="button">Clear banner</button>
+    </div>
+    <div class="msg" id="noticeMsg"></div>
+    <h4 style="margin-top:22px">Coupon categories by store</h4>
+    <div class="field"><label>Store</label><select id="adminCatStore"></select></div>
+    <div class="chiprow" id="adminCatList"></div>
+    <div class="field"><label>Add a category</label><input id="adminCatNew" type="text" placeholder="New category name"></div>
+    <div class="btn-row"><button class="btn" id="adminCatAddBtn" type="button">Add category</button></div>
+    <div class="msg" id="adminCatMsg"></div>
+    <h4 style="margin-top:22px">Latest entries (all stores) — fix a discount or delete</h4>
+    <div style="overflow-x:auto"><table class="admin-table" id="adminEntries"></table></div>
+    <div class="msg" id="adminEntryMsg"></div>
+  </div>
+
   <div class="card hidden" id="accessCard">
     <h2>🔑 Access — Store PINs</h2>
     <p class="sub">Each store can have its own PIN. A store PIN opens the tracker for that store only — no district switching, no Compare tab. The team PIN (Mike &amp; Maria) and the owner's Google sign-in keep full access.</p>
@@ -912,6 +957,7 @@
   }
 
   function runPhotoOCR(file) {
+    logStat("ocr", curStore);
     if (!file) return;
     var myRun = ++ocrRunId;
     setOcrStatus("\u{1F4D6} Reading photo\u{2026}", "working");
@@ -1141,6 +1187,7 @@
       parts.push("server " + found.server);
     }
     if (parts.length) {
+      if (parts.length) logStat("ocrOk", curStore);
       setOcrStatus("✨ Found: " + parts.join(" · ") + " — please check before saving.", "found");
     } else {
       setOcrStatus("Couldn't read the ticket/coupon from this photo — fill the fields manually.", "none");
@@ -1225,6 +1272,7 @@
     monthRef.orderByChild("ticket").equalTo(ticket).once("value").then(function (dupSnap) {
       if (dupSnap.exists()) {
         btns.forEach(function (b) { b.disabled = false; });
+        logStat("dup", curStore);
         showMsg($("addMsg"), "Ticket " + ticket + " is already saved for store #" + curStore + " \u2014 not saved again.", "err");
         return;
       }
@@ -1238,6 +1286,7 @@
         };
         entriesByStore[curStore] = [local].concat(storeEntries(curStore));
       }
+      logStat("entries", curStore);
       showMsg($("addMsg"), "Saved store #" + curStore + " — ticket " + ticket + " (" + num(count) + " × " + money(value) + ")." +
         (monthKey !== curMonth ? " It was saved under " + monthLabel(monthKey) + ", the month of its date." : ""), "ok");
       // Always clear the form after a save, so the same ticket can't be saved twice by accident.
@@ -1637,10 +1686,183 @@
     if (!btn) return;
     var tabs = $("tabs").querySelectorAll(".tab-btn");
     for (var i = 0; i < tabs.length; i++) tabs[i].classList.toggle("on", tabs[i] === btn);
-    ["add", "grid", "photos", "compare", "recap"].forEach(function (t) {
+    ["add", "grid", "photos", "compare", "recap", "admin"].forEach(function (t) {
       $("tab-" + t).classList.toggle("hidden", t !== btn.getAttribute("data-tab"));
+    if (btn.getAttribute("data-tab") === "admin") renderAdmin();
     });
   });
+
+  $("noticeSaveBtn").addEventListener("click", function () {
+    var text = $("noticeInput").value.trim();
+    db.ref("coupons/admin/notice").set(text ? { text: text, at: Date.now() } : null).then(function () {
+      showMsg($("noticeMsg"), text ? "Banner saved — every store sees it now." : "Banner cleared.", "ok");
+      loadNotice();
+    });
+  });
+  $("noticeClearBtn").addEventListener("click", function () {
+    $("noticeInput").value = "";
+    db.ref("coupons/admin/notice").remove().then(function () {
+      showMsg($("noticeMsg"), "Banner cleared.", "ok"); loadNotice();
+    });
+  });
+  $("adminCatStore").addEventListener("change", loadAdminCats);
+  $("adminCatAddBtn").addEventListener("click", function () {
+    var name = $("adminCatNew").value.trim();
+    if (!name) return;
+    if (adminCats.indexOf(name) >= 0) { showMsg($("adminCatMsg"), "That category already exists for this store.", "err"); return; }
+    adminCats.push(name); $("adminCatNew").value = ""; saveAdminCats();
+  });
+
+
+  /* ================= Usage stats + Admin tab ================= */
+  function todayKey() {
+    var d = new Date();
+    function p(n) { return (n < 10 ? "0" : "") + n; }
+    return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate());
+  }
+  function logStat(metric, store) {
+    try {
+      var inc = firebase.database.ServerValue.increment(1);
+      var day = todayKey();
+      var upd = {};
+      upd["coupons/stats/daily/" + day + "/" + metric] = inc;
+      upd["coupons/stats/total/" + metric] = inc;
+      if (store) upd["coupons/stats/daily/" + day + "/stores/" + store + "/" + metric] = inc;
+      db.ref().update(upd).catch(function () {});
+    } catch (e) { /* stats are best-effort */ }
+  }
+  function loadNotice() {
+    db.ref("coupons/admin/notice").once("value").then(function (snap) {
+      var n = snap.val();
+      var bar = $("noticeBar");
+      if (n && n.text) { bar.textContent = n.text; bar.classList.remove("hidden"); }
+      else bar.classList.add("hidden");
+      if ($("noticeInput") && n && n.text) $("noticeInput").value = n.text;
+    }).catch(function () {});
+  }
+  var adminAllEntries = null;
+  function renderAdmin() {
+    if (sessionRole !== "owner" && sessionRole !== "team") return;
+    db.ref("coupons/stats").once("value").then(function (snap) {
+      var st = snap.val() || {};
+      var daily = st.daily || {}, total = st.total || {};
+      var t = todayKey();
+      var views7 = 0, d = new Date();
+      for (var i = 0; i < 7; i++) {
+        var k = d.getFullYear() + "-" + ((d.getMonth() + 1) < 10 ? "0" : "") + (d.getMonth() + 1) + "-" + (d.getDate() < 10 ? "0" : "") + d.getDate();
+        if (daily[k]) views7 += daily[k].views || 0;
+        d.setDate(d.getDate() - 1);
+      }
+      var today = daily[t] || {};
+      function box(v, l) { return '<div class="stat-box"><b>' + v + '</b><span>' + l + '</span></div>'; }
+      $("adminStats").innerHTML =
+        box(today.views || 0, "Views today") + box(views7, "Views last 7 days") +
+        box(total.views || 0, "Views total") + box(total.entries || 0, "Entries saved") +
+        box(total.ocr || 0, "Photos read") + box(total.ocr ? Math.round(100 * (total.ocrOk || 0) / total.ocr) + "%" : "—", "Photos that filled in") +
+        box(total.dup || 0, "Duplicates blocked");
+    }).catch(function () {});
+    db.ref("coupons/entries").once("value").then(function (snap) {
+      adminAllEntries = [];
+      var perStore = {}, topCats = {};
+      var mk = todayKey().slice(0, 7);
+      (function walk(storeMap) {
+        Object.keys(storeMap || {}).forEach(function (store) {
+          Object.keys(storeMap[store] || {}).forEach(function (ym) {
+            Object.keys(storeMap[store][ym] || {}).forEach(function (id) {
+              var e = storeMap[store][ym][id]; e._store = store; e._id = id; e._ym = ym;
+              adminAllEntries.push(e);
+              var ps = perStore[store] || (perStore[store] = { n: 0, amt: 0, noPhoto: 0, last: 0 });
+              ps.n++; ps.amt += (e.count || 0) * (e.value || 0);
+              if (!e.photo) ps.noPhoto++;
+              if ((e.at || 0) > ps.last) ps.last = e.at || 0;
+              if (ym === mk) {
+                var tc = topCats[e.category] || (topCats[e.category] = { n: 0, amt: 0 });
+                tc.n += e.count || 0; tc.amt += (e.count || 0) * (e.value || 0);
+              }
+            });
+          });
+        });
+      })(snap.val());
+      var rows = '<tr><th>Store</th><th>Entries</th><th>Discount $</th><th>No photo</th><th>Last entry</th></tr>';
+      STORES.forEach(function (s) {
+        var ps = perStore[s] || { n: 0, amt: 0, noPhoto: 0, last: 0 };
+        rows += '<tr><td>#' + pad4(s) + ' ' + esc(STORE_INFO[s].city) + '</td><td>' + ps.n + '</td><td>' +
+          money(ps.amt) + '</td><td>' + ps.noPhoto + '</td><td>' +
+          (ps.last ? new Date(ps.last).toLocaleString() : '<b style="color:#F5C542">never</b>') + '</td></tr>';
+      });
+      $("adminAdoption").innerHTML = rows;
+      var cats = Object.keys(topCats).map(function (c) { return { c: c, n: topCats[c].n, amt: topCats[c].amt }; })
+        .sort(function (a, b) { return b.n - a.n; }).slice(0, 8);
+      var cr = '<tr><th>Category</th><th>Coupons</th><th>Discount $</th></tr>';
+      cats.forEach(function (x) { cr += '<tr><td>' + esc(x.c) + '</td><td>' + x.n + '</td><td>' + money(x.amt) + '</td></tr>'; });
+      $("adminTopCats").innerHTML = cats.length ? cr : '<tr><td>No entries yet this month.</td></tr>';
+      var latest = adminAllEntries.slice().sort(function (a, b) { return (b.at || 0) - (a.at || 0); }).slice(0, 30);
+      var er = '<tr><th>Store</th><th>Date</th><th>Ticket</th><th>Category</th><th>Server</th><th>Disc $</th><th></th></tr>';
+      latest.forEach(function (e, i) {
+        er += '<tr><td>#' + pad4(e._store) + '</td><td>' + esc(e.date || "") + '</td><td>' + esc(e.ticket || "") +
+          '</td><td>' + esc(e.category || "") + '</td><td>' + esc(e.server || "") + '</td>' +
+          '<td><input class="val" type="number" step="0.01" min="0" id="admVal' + i + '" value="' + (e.value != null ? e.value : "") + '"></td>' +
+          '<td><button class="btn mini-btn" type="button" data-admsave="' + i + '">Save</button> ' +
+          '<button class="btn ghost mini-btn" type="button" data-admdel="' + i + '">Delete</button></td></tr>';
+      });
+      $("adminEntries").innerHTML = er;
+      $("adminEntries").querySelectorAll("[data-admsave]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var e = latest[Number(b.getAttribute("data-admsave"))];
+          var v = parseFloat($("admVal" + b.getAttribute("data-admsave")).value);
+          if (isNaN(v) || v < 0) { showMsg($("adminEntryMsg"), "Enter a valid discount amount.", "err"); return; }
+          db.ref("coupons/entries/" + e._store + "/" + e._ym + "/" + e._id).update({ value: v }).then(function () {
+            showMsg($("adminEntryMsg"), "Fixed: store #" + e._store + ", ticket " + e.ticket + " is now " + money(v) + ".", "ok");
+            renderAdmin();
+          });
+        });
+      });
+      $("adminEntries").querySelectorAll("[data-admdel]").forEach(function (b) {
+        b.addEventListener("click", function () {
+          var e = latest[Number(b.getAttribute("data-admdel"))];
+          db.ref("coupons/entries/" + e._store + "/" + e._ym + "/" + e._id).remove().then(function () {
+            showMsg($("adminEntryMsg"), "Deleted: store #" + e._store + ", ticket " + e.ticket + ".", "ok");
+            renderAdmin();
+          });
+        });
+      });
+    }).catch(function () {});
+    loadAdminCats();
+  }
+  var adminCats = [];
+  function loadAdminCats() {
+    var sel = $("adminCatStore");
+    if (!sel.options.length) {
+      STORES.forEach(function (s) {
+        var o = document.createElement("option");
+        o.value = s; o.textContent = "#" + pad4(s) + " " + STORE_INFO[s].city;
+        sel.appendChild(o);
+      });
+      sel.value = curStore;
+    }
+    loadCategories(sel.value).then(function (cats) {
+      adminCats = cats.slice();
+      var box = $("adminCatList"); box.innerHTML = "";
+      adminCats.forEach(function (c, i) {
+        var chip = document.createElement("span");
+        chip.className = "chip";
+        chip.innerHTML = esc(c) + '<span class="cat-chip-x" title="Remove">×</span>';
+        chip.querySelector(".cat-chip-x").addEventListener("click", function () {
+          adminCats.splice(i, 1); saveAdminCats();
+        });
+        box.appendChild(chip);
+      });
+    });
+  }
+  function saveAdminCats() {
+    var store = $("adminCatStore").value;
+    db.ref("coupons/categories/" + store).set(adminCats).then(function () {
+      showMsg($("adminCatMsg"), "Categories saved for store #" + store + ".", "ok");
+      loadAdminCats();
+      if (store === curStore) loadCategories(curStore).then(function () { renderAll(); });
+    });
+  }
+
 
   /* ================= PIN gate =================
      Three tiers: owner enters with his Gmail (no PIN); Mike & Maria use one
@@ -1819,6 +2041,7 @@
     }
     // Access management is owner/team only — never rendered for store sessions.
     if (sessionRole === "owner" || sessionRole === "team") {
+      $("adminTabBtn").classList.remove("hidden");
       $("accessCard").classList.remove("hidden");
       renderAccessCard();
     } else {
@@ -1839,6 +2062,8 @@
       pinged = true;
       window.kmgUsagePing();
     }
+    logStat("views", sessionStore || curStore);
+    loadNotice();
   }
 
   /* ================= Access management (owner / team only) =================
