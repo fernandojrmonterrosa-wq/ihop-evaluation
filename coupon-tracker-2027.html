@@ -171,6 +171,8 @@
   tr:last-child td { border-bottom: none; }
   tr.total-row td { font-weight: 800; color: #fff; background: rgba(0,94,184,.25); border-top: 2px solid rgba(130,175,235,.55); }
   tr.missing-row td { background: rgba(227,24,55,.12); color: #FF9AA6; }
+  .tray-day-row { display: flex; gap: 10px; align-items: center; margin: 2px 0 12px; flex-wrap: wrap; }
+  .tray-day-row input[type="date"] { padding: 9px 12px; border-radius: 10px; font-size: 15px; }
   .miss-banner { border-radius: 14px; padding: 20px 22px; font-size: 20px; font-weight: 700; line-height: 1.45; margin: 6px 0 18px; border: 3px solid; text-align: center; box-shadow: 0 6px 22px rgba(0,0,0,.35); }
   .miss-banner.bad { background: #DA291C; border-color: #FF6B5E; color: #fff; }
   .miss-banner.ok { background: #1D9D61; border-color: #4ADE80; color: #fff; }
@@ -513,7 +515,8 @@
     </div>
     <div class="recap-block">
       <h3>Tray Compare — Store <span id="trayStoreName"></span></h3>
-      <p class="sub">Physical counts (from entries) vs. Tray counts for the selected store and month. Any difference is highlighted.</p>
+      <p class="sub">Physical counts (from entries) vs. Tray counts for the selected store. Pick a day, or see the whole month. Any difference is highlighted.</p>
+      <div class="tray-day-row"><button class="btn ghost" id="trayAllDays" type="button">All month</button><input type="date" id="trayDay"></div>
       <div id="trayWrap"></div>
     </div>
   </div>
@@ -1533,29 +1536,44 @@
     renderTray();
   }
 
+  var trayDay = "";   // "" = whole month; else "YYYY-MM-DD"
   function renderTray() {
     var wrap = $("trayWrap");
     if (!trayNode || typeof trayNode !== "object") {
       wrap.innerHTML = '<p class="empty-note">Tray data pending for this store/month.</p>';
       return;
     }
+    var daily = (trayNode.daily && typeof trayNode.daily === "object") ? trayNode.daily : null;
+    var dayInput = $("trayDay");
+    if (dayInput) {
+      var y = Number(curMonth.slice(0, 4)), m = Number(curMonth.slice(5, 7));
+      dayInput.min = curMonth + "-01";
+      dayInput.max = curMonth + "-" + String(new Date(y, m, 0).getDate()).padStart(2, "0");
+      if (trayDay && trayDay.slice(0, 7) !== curMonth) { trayDay = ""; dayInput.value = ""; }
+    }
     var cats = gridCategories();
-    // Physical totals by category name, from entries.
+    // Physical totals by category name, from entries (one day or whole month).
     var phys = {};
     storeEntries(curStore).forEach(function (e) {
       if (!e.category) return;
+      if (trayDay && e.date !== trayDay) return;
       phys[e.category] = (phys[e.category] || 0) + entryCoupons(e);
     });
-    // Tray node is keyed by category name; also tolerate index keys
-    // (index into the store's category list, as in the daily-count build).
+    // Tray counts: monthly totals live at the top level; per-day counts under "daily".
+    var traySrc = trayNode;
+    if (trayDay) {
+      if (!daily) { wrap.innerHTML = '<p class="empty-note">Tray daily data pending for this store/month.</p>'; return; }
+      traySrc = daily[trayDay] || {};
+    }
     var trayByName = {};
     var seen = {};
-    Object.keys(trayNode).forEach(function (k) {
+    Object.keys(traySrc).forEach(function (k) {
+      if (k === "daily") return;
       if (/^\d+$/.test(k)) {
         var nm = categories[Number(k)];
-        if (nm) { trayByName[nm] = (trayByName[nm] || 0) + (Number(trayNode[k]) || 0); seen[nm] = true; }
+        if (nm) { trayByName[nm] = (trayByName[nm] || 0) + (Number(traySrc[k]) || 0); seen[nm] = true; }
       } else {
-        trayByName[k] = (trayByName[k] || 0) + (Number(trayNode[k]) || 0);
+        trayByName[k] = (trayByName[k] || 0) + (Number(traySrc[k]) || 0);
         seen[k] = true;
       }
     });
@@ -1811,6 +1829,8 @@
   });
   $("monthSel").addEventListener("change", function () { setMonth(this.value); });
   $("refreshBtn").addEventListener("click", function () { refreshAll(); });
+  $("trayDay").addEventListener("change", function () { trayDay = this.value || ""; renderTray(); });
+  $("trayAllDays").addEventListener("click", function () { trayDay = ""; $("trayDay").value = ""; renderTray(); });
   $("cmpPrev").addEventListener("click", function () {
     var i = MONTHS.findIndex(function (m) { return m.v === curMonth; });
     if (i > 0) setMonth(MONTHS[i - 1].v);
