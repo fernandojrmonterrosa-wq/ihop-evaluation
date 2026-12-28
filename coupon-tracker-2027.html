@@ -381,11 +381,12 @@
     <p class="sub">One entry per ticket. Start with the photo — the ticket and coupon fill in automatically. Check them, then save.</p>
     <div class="msg" id="addMsg"></div>
     <div class="step-label" style="margin-top:2px;">1. Photo of the check &amp; coupon</div>
-    <p class="field-hint">Start here — take the photo and the ticket &amp; coupon fill in automatically.</p>
+    <p class="field-hint">Start here — take or upload a photo and the ticket, discount &amp; server fill in automatically.</p>
     <div class="photo-row">
-      <div class="field" style="flex:1; min-width:230px; margin-bottom:0;">
-        <input type="file" id="photoInput" accept="image/*" capture="environment">
-      </div>
+      <button class="btn" id="takePhotoBtn" type="button">\u{1F4F7} Take photo</button>
+      <button class="btn ghost" id="uploadPhotoBtn" type="button">\u{1F5BC}\u{FE0F} Upload photo</button>
+      <input type="file" id="photoInput" accept="image/*" capture="environment" class="hidden">
+      <input type="file" id="photoUploadInput" accept="image/*" class="hidden">
       <img class="thumb" id="photoThumb" alt="Coupon photo preview">
       <button class="btn ghost hidden" id="photoRemove" type="button">Remove photo</button>
     </div>
@@ -909,9 +910,17 @@
     var sm = text.match(/server\s*(name)?\s*:?\s*([A-Z][a-z]+(?:\s+[A-Z][a-z]+)*(?:\s+[A-Z]\.?)?)/i);
     if (sm) out.server = sm[2].trim();
     if (!out.server) {
+      // Look just before "Check #..." — the employee number + name sit there.
+      var ci = text.search(/check\s*#?\s*\d{3,}/i);
+      var zone = ci >= 0 ? text.slice(Math.max(0, ci - 60), ci) : "";
+      sm = zone.match(/([A-Z][a-z]{1,20}\s+[A-Z]\.)\s*$/) || zone.match(/([A-Z][a-z]{1,20}\s+[A-Z])\s*$/) || zone.match(/\d{4,}\s+([A-Z][a-z]{1,20}(?:\s+[A-Z]\.?)?)/);
+      if (sm) out.server = sm[1].trim();
+    }
+    if (!out.server) {
       sm = text.match(/\b\d{5,}\s+([A-Z][a-z]+(?:\s+[A-Z]\.?)?)\s+Check\b/);
       if (sm) out.server = sm[1].trim();
     }
+    if (out.server) out.server = out.server.replace(/\s+/g, " ");
 
     // Category: matched against the CURRENT STORE's category list.
     out.category = matchCategory(text.toUpperCase());
@@ -1099,7 +1108,7 @@
       ocrRunId++;
       ocrChipName = null;
       setOcrStatus("");
-      $("photoInput").value = "";
+      $("photoInput").value = ""; $("photoUploadInput").value = "";
       updateAddPhotoUI();
       if (keepGoing) { $("ticketInput").focus(); }
       renderAll();
@@ -1461,11 +1470,19 @@
       runPhotoOCR(this.files[0]);
     }
   });
+  $("photoUploadInput").addEventListener("change", function () {
+    if (this.files && this.files[0]) {
+      handlePhotoFile(this.files[0]);
+      runPhotoOCR(this.files[0]);
+    }
+  });
+  $("takePhotoBtn").addEventListener("click", function () { $("photoInput").click(); });
+  $("uploadPhotoBtn").addEventListener("click", function () { $("photoUploadInput").click(); });
   $("photoRemove").addEventListener("click", function () {
     addPhoto = null;
     ocrRunId++; // ignore any OCR result still in flight for the removed photo
     setOcrStatus("");
-    $("photoInput").value = "";
+    $("photoInput").value = ""; $("photoUploadInput").value = "";
     updateAddPhotoUI();
   });
   $("saveBtn").addEventListener("click", function () { saveEntry(false); });
