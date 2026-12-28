@@ -171,6 +171,11 @@
   tr:last-child td { border-bottom: none; }
   tr.total-row td { font-weight: 800; color: #fff; background: rgba(0,94,184,.25); border-top: 2px solid rgba(130,175,235,.55); }
   tr.missing-row td { background: rgba(227,24,55,.12); color: #FF9AA6; }
+  .miss-banner { border-radius: 12px; padding: 12px 14px; font-size: 14.5px; margin: 4px 0 14px; border: 1px solid; }
+  .miss-banner.bad { background: rgba(218,41,28,.13); border-color: #DA291C; }
+  .miss-banner.ok { background: rgba(29,157,97,.15); border-color: #1D9D61; }
+  .miss-chip { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 12px; font-weight: 700; background: #DA291C; color: #fff; margin: 1px 2px 1px 0; }
+  .ok-tag { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: rgba(29,157,97,.18); color: #1D9D61; }
   .miss-tag { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: #fdecec; color: #b3122e; }
   tr.diff-bad td { background: rgba(227,24,55,.25); color: #FF7A8A; font-weight: 700; }
   .table-scroll { overflow-x: auto; }
@@ -400,7 +405,7 @@
   <div id="noticeBar" class="notice-bar hidden"></div>
   <div class="tabs" id="tabs">
     <button class="tab-btn on" data-tab="add" type="button">Add</button>
-    <button class="tab-btn" data-tab="grid" type="button">Grid</button>
+    <button class="tab-btn" data-tab="grid" type="button">Missing days</button>
     <button class="tab-btn" data-tab="photos" type="button">Photos</button>
     <button class="tab-btn" data-tab="compare" type="button">Compare</button>
     <button class="tab-btn" data-tab="recap" type="button">Recap</button>
@@ -470,8 +475,9 @@
 
   <!-- ============ TAB: GRID ============ -->
   <div class="card hidden" id="tab-grid">
-    <h2>Month Grid</h2>
+    <h2>Missing days by store</h2>
     <p class="sub" id="gridSub"></p>
+    <div id="missBanner"></div>
     <div class="table-scroll" id="gridWrap"></div>
   </div>
 
@@ -1355,60 +1361,72 @@
     return cols;
   }
 
-  function renderGrid() {
-    if (storeViewAll) { renderGridAll(); return; }
-    var cols = gridCategories();
-    $("gridSub").textContent = "Store #" + curStore + " " + STORE_INFO[curStore].city + " — " + monthLabel(curMonth) + ". Coupon counts by category per day, from ticket entries.";
-    var byDay = {}; // {date: {category: count}}
-    storeEntries(curStore).forEach(function (e) {
-      if (!e.date) return;
-      if (!byDay[e.date]) byDay[e.date] = {};
-      byDay[e.date][e.category] = (byDay[e.date][e.category] || 0) + entryCoupons(e);
-    });
-    var dim = daysInMonth(curMonth);
-    var exp = expectedDayCount(curMonth);
-    var colTotals = cols.map(function () { return 0; });
-    var html = "<table><thead><tr><th>Day</th>";
-    cols.forEach(function (name) { html += "<th>" + esc(name) + "</th>"; });
-    html += "<th>Total</th></tr></thead><tbody>";
-    var grand = 0;
-    for (var d = 1; d <= dim; d++) {
-      var dateStr = curMonth + "-" + pad(d);
-      var rec = byDay[dateStr] || null;
-      var missing = !rec && d <= exp;
-      html += "<tr" + (missing ? ' class="missing-row"' : "") + "><td>" + esc(dateStr) + "</td>";
-      if (rec) {
-        var rowTotal = 0;
-        cols.forEach(function (name, idx) {
-          var v = rec[name] || 0;
-          colTotals[idx] += v; rowTotal += v;
-          html += "<td>" + (v ? num(v) : "—") + "</td>";
-        });
-        grand += rowTotal;
-        html += "<td><strong>" + num(rowTotal) + "</strong></td>";
-      } else {
-        cols.forEach(function () { html += "<td>—</td>"; });
-        html += "<td>" + (missing ? '<span class="miss-tag">Missing</span>' : "—") + "</td>";
-      }
-      html += "</tr>";
-    }
-    html += '<tr class="total-row"><td>Total</td>';
-    colTotals.forEach(function (v) { html += "<td>" + num(v) + "</td>"; });
-    html += "<td>" + num(grand) + "</td></tr>";
-    html += "</tbody></table>";
-    $("gridWrap").innerHTML = html;
+  /* ================= Missing days tab ================= */
+  function dayLabel(dateStr) {
+    try { return new Date(dateStr + "T12:00:00").toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }); }
+    catch (e) { return dateStr; }
   }
-
-  function renderGridAll() {
-    $("gridSub").textContent = "All stores — " + monthLabel(curMonth) + ". Totals per store, from ticket entries.";
-    var html = "<table><thead><tr><th>Store</th><th>City</th><th>Entries</th><th>Coupons</th><th>Discount $</th><th>Days with entries</th></tr></thead><tbody>";
-    var gE = 0, gC = 0, gV = 0;
-    scopeStores().forEach(function (s) {
-      var t = storeTotals(s);
-      gE += t.entries; gC += t.coupons; gV += t.value;
-      html += "<tr><td><strong>#" + pad4(s) + "</strong></td><td>" + esc(STORE_INFO[s].city) + "</td><td>" + num(t.entries) + "</td><td>" + num(t.coupons) + "</td><td>$" + t.value.toFixed(2) + "</td><td>" + num(t.dayCount) + "</td></tr>";
+  function storeDayMap(store) {
+    var m = {};
+    storeEntries(store).forEach(function (e) {
+      if (!e.date) return;
+      if (!m[e.date]) m[e.date] = { coupons: 0, value: 0, entries: 0 };
+      m[e.date].coupons += entryCoupons(e);
+      m[e.date].value += entryValue(e);
+      m[e.date].entries++;
     });
-    html += '<tr class="total-row"><td>Total</td><td></td><td>' + num(gE) + "</td><td>" + num(gC) + "</td><td>$" + gV.toFixed(2) + "</td><td></td></tr>";
+    return m;
+  }
+  function renderGrid() {
+    var exp = expectedDayCount(curMonth);
+    var stores = storeViewAll ? scopeStores() : [curStore];
+    var banner = $("missBanner");
+    if (!exp) {
+      $("gridSub").textContent = monthLabel(curMonth) + " — no days to check yet this month.";
+      banner.innerHTML = "";
+      $("gridWrap").innerHTML = "";
+      return;
+    }
+    var maps = {};
+    stores.forEach(function (s) { maps[s] = storeDayMap(s); });
+    var lastDate = curMonth + "-" + pad(exp);
+    var missingLast = stores.filter(function (s) { return !maps[s][lastDate]; });
+    var totalMissing = 0;
+    for (var d0 = 1; d0 <= exp; d0++) {
+      var ds0 = curMonth + "-" + pad(d0);
+      stores.forEach(function (s) { if (!maps[s][ds0]) totalMissing++; });
+    }
+    if (stores.length === 1) {
+      var s1 = stores[0];
+      $("gridSub").textContent = "Store #" + pad4(s1) + " " + STORE_INFO[s1].city + " — " + monthLabel(curMonth) + ". Days with no entries are flagged Missing.";
+      banner.innerHTML = missingLast.length
+        ? '<div class="miss-banner bad">⚠️ <b>#' + pad4(s1) + " " + esc(STORE_INFO[s1].city) + "</b> has NO entries for " + esc(dayLabel(lastDate)) + " yet. Missing " + totalMissing + " day" + (totalMissing === 1 ? "" : "s") + " this month.</div>"
+        : '<div class="miss-banner ok">✅ <b>#' + pad4(s1) + " " + esc(STORE_INFO[s1].city) + "</b> has entries for " + esc(dayLabel(lastDate)) + "." + (totalMissing ? " Still missing " + totalMissing + " earlier day" + (totalMissing === 1 ? "" : "s") + " this month." : " No missing days this month.") + "</div>";
+      var html1 = "<table><thead><tr><th>Day</th><th>Coupons</th><th>Discount $</th><th>Status</th></tr></thead><tbody>";
+      for (var d1 = exp; d1 >= 1; d1--) {
+        var ds1 = curMonth + "-" + pad(d1);
+        var rec1 = maps[s1][ds1];
+        html1 += "<tr><td>" + esc(dayLabel(ds1)) + "</td>";
+        if (rec1) html1 += "<td>" + num(rec1.coupons) + "</td><td>$" + rec1.value.toFixed(2) + '</td><td><span class="ok-tag">In</span></td>';
+        else html1 += '<td>—</td><td>—</td><td><span class="miss-tag">Missing</span></td>';
+        html1 += "</tr>";
+      }
+      $("gridWrap").innerHTML = html1 + "</tbody></table>";
+      return;
+    }
+    $("gridSub").textContent = "All stores in scope — " + monthLabel(curMonth) + ". A store is Missing on a day with no ticket entries that day.";
+    banner.innerHTML = missingLast.length
+      ? '<div class="miss-banner bad">⚠️ <b>' + missingLast.length + " of " + stores.length + " stores</b> still missing entries for " + esc(dayLabel(lastDate)) + ": " + missingLast.map(function (s) { return "#" + pad4(s); }).join(" · ") + "</div>"
+      : '<div class="miss-banner ok">✅ Every store in scope has entries for ' + esc(dayLabel(lastDate)) + ".</div>";
+    var html = "<table><thead><tr><th>Day</th><th>Missing stores</th><th>In</th></tr></thead><tbody>";
+    for (var d = exp; d >= 1; d--) {
+      var ds = curMonth + "-" + pad(d);
+      var miss = stores.filter(function (s) { return !maps[s][ds]; });
+      html += "<tr><td><strong>" + esc(dayLabel(ds)) + "</strong></td><td>";
+      if (!miss.length) html += '<span class="ok-tag">✓ All in</span>';
+      else miss.forEach(function (s) { html += '<span class="miss-chip">#' + pad4(s) + " " + esc(STORE_INFO[s].city) + "</span> "; });
+      html += "</td><td>" + (stores.length - miss.length) + "/" + stores.length + "</td></tr>";
+    }
     html += "</tbody></table>";
     $("gridWrap").innerHTML = html;
   }
