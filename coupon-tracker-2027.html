@@ -667,6 +667,10 @@
     var p = monthParts(mstr);
     return MONTH_NAMES[p.m - 1] + " " + p.y;
   }
+  // The official count starts here. Entries dated January 1 to 3 are practice and never count.
+  var COUNT_START = "2027-01-04";
+  function isPractice(e) { var d = String((e && e.date) || ""); return d.slice(0, 7) === COUNT_START.slice(0, 7) && d < COUNT_START; }
+  function firstCountDay(mstr) { return mstr === COUNT_START.slice(0, 7) ? Number(COUNT_START.slice(8)) : 1; }
   function daysInMonth(mstr) { var p = monthParts(mstr); return new Date(p.y, p.m, 0).getDate(); }
   function defaultMonth() {
     var now = new Date();
@@ -674,25 +678,60 @@
     for (var i = 0; i < MONTHS.length; i++) if (MONTHS[i].v === cur) return cur;
     return now.getFullYear() < 2027 ? "2026-12" : "2027-01";
   }
-  // How many days of the month should have entries by now:
+  // Last day of the month that should have entries by now (the first is firstCountDay):
   // past month = full month, current month = through today, future month = 0.
   function expectedDayCount(mstr) {
     var now = new Date();
     var cur = now.getFullYear() + "-" + pad(now.getMonth() + 1);
     if (mstr < cur) return daysInMonth(mstr);
-    if (mstr === cur) return now.getDate();
+    if (mstr === cur) return now.getDate() >= firstCountDay(mstr) ? now.getDate() : 0;
     return 0;
   }
   function entryCoupons(e) { return Number(e && e.count) || 0; }
   function entryValue(e) { return (Number(e && e.count) || 0) * (Number(e && e.value) || 0); }
+  // New photos live in coupons/photos/{store}/{month}/{entry id}, so opening the page does not
+  // download them. Older entries still hold the picture itself in e.photo.
+  var photoCache = {};
+  function hasPhoto(e) { return !!(e && (e.photo || e.hasPhoto)); }
+  function photoPath(store, month, id) { return "coupons/photos/" + store + "/" + month + "/" + id; }
+  function photoTag(e, store, cls) {
+    if (!hasPhoto(e)) return "";
+    var path = photoPath(store, curMonth, e.id), src = e.photo || photoCache[path];
+    return '<img class="' + cls + '" ' + (src ? 'src="' + esc(src) + '"' : 'data-photo="' + esc(path) + '"') + ' alt="Coupon photo">';
+  }
+  function fetchPhoto(img) {
+    var path = img.getAttribute("data-photo");
+    if (!path) return;
+    img.removeAttribute("data-photo");
+    db.ref(path).once("value").then(function (snap) {
+      if (snap.val()) { photoCache[path] = snap.val(); img.src = snap.val(); } else img.alt = "Photo not found";
+    }).catch(function () { img.alt = "Photo did not load. Tap Refresh."; });
+  }
+  var photoWatch = window.IntersectionObserver ? new IntersectionObserver(function (items) {
+    items.forEach(function (i) { if (i.isIntersecting) { photoWatch.unobserve(i.target); fetchPhoto(i.target); } });
+  }, { rootMargin: "200px" }) : null;
+  function watchPhotos(wrap) {
+    Array.prototype.forEach.call(wrap.querySelectorAll("img[data-photo]"), function (img) {
+      if (photoWatch) photoWatch.observe(img); else fetchPhoto(img);
+    });
+  }
+  function removeEntry(store, month, e) {
+    var path = "coupons/entries/" + store + "/" + month + "/" + (e.id || e._id);
+    if (!e.hasPhoto) return db.ref(path).remove();
+    var upd = {};
+    upd[path] = null;
+    upd[photoPath(store, month, e.id || e._id)] = null;
+    return db.ref().update(upd);
+  }
   function storeEntries(store) { return entriesByStore[store] || []; }
   function storeTotals(store) {
     var t = { coupons: 0, value: 0, entries: 0, withPhoto: 0, days: {} };
     storeEntries(store).forEach(function (e) {
+      if (isPractice(e)) return;
       t.coupons += entryCoupons(e);
       t.value += entryValue(e);
       t.entries++;
-      if (e.photo) t.withPhoto++;
+      if (hasPhoto(e)) t.withPhoto++;
       if (e.date) t.days[e.date] = true;
     });
     t.dayCount = Object.keys(t.days).length;
@@ -736,7 +775,7 @@
   }
 
   function loadEntriesAll() {
-    var jobs = STORES.map(function (s) {
+    var jobs = (sessionRole === "store" ? [sessionStore] : STORES).map(function (s) {
       return db.ref("coupons/entries/" + s + "/" + curMonth).once("value").then(function (snap) {
         var v = snap.val() || {};
         var list = Object.keys(v).map(function (id) {
@@ -1243,7 +1282,7 @@
     $("entriesTitle").textContent = "Store #" + curStore + " " + STORE_INFO[curStore].city + " — " + monthLabel(curMonth);
     var list = storeEntries(curStore);
     var t = storeTotals(curStore);
-    $("entriesSub").textContent = list.length + " entries · " + num(t.coupons) + " coupons · " + money(t.value) + " total discount this month.";
+    $("entriesSub").textContent = t.entries + " entries · " + num(t.coupons) + " coupons · " + money(t.value) + " total discount this month.";
     var wrap = $("entriesList");
     if (!list.length) {
       wrap.innerHTML = '<p class="empty-note">No entries yet for this store and month.</p>';
@@ -1254,7 +1293,7 @@
       var item = document.createElement("div");
       item.className = "entry-item";
       var left = "";
-      if (e.photo) left = '<img class="ethumb" src="' + e.photo + '" alt="Coupon photo">';
+      left = photoTag(e, curStore, "ethumb");
       var meta = [];
       if (e.server) meta.push("Server: " + esc(e.server));
       if (e.by) meta.push("by " + esc(e.by));
@@ -1264,7 +1303,8 @@
         '<div class="entry-main"><strong>' + esc(e.date || "") + "</strong> · Ticket <strong>" + esc(e.ticket || "—") + "</strong> · " +
         esc(e.category || "") + "<br>" + num(entryCoupons(e)) + " coupon" + (entryCoupons(e) === 1 ? "" : "s") +
         " × " + money(e.value) + " = <strong>" + money(entryValue(e)) + "</strong>" +
-        (e.photo ? "" : ' &nbsp;<span class="nophoto-tag">No photo</span>') +
+        (hasPhoto(e) ? "" : ' &nbsp;<span class="nophoto-tag">No photo</span>') +
+        (isPractice(e) ? ' &nbsp;<span class="nophoto-tag">Practice, does not count</span>' : "") +
         (meta.length ? '<div class="entry-meta">' + meta.join(" · ") + "</div>" : "") +
         "</div>";
       var del = document.createElement("button");
@@ -1275,11 +1315,12 @@
       item.appendChild(del);
       wrap.appendChild(item);
     });
+    watchPhotos(wrap);
   }
 
   function deleteEntry(e) {
     if (!window.confirm("Delete this entry? Ticket " + (e.ticket || "—") + " · " + (e.category || "") + " · " + (e.date || ""))) return;
-    db.ref("coupons/entries/" + curStore + "/" + curMonth + "/" + e.id).remove().then(function () {
+    removeEntry(curStore, curMonth, e).then(function () {
       entriesByStore[curStore] = storeEntries(curStore).filter(function (x) { return x.id !== e.id; });
       showMsg($("addMsg"), "Entry deleted.", "ok");
       renderAll();
@@ -1306,7 +1347,6 @@
       value: value,
       category: selCategory,
       note: $("noteInput").value.trim(),
-      photo: addPhoto || null,
       by: $("byInput").value.trim(),
       server: $("serverInput").value.trim(),
       at: firebase.database.ServerValue.TIMESTAMP
@@ -1314,7 +1354,8 @@
     var monthKey = dateStr.slice(0, 7);
     var btns = [$("saveBtn"), $("saveAnotherBtn")];
     btns.forEach(function (b) { b.disabled = true; });
-    var monthRef = db.ref("coupons/entries/" + curStore + "/" + monthKey);
+    var store = curStore;
+    var monthRef = db.ref("coupons/entries/" + store + "/" + monthKey);
     monthRef.orderByChild("ticket").equalTo(ticket).once("value").then(function (dupSnap) {
       if (dupSnap.exists()) {
         btns.forEach(function (b) { b.disabled = false; });
@@ -1323,12 +1364,28 @@
         return;
       }
       var ref = monthRef.push();
-      ref.set(rec).then(function () {
+      var picture = addPhoto, saved;
+      if (picture) {
+        var upd = {};
+        rec.hasPhoto = true;
+        upd["coupons/entries/" + store + "/" + monthKey + "/" + ref.key] = rec;
+        upd[photoPath(store, monthKey, ref.key)] = picture;
+        saved = db.ref().update(upd).then(function () {
+          photoCache[photoPath(store, monthKey, ref.key)] = picture;
+        }).catch(function (err) {
+          if (!/permission/i.test(String((err && (err.code || "")) + (err && err.message)))) throw err;
+          // The database does not allow coupons/photos yet: keep the photo inside the entry.
+          delete rec.hasPhoto;
+          rec.photo = picture;
+          return ref.set(rec).then(function () { logStat("photoInline", store); });
+        });
+      } else saved = ref.set(rec);
+      saved.then(function () {
       btns.forEach(function (b) { b.disabled = false; });
       if (monthKey === curMonth) {
         var local = {
           id: ref.key, date: rec.date, ticket: rec.ticket, count: rec.count, value: rec.value,
-          category: rec.category, note: rec.note, photo: rec.photo, by: rec.by, server: rec.server, at: Date.now()
+          category: rec.category, note: rec.note, photo: rec.photo, hasPhoto: rec.hasPhoto, by: rec.by, server: rec.server, at: Date.now()
         };
         entriesByStore[curStore] = [local].concat(storeEntries(curStore));
       }
@@ -1382,7 +1439,7 @@
   function storeDayMap(store) {
     var m = {};
     storeEntries(store).forEach(function (e) {
-      if (!e.date) return;
+      if (!e.date || isPractice(e)) return;
       if (!m[e.date]) m[e.date] = { coupons: 0, value: 0, entries: 0 };
       m[e.date].coupons += entryCoupons(e);
       m[e.date].value += entryValue(e);
@@ -1391,7 +1448,7 @@
     return m;
   }
   function renderGrid() {
-    var exp = expectedDayCount(curMonth);
+    var exp = expectedDayCount(curMonth), first = firstCountDay(curMonth);
     var stores = storeViewAll ? scopeStores() : [curStore];
     var banner = $("missBanner");
     if (!exp) {
@@ -1405,7 +1462,7 @@
     var lastDate = curMonth + "-" + pad(exp);
     var missingLast = stores.filter(function (s) { return !maps[s][lastDate]; });
     var totalMissing = 0;
-    for (var d0 = 1; d0 <= exp; d0++) {
+    for (var d0 = first; d0 <= exp; d0++) {
       var ds0 = curMonth + "-" + pad(d0);
       stores.forEach(function (s) { if (!maps[s][ds0]) totalMissing++; });
     }
@@ -1416,7 +1473,7 @@
         ? '<div class="miss-banner bad">⚠️ <b>#' + pad4(s1) + " " + esc(STORE_INFO[s1].city) + "</b> has NO entries for " + esc(dayLabel(lastDate)) + " yet. Missing " + totalMissing + " day" + (totalMissing === 1 ? "" : "s") + " this month.</div>"
         : '<div class="miss-banner ok">✅ <b>#' + pad4(s1) + " " + esc(STORE_INFO[s1].city) + "</b> has entries for " + esc(dayLabel(lastDate)) + "." + (totalMissing ? " Still missing " + totalMissing + " earlier day" + (totalMissing === 1 ? "" : "s") + " this month." : " No missing days this month.") + "</div>";
       var html1 = "<table><thead><tr><th>Day</th><th>Coupons</th><th>Discount $</th><th>Status</th></tr></thead><tbody>";
-      for (var d1 = exp; d1 >= 1; d1--) {
+      for (var d1 = exp; d1 >= first; d1--) {
         var ds1 = curMonth + "-" + pad(d1);
         var rec1 = maps[s1][ds1];
         html1 += "<tr><td>" + esc(dayLabel(ds1)) + "</td>";
@@ -1432,7 +1489,7 @@
       ? '<div class="miss-banner bad">⚠️ <b>' + missingLast.length + " of " + stores.length + " stores</b> still missing entries for " + esc(dayLabel(lastDate)) + ": " + missingLast.map(function (s) { return "#" + pad4(s); }).join(" · ") + "</div>"
       : '<div class="miss-banner ok">✅ Every store in scope has entries for ' + esc(dayLabel(lastDate)) + ".</div>";
     var html = "<table><thead><tr><th>Day</th><th>Missing stores</th><th>In</th></tr></thead><tbody>";
-    for (var d = exp; d >= 1; d--) {
+    for (var d = exp; d >= first; d--) {
       var ds = curMonth + "-" + pad(d);
       var miss = stores.filter(function (s) { return !maps[s][ds]; });
       html += "<tr><td><strong>" + esc(dayLabel(ds)) + "</strong></td><td>";
@@ -1453,7 +1510,7 @@
   }
   function entryMatchesFilters(e, f) {
     if (f.q && String(e.ticket || "").toLowerCase().indexOf(f.q) === -1) return false;
-    if (f.noPhotoOnly && e.photo) return false;
+    if (f.noPhotoOnly && hasPhoto(e)) return false;
     return true;
   }
 
@@ -1495,13 +1552,14 @@
     var html = head + '<div class="photo-gallery">';
     list.forEach(function (e) {
       html += '<div class="photo-cell">';
-      if (e.photo) html += '<img class="zoomable" src="' + e.photo + '" alt="Coupon photo">';
+      html += photoTag(e, photoStore, "zoomable");
       html += '<div class="cap"><strong>' + esc(e.date || "") + "</strong> · Ticket <strong>" + esc(e.ticket || "—") + "</strong><br>" +
         esc(e.category || "") + " · " + num(entryCoupons(e)) + " × " + money(e.value) +
-        (e.photo ? "" : '<br><span class="nophoto-tag">No photo</span>') + "</div></div>";
+        (hasPhoto(e) ? "" : '<br><span class="nophoto-tag">No photo</span>') + "</div></div>";
     });
     html += "</div>";
     wrap.innerHTML = html;
+    watchPhotos(wrap);
   }
 
   /* ================= Compare tab ================= */
@@ -1598,6 +1656,7 @@
     var out = [];
     scopeStores().forEach(function (s) {
       storeEntries(s).forEach(function (e) {
+        if (isPractice(e)) return;
         var c = {}; for (var k in e) c[k] = e[k];
         c.store = s;
         out.push(c);
@@ -1617,7 +1676,7 @@
     entries.forEach(function (e) {
       coupons += entryCoupons(e);
       value += entryValue(e);
-      if (!e.photo) noPhoto++;
+      if (!hasPhoto(e)) noPhoto++;
     });
     var avg = coupons ? value / coupons : 0;
     $("recapStats").innerHTML =
@@ -1671,7 +1730,7 @@
       lines.push([
         q(e.date), q(e.store), q(e.ticket), q(e.server || ""), q(e.category),
         entryCoupons(e), (Number(e.value) || 0).toFixed(2), entryValue(e).toFixed(2),
-        q(e.note), e.photo ? "Yes" : "No", q(e.by),
+        q(e.note), hasPhoto(e) ? "Yes" : "No", q(e.by),
         e.at ? q(new Date(e.at).toLocaleString("en-US")) : ""
       ].join(","));
     });
@@ -1943,7 +2002,8 @@
         box(today.views || 0, "Views today") + box(views7, "Views last 7 days") +
         box(total.views || 0, "Views total") + box(total.entries || 0, "Entries saved") +
         box(total.ocr || 0, "Photos read") + box(total.ocr ? Math.round(100 * (total.ocrOk || 0) / total.ocr) + "%" : "—", "Photos that filled in") +
-        box(total.dup || 0, "Duplicates blocked");
+        box(total.dup || 0, "Duplicates blocked") +
+        (total.photoInline ? box(total.photoInline, "Photos slowing the page") : "");
     }).catch(function () {});
     db.ref("coupons/entries").once("value").then(function (snap) {
       adminAllEntries = [];
@@ -1957,9 +2017,9 @@
               adminAllEntries.push(e);
               var ps = perStore[store] || (perStore[store] = { n: 0, amt: 0, noPhoto: 0, last: 0 });
               ps.n++; ps.amt += (e.count || 0) * (e.value || 0);
-              if (!e.photo) ps.noPhoto++;
+              if (!hasPhoto(e)) ps.noPhoto++;
               if ((e.at || 0) > ps.last) ps.last = e.at || 0;
-              if (ym === mk) {
+              if (ym === mk && !isPractice(e)) {
                 var tc = topCats[e.category] || (topCats[e.category] = { n: 0, amt: 0 });
                 tc.n += e.count || 0; tc.amt += (e.count || 0) * (e.value || 0);
               }
@@ -2004,7 +2064,7 @@
       $("adminEntries").querySelectorAll("[data-admdel]").forEach(function (b) {
         b.addEventListener("click", function () {
           var e = latest[Number(b.getAttribute("data-admdel"))];
-          db.ref("coupons/entries/" + e._store + "/" + e._ym + "/" + e._id).remove().then(function () {
+          removeEntry(e._store, e._ym, e).then(function () {
             showMsg($("adminEntryMsg"), "Deleted: store #" + e._store + ", ticket " + e.ticket + ".", "ok");
             renderAdmin();
           });
