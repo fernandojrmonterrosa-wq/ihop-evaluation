@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coupon Tracker 2027 — KMG Store Tools</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&display=swap" rel="stylesheet">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+    background: #f2f5fa;
+    color: #1c2b3a;
+    min-height: 100vh;
+    padding-bottom: 110px;
+  }
+  .exec-banner {
+    background: linear-gradient(135deg, #001E41 0%, #005EB8 78%, #2E7FC4 100%);
+    color: #fff; text-align: center; padding: 30px 18px 26px;
+    border-bottom: 5px solid #E31837;
+  }
+  .exec-logo { display: inline-block; background: #fff; border-radius: 14px; padding: 10px 22px 7px; box-shadow: 0 6px 22px rgba(0,0,0,.35); }
+  .exec-logo .word { font-family: 'Arial Rounded MT Bold','Arial Black',Arial,sans-serif; font-weight: 900; font-size: 44px; letter-spacing: 2px; color: #005EB8; line-height: 1; }
+  .exec-logo svg { display: block; margin: 1px auto 2px; }
+  .exec-banner h1 { font-size: 30px; font-weight: 800; margin: 16px 0 4px; letter-spacing: 1.6px; text-transform: uppercase; }
+  .exec-banner .sub { font-size: 13px; letter-spacing: 2.5px; text-transform: uppercase; color: #BCD9F7; font-weight: 700; }
+  .exec-banner .kmg { color: #FF5A6E; font-weight: 900; letter-spacing: 3px; font-size: 14px; margin-top: 2px; }
+  .exec-banner p { font-size: 15px; opacity: .94; max-width: 680px; margin: 10px auto 0; line-height: 1.5; }
+  @media (max-width: 640px) { .exec-logo .word { font-size: 34px; } .exec-banner h1 { font-size: 24px; } }
+
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 22px 16px 0; }
+
+  .card {
+    background: #fff;
+    border: 1px solid #e2e9f2;
+    border-radius: 10px;
+    padding: 22px 22px 24px;
+    box-shadow: 0 2px 12px rgba(11,37,69,.10);
+    margin-bottom: 20px;
+  }
+  .card h2 { color: #0B2545; font-size: 20px; font-weight: 800; margin-bottom: 4px; }
+  .card .sub { color: #5a6b7d; font-size: 14px; margin-bottom: 16px; }
+
+  label { display: block; font-weight: 600; font-size: 14px; color: #0b2545; margin-bottom: 6px; }
+  input, select, textarea {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1.5px solid #c4d0de;
+    border-radius: 9px;
+    font-size: 15px;
+    font-family: inherit;
+    background: #fbfcfe;
+    color: #1c2b3a;
+  }
+  input:focus, select:focus, textarea:focus {
+    outline: none; border-color: #E31837;
+    box-shadow: 0 0 0 3px rgba(227,24,55,.15);
+    background: #fff;
+  }
+  .field { margin-bottom: 16px; }
+  .controls { display: flex; gap: 14px; flex-wrap: wrap; }
+  .controls .field { flex: 1; min-width: 180px; margin-bottom: 0; }
+
+  /* District picker + store pills */
+  .district-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+  .district-btn {
+    border: 1.5px solid #0B2545; background: #fff; color: #0B2545;
+    border-radius: 999px; padding: 9px 18px; font-size: 14.5px; font-weight: 700; cursor: pointer;
+    font-family: inherit;
+  }
+  .district-btn.on { background: #0B2545; color: #fff; }
+  .store-pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .store-pill {
+    position: relative;
+    border: 1.5px solid #c4d0de; background: #fbfcfe; color: #0B2545;
+    border-radius: 999px; padding: 8px 14px; font-size: 14px; font-weight: 700; cursor: pointer;
+    font-family: inherit;
+  }
+  .store-pill small { display: block; font-weight: 600; font-size: 11.5px; color: #5a6b7d; }
+  .store-pill.on { background: #005DAA; border-color: #005DAA; color: #fff; }
+  .store-pill.on small { color: #d7e9fb; }
+  .pill-badge {
+    position: absolute; top: -8px; right: -6px;
+    background: #E31837; color: #fff;
+    font-size: 11px; font-weight: 800; line-height: 1;
+    border-radius: 999px; padding: 3px 7px;
+    box-shadow: 0 1px 4px rgba(0,0,0,.25);
+  }
+
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px; }
+  .tab-btn {
+    border: 1.5px solid #0B2545; background: #fff; color: #0B2545;
+    border-radius: 999px; padding: 8px 16px; font-size: 14px; font-weight: 700; cursor: pointer;
+    font-family: inherit;
+  }
+  .tab-btn.on { background: #0B2545; color: #fff; }
+  .tab-btn:hover { background: #eef4fb; }
+  .tab-btn.on:hover { background: #0B2545; }
+
+  .btn {
+    padding: 13px 22px;
+    border: none;
+    border-radius: 10px;
+    background: #0B2545;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: .3px;
+    font-family: inherit;
+  }
+  .btn:hover { background: #005DAA; }
+  .btn:disabled { opacity: .55; cursor: wait; }
+  .btn.ghost { background: transparent; color: #0B2545; border: 1.5px solid #0B2545; padding: 11px 18px; font-size: 14.5px; }
+  .btn.ghost:hover { background: #eef4fb; }
+  .btn.danger { background: #b3122e; padding: 7px 13px; font-size: 13px; border-radius: 8px; }
+  .btn.danger:hover { background: #E31837; }
+  .btn-row { display: flex; gap: 12px; flex-wrap: wrap; }
+
+  .msg { display: none; border-radius: 10px; padding: 13px 15px; font-size: 14.5px; margin-bottom: 16px; }
+  .msg.err { display: block; background: #fdecec; border: 1.5px solid #e31837; color: #8f0f22; }
+  .msg.ok { display: block; background: #e9f7ee; border: 1.5px solid #1e8e4f; color: #14532d; }
+  .msg.info { display: block; background: #eef4fb; border: 1.5px solid #005DAA; color: #0B2545; }
+
+  /* Category chips */
+  .chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px; }
+  .chip {
+    border: 1.5px solid #c4d0de; background: #fbfcfe; color: #0B2545;
+    border-radius: 999px; padding: 8px 14px; font-size: 13.5px; font-weight: 700; cursor: pointer;
+    font-family: inherit;
+  }
+  .chip.on { background: #0B2545; border-color: #0B2545; color: #fff; }
+
+  .photo-row { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; margin-bottom: 18px; }
+  .photo-row img.thumb { max-width: 220px; max-height: 160px; border-radius: 8px; border: 1.5px solid #c4d0de; display: none; }
+
+  /* Entries list */
+  .entry-item {
+    display: flex; gap: 14px; align-items: center;
+    border: 1px solid #e6edf5; border-radius: 10px;
+    padding: 10px 14px; margin-bottom: 10px; background: #fbfcfe; flex-wrap: wrap;
+  }
+  .entry-item img.ethumb { width: 64px; height: 64px; object-fit: cover; border-radius: 8px; border: 1.5px solid #c4d0de; }
+  .entry-main { flex: 1; min-width: 220px; font-size: 14px; }
+  .entry-main strong { color: #0B2545; }
+  .entry-meta { color: #5a6b7d; font-size: 12.5px; }
+  .nophoto-tag { display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: #fdf6e0; color: #8a6d00; border: 1px solid #e6cf7a; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: right; color: #0B2545; font-size: 12px; text-transform: uppercase; letter-spacing: .5px; padding: 8px 9px; border-bottom: 2.5px solid #0B2545; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  td { padding: 7px 9px; border-bottom: 1px solid #e6edf5; text-align: right; white-space: nowrap; }
+  tr:last-child td { border-bottom: none; }
+  tr.total-row td { font-weight: 800; color: #0B2545; background: #eef4fb; border-top: 2px solid #0B2545; }
+  tr.missing-row td { background: #fdf3f3; color: #9a5b5b; }
+  .miss-tag { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: #fdecec; color: #b3122e; }
+  tr.diff-bad td { background: #fdecec; color: #8f0f22; font-weight: 700; }
+  .table-scroll { overflow-x: auto; }
+  .empty-note { text-align: center; color: #5a6b7d; font-size: 15.5px; padding: 22px 10px; }
+  .hidden { display: none !important; }
+
+  /* Photos tab */
+  .photo-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 14px; }
+  .photo-card {
+    border: 1.5px solid #e2e9f2; border-radius: 10px; padding: 16px;
+    background: #fbfcfe; cursor: pointer;
+  }
+  .photo-card:hover { border-color: #005DAA; }
+  .photo-card.on { border-color: #005DAA; background: #eef4fb; }
+  .photo-card h3 { color: #0B2545; font-size: 16.5px; margin-bottom: 2px; }
+  .photo-card .city { color: #5a6b7d; font-size: 13px; margin-bottom: 10px; }
+  .pill { display: inline-block; padding: 3px 11px; border-radius: 999px; font-size: 12px; font-weight: 800; }
+  .pill.green { background: #e9f7ee; color: #14532d; border: 1px solid #1e8e4f; }
+  .pill.yellow { background: #fdf6e0; color: #8a6d00; border: 1px solid #e6cf7a; }
+  .photo-card .count-line { margin-top: 10px; font-size: 13.5px; color: #1c2b3a; }
+  .photo-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 14px; margin-top: 6px; }
+  .photo-cell { border: 1px solid #e6edf5; border-radius: 10px; overflow: hidden; background: #fff; }
+  .photo-cell img { width: 100%; height: 150px; object-fit: cover; display: block; }
+  .photo-cell .cap { padding: 8px 10px; font-size: 12.5px; color: #1c2b3a; }
+  .photo-cell .cap strong { color: #0B2545; }
+  .check-row { display: flex; align-items: center; gap: 9px; font-size: 14.5px; font-weight: 600; color: #0B2545; }
+  .check-row input { width: auto; }
+
+  /* Compare district panels */
+  .vs-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 20px; }
+  @media (max-width: 700px) { .vs-grid { grid-template-columns: 1fr; } }
+  .vs-panel { border: 1.5px solid #e2e9f2; border-radius: 10px; padding: 18px; background: #fbfcfe; text-align: center; }
+  .vs-panel h3 { color: #0B2545; font-size: 17px; margin-bottom: 8px; }
+  .vs-panel .big { font-size: 34px; font-weight: 800; color: #0B2545; line-height: 1.1; }
+  .vs-panel .lbl { font-size: 12px; text-transform: uppercase; letter-spacing: .6px; color: #5a6b7d; font-weight: 700; }
+  .vs-panel .val { margin-top: 8px; font-size: 19px; font-weight: 800; color: #005DAA; }
+  .month-nav { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+  .month-nav .mname { font-size: 17px; font-weight: 800; color: #0B2545; }
+
+  /* Recap stat cards */
+  .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 20px; }
+  .stat-card { border: 1.5px solid #e2e9f2; border-radius: 10px; padding: 18px; background: #fbfcfe; text-align: center; }
+  .stat-card .big { font-size: 32px; font-weight: 800; color: #0B2545; line-height: 1.15; }
+  .stat-card .lbl { font-size: 12px; text-transform: uppercase; letter-spacing: .6px; color: #5a6b7d; font-weight: 700; margin-top: 4px; }
+  .stat-card.warn .big { color: #b3122e; }
+  .recap-block { margin-bottom: 26px; }
+  .recap-block h3 { color: #0B2545; font-size: 16.5px; font-weight: 800; margin-bottom: 10px; }
+
+  .exec-footer {
+    text-align: center;
+    padding: 28px 16px 4px;
+    color: #0B2545;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+  }
+  .exec-footer .rule { width: 64px; height: 3px; background: #E31837; border-radius: 2px; margin: 0 auto 12px; }
+
+  /* KMG standard pills */
+  #kmg-home-btn {
+    position: fixed; left: 14px; bottom: 14px; z-index: 9999;
+    background: linear-gradient(135deg, #2f9df4, #005daa);
+    color: #fff; text-decoration: none;
+    padding: 10px 16px; border-radius: 999px;
+    font-size: 13.5px; font-weight: 700; line-height: 1.25;
+    box-shadow: 0 4px 14px rgba(0,93,170,.45);
+    text-align: center;
+  }
+  #kmg-help-btn {
+    position: fixed; right: 14px; bottom: 14px; z-index: 9999;
+    background: #d22630;
+    color: #fff; text-decoration: none;
+    padding: 10px 16px; border-radius: 999px;
+    font-size: 13.5px; font-weight: 700; line-height: 1.25;
+    box-shadow: 0 4px 14px rgba(210,38,48,.45);
+    text-align: center;
+  }
+  #kmg-home-btn small, #kmg-help-btn small { display: block; font-weight: 400; font-size: 11px; opacity: .9; }
+  /* PIN gate (same pattern as Birthday Club Signups) */
+  .gate { max-width: 460px; margin: 26px auto 0; text-align: center; }
+  .gate .lock { font-size: 44px; margin-bottom: 8px; }
+  .gate h2 { margin-bottom: 6px; }
+  .gate .sub { color: #5a6b7d; font-size: 14px; margin-bottom: 18px; }
+  .gate .btn { width: 100%; }
+  .gate label { text-align: left; }
+  input.pin { text-align: center; font-size: 22px; letter-spacing: .35em; }
+  /* Artifact lettering: heavy condensed caps display + bold sans headings */
+  .exec-banner h1 { font-family: 'Bebas Neue','Arial Narrow',sans-serif; font-weight: 400; font-size: 58px; letter-spacing: 2px; line-height: .95; }
+  .exec-banner .eyebrow { font-size: 12.5px; letter-spacing: 3.5px; text-transform: uppercase; color: #BCD9F7; font-weight: 600; margin-top: 18px; }
+  .exec-banner .tagline { font-size: 12px; letter-spacing: 3px; text-transform: uppercase; color: #EAF3FD; font-weight: 600; margin-top: 8px; }
+  h2 { font-weight: 800; letter-spacing: .2px; }
+  .stat-card .big { font-family: 'Bebas Neue','Arial Narrow',sans-serif; font-weight: 400; font-size: 40px; letter-spacing: 1px; }
+  .tab-btn { font-weight: 700; }
+</style>
+</head>
+<body>
+
+<div class="exec-banner">
+  <div class="exec-logo">
+    <div class="word">IHOP</div>
+    <svg width="86" height="14" viewBox="0 0 86 14" aria-hidden="true"><path d="M6 3 Q43 16 80 3" stroke="#E31837" stroke-width="4" fill="none" stroke-linecap="round"/><circle cx="80" cy="3" r="3.4" fill="#E31837"/></svg>
+  </div>
+  <div class="eyebrow">KMG Group · Daily Coupon Proof</div>
+  <h1>Coupon<br>Tracker 2027</h1>
+  <div class="tagline">Execution · Accountability · Results</div>
+  <p>Track every coupon and discount — with photos and receipts. Count starts Jan 4, 2027. Practice until then.</p>
+</div>
+
+<div class="wrap">
+
+  <!-- ===== PIN: create ===== -->
+  <div class="card gate hidden" id="pinCreateScreen">
+    <div class="lock">🔑</div>
+    <h2>Create the Team PIN</h2>
+    <p class="sub">Choose a 4–6 digit PIN for the Coupon Tracker. Mike and Maria will use this same PIN.</p>
+    <div id="pinCreateMsg" class="msg"></div>
+    <form id="pinCreateForm" novalidate>
+      <div class="field">
+        <label for="pinNew">PIN</label>
+        <input class="pin" type="password" id="pinNew" inputmode="numeric" autocomplete="new-password" maxlength="6" placeholder="••••">
+      </div>
+      <div class="field">
+        <label for="pinConfirm">Confirm PIN</label>
+        <input class="pin" type="password" id="pinConfirm" inputmode="numeric" autocomplete="new-password" maxlength="6" placeholder="••••">
+      </div>
+      <button class="btn" id="pinCreateBtn" type="submit">Save PIN &amp; Continue</button>
+    </form>
+  </div>
+
+  <!-- ===== PIN: enter ===== -->
+  <div class="card gate" id="pinEnterScreen">
+    <div class="lock">🔑</div>
+    <h2>Enter Your PIN</h2>
+    <p class="sub">This tracker stays locked until you enter the team PIN.</p>
+    <button class="btn" id="googleBtnEnter" type="button" style="background:#fff;color:#0B2545;border:2px solid #0B2545;margin-bottom:10px">Sign in with Google (owner)</button>
+    <p class="sub" style="margin:0 0 12px">The owner's Gmail opens the tracker with no PIN. Everyone else uses the team PIN below.</p>
+    <div id="pinEnterMsg" class="msg"></div>
+    <form id="pinEnterForm" novalidate>
+      <div class="field">
+        <label for="pinEntry">PIN</label>
+        <input class="pin" type="password" id="pinEntry" inputmode="numeric" autocomplete="off" maxlength="6" placeholder="••••">
+      </div>
+      <button class="btn" id="pinEnterBtn" type="submit">Unlock</button>
+    </form>
+  </div>
+
+  <!-- ===== Tracker (only after PIN unlock) ===== -->
+  <div id="appScreen" class="hidden">
+
+  <div class="card">
+    <label>District</label>
+    <div class="district-row" id="districtRow">
+      <button class="district-btn on" data-district="both" type="button">Both Districts</button>
+      <button class="district-btn" data-district="jose" type="button">Jose Monterrosa</button>
+      <button class="district-btn" data-district="maria" type="button">Maria Torres</button>
+    </div>
+    <label>Store</label>
+    <div class="store-pills" id="storePills"></div>
+    <div class="controls" style="margin-top:16px;">
+      <div class="field">
+        <label for="monthSel">Month</label>
+        <select id="monthSel"></select>
+      </div>
+      <div class="field" style="flex:0 0 auto; align-self:flex-end;">
+        <button class="btn ghost" id="refreshBtn" type="button">&#8635; Refresh</button>
+      </div>
+    </div>
+    <div class="tabs" id="tabs">
+      <button class="tab-btn on" data-tab="add" type="button">Add</button>
+      <button class="tab-btn" data-tab="grid" type="button">Grid</button>
+      <button class="tab-btn" data-tab="photos" type="button">Photos</button>
+      <button class="tab-btn" data-tab="compare" type="button">Compare</button>
+      <button class="tab-btn" data-tab="recap" type="button">Recap</button>
+    </div>
+  </div>
+
+  <!-- ============ TAB: ADD ============ -->
+  <div class="card" id="tab-add">
+    <h2>Add Coupons</h2>
+    <p class="sub">One entry per ticket. Pick the category, attach a photo of the coupon or receipt as proof, and save.</p>
+    <div class="msg" id="addMsg"></div>
+    <div class="controls" style="margin-bottom:16px;">
+      <div class="field">
+        <label for="dateInput">Date</label>
+        <input type="date" id="dateInput">
+      </div>
+      <div class="field">
+        <label for="ticketInput">Ticket number</label>
+        <input type="text" id="ticketInput" placeholder="e.g. 123456">
+      </div>
+      <div class="field">
+        <label for="byInput">Your name</label>
+        <input type="text" id="byInput" placeholder="Who is entering this?">
+      </div>
+    </div>
+    <div class="controls" style="margin-bottom:16px;">
+      <div class="field">
+        <label for="countInput"># of coupons</label>
+        <input type="number" id="countInput" min="1" step="1" value="1" inputmode="numeric">
+      </div>
+      <div class="field">
+        <label for="valueInput">$ value per coupon</label>
+        <input type="number" id="valueInput" min="0" step="0.01" placeholder="0.00" inputmode="decimal">
+      </div>
+      <div class="field">
+        <label for="noteInput">Note (optional)</label>
+        <input type="text" id="noteInput" placeholder="Anything to remember">
+      </div>
+    </div>
+    <label>Category</label>
+    <div class="chips" id="catChips"></div>
+    <label>Photo (coupon or receipt)</label>
+    <div class="photo-row">
+      <div class="field" style="flex:1; min-width:230px; margin-bottom:0;">
+        <input type="file" id="photoInput" accept="image/*" capture="environment">
+      </div>
+      <img class="thumb" id="photoThumb" alt="Coupon photo preview">
+      <button class="btn ghost hidden" id="photoRemove" type="button">Remove photo</button>
+    </div>
+    <div class="btn-row">
+      <button class="btn" id="saveBtn" type="button">Save Entry</button>
+      <button class="btn ghost" id="saveAnotherBtn" type="button">Save &amp; Add Another</button>
+    </div>
+    <h2 style="margin-top:28px;">Entries — <span id="entriesTitle"></span></h2>
+    <p class="sub" id="entriesSub"></p>
+    <div id="entriesList"></div>
+  </div>
+
+  <!-- ============ TAB: GRID ============ -->
+  <div class="card hidden" id="tab-grid">
+    <h2>Month Grid</h2>
+    <p class="sub" id="gridSub"></p>
+    <div class="table-scroll" id="gridWrap"></div>
+  </div>
+
+  <!-- ============ TAB: PHOTOS ============ -->
+  <div class="card hidden" id="tab-photos">
+    <h2>Photo Proof</h2>
+    <p class="sub">Every store should have photo proof for its coupons. Tap a store to see its photos.</p>
+    <div class="controls" style="margin-bottom:16px;">
+      <div class="field">
+        <label for="ticketSearch">Search by ticket number</label>
+        <input type="text" id="ticketSearch" placeholder="Type a ticket number">
+      </div>
+      <div class="field" style="flex:0 0 auto; align-self:flex-end;">
+        <label class="check-row"><input type="checkbox" id="noPhotoOnly"> Only show no-photo</label>
+      </div>
+    </div>
+    <div class="photo-cards" id="photoCards"></div>
+    <div id="photoDetail" style="margin-top:22px;"></div>
+  </div>
+
+  <!-- ============ TAB: COMPARE ============ -->
+  <div class="card hidden" id="tab-compare">
+    <h2>Compare</h2>
+    <div class="month-nav">
+      <button class="btn ghost" id="cmpPrev" type="button">&#9664; Prev</button>
+      <span class="mname" id="cmpMonthName"></span>
+      <button class="btn ghost" id="cmpNext" type="button">Next &#9654;</button>
+    </div>
+    <div class="vs-grid" id="vsGrid"></div>
+    <div class="recap-block">
+      <h3>By Store</h3>
+      <div class="table-scroll" id="cmpStoreWrap"></div>
+    </div>
+    <div class="recap-block">
+      <h3>Tray Compare — Store <span id="trayStoreName"></span></h3>
+      <p class="sub">Physical counts (from entries) vs. Tray counts for the selected store and month. Any difference is highlighted.</p>
+      <div id="trayWrap"></div>
+    </div>
+  </div>
+
+  <!-- ============ TAB: RECAP ============ -->
+  <div class="card hidden" id="tab-recap">
+    <h2>Month Recap</h2>
+    <p class="sub" id="recapSub"></p>
+    <div class="stat-grid" id="recapStats"></div>
+    <div class="recap-block">
+      <h3>By Store</h3>
+      <div class="table-scroll" id="recapStoreWrap"></div>
+    </div>
+    <div class="recap-block">
+      <h3>By Category</h3>
+      <div class="table-scroll" id="recapCatWrap"></div>
+    </div>
+    <button class="btn" id="csvBtn" type="button">&#8681; Download CSV</button>
+  </div>
+
+  </div><!-- /appScreen -->
+
+</div>
+
+<div class="exec-footer"><div class="rule"></div>Great People. Great Service. Great IHOP.</div>
+
+<a id="kmg-home-btn" href="home.html">🏠 Home<small>Back to Store Tools</small></a>
+<a id="kmg-help-btn" href="ayuda.html?app=coupon-tracker-2027">Need Help?<small>Report a website problem</small></a>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+  firebase.initializeApp({"apiKey": "AIzaSyDCkl_exvV_-rtb2P75AVjPxVG4Kwx1lNI", "authDomain": "ihop-stores-evalautions.web.app", "databaseURL": "https://ihop-stores-evalautions-default-rtdb.firebaseio.com", "projectId": "ihop-stores-evalautions", "storageBucket": "ihop-stores-evalautions.firebasestorage.app", "messagingSenderId": "621651767387", "appId": "1:621651767387:web:1597e798deec18b8decf7e"});
+  var auth = firebase.auth();
+  var db = firebase.database();
+
+  /* ================= Stores ================= */
+  var STORE_INFO = {
+    "496":  { city: "Leesburg",     district: "jose"  },
+    "580":  { city: "Sterling",     district: "jose"  },
+    "2010": { city: "Frederick",    district: "jose"  },
+    "3129": { city: "Ashburn",      district: "jose"  },
+    "3281": { city: "Winchester",   district: "jose"  },
+    "3616": { city: "Sterling",     district: "jose"  },
+    "3929": { city: "Mt Jackson",   district: "jose"  },
+    "3278": { city: "Westminster",  district: "maria" },
+    "3384": { city: "Frederick",    district: "maria" },
+    "3436": { city: "Mount Airy",   district: "maria" },
+    "3463": { city: "Bel Air",      district: "maria" },
+    "3535": { city: "Halethorpe",   district: "maria" },
+    "3556": { city: "Owings Mills", district: "maria" },
+    "3605": { city: "Eldersburg",   district: "maria" }
+  };
+  var STORES = Object.keys(STORE_INFO);
+  var BASE_CATS = ["RTO-FREE MEAL","RTO-20% OFF","Clipper Bogo","Clipper 20%","Meal Certificates","Mother's Day","Father's Day","C.M Free milkshake","LLS Bogo","Free meal Card Store","LLS 20%","Unknown free","VOG Short","Be Our guest","VOG Free Drink","VOG Free Entrée","VOG Free Pancake","Unknown coupon"];
+  var ALT_CATS = ["H.M 20% OFF","LLS $5 OFF","LLS BOGO","LLS KEF","LLS FREE SODA","LLS 20%","LLS SHORT STACK","WINTER/SPRING 20%","FREE ENTREE CARD","KEF CARD","FREE PANCAKES","OTHER IHOP","PancakeRev-Bday","PUMPKIN 20%","GC $20.00","20% FLYER","Meal Certificate"];
+  function defaultCats(store) {
+    return (store === "3281" || store === "3929") ? ALT_CATS.slice() : BASE_CATS.slice();
+  }
+
+  var MONTH_NAMES = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+  var MONTHS = [{ v: "2026-12", label: "Dec 2026 (practice)" }];
+  MONTH_NAMES.forEach(function (name, i) {
+    MONTHS.push({ v: "2027-" + pad(i + 1), label: name + " 2027" });
+  });
+
+  /* ================= State ================= */
+  var curDistrict = "both";
+  var curStore = "496";
+  var curMonth = defaultMonth();
+  var catCache = {};        // {store: [names]}
+  var categories = defaultCats(curStore);
+  var entriesByStore = {};  // {store: [{id, date, ticket, count, value, category, note, photo, by, at}]}
+  var trayNode = null;      // /couponsTray/{curStore}/{curMonth}
+  var selCategory = null;   // selected chip (category name) in Add tab
+  var addPhoto = null;      // data URL or null
+  var photoStore = null;    // store selected in Photos tab detail
+
+  /* ================= Helpers ================= */
+  function $(id) { return document.getElementById(id); }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function fmtDate(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function num(n) { return (Number(n) || 0).toLocaleString("en-US"); }
+  function money(n) {
+    return "$" + (Number(n) || 0).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+  function monthParts(mstr) { var p = mstr.split("-"); return { y: Number(p[0]), m: Number(p[1]) }; }
+  function monthLabel(mstr) {
+    for (var i = 0; i < MONTHS.length; i++) if (MONTHS[i].v === mstr) return MONTHS[i].label;
+    var p = monthParts(mstr);
+    return MONTH_NAMES[p.m - 1] + " " + p.y;
+  }
+  function daysInMonth(mstr) { var p = monthParts(mstr); return new Date(p.y, p.m, 0).getDate(); }
+  function defaultMonth() {
+    var now = new Date();
+    var cur = now.getFullYear() + "-" + pad(now.getMonth() + 1);
+    for (var i = 0; i < MONTHS.length; i++) if (MONTHS[i].v === cur) return cur;
+    return now.getFullYear() < 2027 ? "2026-12" : "2027-01";
+  }
+  // How many days of the month should have entries by now:
+  // past month = full month, current month = through today, future month = 0.
+  function expectedDayCount(mstr) {
+    var now = new Date();
+    var cur = now.getFullYear() + "-" + pad(now.getMonth() + 1);
+    if (mstr < cur) return daysInMonth(mstr);
+    if (mstr === cur) return now.getDate();
+    return 0;
+  }
+  function entryCoupons(e) { return Number(e && e.count) || 0; }
+  function entryValue(e) { return (Number(e && e.count) || 0) * (Number(e && e.value) || 0); }
+  function storeEntries(store) { return entriesByStore[store] || []; }
+  function storeTotals(store) {
+    var t = { coupons: 0, value: 0, entries: 0, withPhoto: 0, days: {} };
+    storeEntries(store).forEach(function (e) {
+      t.coupons += entryCoupons(e);
+      t.value += entryValue(e);
+      t.entries++;
+      if (e.photo) t.withPhoto++;
+      if (e.date) t.days[e.date] = true;
+    });
+    t.dayCount = Object.keys(t.days).length;
+    return t;
+  }
+  function districtStores(d) {
+    if (d === "both") return STORES.slice();
+    return STORES.filter(function (s) { return STORE_INFO[s].district === d; });
+  }
+  function showMsg(el, text, kind) {
+    el.className = "msg " + kind;
+    el.textContent = text;
+    if (!text) el.className = "msg";
+  }
+
+  /* ================= Loading ================= */
+  function loadCategories(store) {
+    if (catCache[store]) return Promise.resolve(catCache[store]);
+    return db.ref("coupons/categories/" + store).once("value").then(function (snap) {
+      var v = snap.val();
+      var out = null;
+      if (Array.isArray(v) && v.length) out = v.slice();
+      else if (v && typeof v === "object") { // tolerate object-shaped arrays
+        var arr = [];
+        Object.keys(v).sort(function (a, b) { return Number(a) - Number(b); }).forEach(function (k) { arr.push(v[k]); });
+        if (arr.length) out = arr;
+      }
+      if (!out) out = defaultCats(store);
+      catCache[store] = out;
+      return out;
+    }).catch(function () {
+      catCache[store] = defaultCats(store);
+      return catCache[store];
+    });
+  }
+
+  function loadEntriesAll() {
+    var jobs = STORES.map(function (s) {
+      return db.ref("coupons/entries/" + s + "/" + curMonth).once("value").then(function (snap) {
+        var v = snap.val() || {};
+        var list = Object.keys(v).map(function (id) {
+          var e = v[id] || {};
+          e.id = id;
+          return e;
+        });
+        list.sort(function (a, b) {
+          var da = a.date || "", dbb = b.date || "";
+          if (da !== dbb) return da < dbb ? 1 : -1;
+          return (Number(b.at) || 0) - (Number(a.at) || 0);
+        });
+        entriesByStore[s] = list;
+      }).catch(function () { entriesByStore[s] = []; });
+    });
+    return Promise.all(jobs);
+  }
+
+  function loadTray() {
+    return db.ref("couponsTray/" + curStore + "/" + curMonth).once("value").then(function (snap) {
+      trayNode = snap.val();
+    }).catch(function () { trayNode = null; });
+  }
+
+  function refreshAll() {
+    return loadCategories(curStore).then(function (cats) {
+      categories = cats;
+      if (!selCategory || categories.indexOf(selCategory) === -1) selCategory = categories[0] || null;
+      return Promise.all([loadEntriesAll(), loadTray()]);
+    }).then(function () { renderAll(); });
+  }
+
+  /* ================= Pickers ================= */
+  function renderStorePills() {
+    var wrap = $("storePills");
+    wrap.innerHTML = "";
+    districtStores(curDistrict).forEach(function (s) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "store-pill" + (s === curStore ? " on" : "");
+      var t = storeTotals(s);
+      b.innerHTML = "#" + esc(s) + "<small>" + esc(STORE_INFO[s].city) + "</small>" +
+        (t.coupons ? '<span class="pill-badge">' + num(t.coupons) + "</span>" : "");
+      b.addEventListener("click", function () {
+        curStore = s;
+        photoStore = null;
+        loadCategories(curStore).then(function (cats) {
+          categories = cats;
+          if (!selCategory || categories.indexOf(selCategory) === -1) selCategory = categories[0] || null;
+          return loadTray();
+        }).then(function () { renderAll(); });
+      });
+      wrap.appendChild(b);
+    });
+  }
+
+  /* ================= Add tab ================= */
+  function renderChips() {
+    var wrap = $("catChips");
+    wrap.innerHTML = "";
+    categories.forEach(function (name) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip" + (name === selCategory ? " on" : "");
+      b.textContent = name;
+      b.addEventListener("click", function () { selCategory = name; renderChips(); });
+      wrap.appendChild(b);
+    });
+  }
+
+  function updateAddPhotoUI() {
+    var img = $("photoThumb");
+    if (addPhoto) {
+      img.src = addPhoto;
+      img.style.display = "block";
+      $("photoRemove").classList.remove("hidden");
+    } else {
+      img.removeAttribute("src");
+      img.style.display = "none";
+      $("photoRemove").classList.add("hidden");
+    }
+  }
+
+  // Compress the picked photo before storing it. NOTE: RTDB is not built for
+  // large blobs — a single node should stay well under ~10 MB, and the whole
+  // database is metered on the Blaze plan. Max 1200px wide JPEG at ~0.8
+  // quality keeps one entry's photo to roughly 150–400 KB.
+  function handlePhotoFile(file) {
+    if (!file) return;
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function () {
+      var scale = Math.min(1, 1200 / img.width);
+      var w = Math.round(img.width * scale);
+      var h = Math.round(img.height * scale);
+      var canvas = document.createElement("canvas");
+      canvas.width = w; canvas.height = h;
+      canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(url);
+      addPhoto = canvas.toDataURL("image/jpeg", 0.8);
+      updateAddPhotoUI();
+    };
+    img.onerror = function () {
+      URL.revokeObjectURL(url);
+      showMsg($("addMsg"), "That photo could not be read. Try another image.", "err");
+    };
+    img.src = url;
+  }
+
+  function renderEntriesList() {
+    $("entriesTitle").textContent = "Store #" + curStore + " " + STORE_INFO[curStore].city + " — " + monthLabel(curMonth);
+    var list = storeEntries(curStore);
+    var t = storeTotals(curStore);
+    $("entriesSub").textContent = list.length + " entries · " + num(t.coupons) + " coupons · " + money(t.value) + " total value this month.";
+    var wrap = $("entriesList");
+    if (!list.length) {
+      wrap.innerHTML = '<p class="empty-note">No entries yet for this store and month.</p>';
+      return;
+    }
+    wrap.innerHTML = "";
+    list.forEach(function (e) {
+      var item = document.createElement("div");
+      item.className = "entry-item";
+      var left = "";
+      if (e.photo) left = '<img class="ethumb" src="' + e.photo + '" alt="Coupon photo">';
+      var meta = [];
+      if (e.by) meta.push("by " + esc(e.by));
+      if (e.at) meta.push(new Date(e.at).toLocaleString("en-US"));
+      if (e.note) meta.push("Note: " + esc(e.note));
+      item.innerHTML = left +
+        '<div class="entry-main"><strong>' + esc(e.date || "") + "</strong> · Ticket <strong>" + esc(e.ticket || "—") + "</strong> · " +
+        esc(e.category || "") + "<br>" + num(entryCoupons(e)) + " coupon" + (entryCoupons(e) === 1 ? "" : "s") +
+        " × " + money(e.value) + " = <strong>" + money(entryValue(e)) + "</strong>" +
+        (e.photo ? "" : ' &nbsp;<span class="nophoto-tag">No photo</span>') +
+        (meta.length ? '<div class="entry-meta">' + meta.join(" · ") + "</div>" : "") +
+        "</div>";
+      var del = document.createElement("button");
+      del.type = "button";
+      del.className = "btn danger";
+      del.textContent = "Delete";
+      del.addEventListener("click", function () { deleteEntry(e); });
+      item.appendChild(del);
+      wrap.appendChild(item);
+    });
+  }
+
+  function deleteEntry(e) {
+    if (!window.confirm("Delete this entry? Ticket " + (e.ticket || "—") + " · " + (e.category || "") + " · " + (e.date || ""))) return;
+    db.ref("coupons/entries/" + curStore + "/" + curMonth + "/" + e.id).remove().then(function () {
+      entriesByStore[curStore] = storeEntries(curStore).filter(function (x) { return x.id !== e.id; });
+      showMsg($("addMsg"), "Entry deleted.", "ok");
+      renderAll();
+    }).catch(function (err) {
+      showMsg($("addMsg"), "Delete failed: " + (err && err.message ? err.message : err), "err");
+    });
+  }
+
+  function saveEntry(keepGoing) {
+    var dateStr = $("dateInput").value;
+    if (!dateStr) { showMsg($("addMsg"), "Pick a date first.", "err"); return; }
+    var ticket = $("ticketInput").value.trim();
+    if (!ticket) { showMsg($("addMsg"), "Enter the ticket number.", "err"); return; }
+    if (!selCategory) { showMsg($("addMsg"), "Pick a category.", "err"); return; }
+    var count = parseInt($("countInput").value, 10);
+    if (isNaN(count) || count < 1) count = 1;
+    var value = parseFloat($("valueInput").value);
+    if (isNaN(value) || value < 0) value = 0;
+    var rec = {
+      date: dateStr,
+      ticket: ticket,
+      count: count,
+      value: value,
+      category: selCategory,
+      note: $("noteInput").value.trim(),
+      photo: addPhoto || null,
+      by: $("byInput").value.trim(),
+      at: firebase.database.ServerValue.TIMESTAMP
+    };
+    var monthKey = dateStr.slice(0, 7);
+    var btns = [$("saveBtn"), $("saveAnotherBtn")];
+    btns.forEach(function (b) { b.disabled = true; });
+    var ref = db.ref("coupons/entries/" + curStore + "/" + monthKey).push();
+    ref.set(rec).then(function () {
+      btns.forEach(function (b) { b.disabled = false; });
+      if (monthKey === curMonth) {
+        var local = {
+          id: ref.key, date: rec.date, ticket: rec.ticket, count: rec.count, value: rec.value,
+          category: rec.category, note: rec.note, photo: rec.photo, by: rec.by, at: Date.now()
+        };
+        entriesByStore[curStore] = [local].concat(storeEntries(curStore));
+      }
+      showMsg($("addMsg"), "Saved store #" + curStore + " — ticket " + ticket + " (" + num(count) + " × " + money(value) + ")." +
+        (monthKey !== curMonth ? " It was saved under " + monthLabel(monthKey) + ", the month of its date." : ""), "ok");
+      if (keepGoing) {
+        $("ticketInput").value = "";
+        $("countInput").value = "1";
+        $("valueInput").value = "";
+        $("noteInput").value = "";
+        addPhoto = null;
+        $("photoInput").value = "";
+        updateAddPhotoUI();
+        $("ticketInput").focus();
+      }
+      renderAll();
+    }).catch(function (err) {
+      btns.forEach(function (b) { b.disabled = false; });
+      showMsg($("addMsg"), "Save failed: " + (err && err.message ? err.message : err), "err");
+    });
+  }
+
+  function renderAdd() {
+    renderChips();
+    updateAddPhotoUI();
+    renderEntriesList();
+  }
+
+  /* ================= Grid tab ================= */
+  function gridCategories() {
+    var cols = categories.slice();
+    storeEntries(curStore).forEach(function (e) {
+      if (e.category && cols.indexOf(e.category) === -1) cols.push(e.category);
+    });
+    return cols;
+  }
+
+  function renderGrid() {
+    var cols = gridCategories();
+    $("gridSub").textContent = "Store #" + curStore + " " + STORE_INFO[curStore].city + " — " + monthLabel(curMonth) + ". Coupon counts by category per day, from ticket entries.";
+    var byDay = {}; // {date: {category: count}}
+    storeEntries(curStore).forEach(function (e) {
+      if (!e.date) return;
+      if (!byDay[e.date]) byDay[e.date] = {};
+      byDay[e.date][e.category] = (byDay[e.date][e.category] || 0) + entryCoupons(e);
+    });
+    var dim = daysInMonth(curMonth);
+    var exp = expectedDayCount(curMonth);
+    var colTotals = cols.map(function () { return 0; });
+    var html = "<table><thead><tr><th>Day</th>";
+    cols.forEach(function (name) { html += "<th>" + esc(name) + "</th>"; });
+    html += "<th>Total</th></tr></thead><tbody>";
+    var grand = 0;
+    for (var d = 1; d <= dim; d++) {
+      var dateStr = curMonth + "-" + pad(d);
+      var rec = byDay[dateStr] || null;
+      var missing = !rec && d <= exp;
+      html += "<tr" + (missing ? ' class="missing-row"' : "") + "><td>" + esc(dateStr) + "</td>";
+      if (rec) {
+        var rowTotal = 0;
+        cols.forEach(function (name, idx) {
+          var v = rec[name] || 0;
+          colTotals[idx] += v; rowTotal += v;
+          html += "<td>" + (v ? num(v) : "—") + "</td>";
+        });
+        grand += rowTotal;
+        html += "<td><strong>" + num(rowTotal) + "</strong></td>";
+      } else {
+        cols.forEach(function () { html += "<td>—</td>"; });
+        html += "<td>" + (missing ? '<span class="miss-tag">Missing</span>' : "—") + "</td>";
+      }
+      html += "</tr>";
+    }
+    html += '<tr class="total-row"><td>Total</td>';
+    colTotals.forEach(function (v) { html += "<td>" + num(v) + "</td>"; });
+    html += "<td>" + num(grand) + "</td></tr>";
+    html += "</tbody></table>";
+    $("gridWrap").innerHTML = html;
+  }
+
+  /* ================= Photos tab ================= */
+  function photoFilters() {
+    return {
+      q: $("ticketSearch").value.trim().toLowerCase(),
+      noPhotoOnly: $("noPhotoOnly").checked
+    };
+  }
+  function entryMatchesFilters(e, f) {
+    if (f.q && String(e.ticket || "").toLowerCase().indexOf(f.q) === -1) return false;
+    if (f.noPhotoOnly && e.photo) return false;
+    return true;
+  }
+
+  function renderPhotos() {
+    var wrap = $("photoCards");
+    wrap.innerHTML = "";
+    districtStores(curDistrict).forEach(function (s) {
+      var t = storeTotals(s);
+      var card = document.createElement("div");
+      card.className = "photo-card" + (s === photoStore ? " on" : "");
+      card.innerHTML = "<h3>#" + esc(s) + "</h3><div class=\"city\">" + esc(STORE_INFO[s].city) + "</div>" +
+        (t.withPhoto > 0
+          ? '<span class="pill green">Has photos</span>'
+          : '<span class="pill yellow">No photo</span>') +
+        '<div class="count-line">' + num(t.coupons) + " coupons · " + t.entries + " entries · " + t.withPhoto + " with photo</div>";
+      card.addEventListener("click", function () {
+        photoStore = (photoStore === s) ? null : s;
+        renderPhotos();
+      });
+      wrap.appendChild(card);
+    });
+    renderPhotoDetail();
+  }
+
+  function renderPhotoDetail() {
+    var wrap = $("photoDetail");
+    if (!photoStore) {
+      wrap.innerHTML = "";
+      return;
+    }
+    var f = photoFilters();
+    var list = storeEntries(photoStore).filter(function (e) { return entryMatchesFilters(e, f); });
+    var head = "<h3 style=\"color:#0B2545;font-size:16.5px;margin-bottom:10px;\">Store #" + esc(photoStore) + " " +
+      esc(STORE_INFO[photoStore].city) + " — " + list.length + " matching entries</h3>";
+    if (!list.length) {
+      wrap.innerHTML = head + '<p class="empty-note">No entries match the current search.</p>';
+      return;
+    }
+    var html = head + '<div class="photo-gallery">';
+    list.forEach(function (e) {
+      html += '<div class="photo-cell">';
+      if (e.photo) html += '<img src="' + e.photo + '" alt="Coupon photo">';
+      html += '<div class="cap"><strong>' + esc(e.date || "") + "</strong> · Ticket <strong>" + esc(e.ticket || "—") + "</strong><br>" +
+        esc(e.category || "") + " · " + num(entryCoupons(e)) + " × " + money(e.value) +
+        (e.photo ? "" : '<br><span class="nophoto-tag">No photo</span>') + "</div></div>";
+    });
+    html += "</div>";
+    wrap.innerHTML = html;
+  }
+
+  /* ================= Compare tab ================= */
+  function renderCompare() {
+    $("cmpMonthName").textContent = monthLabel(curMonth);
+    $("trayStoreName").textContent = "#" + curStore + " " + STORE_INFO[curStore].city;
+    var jose = { coupons: 0, value: 0 }, maria = { coupons: 0, value: 0 };
+    STORES.forEach(function (s) {
+      var t = storeTotals(s);
+      var bucket = STORE_INFO[s].district === "jose" ? jose : maria;
+      bucket.coupons += t.coupons;
+      bucket.value += t.value;
+    });
+    $("vsGrid").innerHTML =
+      '<div class="vs-panel"><h3>Jose Monterrosa</h3><div class="big">' + num(jose.coupons) + '</div><div class="lbl">Coupons</div><div class="val">' + money(jose.value) + '</div><div class="lbl">Coupon value</div></div>' +
+      '<div class="vs-panel"><h3>Maria Torres</h3><div class="big">' + num(maria.coupons) + '</div><div class="lbl">Coupons</div><div class="val">' + money(maria.value) + '</div><div class="lbl">Coupon value</div></div>';
+
+    var scope = districtStores(curDistrict);
+    var scopeTotal = 0;
+    scope.forEach(function (s) { scopeTotal += storeTotals(s).coupons; });
+    var html = "<table><thead><tr><th>Store</th><th>Coupons</th><th>Value</th><th>Share %</th></tr></thead><tbody>";
+    var cT = 0, vT = 0;
+    scope.forEach(function (s) {
+      var t = storeTotals(s);
+      cT += t.coupons; vT += t.value;
+      var share = scopeTotal ? (t.coupons / scopeTotal * 100) : 0;
+      html += "<tr><td>#" + esc(s) + " " + esc(STORE_INFO[s].city) + "</td><td>" + num(t.coupons) + "</td><td>" + money(t.value) + "</td><td>" + share.toFixed(1) + "%</td></tr>";
+    });
+    html += '<tr class="total-row"><td>Total</td><td>' + num(cT) + "</td><td>" + money(vT) + "</td><td>" + (scopeTotal ? "100.0%" : "—") + "</td></tr>";
+    html += "</tbody></table>";
+    $("cmpStoreWrap").innerHTML = html;
+    renderTray();
+  }
+
+  function renderTray() {
+    var wrap = $("trayWrap");
+    if (!trayNode || typeof trayNode !== "object") {
+      wrap.innerHTML = '<p class="empty-note">Tray data pending for this store/month.</p>';
+      return;
+    }
+    var cats = gridCategories();
+    // Physical totals by category name, from entries.
+    var phys = {};
+    storeEntries(curStore).forEach(function (e) {
+      if (!e.category) return;
+      phys[e.category] = (phys[e.category] || 0) + entryCoupons(e);
+    });
+    // Tray node is keyed by category name; also tolerate index keys
+    // (index into the store's category list, as in the daily-count build).
+    var trayByName = {};
+    var seen = {};
+    Object.keys(trayNode).forEach(function (k) {
+      if (/^\d+$/.test(k)) {
+        var nm = categories[Number(k)];
+        if (nm) { trayByName[nm] = (trayByName[nm] || 0) + (Number(trayNode[k]) || 0); seen[nm] = true; }
+      } else {
+        trayByName[k] = (trayByName[k] || 0) + (Number(trayNode[k]) || 0);
+        seen[k] = true;
+      }
+    });
+    var allNames = cats.slice();
+    Object.keys(trayByName).forEach(function (n) { if (allNames.indexOf(n) === -1) allNames.push(n); });
+    var html = "<table><thead><tr><th>Category</th><th>Physical</th><th>Tray</th><th>Difference</th></tr></thead><tbody>";
+    var pT = 0, tT = 0;
+    allNames.forEach(function (name) {
+      var p = phys[name] || 0, t = seen[name] ? (trayByName[name] || 0) : 0;
+      var diff = p - t;
+      pT += p; tT += t;
+      html += "<tr" + (diff !== 0 ? ' class="diff-bad"' : "") + "><td>" + esc(name) + "</td><td>" + num(p) + "</td><td>" + num(t) + "</td><td>" + (diff > 0 ? "+" : "") + num(diff) + "</td></tr>";
+    });
+    var dT = pT - tT;
+    html += '<tr class="total-row"><td>Total</td><td>' + num(pT) + "</td><td>" + num(tT) + "</td><td>" + (dT > 0 ? "+" : "") + num(dT) + "</td></tr>";
+    html += "</tbody></table>";
+    wrap.innerHTML = html;
+  }
+
+  /* ================= Recap tab ================= */
+  function scopedEntries() {
+    var out = [];
+    districtStores(curDistrict).forEach(function (s) {
+      storeEntries(s).forEach(function (e) {
+        var c = {}; for (var k in e) c[k] = e[k];
+        c.store = s;
+        out.push(c);
+      });
+    });
+    return out;
+  }
+
+  function renderRecap() {
+    var scope = districtStores(curDistrict);
+    var dName = curDistrict === "both" ? "Both districts" : (curDistrict === "jose" ? "Jose Monterrosa" : "Maria Torres");
+    $("recapSub").textContent = monthLabel(curMonth) + " — " + dName + " (" + scope.length + " stores).";
+    var entries = scopedEntries();
+    var coupons = 0, value = 0, noPhoto = 0;
+    entries.forEach(function (e) {
+      coupons += entryCoupons(e);
+      value += entryValue(e);
+      if (!e.photo) noPhoto++;
+    });
+    var avg = coupons ? value / coupons : 0;
+    $("recapStats").innerHTML =
+      '<div class="stat-card"><div class="big">' + num(coupons) + '</div><div class="lbl">Total coupons</div></div>' +
+      '<div class="stat-card"><div class="big">' + money(value) + '</div><div class="lbl">Coupon value</div></div>' +
+      '<div class="stat-card"><div class="big">' + money(avg) + '</div><div class="lbl">Avg per coupon</div></div>' +
+      '<div class="stat-card warn"><div class="big">' + num(noPhoto) + '</div><div class="lbl">Needs follow-up — no photo</div></div>';
+
+    var html = "<table><thead><tr><th>Store</th><th>Entries</th><th>Coupons</th><th>Value</th><th>With Photo</th></tr></thead><tbody>";
+    var eT = 0, cT = 0, vT = 0, pT = 0;
+    scope.forEach(function (s) {
+      var t = storeTotals(s);
+      eT += t.entries; cT += t.coupons; vT += t.value; pT += t.withPhoto;
+      html += "<tr><td>#" + esc(s) + " " + esc(STORE_INFO[s].city) + "</td><td>" + t.entries + "</td><td>" + num(t.coupons) + "</td><td>" + money(t.value) + "</td><td>" + t.withPhoto + "</td></tr>";
+    });
+    html += '<tr class="total-row"><td>Total</td><td>' + eT + "</td><td>" + num(cT) + "</td><td>" + money(vT) + "</td><td>" + pT + "</td></tr>";
+    html += "</tbody></table>";
+    $("recapStoreWrap").innerHTML = html;
+
+    var byCat = {};
+    entries.forEach(function (e) {
+      var name = e.category || "(none)";
+      if (!byCat[name]) byCat[name] = { entries: 0, coupons: 0, value: 0 };
+      byCat[name].entries++;
+      byCat[name].coupons += entryCoupons(e);
+      byCat[name].value += entryValue(e);
+    });
+    var names = Object.keys(byCat).sort(function (a, b) { return byCat[b].coupons - byCat[a].coupons; });
+    var html2 = "<table><thead><tr><th>Category</th><th>Entries</th><th>Coupons</th><th>Value</th></tr></thead><tbody>";
+    if (!names.length) html2 += '<tr><td colspan="4" style="text-align:center;">No entries this month.</td></tr>';
+    names.forEach(function (n) {
+      html2 += "<tr><td>" + esc(n) + "</td><td>" + byCat[n].entries + "</td><td>" + num(byCat[n].coupons) + "</td><td>" + money(byCat[n].value) + "</td></tr>";
+    });
+    html2 += "</tbody></table>";
+    $("recapCatWrap").innerHTML = html2;
+  }
+
+  function downloadCSV() {
+    var entries = scopedEntries();
+    entries.sort(function (a, b) {
+      var da = a.date || "", dbb = b.date || "";
+      if (da !== dbb) return da < dbb ? -1 : 1;
+      return String(a.store).localeCompare(String(b.store));
+    });
+    function q(v) {
+      var s = String(v == null ? "" : v);
+      return '"' + s.replace(/"/g, '""') + '"';
+    }
+    var lines = ["Date,Store,Ticket,Category,Coupons,Value per coupon,Line value,Note,Has photo,Entered by,Entered at"];
+    entries.forEach(function (e) {
+      lines.push([
+        q(e.date), q(e.store), q(e.ticket), q(e.category),
+        entryCoupons(e), (Number(e.value) || 0).toFixed(2), entryValue(e).toFixed(2),
+        q(e.note), e.photo ? "Yes" : "No", q(e.by),
+        e.at ? q(new Date(e.at).toLocaleString("en-US")) : ""
+      ].join(","));
+    });
+    var blob = new Blob([lines.join("\r\n")], { type: "text/csv" });
+    var a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = "coupon-tracker-" + curMonth + ".csv";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(a.href); }, 2000);
+  }
+
+  function renderAll() {
+    renderStorePills();
+    renderAdd();
+    renderGrid();
+    renderPhotos();
+    renderCompare();
+    renderRecap();
+  }
+
+  /* ================= Wiring ================= */
+  function buildSelectors() {
+    var ms = $("monthSel");
+    MONTHS.forEach(function (m) {
+      var o = document.createElement("option");
+      o.value = m.v;
+      o.textContent = m.label;
+      ms.appendChild(o);
+    });
+    ms.value = curMonth;
+    var today = fmtDate(new Date());
+    $("dateInput").value = today;
+  }
+
+  function setMonth(v) {
+    curMonth = v;
+    $("monthSel").value = v;
+    refreshAll();
+  }
+
+  $("districtRow").addEventListener("click", function (e) {
+    var btn = e.target.closest(".district-btn");
+    if (!btn) return;
+    curDistrict = btn.getAttribute("data-district");
+    var btns = $("districtRow").querySelectorAll(".district-btn");
+    for (var i = 0; i < btns.length; i++) btns[i].classList.toggle("on", btns[i] === btn);
+    if (districtStores(curDistrict).indexOf(curStore) === -1) {
+      curStore = districtStores(curDistrict)[0];
+      photoStore = null;
+      loadCategories(curStore).then(function (cats) {
+        categories = cats;
+        if (!selCategory || categories.indexOf(selCategory) === -1) selCategory = categories[0] || null;
+        return loadTray();
+      }).then(function () { renderAll(); });
+    } else {
+      renderAll();
+    }
+  });
+  $("monthSel").addEventListener("change", function () { setMonth(this.value); });
+  $("refreshBtn").addEventListener("click", function () { refreshAll(); });
+  $("cmpPrev").addEventListener("click", function () {
+    var i = MONTHS.findIndex(function (m) { return m.v === curMonth; });
+    if (i > 0) setMonth(MONTHS[i - 1].v);
+  });
+  $("cmpNext").addEventListener("click", function () {
+    var i = MONTHS.findIndex(function (m) { return m.v === curMonth; });
+    if (i >= 0 && i < MONTHS.length - 1) setMonth(MONTHS[i + 1].v);
+  });
+  $("photoInput").addEventListener("change", function () {
+    if (this.files && this.files[0]) handlePhotoFile(this.files[0]);
+  });
+  $("photoRemove").addEventListener("click", function () {
+    addPhoto = null;
+    $("photoInput").value = "";
+    updateAddPhotoUI();
+  });
+  $("saveBtn").addEventListener("click", function () { saveEntry(false); });
+  $("saveAnotherBtn").addEventListener("click", function () { saveEntry(true); });
+  $("ticketSearch").addEventListener("input", renderPhotoDetail);
+  $("noPhotoOnly").addEventListener("change", renderPhotoDetail);
+  $("csvBtn").addEventListener("click", downloadCSV);
+  $("tabs").addEventListener("click", function (e) {
+    var btn = e.target.closest(".tab-btn");
+    if (!btn) return;
+    var tabs = $("tabs").querySelectorAll(".tab-btn");
+    for (var i = 0; i < tabs.length; i++) tabs[i].classList.toggle("on", tabs[i] === btn);
+    ["add", "grid", "photos", "compare", "recap"].forEach(function (t) {
+      $("tab-" + t).classList.toggle("hidden", t !== btn.getAttribute("data-tab"));
+    });
+  });
+
+  /* ================= PIN gate =================
+     Owner enters with his Gmail (no PIN); Mike & Maria use one shared team PIN.
+     Same pattern as the Birthday Club Signups tracker. The app does not boot
+     (no selectors, no data listeners, no usage ping) until unlock(). */
+  var unlocked = false;
+  var storedPinHash = null;
+
+  function setMsg(id, text, kind) { showMsg($(id), text, kind); }
+  function show(id) {
+    ["pinCreateScreen", "pinEnterScreen", "appScreen"].forEach(function (s) {
+      $(s).classList.toggle("hidden", s !== id);
+    });
+  }
+  function sha256Hex(text) {
+    var buf = new TextEncoder().encode(text);
+    return crypto.subtle.digest("SHA-256", buf).then(function (hash) {
+      var bytes = new Uint8Array(hash);
+      var hex = "";
+      for (var i = 0; i < bytes.length; i++) {
+        var h = bytes[i].toString(16);
+        if (h.length === 1) h = "0" + h;
+        hex += h;
+      }
+      return hex;
+    });
+  }
+
+  // ---------- Gate: owner enters with his Gmail; everyone else uses the shared PIN ----------
+  var OWNER_EMAIL = "fernandojrmonterrosa@gmail.com";
+  var gateBooted = false;
+  function loadPinHash() {
+    return db.ref("coupons/admin/pinHash").once("value").then(function (snap) {
+      storedPinHash = snap.val();
+    });
+  }
+  function showGate() {
+    if (storedPinHash) {
+      show("pinEnterScreen");
+      $("pinEntry").focus();
+    } else {
+      show("pinCreateScreen");
+      $("pinNew").focus();
+    }
+  }
+  auth.onAuthStateChanged(function (user) {
+    if (user && !user.isAnonymous && user.email === OWNER_EMAIL) {
+      // Owner signed in with Google: no PIN needed (session persists on this browser).
+      loadPinHash().then(function () {
+        if (storedPinHash) { unlock(); } else { show("pinCreateScreen"); }
+      }).catch(function () { unlock(); });
+      return;
+    }
+    if (!user) {
+      auth.signInAnonymously().catch(function (e) {
+        show("pinEnterScreen");
+        setMsg("pinEnterMsg", "Could not start: " + e.message, "err");
+      });
+      return;
+    }
+    if (user.isAnonymous && !gateBooted) {
+      gateBooted = true;
+      loadPinHash().then(showGate).catch(function (e) {
+        show("pinEnterScreen");
+        setMsg("pinEnterMsg", "Could not start: " + e.message, "err");
+      });
+    }
+  });
+
+  $("googleBtnEnter").addEventListener("click", function () {
+    var provider = new firebase.auth.GoogleAuthProvider();
+    auth.signInWithPopup(provider).then(function (res) {
+      var em = (res.user && res.user.email) || "";
+      if (em !== OWNER_EMAIL) {
+        setMsg("pinEnterMsg", "That Google account (" + em + ") is not the owner account. Use the team PIN, or sign in with the owner's Gmail.", "err");
+        auth.signOut().then(function () { auth.signInAnonymously(); });
+      }
+      // Matching owner email: onAuthStateChanged unlocks.
+    }).catch(function (e) {
+      setMsg("pinEnterMsg", "Google sign-in did not finish: " + e.message, "err");
+    });
+  });
+
+  $("pinCreateForm").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var pin = $("pinNew").value.trim();
+    var confirm = $("pinConfirm").value.trim();
+    if (!/^\d{4,6}$/.test(pin)) { setMsg("pinCreateMsg", "PIN must be 4\u20136 digits.", "err"); return; }
+    if (pin !== confirm) { setMsg("pinCreateMsg", "PINs do not match. Please try again.", "err"); return; }
+    var btn = $("pinCreateBtn");
+    btn.disabled = true; btn.textContent = "Saving\u2026";
+    sha256Hex(pin).then(function (hex) {
+      return db.ref("coupons/admin/pinHash").set(hex).then(function () { return hex; });
+    }).then(function (hex) {
+      storedPinHash = hex;
+      unlock();
+    }).catch(function (e) {
+      btn.disabled = false; btn.textContent = "Save PIN & Continue";
+      setMsg("pinCreateMsg", "Could not save the PIN: " + e.message, "err");
+    });
+  });
+
+  $("pinEnterForm").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var pin = $("pinEntry").value.trim();
+    if (!pin) { setMsg("pinEnterMsg", "Enter your PIN.", "err"); return; }
+    var btn = $("pinEnterBtn");
+    btn.disabled = true; btn.textContent = "Checking\u2026";
+    sha256Hex(pin).then(function (hex) {
+      btn.disabled = false; btn.textContent = "Unlock";
+      if (hex === storedPinHash) {
+        $("pinEntry").value = "";
+        unlock();
+      } else {
+        $("pinEntry").value = "";
+        setMsg("pinEnterMsg", "Incorrect PIN. Please try again.", "err");
+        $("pinEntry").focus();
+      }
+    }).catch(function (e) {
+      btn.disabled = false; btn.textContent = "Unlock";
+      setMsg("pinEnterMsg", "Could not verify the PIN: " + e.message, "err");
+    });
+  });
+
+  // ---------- App boot (only after unlock) ----------
+  var pinged = false;
+  function unlock() {
+    if (unlocked) return;
+    unlocked = true;
+    show("appScreen");
+    buildSelectors();
+    refreshAll();
+    if (!pinged && typeof window.kmgUsagePing === "function") {
+      pinged = true;
+      window.kmgUsagePing();
+    }
+  }
+</script>
+<script>
+// Usage ping: fired once by unlock() in the main script, after the PIN gate opens.
+window.kmgUsagePing = function(){try{var app='coupon-tracker-2027';var d=new Date();function p(n){return (n<10?'0':'')+n;}var day=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());fetch('https://ihop-stores-evalautions-default-rtdb.firebaseio.com/stats/views/'+app+'/'+day+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({'.sv':{'increment':1}})}).catch(function(){});}catch(e){}};
+</script>
+</body>
+</html>
