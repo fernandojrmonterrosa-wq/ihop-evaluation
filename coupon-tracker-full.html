@@ -1,0 +1,687 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Coupon Tracker — KMG Store Tools</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: "Segoe UI", Arial, Helvetica, sans-serif;
+    background: #f2f5fa;
+    color: #1c2b3a;
+    min-height: 100vh;
+    padding-bottom: 110px;
+  }
+  .pic-banner {
+    height: 120px;
+    background: url('https://images.pexels.com/photos/357573/pexels-photo-357573.jpeg?auto=compress&cs=tinysrgb&w=1600') center/cover no-repeat;
+  }
+  @media (max-width: 640px) { .pic-banner { height: 80px; } }
+
+  .hero {
+    background: #0B2545;
+    color: #fff;
+    text-align: center;
+    padding: 28px 18px 24px;
+    border-bottom: 4px solid #E31837;
+  }
+  .hero h1 { font-size: 28px; font-weight: 800; margin: 4px 0 6px; letter-spacing: 1.2px; text-transform: uppercase; }
+  .hero p { font-size: 15px; opacity: .92; max-width: 640px; margin: 0 auto; }
+
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 22px 16px 0; }
+
+  .card {
+    background: #fff;
+    border: 1px solid #e2e9f2;
+    border-radius: 10px;
+    padding: 22px 22px 24px;
+    box-shadow: 0 2px 12px rgba(11,37,69,.10);
+    margin-bottom: 20px;
+  }
+  .card h2 { color: #0B2545; font-size: 20px; font-weight: 800; margin-bottom: 4px; }
+  .card .sub { color: #5a6b7d; font-size: 14px; margin-bottom: 16px; }
+
+  label { display: block; font-weight: 600; font-size: 14px; color: #0b2545; margin-bottom: 6px; }
+  input, select {
+    width: 100%;
+    padding: 11px 12px;
+    border: 1.5px solid #c4d0de;
+    border-radius: 9px;
+    font-size: 15px;
+    font-family: inherit;
+    background: #fbfcfe;
+    color: #1c2b3a;
+  }
+  input:focus, select:focus {
+    outline: none; border-color: #E31837;
+    box-shadow: 0 0 0 3px rgba(227,24,55,.15);
+    background: #fff;
+  }
+  .field { margin-bottom: 16px; }
+  .controls { display: flex; gap: 14px; flex-wrap: wrap; }
+  .controls .field { flex: 1; min-width: 200px; margin-bottom: 0; }
+
+  .tabs { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 18px; }
+  .tab-btn {
+    border: 1.5px solid #0B2545; background: #fff; color: #0B2545;
+    border-radius: 999px; padding: 8px 16px; font-size: 14px; font-weight: 700; cursor: pointer;
+    font-family: inherit;
+  }
+  .tab-btn.on { background: #0B2545; color: #fff; }
+  .tab-btn:hover { background: #eef4fb; }
+  .tab-btn.on:hover { background: #0B2545; }
+
+  .btn {
+    padding: 13px 22px;
+    border: none;
+    border-radius: 10px;
+    background: #0B2545;
+    color: #fff;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    letter-spacing: .3px;
+    font-family: inherit;
+  }
+  .btn:hover { background: #005DAA; }
+  .btn:disabled { opacity: .55; cursor: wait; }
+  .btn.ghost { background: transparent; color: #0B2545; border: 1.5px solid #0B2545; padding: 11px 18px; font-size: 14.5px; }
+  .btn.ghost:hover { background: #eef4fb; }
+
+  .msg { display: none; border-radius: 10px; padding: 13px 15px; font-size: 14.5px; margin-bottom: 16px; }
+  .msg.err { display: block; background: #fdecec; border: 1.5px solid #e31837; color: #8f0f22; }
+  .msg.ok { display: block; background: #e9f7ee; border: 1.5px solid #1e8e4f; color: #14532d; }
+  .msg.info { display: block; background: #eef4fb; border: 1.5px solid #005DAA; color: #0B2545; }
+
+  .cat-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 12px 16px; margin-bottom: 18px; }
+  .cat-grid .field { margin-bottom: 0; }
+  .cat-grid label { font-size: 13.5px; margin-bottom: 4px; }
+  .cat-grid input { padding: 9px 11px; }
+
+  .photo-row { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; margin-bottom: 18px; }
+  .photo-row img.thumb { max-width: 220px; max-height: 160px; border-radius: 8px; border: 1.5px solid #c4d0de; display: none; }
+  .saved-note { font-size: 13.5px; color: #5a6b7d; margin-bottom: 14px; }
+  .saved-note strong { color: #0B2545; }
+
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: right; color: #0B2545; font-size: 12px; text-transform: uppercase; letter-spacing: .5px; padding: 8px 9px; border-bottom: 2.5px solid #0B2545; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  td { padding: 7px 9px; border-bottom: 1px solid #e6edf5; text-align: right; white-space: nowrap; }
+  tr:last-child td { border-bottom: none; }
+  tr.total-row td { font-weight: 800; color: #0B2545; background: #eef4fb; border-top: 2px solid #0B2545; }
+  tr.missing-row td { background: #fdf3f3; color: #9a5b5b; }
+  .miss-tag { display: inline-block; padding: 1px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; background: #fdecec; color: #b3122e; }
+  tr.diff-bad td { background: #fdecec; color: #8f0f22; font-weight: 700; }
+  .table-scroll { overflow-x: auto; }
+  .week-block { margin-bottom: 26px; }
+  .week-block h3 { color: #0B2545; font-size: 16.5px; font-weight: 800; margin-bottom: 10px; }
+  .week-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  @media (max-width: 760px) { .week-cols { grid-template-columns: 1fr; } }
+  .week-cols h4 { color: #005DAA; font-size: 13px; text-transform: uppercase; letter-spacing: .6px; margin-bottom: 6px; }
+  .empty-note { text-align: center; color: #5a6b7d; font-size: 15.5px; padding: 22px 10px; }
+  .hidden { display: none !important; }
+
+  .exec-footer {
+    text-align: center;
+    padding: 28px 16px 4px;
+    color: #0B2545;
+    font-size: 13px;
+    font-weight: 800;
+    letter-spacing: 2.5px;
+    text-transform: uppercase;
+  }
+  .exec-footer .rule { width: 64px; height: 3px; background: #E31837; border-radius: 2px; margin: 0 auto 12px; }
+
+  /* KMG standard pills */
+  #kmg-home-btn {
+    position: fixed; left: 14px; bottom: 14px; z-index: 9999;
+    background: linear-gradient(135deg, #2f9df4, #005daa);
+    color: #fff; text-decoration: none;
+    padding: 10px 16px; border-radius: 999px;
+    font-size: 13.5px; font-weight: 700; line-height: 1.25;
+    box-shadow: 0 4px 14px rgba(0,93,170,.45);
+    text-align: center;
+  }
+  #kmg-help-btn {
+    position: fixed; right: 14px; bottom: 14px; z-index: 9999;
+    background: #d22630;
+    color: #fff; text-decoration: none;
+    padding: 10px 16px; border-radius: 999px;
+    font-size: 13.5px; font-weight: 700; line-height: 1.25;
+    box-shadow: 0 4px 14px rgba(210,38,48,.45);
+    text-align: center;
+  }
+  #kmg-home-btn small, #kmg-help-btn small { display: block; font-weight: 400; font-size: 11px; opacity: .9; }
+</style>
+</head>
+<body>
+
+<div class="pic-banner"></div>
+
+<div class="hero">
+  <h1>Coupon Tracker</h1>
+  <p>Daily coupon counts by category for all 14 stores — with photo proof and a Tray comparison.</p>
+</div>
+
+<div class="wrap">
+
+  <div class="card">
+    <div class="controls">
+      <div class="field">
+        <label for="storeSel">Store</label>
+        <select id="storeSel"></select>
+      </div>
+      <div class="field">
+        <label for="monthSel">Month (2027)</label>
+        <select id="monthSel"></select>
+      </div>
+      <div class="field" style="flex:0 0 auto; align-self:flex-end;">
+        <button class="btn ghost" id="refreshBtn" type="button">&#8635; Refresh</button>
+      </div>
+    </div>
+    <div class="tabs" id="tabs">
+      <button class="tab-btn on" data-tab="entry" type="button">Daily Entry</button>
+      <button class="tab-btn" data-tab="grid" type="button">Month Grid</button>
+      <button class="tab-btn" data-tab="weekly" type="button">Weekly Recap</button>
+      <button class="tab-btn" data-tab="district" type="button">District Dashboard</button>
+      <button class="tab-btn" data-tab="tray" type="button">Tray Compare</button>
+    </div>
+  </div>
+
+  <!-- ============ TAB: DAILY ENTRY ============ -->
+  <div class="card" id="tab-entry">
+    <h2>Daily Entry</h2>
+    <p class="sub">Enter the coupon count for each category, attach a photo of the day's coupons as proof, and save. Counts only — not dollars.</p>
+    <div class="msg" id="entryMsg"></div>
+    <div class="controls" style="margin-bottom:16px;">
+      <div class="field">
+        <label for="dateInput">Date</label>
+        <input type="date" id="dateInput">
+      </div>
+      <div class="field">
+        <label for="byInput">Your name</label>
+        <input type="text" id="byInput" placeholder="Who is entering this?">
+      </div>
+    </div>
+    <div class="saved-note" id="savedNote"></div>
+    <div class="cat-grid" id="catGrid"></div>
+    <label>Photo proof (photo of the coupons)</label>
+    <div class="photo-row">
+      <div class="field" style="flex:1; min-width:230px; margin-bottom:0;">
+        <input type="file" id="photoInput" accept="image/*">
+      </div>
+      <img class="thumb" id="photoThumb" alt="Coupon photo preview">
+      <button class="btn ghost hidden" id="photoRemove" type="button">Remove photo</button>
+    </div>
+    <button class="btn" id="saveBtn" type="button">Save Day</button>
+  </div>
+
+  <!-- ============ TAB: MONTH GRID ============ -->
+  <div class="card hidden" id="tab-grid">
+    <h2>Month Grid</h2>
+    <p class="sub" id="gridSub"></p>
+    <div class="table-scroll" id="gridWrap"></div>
+  </div>
+
+  <!-- ============ TAB: WEEKLY RECAP ============ -->
+  <div class="card hidden" id="tab-weekly">
+    <h2>Weekly Recap</h2>
+    <p class="sub">Weeks start on Monday. Store totals for all 14 stores, plus category detail for the selected store.</p>
+    <div id="weeklyWrap"></div>
+  </div>
+
+  <!-- ============ TAB: DISTRICT DASHBOARD ============ -->
+  <div class="card hidden" id="tab-district">
+    <h2>District Dashboard</h2>
+    <p class="sub" id="districtSub"></p>
+    <div class="table-scroll" id="districtWrap"></div>
+  </div>
+
+  <!-- ============ TAB: TRAY COMPARE ============ -->
+  <div class="card hidden" id="tab-tray">
+    <h2>Tray Compare</h2>
+    <p class="sub">Physical counts (from daily entries) vs. Tray counts for the selected store and month. Any difference is highlighted.</p>
+    <div id="trayWrap"></div>
+  </div>
+
+</div>
+
+<div class="exec-footer"><div class="rule"></div>Great People. Great Service. Great IHOP.</div>
+
+<a id="kmg-home-btn" href="home.html">🏠 Home<small>Back to Store Tools</small></a>
+<a id="kmg-help-btn" href="ayuda.html?app=coupon-tracker">Need Help?<small>Report a website problem</small></a>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+<script>
+  firebase.initializeApp({"apiKey": "AIzaSyDCkl_exvV_-rtb2P75AVjPxVG4Kwx1lNI", "authDomain": "ihop-stores-evalautions.web.app", "databaseURL": "https://ihop-stores-evalautions-default-rtdb.firebaseio.com", "projectId": "ihop-stores-evalautions", "storageBucket": "ihop-stores-evalautions.firebasestorage.app", "messagingSenderId": "621651767387", "appId": "1:621651767387:web:1597e798deec18b8decf7e"});
+  var auth = firebase.auth();
+  var db = firebase.database();
+
+  /* ================= Data ================= */
+  var STORES = ["496","580","2010","3129","3281","3616","3929","3278","3384","3436","3463","3535","3556","3605"];
+  var BASE_CATS = ["RTO-FREE MEAL","RTO-20% OFF","Clipper Bogo","Clipper 20%","Meal Certificates","Mother's Day","Father's Day","C.M Free milkshake","LLS Bogo","Free meal Card Store","LLS 20%","Unknown free","VOG Short","Be Our guest","VOG Free Drink","VOG Free Entrée","VOG Free Pancake","Unknown coupon"];
+  var ALT_CATS = ["H.M 20% OFF","LLS $5 OFF","LLS BOGO","LLS KEF","LLS FREE SODA","LLS 20%","LLS SHORT STACK","WINTER/SPRING 20%","FREE ENTREE CARD","KEF CARD","FREE PANCAKES","OTHER IHOP","PancakeRev-Bday","PUMPKIN 20%","GC $20.00","20% FLYER","Meal Certificate"];
+  function defaultCats(store) {
+    return (store === "3281" || store === "3929") ? ALT_CATS.slice() : BASE_CATS.slice();
+  }
+
+  var MONTH_NAMES = ["January","February","March","April","May","June","July","August","September","October","November","December"];
+
+  var curStore = STORES[0];
+  var curMonth = defaultMonth();
+  var categories = defaultCats(curStore);   // category names for curStore (index = key in counts)
+  var monthData = {};                        // {store: {"YYYY-MM-DD": record}} for curMonth
+  var trayNode = null;                       // /couponsTray/{curStore}/{curMonth}
+  var entryPhoto;                            // undefined = keep existing, null = none, string = data URL
+  var entryPhotoTouched = false;
+
+  /* ================= Helpers ================= */
+  function $(id) { return document.getElementById(id); }
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function fmtDate(d) { return d.getFullYear() + "-" + pad(d.getMonth() + 1) + "-" + pad(d.getDate()); }
+  function esc(s) {
+    return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
+      return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+    });
+  }
+  function num(n) { return (Number(n) || 0).toLocaleString("en-US"); }
+  function monthParts(mstr) { var p = mstr.split("-"); return { y: Number(p[0]), m: Number(p[1]) }; }
+  function daysInMonth(mstr) { var p = monthParts(mstr); return new Date(p.y, p.m, 0).getDate(); }
+  function defaultMonth() {
+    var now = new Date();
+    if (now.getFullYear() === 2027) return "2027-" + pad(now.getMonth() + 1);
+    return "2027-01";
+  }
+  // How many days of the month should have an entry by now:
+  // past month = full month, current month = through today, future month = 0.
+  function expectedDayCount(mstr) {
+    var now = new Date();
+    var cur = now.getFullYear() + "-" + pad(now.getMonth() + 1);
+    if (mstr < cur) return daysInMonth(mstr);
+    if (mstr === cur) return now.getDate();
+    return 0;
+  }
+  function dayCount(rec) {
+    if (!rec || !rec.counts) return 0;
+    var t = 0;
+    for (var k in rec.counts) t += Number(rec.counts[k]) || 0;
+    return t;
+  }
+  function showMsg(el, text, kind) {
+    el.className = "msg " + kind;
+    el.textContent = text;
+    if (!text) el.className = "msg";
+  }
+
+  /* ================= Loading ================= */
+  function loadCategories(store) {
+    return db.ref("coupons/categories/" + store).once("value").then(function (snap) {
+      var v = snap.val();
+      if (Array.isArray(v) && v.length) return v.slice();
+      if (v && typeof v === "object") { // tolerate object-shaped arrays
+        var arr = [];
+        Object.keys(v).sort(function (a, b) { return Number(a) - Number(b); }).forEach(function (k) { arr.push(v[k]); });
+        if (arr.length) return arr;
+      }
+      return defaultCats(store);
+    }).catch(function () { return defaultCats(store); });
+  }
+
+  function loadMonthAll() {
+    var jobs = STORES.map(function (s) {
+      return db.ref("coupons/" + s + "/" + curMonth).once("value").then(function (snap) {
+        monthData[s] = snap.val() || {};
+      }).catch(function () { monthData[s] = {}; });
+    });
+    return Promise.all(jobs);
+  }
+
+  function loadTray() {
+    return db.ref("couponsTray/" + curStore + "/" + curMonth).once("value").then(function (snap) {
+      trayNode = snap.val();
+    }).catch(function () { trayNode = null; });
+  }
+
+  function refreshAll() {
+    return loadCategories(curStore).then(function (cats) {
+      categories = cats;
+      return Promise.all([loadMonthAll(), loadTray()]);
+    }).then(function () { renderAll(); });
+  }
+
+  /* ================= Entry tab ================= */
+  function currentDateStr() {
+    var v = $("dateInput").value;
+    return v || (curMonth + "-01");
+  }
+
+  function renderEntry() {
+    var dateStr = currentDateStr();
+    var rec = (monthData[curStore] || {})[dateStr] || null;
+    var grid = $("catGrid");
+    grid.innerHTML = "";
+    categories.forEach(function (name, idx) {
+      var wrap = document.createElement("div");
+      wrap.className = "field";
+      var lab = document.createElement("label");
+      lab.textContent = name;
+      lab.htmlFor = "cat-" + idx;
+      var inp = document.createElement("input");
+      inp.type = "number";
+      inp.min = "0";
+      inp.step = "1";
+      inp.id = "cat-" + idx;
+      inp.inputMode = "numeric";
+      inp.value = (rec && rec.counts && rec.counts[idx] != null) ? rec.counts[idx] : "";
+      inp.placeholder = "0";
+      wrap.appendChild(lab);
+      wrap.appendChild(inp);
+      grid.appendChild(wrap);
+    });
+    // Photo state: start from the saved record; edits set entryPhotoTouched.
+    entryPhotoTouched = false;
+    entryPhoto = rec ? (rec.photo || null) : null;
+    updatePhotoUI();
+    if (rec) {
+      var when = rec.at ? new Date(rec.at).toLocaleString("en-US") : "";
+      $("savedNote").innerHTML = "Saved entry for <strong>" + esc(dateStr) + "</strong>" +
+        (rec.by ? " by <strong>" + esc(rec.by) + "</strong>" : "") +
+        (when ? " — " + esc(when) : "") + ". Saving again updates it.";
+    } else {
+      $("savedNote").textContent = "No entry saved yet for " + dateStr + " at store #" + curStore + ".";
+    }
+  }
+
+  function updatePhotoUI() {
+    var img = $("photoThumb");
+    if (entryPhoto) {
+      img.src = entryPhoto;
+      img.style.display = "block";
+      $("photoRemove").classList.remove("hidden");
+    } else {
+      img.removeAttribute("src");
+      img.style.display = "none";
+      $("photoRemove").classList.add("hidden");
+    }
+  }
+
+  // Compress the picked photo before storing it. NOTE: RTDB is not built for
+  // large blobs — a single node should stay well under ~10 MB, and the whole
+  // database is metered on the Blaze plan. Max 1200px wide JPEG at ~0.8
+  // quality keeps one day's photo proof to roughly 150–400 KB.
+  function handlePhotoFile(file) {
+    if (!file) return;
+    var url = URL.createObjectURL(file);
+    var img = new Image();
+    img.onload = function () {
+      var scale = Math.min(1, 1200 / img.width);
+      var w = Math.round(img.width * scale);
+      var h = Math.round(img.height * scale);
+      var canvas = document.createElement("canvas");
+      canvas.width = w; canvas.height = h;
+      canvas.getContext("2d").drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(url);
+      entryPhoto = canvas.toDataURL("image/jpeg", 0.8);
+      entryPhotoTouched = true;
+      updatePhotoUI();
+    };
+    img.onerror = function () {
+      URL.revokeObjectURL(url);
+      showMsg($("entryMsg"), "That photo could not be read. Try another image.", "err");
+    };
+    img.src = url;
+  }
+
+  function saveDay() {
+    var dateStr = currentDateStr();
+    if (dateStr.slice(0, 7) !== curMonth) {
+      showMsg($("entryMsg"), "That date is not in the selected month (" + curMonth + "). Change the month or the date.", "err");
+      return;
+    }
+    var counts = {};
+    categories.forEach(function (name, idx) {
+      var v = parseInt($("cat-" + idx).value, 10);
+      if (!isNaN(v) && v > 0) counts[idx] = v;
+    });
+    var rec = {
+      counts: counts,
+      photo: entryPhotoTouched ? entryPhoto : (entryPhoto || null),
+      by: $("byInput").value.trim(),
+      at: firebase.database.ServerValue.TIMESTAMP
+    };
+    var btn = $("saveBtn");
+    btn.disabled = true;
+    db.ref("coupons/" + curStore + "/" + curMonth + "/" + dateStr).set(rec).then(function () {
+      if (!monthData[curStore]) monthData[curStore] = {};
+      monthData[curStore][dateStr] = { counts: counts, photo: rec.photo, by: rec.by, at: Date.now() };
+      btn.disabled = false;
+      showMsg($("entryMsg"), "Saved store #" + curStore + " — " + dateStr + " (" + num(dayCount(rec)) + " coupons).", "ok");
+      renderEntry(); renderGrid(); renderWeekly(); renderDistrict(); renderTray();
+    }).catch(function (err) {
+      btn.disabled = false;
+      showMsg($("entryMsg"), "Save failed: " + (err && err.message ? err.message : err), "err");
+    });
+  }
+
+  /* ================= Month grid tab ================= */
+  function renderGrid() {
+    $("gridSub").textContent = "Store #" + curStore + " — " + MONTH_NAMES[monthParts(curMonth).m - 1] + " 2027. Counts by category per day.";
+    var data = monthData[curStore] || {};
+    var dim = daysInMonth(curMonth);
+    var exp = expectedDayCount(curMonth);
+    var colTotals = categories.map(function () { return 0; });
+    var html = "<table><thead><tr><th>Day</th>";
+    categories.forEach(function (name) { html += "<th>" + esc(name) + "</th>"; });
+    html += "<th>Total</th></tr></thead><tbody>";
+    var grand = 0;
+    for (var d = 1; d <= dim; d++) {
+      var dateStr = curMonth + "-" + pad(d);
+      var rec = data[dateStr] || null;
+      var missing = !rec && d <= exp;
+      html += "<tr" + (missing ? ' class="missing-row"' : "") + "><td>" + esc(dateStr) + "</td>";
+      if (rec) {
+        var rowTotal = 0;
+        categories.forEach(function (name, idx) {
+          var v = (rec.counts && rec.counts[idx]) || 0;
+          colTotals[idx] += v; rowTotal += v;
+          html += "<td>" + (v ? num(v) : "—") + "</td>";
+        });
+        grand += rowTotal;
+        html += "<td><strong>" + num(rowTotal) + "</strong></td>";
+      } else {
+        categories.forEach(function () { html += "<td>—</td>"; });
+        html += "<td>" + (missing ? '<span class="miss-tag">Missing</span>' : "—") + "</td>";
+      }
+      html += "</tr>";
+    }
+    html += '<tr class="total-row"><td>Total</td>';
+    colTotals.forEach(function (v) { html += "<td>" + num(v) + "</td>"; });
+    html += "<td>" + num(grand) + "</td></tr>";
+    html += "</tbody></table>";
+    $("gridWrap").innerHTML = html;
+  }
+
+  /* ================= Weekly recap tab ================= */
+  function mondayOf(d) {
+    var x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+    var dow = (x.getDay() + 6) % 7; // Monday = 0
+    x.setDate(x.getDate() - dow);
+    return x;
+  }
+
+  function renderWeekly() {
+    var p = monthParts(curMonth);
+    var first = new Date(p.y, p.m - 1, 1);
+    var last = new Date(p.y, p.m - 1, daysInMonth(curMonth));
+    var wrap = $("weeklyWrap");
+    var html = "";
+    var wkStart = mondayOf(first);
+    while (wkStart <= last) {
+      var wkEnd = new Date(wkStart); wkEnd.setDate(wkEnd.getDate() + 6);
+      var days = [];
+      for (var i = 0; i < 7; i++) {
+        var dd = new Date(wkStart); dd.setDate(dd.getDate() + i);
+        if (dd.getMonth() === p.m - 1 && dd.getFullYear() === p.y) days.push(fmtDate(dd));
+      }
+      if (days.length) {
+        html += '<div class="week-block"><h3>Week of ' + esc(fmtDate(wkStart)) + " – " + esc(fmtDate(wkEnd)) + "</h3>";
+        html += '<div class="week-cols"><div><h4>Coupons by store</h4><table><thead><tr><th>Store</th><th>Coupons</th></tr></thead><tbody>';
+        STORES.forEach(function (s) {
+          var t = 0;
+          days.forEach(function (ds) { t += dayCount((monthData[s] || {})[ds]); });
+          html += "<tr><td>#" + esc(s) + "</td><td>" + num(t) + "</td></tr>";
+        });
+        html += "</tbody></table></div>";
+        html += '<div><h4>Store #' + esc(curStore) + " by category</h4><table><thead><tr><th>Category</th><th>Coupons</th></tr></thead><tbody>";
+        var catTotals = categories.map(function () { return 0; });
+        days.forEach(function (ds) {
+          var rec = (monthData[curStore] || {})[ds];
+          if (rec && rec.counts) categories.forEach(function (n, idx) { catTotals[idx] += Number(rec.counts[idx]) || 0; });
+        });
+        var wTotal = 0;
+        categories.forEach(function (name, idx) {
+          wTotal += catTotals[idx];
+          html += "<tr><td>" + esc(name) + "</td><td>" + num(catTotals[idx]) + "</td></tr>";
+        });
+        html += '<tr class="total-row"><td>Total</td><td>' + num(wTotal) + "</td></tr>";
+        html += "</tbody></table></div></div></div>";
+      }
+      wkStart.setDate(wkStart.getDate() + 7);
+    }
+    wrap.innerHTML = html || '<p class="empty-note">No weeks in this month.</p>';
+  }
+
+  /* ================= District dashboard tab ================= */
+  function renderDistrict() {
+    var exp = expectedDayCount(curMonth);
+    $("districtSub").textContent = MONTH_NAMES[monthParts(curMonth).m - 1] + " 2027 — all 14 stores. Expected entry days so far: " + exp + ".";
+    var html = "<table><thead><tr><th>Store</th><th>Total Coupons</th><th>Days Entered</th><th>Missing Days</th><th>Avg Coupons / Day</th></tr></thead><tbody>";
+    var gTotal = 0, gEntered = 0, gMissing = 0;
+    STORES.forEach(function (s) {
+      var data = monthData[s] || {};
+      var total = 0, entered = 0;
+      Object.keys(data).forEach(function (ds) {
+        if (data[ds]) { entered++; total += dayCount(data[ds]); }
+      });
+      var missing = Math.max(0, exp - entered);
+      var avg = entered ? (total / entered) : 0;
+      gTotal += total; gEntered += entered; gMissing += missing;
+      html += "<tr><td>#" + esc(s) + "</td><td>" + num(total) + "</td><td>" + entered + "</td><td>" +
+        (missing ? '<span class="miss-tag">' + missing + "</span>" : "0") + "</td><td>" +
+        (entered ? avg.toFixed(1) : "—") + "</td></tr>";
+    });
+    html += '<tr class="total-row"><td>All stores</td><td>' + num(gTotal) + "</td><td>" + gEntered + "</td><td>" + gMissing + "</td><td>" +
+      (gEntered ? (gTotal / gEntered).toFixed(1) : "—") + "</td></tr>";
+    html += "</tbody></table>";
+    $("districtWrap").innerHTML = html;
+  }
+
+  /* ================= Tray compare tab ================= */
+  function renderTray() {
+    var wrap = $("trayWrap");
+    if (!trayNode || typeof trayNode !== "object") {
+      wrap.innerHTML = '<p class="empty-note">Tray data pending for this store/month.</p>';
+      return;
+    }
+    // Physical totals by category index.
+    var phys = categories.map(function () { return 0; });
+    var data = monthData[curStore] || {};
+    Object.keys(data).forEach(function (ds) {
+      var rec = data[ds];
+      if (rec && rec.counts) categories.forEach(function (n, idx) { phys[idx] += Number(rec.counts[idx]) || 0; });
+    });
+    // Tray node is keyed by category name; also tolerate index keys.
+    var trayByIdx = categories.map(function () { return 0; });
+    var seen = categories.map(function () { return false; });
+    Object.keys(trayNode).forEach(function (k) {
+      var idx = /^\d+$/.test(k) ? Number(k) : categories.indexOf(k);
+      if (idx >= 0 && idx < categories.length) {
+        trayByIdx[idx] += Number(trayNode[k]) || 0;
+        seen[idx] = true;
+      }
+    });
+    var html = "<table><thead><tr><th>Category</th><th>Physical</th><th>Tray</th><th>Difference</th></tr></thead><tbody>";
+    var pT = 0, tT = 0;
+    categories.forEach(function (name, idx) {
+      var p = phys[idx], t = seen[idx] ? trayByIdx[idx] : 0;
+      var diff = p - t;
+      pT += p; tT += t;
+      html += "<tr" + (diff !== 0 ? ' class="diff-bad"' : "") + "><td>" + esc(name) + "</td><td>" + num(p) + "</td><td>" + num(t) + "</td><td>" + (diff > 0 ? "+" : "") + num(diff) + "</td></tr>";
+    });
+    var dT = pT - tT;
+    html += '<tr class="total-row"><td>Total</td><td>' + num(pT) + "</td><td>" + num(tT) + "</td><td>" + (dT > 0 ? "+" : "") + num(dT) + "</td></tr>";
+    html += "</tbody></table>";
+    wrap.innerHTML = html;
+  }
+
+  function renderAll() {
+    renderEntry(); renderGrid(); renderWeekly(); renderDistrict(); renderTray();
+  }
+
+  /* ================= Wiring ================= */
+  function buildSelectors() {
+    var ss = $("storeSel");
+    STORES.forEach(function (s) {
+      var o = document.createElement("option");
+      o.value = s; o.textContent = "Store #" + s;
+      ss.appendChild(o);
+    });
+    ss.value = curStore;
+    var ms = $("monthSel");
+    MONTH_NAMES.forEach(function (name, i) {
+      var o = document.createElement("option");
+      o.value = "2027-" + pad(i + 1);
+      o.textContent = name + " 2027";
+      ms.appendChild(o);
+    });
+    ms.value = curMonth;
+    var today = fmtDate(new Date());
+    $("dateInput").value = (today.slice(0, 7) === curMonth) ? today : (curMonth + "-01");
+  }
+
+  $("storeSel").addEventListener("change", function () {
+    curStore = this.value;
+    refreshAll();
+  });
+  $("monthSel").addEventListener("change", function () {
+    curMonth = this.value;
+    var today = fmtDate(new Date());
+    $("dateInput").value = (today.slice(0, 7) === curMonth) ? today : (curMonth + "-01");
+    refreshAll();
+  });
+  $("refreshBtn").addEventListener("click", function () { refreshAll(); });
+  $("dateInput").addEventListener("change", renderEntry);
+  $("photoInput").addEventListener("change", function () {
+    if (this.files && this.files[0]) handlePhotoFile(this.files[0]);
+  });
+  $("photoRemove").addEventListener("click", function () {
+    entryPhoto = null;
+    entryPhotoTouched = true;
+    $("photoInput").value = "";
+    updatePhotoUI();
+  });
+  $("saveBtn").addEventListener("click", saveDay);
+  $("tabs").addEventListener("click", function (e) {
+    var btn = e.target.closest(".tab-btn");
+    if (!btn) return;
+    var tabs = $("tabs").querySelectorAll(".tab-btn");
+    for (var i = 0; i < tabs.length; i++) tabs[i].classList.toggle("on", tabs[i] === btn);
+    ["entry", "grid", "weekly", "district", "tray"].forEach(function (t) {
+      $("tab-" + t).classList.toggle("hidden", t !== btn.getAttribute("data-tab"));
+    });
+  });
+
+  buildSelectors();
+  // Anonymous sign-in so saves pass the database rules (writes require auth);
+  // the page itself stays open with no PIN, like Par Levels / Holiday Tracker.
+  auth.signInAnonymously().catch(function () {});
+  refreshAll();
+</script>
+<script>
+(function(){try{var app='coupon-tracker';var d=new Date();function p(n){return (n<10?'0':'')+n;}var day=d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate());fetch('https://ihop-stores-evalautions-default-rtdb.firebaseio.com/stats/views/'+app+'/'+day+'.json',{method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify({'.sv':{'increment':1}})}).catch(function(){});}catch(e){}})();
+</script>
+</body>
+</html>
