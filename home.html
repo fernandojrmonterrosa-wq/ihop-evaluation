@@ -52,6 +52,22 @@
 @media(max-width:1150px){.card{padding:16px 12px 54px!important}.card .icon{width:46px;height:46px;font-size:22px}.card h2{font-size:15.5px}.card p{font-size:12.5px;line-height:1.35;min-height:0}.card .badge{font-size:11px;padding:4px 8px}.card::after{width:40px;height:40px;left:8px;bottom:8px}}@media(max-width:760px){.grid{grid-template-columns:repeat(2,1fr);gap:10px}.card{padding:14px 10px 52px!important}.card .icon{width:42px;height:42px;font-size:20px}.card h2{font-size:14.5px}.card h2::after{width:52px;height:16px}.card p{font-size:12px}.card .badge{font-size:10.5px;padding:3px 7px}.card::after{width:36px;height:36px}}@media(max-width:400px){.card h2{font-size:13.5px}.card p{font-size:11.5px}}
 .hero-logo{position:absolute;left:4%;top:12%;width:68px;height:68px;background:#fff url("kmg-logo.png") center/90% no-repeat;border-radius:14px;box-shadow:0 4px 14px rgba(0,0,0,.45);z-index:4;animation:heroRoam 16s ease-in-out infinite}@keyframes heroRoam{0%{left:3%;top:10%;transform:rotate(-4deg)}18%{left:38%;top:52%;transform:rotate(3deg)}36%{left:78%;top:8%;transform:rotate(-3deg)}54%{left:88%;top:55%;transform:rotate(4deg)}72%{left:45%;top:14%;transform:rotate(-4deg)}88%{left:10%;top:58%;transform:rotate(3deg)}100%{left:3%;top:10%;transform:rotate(-4deg)}}@media(max-width:760px){.hero-logo{width:48px;height:48px;border-radius:10px}}
 .fw{display:inline-block;white-space:nowrap}
+
+  /* External links — small 3D cards */
+  .extcards{max-width:1100px;margin:28px auto 6px;padding:0 16px}
+  .extcards h3{color:#F5C542;font-size:15px;letter-spacing:.14em;text-transform:uppercase;margin:0 0 14px;text-align:center}
+  .extcards .row{display:flex;flex-wrap:wrap;gap:16px;justify-content:center}
+  .extcard{width:172px;background:linear-gradient(160deg,#0d2c52,#061831);border:1px solid #2b4a73;border-radius:16px;overflow:hidden;text-decoration:none;color:#fff;box-shadow:0 10px 22px rgba(0,0,0,.45),0 3px 0 #020b18;transition:transform .18s ease,box-shadow .18s ease,border-color .18s ease}
+  .extcard:hover{transform:translateY(-6px);border-color:#F5C542;box-shadow:0 20px 34px rgba(0,0,0,.55),0 6px 0 #020b18}
+  .extcard img{display:block;width:100%;height:118px;object-fit:cover}
+  .extcard .lbl{padding:10px 8px 12px;text-align:center}
+  .extcard .t{display:block;font-weight:800;font-size:20px;line-height:1.2}
+  .extcard .s{display:block;color:#9db8d9;font-size:14px;margin-top:4px}
+  .extlinks{max-width:1100px;margin:26px auto 4px;padding:0 16px}
+  .extlinks h3{color:#F5C542;font-size:15px;letter-spacing:.14em;text-transform:uppercase;margin:0 0 10px;text-align:center}
+  .extlinks .row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
+  .extlinks a{display:inline-flex;align-items:center;gap:8px;background:#0A2242;border:1px solid #2b4a73;color:#fff;text-decoration:none;font-weight:700;font-size:15px;padding:11px 18px;border-radius:999px}
+  .extlinks a:hover{border-color:#F5C542;color:#F5C542}
 </style>
 </head>
 <body>
@@ -615,6 +631,17 @@
     <a class="card" data-group="s" href="birthday-signups.html"><span class="bow">❄️</span><div class="icon">🎁</div><h2>Birthday Club Signups</h2><p>Who joined the Birthday Club: signups by store, email vs mail, and upcoming birthdays.</p><span class="badge">🔒 Owner only — PIN</span></a>
     <a class="card" href="beverage-tracker.html"><span class="bow">❄️</span><div class="icon">🥤</div><h2>Beverage Tracker</h2><p>Dine-in beverage mix by store and by server — who is at the 20% goal and who needs coaching first.</p><span class="badge open">🌐 Open to anyone</span></a>
     <a class="card" href="coupon-tracker-2027.html"><span class="bow">❄️</span><div class="icon">🎟️</div><h2>Coupon Tracker 2027</h2><p>Every coupon and discount — ticket number, value and photo proof. District compare, month grid, Tray comparison and recap. Count starts Jan 4, 2027.</p><span class="badge">🔑 Team PIN · Owner: Google</span><span style="display:block;margin:12px -14px 20px;padding:10px 6px;background:#da291c;color:#fff;font-size:21px;font-weight:900;line-height:1.15;text-transform:uppercase">🚧 Under construction</span></a>
+  </div>
+  <div class="extcards">
+    <h3>&#128279; External Links</h3>
+    <div class="row">
+      <a class="extcard" href="https://ihopacademy.ihop.com/pages/262/whatsnew" target="_blank" rel="noopener"><img src="ext-img/ext-academy.webp" alt="IHOP Academy"><span class="lbl"><span class="t">IHOP Academy</span><span class="s">What&rsquo;s New</span></span></a>
+      <a class="extcard" href="https://thestack.dinebrands.com/s/" target="_blank" rel="noopener"><img src="ext-img/ext-stack.webp" alt="The Stack"><span class="lbl"><span class="t">The Stack</span><span class="s">Dine Brands</span></span></a>
+      <a class="extcard" href="https://stars.merchantcentric.com/" target="_blank" rel="noopener"><img src="ext-img/ext-stars.webp" alt="Stars"><span class="lbl"><span class="t">Stars</span><span class="s">Guest Reviews</span></span></a>
+      <a class="extcard" href="https://hq.dine.tray.com/tray/admin/reports?page=dsrReport" target="_blank" rel="noopener"><img src="ext-img/ext-tray.webp" alt="Tray HQ"><span class="lbl"><span class="t">Tray HQ</span><span class="s">DSR Report</span></span></a>
+      <a class="extcard" href="https://kmg.restaurant365.com" target="_blank" rel="noopener"><img src="ext-img/ext-r365.webp" alt="Restaurant365"><span class="lbl"><span class="t">Restaurant365</span><span class="s">KMG Login</span></span></a>
+    </div>
+  </div>
   </div>
     <script>
   // App tabs. data-group on a card: none = Managers, "s" = Supervisor, "b" = both tabs.
