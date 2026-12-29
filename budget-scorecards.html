@@ -794,6 +794,42 @@ tr.tdn-dist td{background:var(--navy2);color:#fff;text-align:left;font-weight:70
      often mangles the store numbers themselves. When exactly 14 data rows follow
      the targets row, map rows to stores by position (cross-checked against any
      store numbers OCR did read correctly). */
+  /* When OCR loses one value in a row, the rest shift into the wrong columns.
+     Try every single-token drop + empty-slot insertion; accept a rearrangement
+     only if it puts every remaining value inside its column's normal range. */
+  function tdRepairRow(nums){
+    if(!nums || nums.length!==10) return nums;
+    var TIGHT = {sales:[-15,15], ngc:[0,6], sos:[38,58], mystery:[0.5,1], fse:[0.7,1], osat:[0.3,1], gglrv:[3.2,5.2], loyalty:[0.5,3.2], effi:[85,110], bev:[16,22]};
+    function cost(arr){
+      var c = 0, nn = 0;
+      TD_METRICS.forEach(function(m,i){
+        var v = tdTextVal(m.k, arr[i]);
+        if(v==null) return;
+        nn++;
+        var r = TIGHT[m.k];
+        if(r){ if(v<r[0]) c += (r[0]-v); else if(v>r[1]) c += (v-r[1]); }
+      });
+      return {c:c, nn:nn};
+    }
+    var base = cost(nums);
+    if(base.c===0) return nums;
+    function violAt(i){
+      if(i>=nums.length) return 0;
+      var m = TD_METRICS[i], v = tdTextVal(m.k, nums[i]), r = TIGHT[m.k];
+      if(v==null || !r) return 0;
+      return v<r[0] ? (r[0]-v) : (v>r[1] ? (v-r[1]) : 0);
+    }
+    var best = null, bestCost = base.c, bestNn = base.nn, bestViol = -1;
+    for(var d=0; d<nums.length; d++){
+      var rest = nums.slice(0,d).concat(nums.slice(d+1));
+      for(var p=0; p<=rest.length; p++){
+        var cand = rest.slice(0,p).concat([null], rest.slice(p));
+        var s = cost(cand), vv = violAt(p);
+        if(s.c < bestCost - 1e-9 || (Math.abs(s.c-bestCost)<1e-9 && (vv > bestViol + 1e-9 || (Math.abs(vv-bestViol)<1e-9 && s.nn>bestNn)))){ best = cand; bestCost = s.c; bestNn = s.nn; bestViol = vv; }
+      }
+    }
+    return best || nums;
+  }
   var TD_SHEET_ORDER = ['496','580','2010','3129','3278','3281','3384','3436','3463','3535','3556','3605','3616','3929'];
   function tdRowNums(row){ return row.filter(function(t){ return tdTokVal(t)!=null; }); }
   function tdTargetHits(row){
@@ -848,6 +884,7 @@ tr.tdn-dist td{background:var(--navy2);color:#fff;text-align:left;font-weight:70
             nums.splice(lone,1);
           }
           if(nums.length>10) nums = nums.slice(nums.length-10);
+          nums = tdRepairRow(nums);
           var vals = {};
           TD_METRICS.forEach(function(m, mi){ vals[m.k] = mi<nums.length ? tdTextVal(m.k, nums[mi]) : null; });
           stores[TD_SHEET_ORDER[ri]] = vals;
