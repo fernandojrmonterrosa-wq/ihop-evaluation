@@ -411,6 +411,7 @@
     <button class="tab-btn" data-tab="photos" type="button">Photos</button>
     <button class="tab-btn" data-tab="compare" type="button">Compare</button>
     <button class="tab-btn" data-tab="recap" type="button">Recap</button>
+    <button class="tab-btn" data-tab="birthday" type="button">Birthday Redeem</button>
     <button class="tab-btn hidden" id="adminTabBtn" data-tab="admin" type="button">Admin</button>
   </div>
 
@@ -535,6 +536,13 @@
       <div class="table-scroll" id="recapCatWrap"></div>
     </div>
     <button class="btn" id="csvBtn" type="button">&#8681; Download CSV</button>
+  </div>
+
+  <!-- ============ TAB: BIRTHDAY REDEEM ============ -->
+  <div class="card hidden" id="tab-birthday">
+    <h2>Birthday Club — Redeem</h2>
+    <p class="sub">Check a guest's birthday code and redeem it, right here. <a href="birthday-redeem.html" target="_blank" rel="noopener">Open full page</a></p>
+    <iframe id="bdayFrame" title="Birthday Club Redeem" data-src="birthday-redeem.html" style="width:100%;height:78vh;border:0;border-radius:12px;background:#fff;"></iframe>
   </div>
 
   <!-- ============ ACCESS (owner / team only) ============ -->
@@ -761,11 +769,30 @@
     }).catch(function () { trayNode = null; });
   }
 
+  var bdayCodes = null;   // /birthdayClub/codes (all), for the Tray Compare line
+  function loadBdayCodes() {
+    return db.ref("birthdayClub/codes").once("value").then(function (snap) {
+      bdayCodes = snap.val() || {};
+    }).catch(function () { bdayCodes = null; });
+  }
+  function bdayRedeemedHere() {
+    if (!bdayCodes) return null;
+    var n = 0;
+    Object.keys(bdayCodes).forEach(function (k) {
+      var c = bdayCodes[k];
+      if (!c || !c.used || !c.usedAt || !c.store) return;
+      if (String(parseInt(c.store, 10)) !== String(parseInt(curStore, 10))) return;
+      var d = String(c.usedAt).slice(0, 10);
+      if (trayDay ? d === trayDay : d.slice(0, 7) === curMonth) n++;
+    });
+    return n;
+  }
+
   function refreshAll() {
     return loadCategories(curStore).then(function (cats) {
       categories = cats;
       if (!selCategory || categories.indexOf(selCategory) === -1) selCategory = categories[0] || null;
-      return Promise.all([loadEntriesAll(), loadTray()]);
+      return Promise.all([loadEntriesAll(), loadTray(), loadBdayCodes()]);
     }).then(function () { renderAll(); });
   }
 
@@ -799,7 +826,7 @@
     loadCategories(curStore).then(function (cats) {
       categories = cats;
       if (!selCategory || categories.indexOf(selCategory) === -1) selCategory = categories[0] || null;
-      return loadTray();
+      return Promise.all([loadTray(), loadBdayCodes()]);
     }).then(function () { renderAll(); });
   }
 
@@ -1600,6 +1627,10 @@
     var dT = pT - tT;
     html += '<tr class="total-row"><td>Total</td><td>' + num(pT) + "</td><td>" + num(tT) + "</td><td>" + (dT > 0 ? "+" : "") + num(dT) + "</td></tr>";
     html += "</tbody></table>";
+    var bn = bdayRedeemedHere();
+    if (bn !== null) {
+      html += '<p class="sub" style="margin-top:12px;font-size:15px;">🎂 <b>Birthday Club:</b> ' + bn + ' code' + (bn === 1 ? '' : 's') + ' redeemed at this store ' + (trayDay ? 'on ' + trayDay : 'this month') + ' (from the Birthday Redeem tab).</p>';
+    }
     wrap.innerHTML = html;
   }
 
@@ -1880,9 +1911,10 @@
     if (!btn) return;
     var tabs = $("tabs").querySelectorAll(".tab-btn");
     for (var i = 0; i < tabs.length; i++) tabs[i].classList.toggle("on", tabs[i] === btn);
-    ["add", "grid", "photos", "compare", "recap", "admin"].forEach(function (t) {
+    ["add", "grid", "photos", "compare", "recap", "birthday", "admin"].forEach(function (t) {
       $("tab-" + t).classList.toggle("hidden", t !== btn.getAttribute("data-tab"));
     if (btn.getAttribute("data-tab") === "admin") renderAdmin();
+    if (btn.getAttribute("data-tab") === "birthday") { var bf = $("bdayFrame"); if (bf && !bf.getAttribute("src")) bf.setAttribute("src", bf.getAttribute("data-src")); }
     });
   });
 
