@@ -628,6 +628,7 @@ tr.tdn-dist td{background:var(--navy2);color:#fff;text-align:left;font-weight:70
     {k:'bev',     label:'Bev %',        tgt:20,  dir:1,  fmt:function(v){ return v.toFixed(2); }}
   ];
   var TD_TARGETS = {}; TD_METRICS.forEach(function(m){ TD_TARGETS[m.k] = m.tgt; });
+  var TD_ROWFRAC = null;
   var TD_SEED_ISO = '2026-12-06';
   /* Week 10 (WE 12/06/26) rows in TD_METRICS order; filled in by build.py */
   var TD_SEED_ROWS = {"496": [2.28, 0.0, 50.04, 0.811, 0.95, 0.78, 4.25, 1.5, 100.47, 19.87], "580": [2.13, 2.2, 55.06, 0.846, 0.96, 0.53, 4.3, 1.3, 102.5, 19.78], "2010": [9.75, 2.2, 48.57, 0.797, 0.99, 0.71, 4.53, 1.7, 106.34, 19.52], "3129": [-1.56, 0.0, 45.96, 0.985, 1.0, 0.4, 4.69, 1.6, 97.99, 19.24], "3278": [0.33, 0.9, 50.9, 0.622, 0.9, 0.8, 4.05, 1.9, 100.34, 19.92], "3281": [0.2, 2.7, 40.52, 0.567, 0.9, 0.6, 4.4, 0.8, 101.84, 20.26], "3384": [3.13, 1.4, 44.82, 0.906, 0.93, 0.91, 4.93, 1.9, 105.47, 20.26], "3436": [0.85, 5.8, 49.66, 0.759, 0.91, 0.94, 4.88, 2.0, 98.27, 19.98], "3463": [-5.51, 0.7, 45.97, 0.859, 0.88, 0.6, 4.53, 1.3, 99.65, 19.87], "3535": [-5.96, 4.0, 53.42, 0.671, 0.87, 0.81, 4.79, 2.1, 95.01, 19.45], "3556": [8.26, 1.9, 49.04, 0.846, 0.82, 0.71, 4.82, 2.7, 100.14, 19.78], "3605": [-7.89, 0.0, 57.03, 0.734, 0.91, 0.88, 4.58, 1.1, 100.85, 19.67], "3616": [-2.85, 2.0, 48.64, 1.0, 0.99, 0.53, 3.5, 2.5, 100.72, 17.99], "3929": [0.0, 0.0, 40.27, 0.956, 0.94, 0.5, 4.18, 1.7, 88.93, 19.51]};
@@ -828,6 +829,10 @@ tr.tdn-dist td{background:var(--navy2);color:#fff;text-align:left;font-weight:70
         data.forEach(function(row, ri){
           var nums = tdRowNums(row);
           if(nums.length && tdStoreOf(nums[0])) nums = nums.slice(1);
+          /* the right-column OCR piece can add a stray digit fragment at the
+             seam (index 8, right after Loyalty); drop that before the generic
+             lone-digit scan, which could otherwise eat a real "1" (e.g. FSE). */
+          if(nums.length===11 && /^[+-]?\d$/.test(nums[8])) nums.splice(8,1);
           while(nums.length>10){
             var lone = -1;
             for(var q=0;q<nums.length;q++){ if(/^[+-]?\d$/.test(nums[q])){ lone = q; break; } }
@@ -868,6 +873,7 @@ tr.tdn-dist td{background:var(--navy2);color:#fff;text-align:left;font-weight:70
     });
   }
   async function tdPreprocess(f){
+    TD_ROWFRAC = null;
     try{
       var bmp = await createImageBitmap(f);
       var scale = Math.min(3, 6600/bmp.width); if(scale<1) scale = 1;
@@ -910,20 +916,79 @@ tr.tdn-dist td{background:var(--navy2);color:#fff;text-align:left;font-weight:70
         }
       }
       ox.putImageData(oid, 0, 0);
+      TD_ROWFRAC = { frac: Array.prototype.map.call(rowDark, function(c){ return c / w; }), w: w, h: h };
       return out;
     }catch(e){ return f; }
+  }
+  function tdBands(rowFrac, h){
+    var lines = [], y = 0;
+    while(y < h){
+      if(rowFrac[y] > 0.45){ var y0 = y; while(y < h && rowFrac[y] > 0.45) y++; lines.push([y0, y - 1]); }
+      else y++;
+    }
+    if(lines.length < 3) return null;
+    var bands = [];
+    function gap(t, b){
+      if(b - t < 11) return;
+      for(var i = t; i <= b; i++){ if(rowFrac[i] > 0.02){ bands.push([t, b]); return; } }
+    }
+    gap(0, lines[0][0] - 1);
+    for(var i = 0; i < lines.length - 1; i++) gap(lines[i][1] + 1, lines[i + 1][0] - 1);
+    gap(lines[lines.length - 1][1] + 1, h - 1);
+    return bands.length >= 8 ? bands : null;
+  }
+  function tdCrop(src, x, y, w, h, up){
+    var c = document.createElement('canvas');
+    c.width = Math.max(1, Math.round(w * up)); c.height = Math.max(1, Math.round(h * up));
+    var g = c.getContext('2d');
+    g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height);
+    g.imageSmoothingQuality = 'high';
+    g.drawImage(src, x, y, w, h, 0, 0, c.width, c.height);
+    return c;
+  }
+  function tdFlat(t){ return String(t == null ? '' : t).replace(/\s+/g, ' ').trim(); }
+  function tdScoreStores(st){
+    var n = 0, miss = 0, oor = 0;
+    TD_STORES.forEach(function(s){
+      var r = st[s]; if(!r) return;
+      n++;
+      TD_METRICS.forEach(function(m){
+        var v = r[m.k];
+        if(v == null) miss++;
+        else if(!tdInRange(m.k, v)) oor++;
+      });
+    });
+    return n * 1000 - miss * 50 - oor * 10;
   }
   async function tdOcr(f, panel){
     await tdLoadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');
     if(!window.Tesseract) throw new Error('The image reader did not load. Reload the page and try again.');
     var img = await tdPreprocess(f);
     var worker = await window.Tesseract.createWorker('eng', 1, {logger:function(m){
-      if(m && m.status==='recognizing text'){ var p = panel.querySelector('.tdprog'); if(p) p.textContent = 'Reading image… ' + Math.round((m.progress||0)*100) + '%'; }
+      if(m && m.status==='recognizing text'){ var p = panel.querySelector('.tdprog'); if(p) p.textContent = 'Reading image\u2026 ' + Math.round((m.progress||0)*100) + '%'; }
     }});
-    try{
-      await worker.setParameters({tessedit_pageseg_mode:'6', preserve_interword_spaces:'1', tessedit_char_whitelist:'0123456789.,%+- '});
-      var res = await worker.recognize(img);
+    async function recog(image, psm){
+      await worker.setParameters({tessedit_pageseg_mode: psm, preserve_interword_spaces: '1', tessedit_char_whitelist: '0123456789.,%+- '});
+      var res = await worker.recognize(image);
       return res.data.text;
+    }
+    try{
+      var whole = await recog(img, '6');
+      var bands = (img && img.tagName === 'CANVAS' && TD_ROWFRAC) ? tdBands(TD_ROWFRAC.frac, TD_ROWFRAC.h) : null;
+      if(!bands) return {band: null, whole: whole};
+      var W = TD_ROWFRAC.w, pad = 40, lines = [];
+      for(var bi = 0; bi < bands.length; bi++){
+        var t = bands[bi][0], b = bands[bi][1], bh = b - t + 1;
+        var y0 = Math.max(0, t + pad - 6), hh = Math.min(bh + 13, img.height - y0);
+        var left = tdCrop(img, pad, y0, Math.round(W * 0.80), hh, 1);
+        var rw = W - Math.round(W * 0.76);
+        var right = tdCrop(img, pad + Math.round(W * 0.76), y0, rw, hh, 2);
+        var lt = await recog(left, '11');
+        var rt = await recog(right, '6');
+        lines.push(tdFlat(lt) + ' ' + tdFlat(rt));
+        var p2 = panel.querySelector('.tdprog'); if(p2) p2.textContent = 'Reading rows\u2026 ' + Math.round((bi + 1) / bands.length * 100) + '%';
+      }
+      return {band: lines.join('\n'), whole: whole};
     } finally { await worker.terminate(); }
   }
   async function tdXlsxRows(f){
@@ -949,7 +1014,14 @@ tr.tdn-dist td{background:var(--navy2);color:#fff;text-align:left;font-weight:70
       var stores;
       if(kind==='csv') stores = tdParseRows(tdCsvRows(await f.text()));
       else if(kind==='xlsx') stores = tdParseRows(await tdXlsxRows(f));
-      else stores = tdParseText(await tdOcr(f, panel));
+      else {
+        var ocrRes = await tdOcr(f, panel);
+        stores = tdParseText(ocrRes.whole);
+        if(ocrRes.band){
+          var altStores = tdParseText(ocrRes.band);
+          if(tdScoreStores(altStores) > tdScoreStores(stores)) stores = altStores;
+        }
+      }
       var found = TD_STORES.filter(function(s){ return stores[s]; });
       if(!found.length) throw new Error('No store rows found in ' + f.name + '. Check that the file shows the Top Dog Number table with store numbers (496, 580, 2010, …).');
       tdReview(stores, f.name, kind==='image');
