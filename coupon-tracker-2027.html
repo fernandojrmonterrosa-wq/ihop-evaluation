@@ -1559,24 +1559,34 @@
       if (trayDay && e.date !== trayDay) return;
       phys[e.category] = (phys[e.category] || 0) + entryCoupons(e);
     });
-    // Tray counts: monthly totals live at the top level; per-day counts under "daily".
-    var traySrc = trayNode;
-    if (trayDay) {
-      if (!daily) { wrap.innerHTML = '<p class="empty-note">Tray daily data pending for this store/month.</p>'; return; }
-      traySrc = daily[trayDay] || {};
-    }
+    // Tray counts come as a list of {name, count} items (Tray names can
+    // contain $ and . so they cannot be Firebase keys). Monthly list at
+    // trayNode.list; per-day lists under trayNode.daily["YYYY-MM-DD"].
+    // A legacy name->count object is also accepted.
     var trayByName = {};
     var seen = {};
-    Object.keys(traySrc).forEach(function (k) {
-      if (k === "daily") return;
-      if (/^\d+$/.test(k)) {
-        var nm = categories[Number(k)];
-        if (nm) { trayByName[nm] = (trayByName[nm] || 0) + (Number(traySrc[k]) || 0); seen[nm] = true; }
-      } else {
-        trayByName[k] = (trayByName[k] || 0) + (Number(traySrc[k]) || 0);
+    function addTrayItems(items) {
+      if (!items) return;
+      if (!Array.isArray(items)) items = Object.keys(items).map(function (k) { return items[k]; });
+      items.forEach(function (it) {
+        if (it && it.name) { trayByName[it.name] = (trayByName[it.name] || 0) + (Number(it.count) || 0); seen[it.name] = true; }
+      });
+    }
+    function addTrayObject(obj) {
+      Object.keys(obj).forEach(function (k) {
+        if (k === "daily" || k === "list") return;
+        trayByName[k] = (trayByName[k] || 0) + (Number(obj[k]) || 0);
         seen[k] = true;
-      }
-    });
+      });
+    }
+    if (trayDay) {
+      if (!daily) { wrap.innerHTML = '<p class="empty-note">Tray daily data pending for this store/month.</p>'; return; }
+      addTrayItems(daily[trayDay]);
+    } else if (Array.isArray(trayNode.list) || (trayNode.list && typeof trayNode.list === "object")) {
+      addTrayItems(trayNode.list);
+    } else {
+      addTrayObject(trayNode);
+    }
     var allNames = cats.slice();
     Object.keys(trayByName).forEach(function (n) { if (allNames.indexOf(n) === -1) allNames.push(n); });
     var html = "<table><thead><tr><th>Category</th><th>Physical</th><th>Tray</th><th>Difference</th></tr></thead><tbody>";
