@@ -741,6 +741,10 @@ tr.tdn-dist td{background:var(--navy2);color:#fff;text-align:left;font-weight:70
       } else {
         var toks = [];
         for(var j=si+1;j<cells.length;j++){ if(tdTokVal(cells[j])!=null) toks.push(cells[j]); }
+        /* band-OCR rows carry a stray digit fragment from the right-column
+           piece at the seam (index 8, right after Loyalty); drop it so the
+           EFFi/Bev values do not shift one column left. */
+        if(textMode && toks.length===11 && /^[+-]?\d$/.test(toks[8])) toks.splice(8,1);
         var keys = order || TD_METRICS.map(function(m){ return m.k; });
         TD_METRICS.forEach(function(m){ vals[m.k] = null; });
         keys.forEach(function(k,ki){ if(ki<toks.length) vals[k] = tdTextVal(k, toks[ki]); });
@@ -792,14 +796,13 @@ tr.tdn-dist td{background:var(--navy2);color:#fff;text-align:left;font-weight:70
      store numbers OCR did read correctly). */
   var TD_SHEET_ORDER = ['496','580','2010','3129','3278','3281','3384','3436','3463','3535','3556','3605','3616','3929'];
   function tdRowNums(row){ return row.filter(function(t){ return tdTokVal(t)!=null; }); }
-  function tdIsTargetsRow(row){
+  function tdTargetHits(row){
     var nums = tdRowNums(row);
-    if(nums.length<10) return false;
-    if(nums.length>10) nums = nums.slice(nums.length-10);
-    var hits = 0;
-    TD_METRICS.forEach(function(m,i){ if(tdTextVal(m.k, nums[i])===TD_TARGETS[m.k]) hits++; });
-    return hits>=7;
+    if(nums.length<10) return 0;
+    function hitsFrom(arr){ var h = 0; TD_METRICS.forEach(function(m,i){ if(tdTextVal(m.k, arr[i])===TD_TARGETS[m.k]) h++; }); return h; }
+    return Math.max(hitsFrom(nums.slice(0,10)), hitsFrom(nums.slice(nums.length-10)));
   }
+  function tdIsTargetsRow(row){ return tdTargetHits(row)>=7; }
   function tdParseText(text){
     var lines = String(text||'').split(/\r?\n/).map(function(l){ return l.split(/\s+/).filter(Boolean); });
     /* reattach orphan lines (e.g. a lone Bev % value) to the row above */
@@ -818,6 +821,11 @@ tr.tdn-dist td{background:var(--navy2);color:#fff;text-align:left;font-weight:70
     for(var i=0;i<cands.length;i++){ if(tdIsTargetsRow(cands[i])){ ti = i; break; } }
     var data = ti>=0 ? cands.slice(ti+1) : cands;
     if(data.length===15 && tdIsTargetsRow(data[0])) data = data.slice(1);
+    if(data.length===15 && tdTargetHits(data[0])>=5) data = data.slice(1);
+    if(data.length===15 && ti<0){
+      var s0 = data[0].length ? tdStoreOf(data[0][0]) : null;
+      if(s0 !== TD_SHEET_ORDER[0]) data = data.slice(1);
+    }
     if(data.length===14){
       var matches = 0, mismatches = 0;
       for(var r=0;r<14;r++){
