@@ -48,8 +48,9 @@ ol.act{margin:0;padding:14px 18px 14px 36px}ol.act li{margin:5px 0}
 footer{color:var(--mut);font-size:12px;margin-top:24px;border-top:1px solid var(--line);padding-top:12px}
 button.chip{font:inherit;font-weight:600}
 .srv{margin-bottom:14px}.srv tr.hg td{background:rgba(52,199,120,.26)}.srv tr.ha td{background:rgba(255,199,44,.24)}.srv tr.hr td{background:rgba(255,92,116,.3)}.srv .sum{padding:8px 14px;color:var(--mut);font-size:12px}
-@media print{@page{size:letter;margin:10mm}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{background:#fff;color:#10213d;font-size:10px}.wrap{padding:0;max-width:none}.wrap>*:not(#private),body>a,#private>p{display:none!important}#private h2{display:none}.srv{break-after:page;border:0;background:#fff;margin:0}.srv:last-of-type{break-after:auto}.srv h3{background:#004B93!important;color:#fff;border-bottom:4px solid #E4002B}.srv .sum{color:#44546f}.srv th{background:#0B1F3A;color:#fff}.srv td{padding:2.5px 7px;border-color:#dde3ee}.srv td a{color:inherit}.srv tr.low td{color:#8793a8}.srv tr.hg td{background:#d5f3e1}.srv tr.ha td{background:#ffeeb8}.srv tr.hr td{background:#ffd9df}.srv .g{background:#d5f3e1;color:#0b6b37}.srv .a{background:#ffeeb8;color:#7a5600}.srv .r{background:#ffd9df;color:#a30021}.srv .n{background:#eef1f6;color:#8793a8}}
-#pv-pdf{display:block;margin-top:10px;background:#FFC72C;border:2px solid #fff;color:#0B1F3A;font-size:16px;font-weight:800;padding:12px 22px;box-shadow:0 0 16px rgba(255,199,44,.75)}
+.mx .p{min-width:56px;padding:1px 6px}.mx td,.mx th{padding-left:6px;padding-right:6px}.mx th.stk,.mx td.stk{position:sticky;left:0;z-index:1;background:var(--panel);min-width:130px}.mx th.stk{background:#0A2A50}.srv tr.tot td{border-top:2px solid var(--yel);font-weight:800}.up{color:#6FE0A0}.dn{color:#FF8597}
+@media print{.mx table{font-size:7.5px}.mx .p{min-width:0!important;padding:0 2px!important}.mx td.stk{background:#fff!important;min-width:0}.mx td,.mx th{padding:2px 3px!important}.up{color:#0b6b37}.dn{color:#a30021}@page{size:letter;margin:10mm}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}body{background:#fff;color:#10213d;font-size:10px}.wrap{padding:0;max-width:none}.wrap>*:not(#private),body>a,#private>p,#private>.bar,#private>.callout{display:none!important}#private h2{display:none}.srv{break-after:page;border:0;background:#fff;margin:0}.srv:last-of-type{break-after:auto}.srv h3{background:#004B93!important;color:#fff;border-bottom:4px solid #E4002B}.srv .sum{color:#44546f}.srv th{background:#0B1F3A;color:#fff}.srv td{padding:2.5px 7px;border-color:#dde3ee}.srv td a{color:inherit}.srv tr.low td{color:#8793a8}.srv tr.hg td{background:#d5f3e1}.srv tr.ha td{background:#ffeeb8}.srv tr.hr td{background:#ffd9df}.srv .g{background:#d5f3e1;color:#0b6b37}.srv .a{background:#ffeeb8;color:#7a5600}.srv .r{background:#ffd9df;color:#a30021}.srv .n{background:#eef1f6;color:#8793a8}}
+.pb{background:#FFC72C;border:2px solid #fff;color:#0B1F3A;font-weight:800}#pv-print{margin-bottom:12px}
 </style>
 </head>
 <body>
@@ -71,35 +72,55 @@ const GOAL=.2;
 const KEY={jose:"Jose Monterrosa District",maria:"Maria Torres District"};
 const sum=(list,k)=>list.reduce((t,r)=>t+r[k],0);
 const agg=list=>{const s=sum(list,'s'),b=sum(list,'b');return{s,b,a:sum(list,'a'),p:b/s,gap:Math.max(0,GOAL*s-b),n:sum(list,'n'),on:sum(list,'on')}};
-const day=(w,o)=>new Date(2026,8,28+7*w+o).toLocaleDateString('en-US',{month:'short',day:'numeric'});
-const span=w=>w==='all'?'Sep 28 – Dec 27':day(w-1,0)+' – '+day(w-1,6);
-let WEEK=13,stores=[],byPct=[];
-const build=w=>Object.entries(DIST).flatMap(([d,list])=>list.map(id=>{const[s,b,a,n,on]=T[id][w];return{id,d,s,b,a,n,on,p:b/s,gap:Math.max(0,GOAL*s-b)}}));
-const WEEKS=[1,2,3,4,5,6,7,8,9,10,11,12,13],HIST=Object.fromEntries(WEEKS.map(w=>[w,build(w)]));
+// Fiscal 2026 has 53 weeks, so Q4 runs 14 weeks (to Jan 3) and Q1 2027 starts Jan 4.
+// Q4 2026 store numbers are in T above. From Q1 2027 on (live:true), one weekly server file feeds every number on the page.
+const QTRS={'2026Q4':{label:'Q4 2026',start:[2026,8,28],weeks:14},'2027Q1':{label:'Q1 2027',start:[2027,0,4],weeks:13,live:true}};
+const TQ={'2026Q4':T},SRV={};
+let QK='2026Q4',WEEK=13,WEEKS=[],HIST={},QTD=[],stores=[],byPct=[],picked=false;
+const date=(w,o)=>{const[y,m,d]=QTRS[QK].start;return new Date(y,m,d+7*w+o)};
+const day=(w,o)=>date(w,o).toLocaleDateString('en-US',{month:'short',day:'numeric'});
+const lastWk=()=>WEEKS[WEEKS.length-1];
+const span=w=>w==='all'?day(WEEKS[0]-1,0)+' – '+day(lastWk()-1,6):day(w-1,0)+' – '+day(w-1,6);
+const spanY=w=>span(w)+', '+date((w==='all'?lastWk():w)-1,6).getFullYear();
+const build=w=>Object.entries(DIST).flatMap(([d,list])=>list.map(id=>{const[s,b,a,n,on]=TQ[QK][id][w];return{id,d,s,b,a,n,on,p:b/s,gap:Math.max(0,GOAL*s-b)}}));
+const setQuarter=k=>{QK=k;const t=TQ[k];WEEKS=t?Object.keys(Object.values(t)[0]).filter(w=>w!=='all').map(Number).sort((a,b)=>a-b):[];
+ HIST=Object.fromEntries(WEEKS.map(w=>[w,build(w)]));QTD=WEEKS.length?build('all'):[];WEEK=WEEKS.length?lastWk():'all'};
+// Turn the weekly server files of a live quarter into server rows (SRV) and the same store table shape as T.
+const loadLive=(k,weeks)=>{const nums=Object.keys(weeks||{}).map(w=>+w.slice(1)).filter(n=>n>=1&&n<=QTRS[k].weeks).sort((a,b)=>a-b);delete TQ[k];delete SRV[k];if(!nums.length)return;
+ const t={},v={},score=r=>{const q=r.filter(x=>x.s>=250);return[q.length,q.filter(x=>x.b/x.s>=GOAL).length]};
+ for(const id of Object.values(DIST).flat()){const by={};t[id]={};let S=0,B=0,A=0;
+  for(const w of nums){const f=weeks['w'+w],a=+((f.alc||{})['s'+id]||0);
+   for(const x of Object.values((f.stores||{})['s'+id]||{})){const n=String(x.n).trim().replace(/\s+/g,' '),r=by[n.toLowerCase()]||(by[n.toLowerCase()]={n,w:{},s:0,b:0});
+    const c=r.w[w]||(r.w[w]={s:0,b:0});c.s+=+x.s;c.b+=+x.b;r.s+=+x.s;r.b+=+x.b}
+   const cs=Object.values(by).map(r=>r.w[w]).filter(Boolean),s=sum(cs,'s'),b=sum(cs,'b');t[id][w]=[s,b,a,...score(cs)];S+=s;B+=b;A+=a}
+  v[id]=Object.values(by);t[id].all=[S,B,A,...score(v[id])]}
+ TQ[k]=t;SRV[k]=v};
 const $=v=>'$'+Math.round(v).toLocaleString('en-US');
-const pct=p=>(p*100).toFixed(2)+'%';
-const pill=(p,low)=>'<span class="p '+(low?'n':p>=GOAL?'g':p>=.18?'a':'r')+'">'+pct(p)+'</span>';
+const pct=p=>isFinite(p)?(p*100).toFixed(2)+'%':'—';
+const pill=(p,low)=>'<span class="p '+(low||!isFinite(p)?'n':p>=GOAL?'g':p>=.18?'a':'r')+'">'+pct(p)+'</span>';
 const card=(l,v,s)=>'<div class="card"><div class="l">'+l+'</div><div class="v">'+v+'</div><div class="s">'+s+'</div></div>';
 const cards=(t,extra)=>'<div class="cards">'+card('Dine-in beverage mix',pct(t.p),t.p>=GOAL?'At or above the 20% goal':((GOAL-t.p)*100).toFixed(2)+' points below the 20% goal')+card('Dine-in sales',$(t.s),span(WEEK))+card('Beverage sales',$(t.b),'of which beer &amp; wine '+$(t.a))+card('Servers at goal',t.on+' / '+t.n,'ranked servers')+extra+'</div>';
 const table=(head,body)=>'<div class="box"><div class="scroll"><table><thead><tr>'+head+'</tr></thead><tbody>'+body+'</tbody></table></div></div>';
-const ranking=list=>table('<th>Rank</th><th class="t">Store</th><th class="t">District</th><th>Dine-in sales</th><th>Beverage</th><th>Bev %</th><th>Servers at goal</th><th>$ short of 20%</th>',[...list].sort((a,b)=>b.p-a.p).map((x,i)=>'<tr><td>'+(i+1)+'</td><td class="t"><a href="#s-'+x.id+'">#'+x.id+'</a></td><td class="t">'+x.d.replace(' District','')+'</td><td>'+$(x.s)+'</td><td>'+$(x.b)+'</td><td>'+pill(x.p)+'</td><td>'+x.on+'/'+x.n+'</td><td>'+(x.gap?$(x.gap):'On goal')+'</td></tr>').join(''));
+const ranking=list=>table('<th>Rank</th><th class="t">Store</th><th class="t">District</th><th>Dine-in sales</th><th>Beverage</th><th>Bev %</th><th>Servers at goal</th><th>$ short of 20%</th>',[...list].sort((a,b)=>(b.p||0)-(a.p||0)).map((x,i)=>'<tr><td>'+(i+1)+'</td><td class="t"><a href="#s-'+x.id+'">#'+x.id+'</a></td><td class="t">'+x.d.replace(' District','')+'</td><td>'+$(x.s)+'</td><td>'+$(x.b)+'</td><td>'+pill(x.p)+'</td><td>'+x.on+'/'+x.n+'</td><td>'+(x.gap?$(x.gap):'On goal')+'</td></tr>').join(''));
 const plan='<h2>Action plan</h2><ol class="act"><li><b>Attach standard:</b> every guest is offered a specific drink by name at greeting. GM owns it on every shift.</li><li><b>Shake push:</b> suggest a milkshake with burger and dessert occasions.</li><li><b>Upsell:</b> offer splashers, fresh juice and specialty coffee in place of water.</li><li><b>Coaching:</b> GM meets each server below 18% this week and follows up on the floor.</li><li><b>High-volume focus:</b> coach the busiest servers first, where one point moves the most dollars.</li></ol>';
 const group=list=>{const t=agg(list);
- return cards(t,'')+'<div class="callout">Reaching 20% is worth <b>'+$(t.gap)+(WEEK==='all'?' quarter to date':' a week')+'</b> in dine-in beverage sales, about <b>'+$(t.gap*(WEEK==='all'?52/13:52))+' a year</b> at this volume.</div><h2>Store ranking — tap a store to open it</h2>'+ranking(list)+plan};
+ return cards(t,'')+'<div class="callout">Reaching 20% is worth <b>'+$(t.gap)+(WEEK==='all'?' quarter to date':' a week')+'</b> in dine-in beverage sales, about <b>'+$(t.gap*(WEEK==='all'?52/WEEKS.length:52))+' a year</b> at this volume.</div><h2>Store ranking — tap a store to open it</h2>'+ranking(list)+plan};
 const store=x=>{const rank=byPct.indexOf(x)+1;
- return cards(x,card('Company rank','#'+rank+' of '+stores.length,x.d))+'<div class="callout">'+(x.gap?'This store is <b>'+$(x.gap)+(WEEK==='all'?' quarter to date':' a week')+'</b> short of 20%, about <b>'+$(x.gap*(WEEK==='all'?52/13:52))+' a year</b>.':'This store is <b>on goal</b>. Hold the line.')+'</div>'};
-const QTD=build('all');
+ return cards(x,card('Company rank','#'+rank+' of '+stores.length,x.d))+'<div class="callout">'+(x.gap?'This store is <b>'+$(x.gap)+(WEEK==='all'?' quarter to date':' a week')+'</b> short of 20%, about <b>'+$(x.gap*(WEEK==='all'?52/WEEKS.length:52))+' a year</b>.':'This store is <b>on goal</b>. Hold the line.')+'</div>'};
 const trend=list=>'<h2>Week by week</h2>'+table('<th class="t">Store</th><th>QTD</th>'+WEEKS.map(w=>'<th>Wk '+w+'<br>'+day(w-1,6)+'</th>').join(''),list.map(x=>'<tr><td class="t"><a href="#s-'+x.id+'">#'+x.id+'</a></td><td>'+pill(QTD.find(s=>s.id===x.id).p)+'</td>'+WEEKS.map(w=>'<td>'+pill(HIST[w].find(s=>s.id===x.id).p)+'</td>').join('')+'</tr>').join('')+(list.length>1?'<tr><td class="t"><b>Total</b></td><td>'+pill(agg(QTD.filter(s=>list.some(l=>l.id===s.id))).p)+'</td>'+WEEKS.map(w=>'<td>'+pill(agg(HIST[w].filter(s=>list.some(l=>l.id===s.id))).p)+'</td>').join('')+'</tr>':''));
 const chip=(h,label,on)=>'<a class="chip" href="#'+h+'" aria-current="'+on+'">'+label+'</a>';
-const show=()=>{stores=WEEK==='all'?build('all'):HIST[WEEK];byPct=[...stores].sort((a,b)=>b.p-a.p);const h=location.hash.slice(1),x=stores.find(s=>'s-'+s.id===h),d=x?x.d:KEY[h],list=d?stores.filter(s=>s.d===d):stores;
+const show=()=>{render();dispatchEvent(new Event('bevshow'))};
+const render=()=>{const none=!WEEKS.length;stores=none?Object.entries(DIST).flatMap(([d,ids])=>ids.map(id=>({id,d}))):WEEK==='all'?QTD:HIST[WEEK];byPct=[...stores].sort((a,b)=>(b.p||0)-(a.p||0));const h=location.hash.slice(1),x=stores.find(s=>'s-'+s.id===h),d=x?x.d:KEY[h],list=d?stores.filter(s=>s.d===d):stores;
  const dk=Object.keys(KEY).find(k=>KEY[k]===d)||'all';
- document.getElementById('nav').innerHTML='<div class="bar"><span class="lab">Week</span>'+['all',...WEEKS].map(w=>'<button class="chip" data-week="'+w+'" aria-current="'+(w===WEEK)+'">'+(w==='all'?'QTD · Sep 28 – Dec 27':'Wk '+w+' · '+day(w-1,0))+'</button>').join('')+'</div><div class="bar">'+chip('all','Both districts',dk==='all')+Object.entries(KEY).map(([k,v])=>chip(k,v,dk===k)).join('')+'</div><div class="bar"><span class="lab">Store by store</span>'+chip(dk,'All stores',!x)+list.map(s=>chip('s-'+s.id,'#'+s.id,s===x)).join('')+'</div>';
+ document.getElementById('nav').innerHTML='<div class="bar"><span class="lab">Quarter</span>'+Object.entries(QTRS).map(([k,q])=>'<button class="chip" data-quarter="'+k+'" aria-current="'+(k===QK)+'">'+q.label+'</button>').join('')+'</div>'+(none?'':'<div class="bar"><span class="lab">Week</span>'+['all',...WEEKS].map(w=>'<button class="chip" data-week="'+w+'" aria-current="'+(w===WEEK)+'">'+(w==='all'?'QTD · '+span('all'):'Wk '+w+' · '+day(w-1,0))+'</button>').join('')+'</div>')+'<div class="bar">'+chip('all','Both districts',dk==='all')+Object.entries(KEY).map(([k,v])=>chip(k,v,dk===k)).join('')+'</div><div class="bar"><span class="lab">Store by store</span>'+chip(dk,'All stores',!x)+list.map(s=>chip('s-'+s.id,'#'+s.id,s===x)).join('')+'</div>';
  document.getElementById('title').textContent='Dine-In Beverage Tracker — '+(x?'Store #'+x.id:d||'Both Districts');
+ if(none){const q=QTRS[QK];document.getElementById('lede').textContent=q.label+' runs '+q.weeks+' weeks, '+day(0,0)+' – '+day(q.weeks-1,6)+', '+date(q.weeks-1,6).getFullYear()+'. Goal 20%+.';
+  document.getElementById('main').innerHTML='<div class="callout">No '+q.label+' weeks are loaded yet. Week 1 is <b>'+day(0,0)+' – '+day(0,6)+'</b>. Once it is loaded, every server shows here by week and quarter to date.</div>';return}
  const below=list.filter(s=>s.p<GOAL).sort((a,b)=>a.p-b.p);
- document.getElementById('lede').textContent=(WEEK==='all'?'Quarter to date (13 weeks): ':'Week '+WEEK+': ')+span(WEEK)+', 2026, from Tray HQ. Goal 20%+. '+(x?'Beverage mix '+pct(x.p)+', '+x.on+' of '+x.n+' ranked servers at goal.':below.length+' stores below goal: '+below.map(s=>'#'+s.id).join(', ')+'.');
+ document.getElementById('lede').textContent=(WEEK==='all'?'Quarter to date ('+WEEKS.length+(WEEKS.length===1?' week':' weeks')+'): ':'Week '+WEEK+': ')+spanY(WEEK)+', from Tray HQ. Goal 20%+. '+(x?'Beverage mix '+pct(x.p)+', '+x.on+' of '+x.n+' ranked servers at goal.':below.length+' stores below goal: '+below.map(s=>'#'+s.id).join(', ')+'.');
  document.getElementById('main').innerHTML=(x?store(x):group(list))+trend(x?[x]:list)};
-document.getElementById('nav').onclick=e=>{const w=e.target.dataset&&e.target.dataset.week;if(w){WEEK=w==='all'?'all':+w;show()}};
-addEventListener('hashchange',()=>{show();scrollTo(0,0)});show();
+document.getElementById('nav').onclick=e=>{const{week:w,quarter:q}=e.target.dataset||{};if(q){picked=true;setQuarter(q);show()}if(w){WEEK=w==='all'?'all':+w;show()}};
+addEventListener('hashchange',()=>{show();scrollTo(0,0)});setQuarter('2026Q4');show();
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.2/jspdf.plugin.autotable.min.js"></script>
@@ -111,55 +132,99 @@ addEventListener('hashchange',()=>{show();scrollTo(0,0)});show();
 (()=>{
 const box=document.getElementById('private');
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-let user=null,data=null,msg='';
+let user=null,data=null,msg='',note='';
+const live=()=>!!QTRS[QK].live;
+// Server rows of a live quarter for one store, scored on the chosen week or on the quarter to date.
+const people=id=>((SRV[QK]||{})[id]||[]).map(r=>{const c=WEEK==='all'?r:r.w[WEEK];return c&&{n:r.n,w:r.w,s:c.s,b:c.b,p:c.b/c.s,low:c.s<250,q:r.b/r.s,qlow:r.s<250}}).filter(Boolean).sort((a,b)=>a.low-b.low||(b.p||0)-(a.p||0));
+const prevWk=()=>WEEKS[WEEKS.indexOf(WEEK)-1];
+const move=r=>{const c=r.w[prevWk()];return r.low||!c||c.s<250?null:(r.p-c.b/c.s)*100};
+const pts=m=>m===null?'—':(m>0?'+':'')+m.toFixed(2);
+const short=r=>!r.low&&r.p<GOAL?$(GOAL*r.s-r.b):'—';
+const liveBlock=x=>{let i=0;const rows=people(x.id),q=QTD.find(s=>s.id===x.id),wk=WEEK!=='all',pv=wk&&prevWk(),h=w=>HIST[w].find(s=>s.id===x.id),t=wk?h(WEEK):q;
+ const cell=c=>c?'<span title="'+$(c.b)+' of '+$(c.s)+'">'+pill(c.b/c.s,c.s<250)+'</span>':'—';
+ const num=r=>'<td>'+(r.low?'—':++i)+'</td><td class="t stk">'+esc(r.n)+'</td>';
+ const head=wk?'<th>Dine-in sales</th><th>Beverage</th><th>Wk '+WEEK+' %</th><th>'+(pv?'vs Wk '+pv:'vs prior wk')+'</th><th>QTD %</th><th>$ short of 20%</th>':'<th>QTD %</th>'+WEEKS.map(w=>'<th>Wk '+w+'<br>'+day(w-1,0)+'</th>').join('')+'<th>QTD sales</th><th>QTD beverage</th><th>$ short of 20%</th>';
+ const body=rows.map(r=>{const m=wk?move(r):null;return '<tr class="'+(r.low?'low':'')+'">'+num(r)+(wk?'<td>'+$(r.s)+'</td><td>'+$(r.b)+'</td><td>'+pill(r.p,r.low)+'</td><td class="'+(m>0?'up':m<0?'dn':'')+'">'+pts(m)+'</td><td>'+pill(r.q,r.qlow)+'</td>':'<td>'+pill(r.p,r.low)+'</td>'+WEEKS.map(w=>'<td>'+cell(r.w[w])+'</td>').join('')+'<td>'+$(r.s)+'</td><td>'+$(r.b)+'</td>')+'<td>'+short(r)+'</td></tr>'}).join('');
+ const m=pv?(t.p-h(pv).p)*100:null,tot='<tr class="tot"><td></td><td class="t stk">Store total</td>'+(wk?'<td>'+$(t.s)+'</td><td>'+$(t.b)+'</td><td>'+pill(t.p)+'</td><td>'+pts(m)+'</td><td>'+pill(q.p)+'</td>':'<td>'+pill(t.p)+'</td>'+WEEKS.map(w=>'<td>'+pill(h(w).p)+'</td>').join('')+'<td>'+$(t.s)+'</td><td>'+$(t.b)+'</td>')+'<td>'+(t.gap?$(t.gap):'On goal')+'</td></tr>';
+ return '<div class="box srv mx"><h3><a href="#s-'+x.id+'" style="color:inherit">Store #'+x.id+'</a> · '+x.d+' · '+(wk?'Week '+WEEK+' '+pct(t.p)+' · ':'')+'QTD '+pct(q.p)+'</h3><div class="sum">Servers at goal '+t.on+' of '+t.n+'</div><div class="scroll"><table><thead><tr><th>#</th><th class="t stk">Server</th>'+head+'</tr></thead><tbody>'+body+tot+'</tbody></table></div></div>'};
+// A weekly file is {quarter:'2027Q1', weekNo:1, stores:{s0496:[{n,s,b}],...all 14}, alc:{s0496:0,...}}. Returns the reason it cannot be used, or ''.
+const badWeek=j=>{const q=QTRS[j.quarter];if(!q||!q.live)return 'the quarter "'+j.quarter+'" is not set up on this page';
+ if(!Number.isInteger(j.weekNo)||j.weekNo<1||j.weekNo>q.weeks)return 'the week number must be 1 to '+q.weeks;
+ const miss=Object.values(DIST).flat().filter(id=>!Array.isArray((j.stores||{})['s'+id]));if(miss.length)return 'missing stores: '+miss.map(m=>'#'+m).join(', ');
+ for(const id of Object.values(DIST).flat())for(const r of j.stores['s'+id])if(!r||typeof r.n!=='string'||!r.n.trim()||!Number.isFinite(r.s)||!Number.isFinite(r.b))return 'store #'+id+' has a row without a name, sales or beverage number';
+ return ''};
+const sync=()=>{for(const k in QTRS)if(QTRS[k].live)loadLive(k,((data||{}).quarters||{})[k])};
+const upload=async file=>{const j=JSON.parse(await file.text()),db=firebase.database();
+ if(j.quarter){const bad=badWeek(j);if(bad)throw Error(bad);const f={stores:j.stores,alc:j.alc||{}};
+  await db.ref('bevServers/quarters/'+j.quarter+'/w'+j.weekNo).set(f);
+  data=data||{};data.quarters=data.quarters||{};(data.quarters[j.quarter]=data.quarters[j.quarter]||{})['w'+j.weekNo]=f;
+  sync();picked=true;setQuarter(j.quarter);WEEK=j.weekNo;note=QTRS[j.quarter].label+' Week '+j.weekNo+' is loaded.'}
+ else{if(!j.stores||!j.week)throw Error('this is not the server data file');
+  // update, not set: a Q4 file must never erase the weekly quarters stored beside it
+  await db.ref('bevServers').update({week:j.week,stores:j.stores});data={...(data||{}),week:j.week,stores:j.stores};note='Server data is loaded: '+j.week+'.'}};
+const loader=()=>'<div class="callout">'+(note?'<b>'+esc(note)+'</b><br>':'')+(user?'Load a server data file: <input type="file" id="pv-file" accept=".json">'+who():'<button class="chip" id="pv-in">Owner sign-in</button>')+'</div>';
 const bar=inner=>'<h2>Every server by store — quarter to date</h2><div class="callout">'+inner+'</div>';
 const who=()=>' <button class="chip" id="pv-out">Sign out</button>';
 const block=x=>{let i=0;const rows=(data.stores['s'+x.id]||[]).map(r=>({...r,p:r.b/r.s,low:r.s<250})).sort((a,b)=>a.low-b.low||b.p-a.p);
  const s=rows.reduce((t,r)=>t+r.s,0),b=rows.reduce((t,r)=>t+r.b,0),n=rows.filter(r=>!r.low).length,on=rows.filter(r=>!r.low&&r.p>=GOAL).length;
  return '<div class="box srv"><h3><a href="#s-'+x.id+'" style="color:inherit">Store #'+x.id+'</a> · '+x.d+' · QTD '+pct(b/s)+'</h3><div class="sum">Dine-in sales '+$(s)+' · Beverage '+$(b)+' · Servers at goal '+on+' of '+n+'</div><div class="scroll"><table><thead><tr><th>#</th><th class="t">Server</th><th>Dine-in sales</th><th>Beverage</th><th>Bev %</th><th>$ short of 20%</th></tr></thead><tbody>'+rows.map(r=>'<tr class="'+(r.low?'low':r.p>=GOAL?'hg':r.p>=.18?'ha':'hr')+'"><td>'+(r.low?'—':++i)+'</td><td class="t">'+esc(r.n)+'</td><td>'+$(r.s)+'</td><td>'+$(r.b)+'</td><td>'+(r.low?'<span class="p n">'+pct(r.p)+'</span>':pill(r.p))+'</td><td>'+(!r.low&&r.p<GOAL?$(GOAL*r.s-r.b):'—')+'</td></tr>').join('')+'</tbody></table></div></div>'};
-function makePdf(){
- const doc=new window.jspdf.jsPDF({unit:'mm',format:'letter'}),W=doc.internal.pageSize.getWidth();
+// Print one period (a week number or 'all') for the stores on screen, whichever period the page is showing.
+const printPeriod=(w,save)=>{const keep=WEEK;WEEK=w;try{makePdf(save)}finally{WEEK=keep}};
+const printBar=()=>{const sel=WEEK==='all'?lastWk():WEEK;
+ return '<div class="bar" id="pv-print"><span class="lab">Print by store</span>'+(live()?'<select class="chip" id="pv-wk" aria-label="Week to print">'+WEEKS.map(w=>'<option value="'+w+'"'+(w===sel?' selected':'')+'>Wk '+w+' · '+span(w)+'</option>').join('')+'</select><button class="chip pb" id="pv-pw">🖨 Print week</button>':'')+'<button class="chip pb" id="pv-pq">🖨 Print quarter</button><button class="chip" id="pv-pdf">⬇ Download PDF</button></div>'};
+function makePdf(save){
+ const lv=live(),mx=lv&&WEEK==='all',per=lv&&!mx?'Week '+WEEK:'QTD';
+ const doc=new window.jspdf.jsPDF({unit:'mm',format:'letter',orientation:mx?'landscape':'portrait'}),W=doc.internal.pageSize.getWidth();
  const h=location.hash.slice(1),x=stores.find(s=>'s-'+s.id===h),d=x?x.d:KEY[h];
- const week=String(data.week).replace(/\u2013/g,'-'),badge=(document.querySelector('.badge')||{}).src||'';
- const all=Object.entries(DIST).flatMap(([k,ids])=>ids.map(id=>{const rows=(data.stores['s'+id]||[]).map(r=>({...r,p:r.b/r.s,low:r.s<250})).sort((a,b)=>a.low-b.low||b.p-a.p);
+ const week=(lv?QTRS[QK].label+'  |  '+spanY(WEEK):String(data.week)).replace(/\u2013/g,'-'),badge=(document.querySelector('.badge')||{}).src||'';
+ const all=Object.entries(DIST).flatMap(([k,ids])=>ids.map(id=>{const rows=lv?people(id):(data.stores['s'+id]||[]).map(r=>({...r,p:r.b/r.s,low:r.s<250})).sort((a,b)=>a.low-b.low||b.p-a.p);
   const s=rows.reduce((t,r)=>t+r.s,0),b=rows.reduce((t,r)=>t+r.b,0);return{id,d:k,rows,s,b,p:b/s,n:rows.filter(r=>!r.low).length,on:rows.filter(r=>!r.low&&r.p>=GOAL).length}})).filter(z=>z.rows.length);
  const rank=[...all].sort((a,b)=>b.p-a.p),pick=all.filter(z=>x?z.id===x.id:!d||z.d===d);
  const color=p=>p>=GOAL?[[213,243,225],[11,107,55]]:p>=.18?[[255,238,184],[122,86,0]]:[[255,217,223],[163,0,33]];
  const header=(title,sub)=>{doc.setFillColor(0,75,147);doc.rect(10,10,W-20,22,'F');doc.setFillColor(228,0,43);doc.rect(10,32,W-20,1.6,'F');
   if(badge.startsWith('data:image/jpeg')){doc.setFillColor(255,255,255);doc.circle(22,21,8.5,'F');doc.addImage(badge,'JPEG',15,14,14,14)}
-  doc.setTextColor(255,199,44);doc.setFont('helvetica','bold');doc.setFontSize(8);doc.text('KMG GROUP  |  IHOP  |  DINE-IN BEVERAGE MIX  |  QTD',34,16);
+  doc.setTextColor(255,199,44);doc.setFont('helvetica','bold');doc.setFontSize(8);doc.text('KMG GROUP  |  IHOP  |  DINE-IN BEVERAGE MIX  |  '+per.toUpperCase(),34,16);
   doc.setTextColor(255,255,255);doc.setFontSize(17);doc.text(title,34,23.5);doc.setFont('helvetica','normal');doc.setFontSize(9);doc.text(sub,34,29)};
  const foot=()=>{const y=doc.internal.pageSize.getHeight()-8;doc.setFontSize(7.5);doc.setTextColor(86,103,131);doc.text('Atentamente y respetuosamente, Jose Monterrosa - Area Supervisor',10,y);doc.text('Confidential. You get what you INSPECT, not what you expect.',W-10,y,{align:'right'})};
- const grid=(head,body,text,paint)=>doc.autoTable({startY:42,margin:{left:10,right:10},head:[head],body,theme:'striped',styles:{fontSize:8.2,cellPadding:1.15,halign:'right',textColor:[16,33,61]},headStyles:{fillColor:[11,31,58],textColor:255},
+ const grid=(head,body,text,paint,tight)=>doc.autoTable({startY:42,margin:{left:10,right:10},head:[head],body,theme:'striped',styles:{fontSize:tight?6.8:8.2,cellPadding:tight?.9:1.15,halign:'right',textColor:[16,33,61]},headStyles:{fillColor:[11,31,58],textColor:255},
   didParseCell:c=>{if(text.includes(c.column.index))c.cell.styles.halign='left';if(c.section==='body')paint(c)}});
  let first=true;const next=()=>{if(!first)doc.addPage();first=false};
- if(!x){next();header('Store ranking - Quarter to date',week+'  |  Goal 20%+'+(d?'  |  '+d:''));
+ if(!x){next();header('Store ranking - '+(per==='QTD'?'Quarter to date':per),week+'  |  Goal 20%+'+(d?'  |  '+d:''));
   const list=rank.filter(z=>!d||z.d===d);
   grid(['Rank','Store','District','Dine-in sales','Beverage','Bev %','Servers at goal','$ short of 20%'],list.map((z,i)=>[i+1,'#'+z.id,z.d.replace(' District',''),$(z.s),$(z.b),pct(z.p),z.on+'/'+z.n,z.p<GOAL?$(GOAL*z.s-z.b):'On goal']),[1,2],c=>{const k=color(list[c.row.index].p);c.cell.styles.fillColor=k[0];if(c.column.index===5){c.cell.styles.textColor=k[1];c.cell.styles.fontStyle='bold'}});foot()}
  pick.forEach(z=>{next();header('Store #'+z.id+'   '+pct(z.p),z.d+'  |  '+week+'  |  Company rank #'+(rank.indexOf(z)+1)+' of '+rank.length);
   doc.setTextColor(16,33,61);doc.setFontSize(9);doc.text('Dine-in sales '+$(z.s)+'    Beverage sales '+$(z.b)+'    Servers at goal '+z.on+' of '+z.n,10,39);
-  let i=0;grid(['#','Server','Dine-in sales','Beverage','Bev %','$ short of 20%'],z.rows.map(r=>[r.low?'-':++i,r.n,$(r.s),$(r.b),pct(r.p),!r.low&&r.p<GOAL?$(GOAL*r.s-r.b):'-']),[1],c=>{const r=z.rows[c.row.index];if(r.low){c.cell.styles.textColor=[135,147,168]}else{const k=color(r.p);c.cell.styles.fillColor=k[0];if(c.column.index===4){c.cell.styles.textColor=k[1];c.cell.styles.fontStyle='bold'}}});
+  let i=0;if(mx){const at=2+1,cols=WEEKS.length;grid(['#','Server','QTD %',...WEEKS.map(w=>'Wk '+w+'\n'+day(w-1,0)),'QTD sales','QTD bev','$ short'],z.rows.map(r=>[r.low?'-':++i,r.n,pct(r.p),...WEEKS.map(w=>r.w[w]?pct(r.w[w].b/r.w[w].s):'-'),$(r.s),$(r.b),short(r).replace('—','-')]),[1],c=>{const r=z.rows[c.row.index],k=c.column.index,v=k===2?r:k>=at&&k<at+cols?r.w[WEEKS[k-at]]:null;
+   if(v&&v.s>=250){const q=color(v.b/v.s);c.cell.styles.fillColor=q[0];c.cell.styles.textColor=q[1];if(k===2)c.cell.styles.fontStyle='bold'}else if(r.low||v)c.cell.styles.textColor=[135,147,168]},true)}
+  else if(lv)grid(['#','Server','Dine-in sales','Beverage','Wk '+WEEK+' %','vs prior wk','QTD %','$ short of 20%'],z.rows.map(r=>[r.low?'-':++i,r.n,$(r.s),$(r.b),pct(r.p),pts(move(r)).replace('—','-'),pct(r.q),short(r).replace('—','-')]),[1],c=>{const r=z.rows[c.row.index];if(r.low){c.cell.styles.textColor=[135,147,168]}else{const k=color(r.p);c.cell.styles.fillColor=k[0];if(c.column.index===4){c.cell.styles.textColor=k[1];c.cell.styles.fontStyle='bold'}}});
+  else grid(['#','Server','Dine-in sales','Beverage','Bev %','$ short of 20%'],z.rows.map(r=>[r.low?'-':++i,r.n,$(r.s),$(r.b),pct(r.p),!r.low&&r.p<GOAL?$(GOAL*r.s-r.b):'-']),[1],c=>{const r=z.rows[c.row.index];if(r.low){c.cell.styles.textColor=[135,147,168]}else{const k=color(r.p);c.cell.styles.fillColor=k[0];if(c.column.index===4){c.cell.styles.textColor=k[1];c.cell.styles.fontStyle='bold'}}});
   doc.setFontSize(7.5);doc.setTextColor(86,103,131);doc.text('Green = 20% or more (goal). Yellow = 18% to 19.99%. Red = under 18%. Eat In orders only. Gift cards and donations removed. Servers under $250 in sales are in grey and not ranked.',10,doc.lastAutoTable.finalY+4,{maxWidth:W-20});foot()});
- doc.save('IHOP_Beverage_QTD_'+(x?'Store_'+x.id:d?d.replace(/ /g,'_'):'All_Stores')+'.pdf');
+ const name='IHOP_Beverage_'+(lv?QK+'_':'')+per.replace(' ','_')+'_'+(x?'Store_'+x.id:d?d.replace(/ /g,'_'):'All_Stores')+'.pdf';
+ if(save)return doc.save(name);
+ doc.autoPrint();const tab=window.open(doc.output('bloburl'),'_blank');if(!tab)doc.save(name); // pop-ups blocked: download instead
+
 }
+const shown=fn=>{const h=location.hash.slice(1),x=stores.find(s=>'s-'+s.id===h),d=x?x.d:KEY[h];
+ return Object.entries(DIST).filter(([k])=>!d||k===d).map(([k,ids])=>'<h2>'+k+'</h2>'+ids.filter(id=>!x||x.id===id).map(id=>fn(stores.find(s=>s.id===id))).join('')).filter(g=>g.includes('class="box srv')).join('')};
 function draw(){
  if(msg){box.innerHTML=bar(esc(msg)+(user?who():''))}
  else if(data===null){box.innerHTML=bar('Loading…')}
- else if(!data){box.innerHTML=bar(user?'No server data loaded yet. Choose the server data file: <input type="file" id="pv-file" accept=".json">'+who():'The server list is not available yet. <button class="chip" id="pv-in">Owner sign-in</button>')}
- else{const h=location.hash.slice(1),x=stores.find(s=>'s-'+s.id===h),d=x?x.d:KEY[h];
-  const groups=Object.entries(DIST).filter(([k])=>!d||k===d).map(([k,ids])=>'<h2>'+k+'</h2>'+ids.filter(id=>!x||x.id===id).map(id=>block(stores.find(s=>s.id===id))).join('')).filter(g=>g.includes('class="box srv"')).join('');
-  box.innerHTML='<h2>Every server by store — quarter to date</h2><p>Quarter to date, '+esc(data.week)+'. Green = 20% or more (goal). Yellow = 18% to 19.99%. Red = under 18%. Grey rows are under $250 in sales.'+(user?who():'')+' <button class="chip" id="pv-pdf">⬇ Download PDF — QTD by store</button></p>'+groups+'<div class="callout">'+(user?'Update the server data file: <input type="file" id="pv-file" accept=".json">':'<button class="chip" id="pv-in">Owner sign-in</button>')+'</div>'}
- const pd=document.getElementById('pv-pdf');if(pd)pd.onclick=()=>{try{makePdf()}catch(e){alert('Could not create the PDF. Check your connection, refresh and try again.')}};
+ else if(live()){box.innerHTML=(WEEKS.length?'<h2>Every server by store — '+(WEEK==='all'?'week by week and quarter to date':'Week '+WEEK+' and quarter to date')+'</h2><p>'+QTRS[QK].label+', '+esc(spanY(WEEK))+'. Green = 20% or more (goal). Yellow = 18% to 19.99%. Red = under 18%. Grey = under $250 in sales for that period.'+(WEEK==='all'?' A dash means the server had no dine-in sales that week.':'')+'</p>'+printBar()+shown(liveBlock):'')+loader()}
+ else if(!data||!data.stores){box.innerHTML=bar(user?''+(note?'<b>'+esc(note)+'</b><br>':'')+'No server data loaded yet. Choose the server data file: <input type="file" id="pv-file" accept=".json">'+who():'The server list is not available yet. <button class="chip" id="pv-in">Owner sign-in</button>')}
+ else{const groups=shown(block);
+  box.innerHTML='<h2>Every server by store — quarter to date</h2><p>Quarter to date, '+esc(data.week)+'. Green = 20% or more (goal). Yellow = 18% to 19.99%. Red = under 18%. Grey rows are under $250 in sales.'+(user?who():'')+'</p>'+printBar()+groups+loader()}
+ const on=(id,fn)=>{const el=document.getElementById(id);if(el)el.onclick=()=>{try{fn()}catch(e){alert('Could not create the PDF. Check your connection, refresh and try again.')}}};
+ on('pv-pw',()=>printPeriod(+document.getElementById('pv-wk').value));on('pv-pq',()=>printPeriod('all'));on('pv-pdf',()=>printPeriod(live()?WEEK:'all',true));
  const i=document.getElementById('pv-in'),o=document.getElementById('pv-out'),f=document.getElementById('pv-file');
  if(i)i.onclick=()=>firebase.auth().signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(e=>{msg='Sign-in failed: '+e.message;draw()});
  if(o)o.onclick=()=>firebase.auth().signOut();
- if(f)f.onchange=async()=>{try{const j=JSON.parse(await f.files[0].text());if(!j.stores||!j.week)throw Error('this is not the server data file');await firebase.database().ref('bevServers').set(j);data=j}catch(e){msg='Could not load the file: '+e.message}draw()};
+ if(f)f.onchange=async()=>{try{await upload(f.files[0])}catch(e){note='Could not load the file: '+e.message}show()};
 }
 if(!window.firebase){box.innerHTML=bar('Sign-in could not load. Check your connection and refresh.');return}
 if(!firebase.apps.length)firebase.initializeApp({apiKey:'AIzaSyDCkl_exvV_-rtb2P75AVjPxVG4Kwx1lNI',authDomain:'ihop-stores-evalautions.web.app',databaseURL:'https://ihop-stores-evalautions-default-rtdb.firebaseio.com',projectId:'ihop-stores-evalautions'});
-const load=()=>firebase.database().ref('bevServers').once('value').then(s=>{data=s.val()||false;draw()}).catch(()=>{data=false;draw()});
+const load=()=>firebase.database().ref('bevServers').once('value').then(s=>{data=s.val()||false;sync();if(!picked){const k=Object.keys(QTRS).filter(q=>TQ[q]).pop();if(k!==QK)setQuarter(k)}else if(live()){const w=WEEK;setQuarter(QK);if(WEEKS.includes(w)||(w==='all'&&WEEKS.length))WEEK=w}show()}).catch(()=>{data=false;draw()});
 firebase.auth().onAuthStateChanged(u=>{user=u;msg='';draw();load()});
-addEventListener('hashchange',draw);
+addEventListener('bevshow',draw);
 })();
 </script>
 <a id="kmg-home-btn" href="home.html" aria-label="Back to home" style="position:fixed;left:16px;bottom:16px;z-index:99996;background:linear-gradient(180deg,#4fc3ff,#1293f5 45%,#0b63d6);color:#fff;font-family:system-ui,Arial,sans-serif;text-decoration:none;border-radius:999px;padding:8px 14px;box-shadow:0 0 14px rgba(56,182,255,.85),0 6px 16px rgba(10,42,94,.45),inset 0 1px 0 rgba(255,255,255,.65);display:block;text-align:center;line-height:1.15"><span style="display:block;font-size:14px;font-weight:800">🏠 Home</span><span style="display:block;font-size:11px;font-weight:600;opacity:.92">Back to Store Tools</span></a>
