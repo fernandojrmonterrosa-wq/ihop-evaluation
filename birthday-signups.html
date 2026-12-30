@@ -643,17 +643,17 @@
       if (s.optedOut) return;
       var createdMs = s.createdAt ? new Date(s.createdAt).getTime() : ws;
       var thisWeek = createdMs >= ws;
+      var wc = welcomeCodeFor(s);
+      var wSent = !!(wc && wc.welcomeEmailSent);
+      var wAt = (wc && wc.welcomeEmailAt) ? new Date(wc.welcomeEmailAt).getTime() : 0;
+      var doneMarked = false;
+      if (wSent && wAt >= ws) { g.done.push(s); doneMarked = true; }
       if (methodOf(s) === "Mail card") {
         if (s.welcomeCardMailedAt) {
-          if (new Date(s.welcomeCardMailedAt).getTime() >= ws) g.done.push(s);
+          if (!doneMarked && new Date(s.welcomeCardMailedAt).getTime() >= ws) g.done.push(s);
         } else if (thisWeek) g.mail.push(s);
-      } else {
-        var wc = welcomeCodeFor(s);
-        if (wc && wc.welcomeEmailSent) {
-          var at = wc.welcomeEmailAt ? new Date(wc.welcomeEmailAt).getTime() : 0;
-          if (at >= ws) g.done.push(s);
-        } else if (thisWeek) g.email.push(s);
-      }
+        if (!wSent && thisWeek && s.email) g.email.push(s);
+      } else if (!wSent && thisWeek) g.email.push(s);
     });
     return g;
   }
