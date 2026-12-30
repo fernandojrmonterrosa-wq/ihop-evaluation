@@ -212,6 +212,19 @@
     text-align: center;
   }
   #kmg-home-btn small, #kmg-help-btn small { display: block; font-weight: 400; font-size: 11px; opacity: .9; }
+
+  /* To-do dashboard boxes */
+  .dash{margin:14px 0 4px}
+  .dash-title{font-weight:800;font-size:17px;color:#0A2242;margin-bottom:10px}
+  .dash-row{display:flex;gap:12px;flex-wrap:wrap}
+  .dash-box{flex:1 1 180px;background:#0A2242;border:2px solid #2b4a73;border-radius:14px;padding:0 0 12px;cursor:pointer;color:#fff;text-align:center;overflow:hidden;font-family:inherit}
+  .dash-box.on{border-color:#F5C542;box-shadow:0 0 0 3px rgba(245,197,66,.35)}
+  .dash-hd{display:block;padding:8px 6px;font-weight:800;font-size:14px;letter-spacing:.04em;color:#fff}
+  .dash-hd.red{background:#DA291C}.dash-hd.gold{background:#B8860B}.dash-hd.green{background:#1D9D61}
+  .dash-n{display:block;font-size:40px;font-weight:900;line-height:1.1;margin-top:8px}
+  .dash-names{display:block;color:#9db8d9;font-size:13px;padding:0 10px;margin-top:2px}
+  .dash-hint{color:#66727f;font-size:13px;margin-top:8px}
+  .mailed-tag{color:#1D9D61;font-weight:700;font-size:12.5px}
 </style>
 </head>
 <body>
@@ -269,6 +282,16 @@
       <div class="stat navy"><div class="num" id="statTotal">–</div><div class="lbl">Total signups</div></div>
       <div class="stat"><div class="num" id="statEmail">–</div><div class="lbl">By email</div></div>
       <div class="stat red"><div class="num" id="statMail">–</div><div class="lbl">By mail card</div></div>
+    </div>
+
+    <div class="dash">
+      <div class="dash-title">&#128203; To Do &mdash; Welcome Codes</div>
+      <div class="dash-row">
+        <button type="button" class="dash-box" id="dashEmail"><span class="dash-hd red">&#128231; Needs Email</span><span class="dash-n" id="dashEmailN">&ndash;</span><span class="dash-names" id="dashEmailNames"></span></button>
+        <button type="button" class="dash-box" id="dashMail"><span class="dash-hd gold">&#9993;&#65039; Needs Mail Card</span><span class="dash-n" id="dashMailN">&ndash;</span><span class="dash-names" id="dashMailNames"></span></button>
+        <button type="button" class="dash-box" id="dashDone"><span class="dash-hd green">&#9989; Done This Week</span><span class="dash-n" id="dashDoneN">&ndash;</span><span class="dash-names" id="dashDoneNames"></span></button>
+      </div>
+      <div class="dash-hint" id="dashHint"></div>
     </div>
 
     <div class="card hidden" id="emptyCard">
@@ -592,6 +615,68 @@
     return { date: next, days: days };
   }
 
+
+  // ---------- To-do dashboard: Needs Email / Needs Mail Card / Done This Week ----------
+  var dashFilter = null;
+  function weekStartMs() {
+    var n = new Date(); var d = new Date(n.getFullYear(), n.getMonth(), n.getDate());
+    var dow = (d.getDay() + 6) % 7; d.setDate(d.getDate() - dow); return d.getTime();
+  }
+  function welcomeCodeFor(s) {
+    var email = String(s.email || "").trim().toLowerCase();
+    var found = null;
+    codesList.forEach(function (c) {
+      if (c.kind !== "welcome") return;
+      if ((s._key && c.signupId === s._key) || (email && String(c.email || "").trim().toLowerCase() === email)) {
+        if (!found || String(c.createdAt || "") > String(found.createdAt || "")) found = c;
+      }
+    });
+    return found;
+  }
+  function dashGroups() {
+    var ws = weekStartMs();
+    var g = { email: [], mail: [], done: [] };
+    signups.forEach(function (s) {
+      if (s.optedOut) return;
+      if (methodOf(s) === "Mail card") {
+        if (s.welcomeCardMailedAt) {
+          if (new Date(s.welcomeCardMailedAt).getTime() >= ws) g.done.push(s);
+        } else g.mail.push(s);
+      } else {
+        var wc = welcomeCodeFor(s);
+        if (wc && wc.welcomeEmailSent) {
+          var at = wc.welcomeEmailAt ? new Date(wc.welcomeEmailAt).getTime() : 0;
+          if (at >= ws) g.done.push(s);
+        } else g.email.push(s);
+      }
+    });
+    return g;
+  }
+  function shortName(s) {
+    var f = (s.firstName || "").trim(), l = (s.lastName || "").trim();
+    return f + (l ? " " + l.charAt(0) + "." : "");
+  }
+  function renderDash() {
+    if (!$("dashEmailN")) return;
+    var g = dashGroups();
+    function fill(nId, namesId, arr) {
+      $(nId).textContent = arr.length;
+      $(namesId).textContent = arr.length ? arr.slice(0, 6).map(shortName).join(" \u00B7 ") + (arr.length > 6 ? " \u00B7 +" + (arr.length - 6) + " more" : "") : "All caught up";
+    }
+    fill("dashEmailN", "dashEmailNames", g.email);
+    fill("dashMailN", "dashMailNames", g.mail);
+    fill("dashDoneN", "dashDoneNames", g.done);
+    ["Email", "Mail", "Done"].forEach(function (k) {
+      $("dash" + k).classList.toggle("on", dashFilter === k.toLowerCase());
+    });
+    $("dashHint").textContent = dashFilter ? "Showing only that group in the list below \u2014 tap the box again to show everyone." : "Tap a box to see only those guests in the list below.";
+  }
+  function markMailed(s) {
+    db.ref("birthdayClub/signups/" + s._key).update({ welcomeCardMailedAt: new Date().toISOString() }).catch(function (e) {
+      alert("Could not save: " + e.message);
+    });
+  }
+
   function render() {
     var total = signups.length;
     var byMail = signups.filter(function (s) { return methodOf(s) === "Mail card"; }).length;
@@ -687,6 +772,11 @@
     var rows = signups.slice().sort(function (a, b) {
       return String(b.createdAt || "").localeCompare(String(a.createdAt || ""));
     }).filter(function (s) {
+      if (dashFilter) {
+        var dg = dashGroups(), okF = false;
+        for (var i2 = 0; i2 < dg[dashFilter].length; i2++) if (dg[dashFilter][i2]._key === s._key) { okF = true; break; }
+        if (!okF) return false;
+      }
       if (fStore && s.store !== fStore) return false;
       if (q) {
         var hay = ((s.firstName || "") + " " + (s.lastName || "") + " " + (s.email || "")).toLowerCase();
@@ -714,7 +804,8 @@
           (c && !c.used ? "" : '<button type="button" class="act-btn" data-act="gen" data-id="' + s._key + '">Generate Code</button>') +
           '<button type="button" class="act-btn" data-act="edit" data-id="' + s._key + '">Edit Email</button>' +
           '<button type="button" class="act-btn warn" data-act="out" data-id="' + s._key + '">Opt Out</button>' +
-          ' <button type="button" class="act-btn warn" data-act="del" data-id="' + s._key + '">Remove</button>';
+          ' <button type="button" class="act-btn warn" data-act="del" data-id="' + s._key + '">Remove</button>' +
+          (methodOf(s) === "Mail card" ? (s.welcomeCardMailedAt ? ' <span class="mailed-tag">\u2709\uFE0F Mailed ' + esc(fmtDate(s.welcomeCardMailedAt)) + "</span>" : ' <button type="button" class="act-btn" data-act="mailed" data-id="' + s._key + '">Mark Mailed</button>') : "");
       }
       var addrLine = "";
       if (methodOf(s) === "Mail card" && s.address) {
@@ -726,6 +817,7 @@
         fmtDate(s.createdAt) + "</td><td>" + codeCell + "</td><td>" + actCell + "</td></tr>";
     }).join("");
     $("listEmpty").classList.toggle("hidden", rows.length !== 0);
+    renderDash();
     renderRedeemed();
   }
 
@@ -958,6 +1050,7 @@
     else if (act === "edit") editEmail(s);
     else if (act === "out") toggleOptOut(s);
     else if (act === "del") removeSignup(s);
+    else if (act === "mailed") markMailed(s);
   });
 
   // ---------- Manual code (guest not on the list) ----------
@@ -979,6 +1072,13 @@
     }
   });
   $("printMailBtn").addEventListener("click", function () { printMailCards(this); });
+  ["dashEmail", "dashMail", "dashDone"].forEach(function (id) {
+    $(id).addEventListener("click", function () {
+      var f = id.replace("dash", "").toLowerCase();
+      dashFilter = (dashFilter === f) ? null : f;
+      renderList();
+    });
+  });
   function updatePrintCount() {
     var n = document.querySelectorAll("#cardList .pick:checked").length;
     var b = $("cardPrintBtn");
