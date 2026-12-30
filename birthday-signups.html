@@ -225,6 +225,7 @@
   .dash-names{display:block;color:#9db8d9;font-size:13px;padding:0 10px;margin-top:2px}
   .dash-hint{color:#66727f;font-size:13px;margin-top:8px}
   .mailed-tag{color:#1D9D61;font-weight:700;font-size:12.5px}
+  .dash-total{margin-top:10px;font-size:15px;font-weight:800;color:#0A2242}
 </style>
 </head>
 <body>
@@ -292,6 +293,7 @@
         <button type="button" class="dash-box" id="dashDone"><span class="dash-hd green">&#9989; Done This Week</span><span class="dash-n" id="dashDoneN">&ndash;</span><span class="dash-names" id="dashDoneNames"></span></button>
       </div>
       <div class="dash-hint" id="dashHint"></div>
+      <div class="dash-total" id="dashTotal"></div>
     </div>
 
     <div class="card hidden" id="emptyCard">
@@ -671,6 +673,9 @@
     ["Email", "Mail", "Done"].forEach(function (k) {
       $("dash" + k).classList.toggle("on", dashFilter === k.toLowerCase());
     });
+    var sentAll = 0;
+    codesList.forEach(function (c) { if (c.kind === "welcome" && c.welcomeEmailSent) sentAll++; });
+    $("dashTotal").innerHTML = "\uD83D\uDCE7 Welcome emails sent (all time): " + sentAll;
     $("dashHint").textContent = dashFilter ? "Showing only that group in the list below \u2014 tap the box again to show everyone." : "Tap a box to see only those guests in the list below.";
   }
   function markMailed(s) {
