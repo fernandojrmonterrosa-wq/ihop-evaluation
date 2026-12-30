@@ -225,6 +225,7 @@
   .dash-names{display:block;color:#9db8d9;font-size:13px;padding:0 10px;margin-top:2px}
   .dash-hint{color:#66727f;font-size:13px;margin-top:8px}
   .mailed-tag{color:#1D9D61;font-weight:700;font-size:12.5px}
+  .emailed-tag{color:#1D9D61;font-weight:700;font-size:12.5px;margin-top:3px}
   .dash-total{margin-top:10px;font-size:15px;font-weight:800;color:#0A2242}
 </style>
 </head>
@@ -807,6 +808,9 @@
         } else {
           codeCell = '<span style="color:#98a2ad">\u2014</span>';
         }
+        var wcT = welcomeCodeFor(s);
+        if (wcT && wcT.welcomeEmailSent) codeCell += '<div class="emailed-tag">\u2713 Welcome emailed</div>';
+        if (c && c.kind !== "welcome" && c.birthdayEmailSent) codeCell += '<div class="emailed-tag">\u2713\u2713 Birthday emailed</div>';
         actCell =
           (c && !c.used ? "" : '<button type="button" class="act-btn" data-act="gen" data-id="' + s._key + '">Generate Code</button>') +
           '<button type="button" class="act-btn" data-act="edit" data-id="' + s._key + '">Edit Email</button>' +
