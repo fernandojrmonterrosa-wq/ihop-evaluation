@@ -285,7 +285,7 @@
     </div>
 
     <div class="dash">
-      <div class="dash-title">&#128203; To Do &mdash; Welcome Codes</div>
+      <div class="dash-title">&#128203; To Do &mdash; This Week (since Monday)</div>
       <div class="dash-row">
         <button type="button" class="dash-box" id="dashEmail"><span class="dash-hd red">&#128231; Needs Email</span><span class="dash-n" id="dashEmailN">&ndash;</span><span class="dash-names" id="dashEmailNames"></span></button>
         <button type="button" class="dash-box" id="dashMail"><span class="dash-hd gold">&#9993;&#65039; Needs Mail Card</span><span class="dash-n" id="dashMailN">&ndash;</span><span class="dash-names" id="dashMailNames"></span></button>
@@ -638,16 +638,18 @@
     var g = { email: [], mail: [], done: [] };
     signups.forEach(function (s) {
       if (s.optedOut) return;
+      var createdMs = s.createdAt ? new Date(s.createdAt).getTime() : ws;
+      var thisWeek = createdMs >= ws;
       if (methodOf(s) === "Mail card") {
         if (s.welcomeCardMailedAt) {
           if (new Date(s.welcomeCardMailedAt).getTime() >= ws) g.done.push(s);
-        } else g.mail.push(s);
+        } else if (thisWeek) g.mail.push(s);
       } else {
         var wc = welcomeCodeFor(s);
         if (wc && wc.welcomeEmailSent) {
           var at = wc.welcomeEmailAt ? new Date(wc.welcomeEmailAt).getTime() : 0;
           if (at >= ws) g.done.push(s);
-        } else g.email.push(s);
+        } else if (thisWeek) g.email.push(s);
       }
     });
     return g;
